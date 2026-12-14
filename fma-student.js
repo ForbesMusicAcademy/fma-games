@@ -169,11 +169,18 @@
     "fma-home-chords-v1": o => num(o.unlocked) * 100 + Object.values(o.cards || {}).reduce((a, c) => a + (c.grad ? 10 : 0) + num(c.streak), 0) + num(o.sess) * 0.01,
     "fma-tuner-v1": o => num(o.runs),
     "fma-note-quiz-v1": o => Object.keys(o).filter(k => /^best/.test(k)).reduce((a, k) => a + num(o[k]), 0),
-    "fma-picks-v1": o => num(o.total) + (o.unlocked || []).length
+    "fma-picks-v1": o => num(o.total) + (o.unlocked || []).length,
+    "fma-road-guitar-v1": o => Object.keys(o.done || {}).length
   };
   const progress = (name, text) => { try{ return PROGRESS[name](JSON.parse(text) || {}); }catch(e){ return 0; } };
   // Song stars merge song by song (best of each), so stars earned on two devices are all kept. Returns the merged text.
   const MERGE = {
+    // the Guitar Road (fma-road.js): a step done or a prize given on either device stays done (nothing is ever taken away)
+    "fma-road-guitar-v1": (a, b) => {
+      const A = JSON.parse(a) || {}, B = JSON.parse(b) || {};
+      const merged = Object.assign({}, A, B, { done: Object.assign({}, A.done, B.done), prizes: Object.assign({}, A.prizes, B.prizes), seen: Object.assign({}, A.seen, B.seen) });
+      return Object.keys(merged.done).length === Object.keys(B.done || {}).length && Object.keys(merged.prizes).length === Object.keys(B.prizes || {}).length ? b : JSON.stringify(merged);
+    },
     "fma-home-songs-v1": (a, b) => {
       const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, songs = Object.assign({}, A.songs);
       for(const [id, r] of Object.entries(B.songs || {})){
