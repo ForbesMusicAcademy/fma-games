@@ -175,11 +175,12 @@
   const progress = (name, text) => { try{ return PROGRESS[name](JSON.parse(text) || {}); }catch(e){ return 0; } };
   // Song stars merge song by song (best of each), so stars earned on two devices are all kept. Returns the merged text.
   const MERGE = {
-    // the Guitar Road (fma-road.js): a step done or a prize given on either device stays done (nothing is ever taken away)
+    // the guitar skill map (fma-road.js): a skill done on either device stays done with its best stars, and chests stay opened
     "fma-road-guitar-v1": (a, b) => {
-      const A = JSON.parse(a) || {}, B = JSON.parse(b) || {};
-      const merged = Object.assign({}, A, B, { done: Object.assign({}, A.done, B.done), prizes: Object.assign({}, A.prizes, B.prizes), seen: Object.assign({}, A.seen, B.seen) });
-      return Object.keys(merged.done).length === Object.keys(B.done || {}).length && Object.keys(merged.prizes).length === Object.keys(B.prizes || {}).length ? b : JSON.stringify(merged);
+      const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, done = Object.assign({}, A.done);
+      for(const [id, r] of Object.entries(B.done || {})){ const q = done[id]; done[id] = !q ? r : Object.assign({}, q, r, { stars: Math.max(q.stars || 0, r.stars || 0) }); }
+      const merged = Object.assign({}, A, B, { done, chests: Object.assign({}, A.chests, B.chests), prizes: Object.assign({}, A.prizes, B.prizes), seen: Object.assign({}, A.seen, B.seen) });
+      return JSON.stringify(merged.done) === JSON.stringify(B.done || {}) && Object.keys(merged.chests).length === Object.keys(B.chests || {}).length ? b : JSON.stringify(merged);
     },
     "fma-home-songs-v1": (a, b) => {
       const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, songs = Object.assign({}, A.songs);

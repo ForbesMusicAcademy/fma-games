@@ -30,7 +30,7 @@ steps = []
 for l in ladder.L:
     if l.get("ladder", "beginner") != "beginner" or l["stage"] not in stage_ids:
         continue
-    steps.append(dict(id=l["id"], stage=l["stage"], title=l["title"], can=l["can"]))
+    steps.append(dict(id=l["id"], stage=l["stage"], title=l["title"], can=l["can"], needs=l.get("needs", [])))
 
 out = HERE / "road-ladder.js"
 out.write_text("// Made by tools/build-road.py from the Guitar Skills Ladder (Dave's workspace). Don't edit by hand.\n"

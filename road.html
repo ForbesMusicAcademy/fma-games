@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFB805">
 <meta name="color-scheme" content="light">
-<title>Guitar Road · Forbes Music Academy</title>
+<title>Skill Map · Forbes Music Academy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -25,86 +25,65 @@ p{margin:0}
 .muted{color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--fma-shadow)}
 
-/* the top: your character and how far along the road you are */
-.top{display:flex;gap:14px;align-items:center}
-.top .pic{width:96px;height:96px;flex:none}
-.top .pic > div,.top .pic svg{width:100%;height:100%}
-.top b{font-family:var(--font-display);font-weight:900;font-size:22px;display:block;line-height:1.1}
-.bar{height:16px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#FFC93C,var(--mustard));border-radius:8px;transition:width .8s ease-out}
-
-/* stages */
-.stage{padding:14px 14px 10px}
-.stage .sh{display:flex;align-items:center;gap:12px}
-.stage .num{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:20px;background:var(--pick-bg);border:2px solid var(--ink)}
-.stage.done .num{background:var(--done);color:#fff;border-color:var(--done)}
-.stage.locked{background:#F4F0E6;box-shadow:none}
-.stage.locked .num{background:#EDE7DA;border-color:var(--lock);color:#9C9482}
-.stage .sh b{font-family:var(--font-display);font-weight:900;font-size:19px;line-height:1.15;display:block}
-.stage .sh span{font-size:14px;color:var(--muted)}
-.stage .toggle{margin-left:auto;flex:none;border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;padding:6px}
-.goal{margin:10px 0 2px;font-size:14px;color:var(--sky-ink);background:var(--sky-bg);border-radius:12px;padding:8px 10px}
-.steps{list-style:none;margin:10px 0 0;padding:0;position:relative}
-.steps::before{content:"";position:absolute;left:21px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--line)}
-.step{position:relative;display:flex;align-items:center;gap:12px;padding:6px 0;min-height:52px}
-.step .dot{position:relative;z-index:1;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:16px;
-  background:#fff;border:3px solid var(--lock);color:#9C9482}
-.step.done .dot{background:var(--gold);border-color:var(--ink);color:var(--ink)}
-.step.done .dot::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--done);color:#fff;font-size:13px;display:grid;place-items:center;border:2px solid #fff}
-.step.now .dot{width:56px;height:56px;margin:0 -5px;background:var(--mustard);border-color:var(--ink);color:var(--ink);font-size:19px;animation:glow 2s ease-in-out infinite}
-@keyframes glow{0%,100%{box-shadow:0 0 0 4px rgba(255,184,5,.25)}50%{box-shadow:0 0 0 11px rgba(255,184,5,.4)}}
-.step .txt{min-width:0;flex:1}
-.step .txt b{display:block;font-family:var(--font-display);font-weight:900;font-size:17px;line-height:1.15}
-.step.locked .txt b{color:#A39B88;font-weight:800}
-.step .txt span{font-size:14px;color:var(--muted)}
-.step.now .txt b{font-size:20px}
-
-/* the focused road (Dave, 14 Dec 2026): a player sees where they are, the one step to do now, one step ahead (locked) and a
-   mystery prize. Every step and stage is listed only for Dave (?teacher) and after graduating. */
-.quest{position:relative;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(#1C1A3C,#3B2752 55%,#5B3470);box-shadow:0 26px 60px -30px rgba(28,26,60,.8);padding:20px 18px 18px}
-.quest .stars{position:absolute;inset:0;pointer-events:none}
-.quest .kick{position:relative;font-family:var(--font-display);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#FFD66B;text-align:center}
-.quest h2.sn{position:relative;text-align:center;font-size:clamp(24px,7vw,30px);margin:4px 0 12px;color:#fff}
-.qdots{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 4px;max-width:340px}
-.qdots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.22)}
-.qdots i.d{background:#FFC42B;border-color:#FFC42B}
-.qdots i.n{background:#fff;border-color:#FFC42B;box-shadow:0 0 0 4px rgba(255,196,43,.35);animation:glow 2s ease-in-out infinite}
-.qcount{position:relative;text-align:center;font-size:14px;color:rgba(255,255,255,.7);margin-bottom:14px}
-.nowcard{position:relative;background:#FFFBEF;color:var(--ink);border:3px solid #FFC42B;border-radius:22px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px}
-.nowcard .nh{display:flex;align-items:center;gap:12px}
-.nowcard .np{width:84px;height:88px;flex:none;margin:-6px 0 -8px -4px}
-.nowcard .np > div,.nowcard .np svg{width:100%;height:100%}
-.nowcard .nn{font-family:var(--font-display);font-weight:900;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.nowcard h3{margin:0;font-family:var(--font-display);font-weight:900;font-size:26px;line-height:1.08}
-.nowcard .ncan{font-size:15px;color:var(--muted)}
-.nowcard .unl{font-size:14px;font-weight:700;color:#7A5B00;background:#FFF0C2;border-radius:10px;padding:6px 10px;align-self:flex-start}
-.nowcard .big{animation:qpulse 2.4s ease-in-out infinite}
-@keyframes qpulse{0%,100%{filter:drop-shadow(0 0 1px rgba(255,190,40,.3))}50%{filter:drop-shadow(0 0 12px rgba(255,190,40,.9))}}
-.ahead{display:flex;align-items:center;gap:12px;background:#F4F0E6;border:2px dashed var(--lock);border-radius:20px;padding:12px 14px;color:#8F8775}
-.ahead .lk{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#EDE7DA;font-size:20px}
-.ahead b{display:block;font-family:var(--font-display);font-weight:900;font-size:18px;color:#7D7563;line-height:1.15}
-.ahead small{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-.mystery{display:flex;align-items:center;gap:14px}
-.mystery .mp{flex:none;width:76px;height:76px;border-radius:18px;background:#2A2140;display:grid;place-items:center;overflow:hidden;position:relative}
-.mystery .mp > *{width:100%;height:100%;filter:brightness(0) invert(1);opacity:.22}
-.mystery .mp::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:36px;color:#FFD66B}
-.mystery b{display:block;font-family:var(--font-display);font-weight:900;font-size:18px;line-height:1.15}
-.mystery span{font-size:14px;color:var(--muted)}
-.more{text-align:center;color:var(--muted);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.more .qm{display:flex;gap:6px}
-.more .qm i{width:26px;height:26px;border-radius:50%;background:#EDE7DA;color:#A39B88;font-style:normal;font-weight:900;font-family:var(--font-display);font-size:13px;display:grid;place-items:center}
-.lookback{align-self:center;border:0;background:none;color:var(--muted);font-weight:700;font-size:15px;padding:8px;text-decoration:underline}
-.step button.open{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;flex:1;min-width:0}
-.unl{display:inline-block;margin-top:3px;background:var(--sky-bg);color:var(--sky-ink);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
-.step.locked .unl{opacity:.7}
-.trophy{display:flex;align-items:center;gap:12px;margin-top:6px;padding:10px;border-radius:16px;background:#FFF8E1;border:2px dashed #E8D29A}
-.trophy .tp{width:56px;height:56px;flex:none}
-.trophy .tp svg{width:100%;height:100%}
-.trophy b{font-family:var(--font-display);font-weight:900;font-size:15px}
-.trophy span{font-size:13px;color:var(--muted);display:block}
-.stage.done .trophy{border-style:solid;border-color:var(--done);background:#EAF5EC}
-.finish{text-align:center}
-.finish .big{margin-top:10px}
+/* the skill map (Dave, 14 Dec 2026): four paths of skills laid out from the ladder's "needs". Glowing stones are open: a
+   player picks any of them, and can leave a hard one for later. The map ahead clears as they level up. */
+body{padding-top:0}
+.hud{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px;background:rgba(251,248,239,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.hud .av{width:52px;height:52px;flex:none;border-radius:50%;background:#fff;border:2px solid var(--ink);overflow:hidden}
+.hud .av > div,.hud .av svg{width:100%;height:100%}
+.hud .lv{flex:1;min-width:0}
+.hud .lv b{font-family:var(--font-display);font-weight:900;font-size:19px;line-height:1}
+.hud .xp{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:5px}
+.hud .xp i{display:block;height:100%;background:linear-gradient(90deg,#FFC93C,var(--mustard));transition:width .8s ease-out}
+.hud .lv small{font-size:12px;color:var(--muted);font-weight:700}
+.hud .pill{flex:none;display:flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font-family:var(--font-display);font-weight:900;font-size:16px}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 0 4px}
+.paths span{display:flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.paths span em{margin-left:auto;font-style:normal;opacity:.85}
+.map{position:relative;width:100%;margin-top:4px;border-radius:26px;background:linear-gradient(#FFF6DD,#F3EEDF 40%,#E9F1E4);border:1px solid var(--line);overflow:hidden}
+.map svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);width:86px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer}
+.node .st{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:#fff;border:4px solid var(--c);box-shadow:0 5px 0 rgba(35,35,31,.18)}
+.node .nm{font-family:var(--font-display);font-weight:900;font-size:12.5px;line-height:1.1;text-align:center;background:#fff;border-radius:8px;padding:2px 6px;box-shadow:0 1px 3px rgba(0,0,0,.12);max-width:92px}
+.node .ss{font-size:13px;letter-spacing:-1px;line-height:1;margin-top:-2px;color:#D4CBB5}
+.node .ss i{font-style:normal}.node .ss i.on{color:#F5A800}
+.node.done .st{background:var(--c);color:#fff}
+.node.open .st{animation:stone 2s ease-in-out infinite}
+@keyframes stone{0%,100%{box-shadow:0 5px 0 rgba(35,35,31,.18),0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}50%{box-shadow:0 5px 0 rgba(35,35,31,.18),0 0 0 12px color-mix(in srgb,var(--c) 22%,transparent)}}
+.node.lock .st{background:#EDE7DA;border-color:#D6CEBC;font-size:20px;box-shadow:none;width:48px;height:48px}
+.node.lock .nm{background:transparent;box-shadow:none;color:#9C9482;font-weight:800}
+.node.fog .st{background:radial-gradient(circle,#fff 0,#F1ECE0 70%);border:0;width:40px;height:40px;font-size:16px;color:#BDB4A0;box-shadow:none}
+.node .gm{position:absolute;right:-8px;top:-8px;font-size:16px;background:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--ink)}
+.node .tries{position:absolute;left:-8px;top:-8px;font-size:14px;background:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;border:2px solid #D6CEBC}
+.node.new .st{animation:popin .7s cubic-bezier(.3,1.6,.5,1) both,stone 2s ease-in-out .7s infinite}
+@keyframes popin{0%{transform:scale(0)}100%{transform:scale(1)}}
+.guide{position:absolute;transform:translateY(-50%);pointer-events:none;display:flex;align-items:center;z-index:3;animation:bob 1.1s ease-in-out infinite}
+.guide.l{transform:translate(-100%,-50%);flex-direction:row-reverse;animation-name:bobl}
+.guide b{background:var(--ink);color:#fff;border-radius:12px;padding:6px 11px;font-family:var(--font-display);font-weight:900;font-size:15px;white-space:nowrap}
+.guide i{width:0;height:0;border:9px solid transparent;border-right-color:var(--ink)}
+.guide.l i{border-right-color:transparent;border-left-color:var(--ink)}
+@keyframes bob{0%,100%{margin-left:0}50%{margin-left:8px}}
+@keyframes bobl{0%,100%{margin-left:0}50%{margin-left:-8px}}
+.fogband{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#E9F1E4 70%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;color:var(--muted);font-weight:800;font-size:14px}
+.sheet .pathchip{align-self:flex-start;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.sheet .bigstars{font-size:30px;letter-spacing:2px;color:#D4CBB5}.sheet .bigstars i{font-style:normal}.sheet .bigstars i.on{color:#F5A800}
+.sheet .say{font-size:17px}
+.sheet .needs{display:flex;flex-direction:column;gap:8px}
+.sheet .needs button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;min-height:48px}
+.sheet .tip{background:#FFF4D6;border-radius:14px;padding:10px 12px;font-size:15px}
+.winstars{font-size:54px;letter-spacing:6px;color:#D4CBB5;line-height:1}
+.winstars i{font-style:normal;display:inline-block}
+.winstars i.on{color:#F5A800;animation:starpop .5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.lvup{width:100%;background:linear-gradient(135deg,#4A2C6E,#1C1A3C);color:#fff;border-radius:18px;padding:12px;font-family:var(--font-display);font-weight:900;font-size:22px}
+.lvup small{display:block;font-size:14px;font-weight:700;color:#FFD66B}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips span{color:#fff;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:800}
+.intro{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.intro .in{background:var(--page);border-radius:26px;padding:20px;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.intro .pic{width:150px;height:150px}.intro .pic > div,.intro .pic svg{width:100%;height:100%}
+.intro h2{font-size:28px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:700;max-width:90vw;text-align:center}
 
 /* sheets and overlays */
 .ov{position:fixed;inset:0;z-index:60;background:rgba(20,16,12,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -203,31 +182,24 @@ p{margin:0}
 </style>
 </head>
 <body class="fma">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Guitar Road</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
+<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Skill Map</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
 <main id="road">
-  <section class="card top">
-    <div class="pic" id="mePic"></div>
-    <div style="flex:1;min-width:0">
-      <b id="meLine">Your Guitar Road</b>
-      <span class="muted" id="meSub"></span>
-      <div class="bar"><i id="meBar"></i></div>
-    </div>
-  </section>
-  <div id="stages"></div>
-  <div id="focus" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="hud" id="hud"></div>
+  <div class="paths" id="paths"></div>
+  <div class="map" id="map"><svg class="edges" id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
 </main>
 
 <div class="ov" id="sheetOv" hidden><div class="sheet" id="sheet"></div></div>
 <div class="run" id="run" hidden><div class="in" id="runIn"></div></div>
 <div class="ov" id="winOv" hidden><div class="sheet win" id="win"></div></div>
 
-<script src="fma-student.js?v=12"></script>
+<script src="fma-student.js?v=13"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="fma-chords.js?v=6"></script>
-<script src="road-ladder.js?v=1"></script>
-<script src="fma-road.js?v=2"></script>
+<script src="road-ladder.js?v=2"></script>
+<script src="fma-road.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -239,98 +211,116 @@ const pickOne = a => a[Math.floor(Math.random() * a.length)];
 let cfg = Player.get();
 FMAChords.load().catch(() => {});
 
-/* ======================= the road ======================= */
-let openStage = null;          // a finished stage the player has opened to look back at
-let lookBack = false;          // the player has opened "Look back" to replay finished steps
+/* ======================= the skill map ======================= */
+const PATH = {}; R.paths.forEach(p => PATH[p.id] = p);
+const LANES = ["rhythm", "smarts", "chords", "riffs"], LANE_X = [14, 38, 62, 86];
+const ICON = { cards: "🃏", strum: "🎸", stop: "✋", note: "🎵", beat: "🥁", chords: "🎼", game: "🎮", teacher: "🧑‍🏫" };
+const GAME_AT = {}; R.GAMES.forEach(g => GAME_AT[g.at] = g);
+// rows: a skill sits below everything it needs; two skills never share a spot on the same path
+const ROW = {};
+(function(){ const used = {}, D = {};
+  STEPS.forEach(s => D[s.id] = 1 + Math.max(0, ...s.needs.map(n => D[n])));            // how deep each skill is
+  STEPS.slice().sort((a, b) => D[a.id] - D[b.id] || a.i - b.i).forEach(s => {
+    let r = s.needs.length ? Math.max(...s.needs.map(n => ROW[n])) + 1 : 0; const L = LANES.indexOf(s.path);
+    while(used[L + ":" + r]) r++; used[L + ":" + r] = 1; ROW[s.id] = r; }); })();
+const ROWH = 104, TOP = 92;
+let fresh = new Set();          // skills that have just unlocked: they pop in on the map
+const stars = n => [1, 2, 3].map(k => `<i class="${k <= n ? "on" : ""}">★</i>`).join("");
+// how far a locked skill is: 1 = everything it needs is open or done
+function awayOf(st){
+  const A = {};
+  STEPS.forEach(s => { A[s.id] = st.done[s.i] || st.open[s.i] ? 0 : 1 + Math.max(0, ...s.needs.map(n => A[n])); });
+  return A;
+}
 function draw(){
-  const st0 = R.status();
-  const focus = !TEACHER && st0.current >= 0 && !lookBack;
-  document.querySelector(".top").hidden = focus; $("stages").hidden = focus; $("focus").hidden = !focus;
-  if(focus) return drawFocus(st0);
-  drawFull();
-}
-function drawFocus(st){
-  const cur = st.current, s = STEPS[cur], sg = STAGES[s.si], inStage = STEPS.filter(x => x.si === s.si);
-  const g = R.GAMES.find(x => x.at === s.id), next = STEPS[cur + 1], p = R.prize(s.si), lastInStage = inStage[inStage.length - 1].i === cur;
-  const nDoneStage = inStage.filter(x => st.done[x.i]).length, anyDone = st.done.some(Boolean), left = STAGES.length - 1 - s.si;
-  let stars = ""; for(let i = 0; i < 26; i++) stars += `<circle cx="${(i * 97.3) % 100}%" cy="${(i * 53.7) % 60}%" r="${i % 5 ? .9 : 1.5}" fill="#fff" opacity="${.3 + (i % 4) * .15}"/>`;
-  $("focus").innerHTML = `<section class="quest"><svg class="stars" aria-hidden="true">${stars}</svg>
-      <div class="kick">Stage ${s.si + 1} of ${STAGES.length}</div><h2 class="sn">${esc(sg.name)}</h2>
-      <div class="qdots" aria-hidden="true">${inStage.map(x => `<i class="${st.done[x.i] ? "d" : x.i === cur ? "n" : ""}"></i>`).join("")}</div>
-      <div class="qcount">${nDoneStage} of ${inStage.length} steps done</div>
-      <div class="nowcard"><div class="nh"><div class="np" id="nowPic"></div><div style="min-width:0"><div class="nn">Step ${cur + 1}</div><h3>${esc(s.title)}</h3></div></div>
-        <div class="ncan">${esc(s.can)}</div>${g ? `<span class="unl">🎮 New game unlocked: ${esc(g.name)}</span>` : ""}
-        <button class="big play" id="nowGo">${anyDone ? "Let's go" : "Take the first step"}</button></div></section>
-    ${lastInStage
-      ? `<section class="card mystery"><div class="mp">${p ? prizePic(p) : ""}</div><div><b>One step to a mystery prize!</b><span>Finish this step to finish Stage ${s.si + 1} and find out what you win.</span></div></section>`
-      : `${next ? `<div class="ahead"><div class="lk">🔒</div><div><small>Up next</small><b>${esc(next.title)}</b></div></div>` : ""}
-         <section class="card mystery"><div class="mp">${p ? prizePic(p) : ""}</div><div><b>Mystery prize</b><span>Finish Stage ${s.si + 1} to win something new for your character.</span></div></section>`}
-    ${left > 0 ? `<div class="more"><div class="qm">${Array.from({ length: Math.min(left, 9) }, (_, k) => `<i>${s.si + 2 + k}</i>`).join("")}</div>${left} more stage${left === 1 ? "" : "s"} to discover</div>` : ""}
-    ${anyDone ? `<button class="lookback" id="lookBack">Look back at the steps you've done</button>` : ""}`;
-  const pic = PlayerArt($("nowPic"), cfg); setTimeout(() => pic.pose && pic.pose(PlayerArt.MOMENTS.start, 1800), 400);
-  $("nowGo").onclick = () => openSheet(s.id);
-  if($("lookBack")) $("lookBack").onclick = () => { lookBack = true; draw(); scrollTo(0, 0); };
-}
-function drawFull(){
-  const st = R.status(), cur = st.current, nDone = st.done.filter(Boolean).length;
-  PlayerArt($("mePic"), cfg);
-  const curStep = cur >= 0 ? STEPS[cur] : null;
-  $("meLine").textContent = curStep ? `Step ${cur + 1} of ${STEPS.length}` : "Beginner Guitar: graduated!";
-  $("meSub").textContent = curStep ? `Stage ${curStep.si + 1}: ${STAGES[curStep.si].name}` : "You've finished the whole road.";
-  setTimeout(() => { $("meBar").style.width = (100 * nDone / STEPS.length) + "%"; }, 100);
-  const unlockAt = {}; R.GAMES.forEach(g => unlockAt[g.at] = g);
-  const curSi = curStep ? curStep.si : STAGES.length;
-  $("stages").innerHTML = STAGES.map(sg => {
-    const steps = STEPS.filter(s => s.si === sg.i), allDone = steps.every(s => st.done[s.i]);
-    const locked = !TEACHER && sg.i > curSi, here = sg.i === curSi, show = TEACHER || here || openStage === sg.i;
-    const p = R.prize(sg.i);
-    const head = `<div class="sh"><div class="num">${allDone ? "✓" : sg.i + 1}</div><div style="min-width:0"><b>${esc(sg.name)}</b><span>${locked ? "🔒 " : ""}${steps.length} steps${allDone ? " · done" : ""}</span></div>
-      ${allDone && !here && !TEACHER ? `<button class="toggle" data-stage="${sg.i}">${show ? "Hide" : "Look back"}</button>` : ""}</div>`;
-    if(lookBack && !TEACHER && sg.i > curSi) return "";
-    if(!show) return `<section class="card stage ${allDone ? "done" : ""} ${locked ? "locked" : ""}">${head}</section>`;
-    const list = steps.filter(s => !(lookBack && !TEACHER && !st.done[s.i] && s.i !== cur)).map(s => {
-      const done = st.done[s.i], now = s.i === cur, cls = done ? "done" : now ? "now" : "locked", g = unlockAt[s.id];
-      const tap = TEACHER || done || now;
-      const inner = `<div class="dot">${s.i + 1}</div><div class="txt"><b>${esc(s.title)}</b>${now ? `<span>${esc(s.can)}</span>` : ""}${g ? `<span class="unl">🎮 ${done ? "Opened" : "Opens"} ${esc(g.name)}</span>` : ""}</div>`;
-      return `<li class="step ${cls}">${tap ? `<button class="open" data-step="${s.id}">${inner}</button>` : inner}</li>`;
-    }).join("");
-    const trophy = p ? `<div class="trophy"><div class="tp">${prizePic(p)}</div><div><b>${allDone ? "Won: " : "Finish the stage to win: "}${esc(p.label)}</b><span>${esc(sg.goal)}</span></div></div>` : "";
-    return `<section class="card stage ${allDone ? "done" : ""}">${head}<p class="goal">🎯 ${esc(sg.goal)}</p><ul class="steps">${list}</ul>${trophy}</section>`;
-  }).join("") + (lookBack && cur >= 0 ? `<button class="big play" id="backNow">Back to step ${cur + 1}</button>` : "") + (cur < 0 ? `<section class="card finish"><h2>🎓 Beginner Guitar: graduated</h2><p class="muted">Every step on the road, done. Show Dave your certificate!</p><button class="big" id="certBtn">My certificate</button></section>` : "");
-  document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => openSheet(b.dataset.step));
-  document.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => { const i = +b.dataset.stage; openStage = openStage === i ? null : i; draw(); });
+  const st = R.status(), A = awayOf(st), guide = !TEACHER && st.level < R.GUIDE_UNTIL;
+  const reach = TEACHER ? 99 : st.level < R.GUIDE_UNTIL ? 1 : st.level < 9 ? 2 : 99;     // the fog lifts as you level up
+  // the HUD: you, your level, stars, the next treasure chest
+  const S = st.S, nextChest = R.CHESTS.find((n, i) => !S.chests[i]);
+  const xp = st.next == null ? 100 : 100 * (st.total - st.from) / (st.next - st.from);
+  $("hud").innerHTML = `<div class="av" id="hudPic"></div><div class="lv"><b>Level ${st.level}</b><div class="xp"><i style="width:${xp}%"></i></div>
+      <small>${st.next == null ? "Top level!" : `${st.next - st.total} ★ to level ${st.level + 1}`}</small></div>
+    <span class="pill">⭐ ${st.total}</span>${st.all ? `<button class="pill" id="certBtn">🎓</button>` : nextChest ? `<span class="pill" title="Next treasure chest">🎁 ${st.total}/${nextChest}</span>` : ""}`;
+  try{ $("hudPic").innerHTML = PlayerArt.svg(cfg, "head"); }catch(e){}
+  $("paths").innerHTML = R.paths.map(p => { const on = STEPS.filter(s => s.path === p.id), d = on.filter(s => st.done[s.i]).length;
+    return `<span style="background:${p.color}">${p.icon} ${esc(p.name)}<em>${d}/${on.length}</em></span>`; }).join("");
+  // the nodes
+  const W = $("map").clientWidth || 360;
+  const shown = STEPS.filter(s => A[s.id] <= reach + 1);
+  const maxRow = Math.max(...shown.map(s => ROW[s.id])), H = TOP + (maxRow + 1) * ROWH + (shown.length < STEPS.length ? 90 : 20);
+  $("map").style.height = H + "px";
+  const pos = s => { const L = LANES.indexOf(s.path), wig = ((ROW[s.id] % 2) ? 1 : -1) * 4; return { x: W * (LANE_X[L] + wig) / 100, y: TOP + ROW[s.id] * ROWH }; };
+  $("nodes").innerHTML = shown.map(s => {
+    const c = R.check(s.id), p = PATH[s.path], P = pos(s), d = st.done[s.i], o = st.open[s.i], a = A[s.id];
+    const cls = d ? "done" : o ? "open" : a <= reach ? "lock" : "fog";
+    const name = cls === "fog" ? "" : `<span class="nm">${esc(s.title)}</span>`;
+    const ic = cls === "fog" ? "?" : cls === "lock" ? "🔒" : ICON[c.type] || "⭐";
+    const tries = o && S.tries[s.id] >= 2 ? `<span class="tries" title="Come back later">🏕</span>` : "";
+    return `<button class="node ${cls} ${fresh.has(s.id) ? "new" : ""}" data-id="${s.id}" style="left:${P.x}px;top:${P.y}px;--c:${p.color}">
+      <span class="st">${ic}${GAME_AT[s.id] && cls !== "fog" ? `<span class="gm">🎮</span>` : ""}${tries}</span>${name}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
+  }).join("") + (shown.length < STEPS.length ? `<div class="fogband">☁️ More skills to discover as you level up</div>` : "")
+    + (guide && st.current >= 0 ? (() => { const P = pos(STEPS[st.current]); const right = P.x < W * .6; return `<div class="guide ${right ? "r" : "l"}" style="left:${P.x + (right ? 38 : -38)}px;top:${P.y}px"><i></i><b>${st.done.some(Boolean) ? "Try this one!" : "Start here!"}</b></div>`; })() : "");
+  // paths between skills: each skill hangs from the one it needs that's lowest on the map
+  $("edges").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  $("edges").innerHTML = shown.filter(s => s.needs.length).map(s => {
+    const par = s.needs.map(n => R.by[n]).filter(n => A[n.id] <= reach + 1).sort((a, b) => ROW[b.id] - ROW[a.id] || (b.path === s.path) - (a.path === s.path))[0];
+    if(!par) return "";
+    const a = pos(par), b = pos(s), my = (a.y + b.y) / 2, span = ROW[s.id] - ROW[par.id];
+    // a long path down one lane bows out to the side, so it doesn't run behind the stones in between
+    if(span > 1 && Math.abs(a.x - b.x) < W * .12){ const bow = (LANES.indexOf(s.path) < 2 ? -1 : 1) * Math.min(W * .1, 14 * span), mx = (a.x + b.x) / 2 + bow;
+      const live = st.done[par.i] && (st.done[s.i] || st.open[s.i]);
+      return `<path d="M${a.x} ${a.y} C${mx + bow} ${a.y + 30} ${mx + bow} ${b.y - 30} ${b.x} ${b.y}" fill="none" stroke="${live ? PATH[s.path].color : "#D6CEBC"}" stroke-width="${live ? 6 : 4}" stroke-linecap="round" ${live ? "" : 'stroke-dasharray="2 10"'} opacity="${live ? .55 : .9}"/>`; }
+    const live = st.done[par.i] && (st.done[s.i] || st.open[s.i]);
+    return `<path d="M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}" fill="none" stroke="${live ? PATH[s.path].color : "#D6CEBC"}" stroke-width="${live ? 6 : 4}" stroke-linecap="round" ${live ? "" : 'stroke-dasharray="2 10"'} opacity="${live ? .55 : .9}"/>`;
+  }).join("");
+  document.querySelectorAll(".node").forEach(b => b.onclick = () => openSheet(b.dataset.id));
   if($("certBtn")) $("certBtn").onclick = showCert;
-  if($("backNow")) $("backNow").onclick = () => { lookBack = false; draw(); scrollTo(0, 0); };
+  fresh = new Set();
 }
 function prizePic(p){
   try{
     if(p.part === "gear") return PlayerArt.gear(p.value, cfg.gearColor);
     if(["top", "bottom", "shoes", "neck", "extra"].includes(p.part)) return PlayerArt.item(Object.assign({}, cfg, { [p.part]: p.value }), p.part);
     return PlayerArt.svg(Object.assign({}, cfg, { [p.part]: p.value }), "head");
-  }catch(e){ return "🏆"; }
+  }catch(e){ return "🎁"; }
 }
-function scrollToNow(){ if(!$("focus").hidden){ lookBack = false; draw(); scrollTo(0, 0); return; } const n = document.querySelector(".step.now"); if(n) n.scrollIntoView({ block: "center", behavior: "smooth" }); }
+function scrollToNow(){
+  const st = R.status(), id = st.current >= 0 ? STEPS[st.current].id : null, n = id && document.querySelector(`.node[data-id="${id}"]`);
+  if(n) n.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function toast(msg){ const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 3200); }
 
-/* ======================= one step ======================= */
-const KIND = { cards: "Picture quiz", strum: "Play it", stop: "Play it", note: "Play it", beat: "Keep the beat", chords: "Play the chords", game: "In a game", teacher: "With your teacher" };
+/* ======================= one skill ======================= */
+const KID = { cards: "A quick picture quiz. Pick the right card, then tap or strum to lock it in.", strum: "", stop: "", note: "", beat: "", chords: "", game: "" };
 function openSheet(id){
-  const s = R.by[id], c = R.check(id), st = R.status(), done = st.done[s.i];
-  const how = c.type === "game"
-    ? `<p class="say">${esc(c.say)}</p><a class="big play" href="${c.href}">Go to ${esc(c.game)}</a><button class="ghost b" id="reCheck">I've done it: check</button>`
-    : c.type === "teacher" ? `<p class="say">Show Dave in your lesson. He'll tick it off with his teacher code.</p>`
-    : `<p class="say">${esc(c.say || "")}</p><button class="big play" id="go">${done ? "Play it again" : "Let's go"}</button>`;
-  $("sheet").innerHTML = `<div class="row" style="align-items:center"><span class="fma-info" style="flex:none">Step ${s.i + 1} · ${KIND[c.type] || ""}</span><span></span><button class="ghost b" id="shClose" style="flex:none;min-height:40px">Close</button></div>
-    <h2>${esc(s.title)}${done ? " ✓" : ""}</h2>
-    <div class="can"><small>I can</small>${esc(s.can.replace(/^I can /, ""))}</div>
-    ${how}
-    <button class="link" id="tLink">${TEACHER ? "Teacher: mark this step done" : "Teacher code"}</button>
+  const s = R.by[id], c = R.check(id), st = R.status(), done = st.done[s.i], open = st.open[s.i], p = PATH[s.path], S = st.S;
+  const n = st.stars[s.i], A = awayOf(st);
+  let body;
+  if(!done && !open && !TEACHER){
+    const left = s.needs.map(x => R.by[x]).filter(x => !st.done[x.i]);
+    body = `<p class="say">🔒 Unlock this one by finishing:</p><div class="needs">${left.map(x => `<button data-go="${x.id}"><span style="font-size:22px">${st.open[x.i] ? ICON[R.check(x.id).type] : "🔒"}</span>${A[x.id] <= 2 ? esc(x.title) : "A skill further along"}</button>`).join("")}</div>`;
+  }else{
+    const say = c.say || KID[c.type] || "";
+    const again = done ? (n < 3 ? `Play again for ${"★".repeat(n + 1)}` : "Play it again") : "Play";
+    body = (c.type === "game"
+      ? `<p class="say">${esc(say)}</p><a class="big play" href="${c.href}">Go to ${esc(c.game)}</a><button class="ghost b" id="reCheck">I've done it: check</button>`
+      : `<p class="say">${esc(say)}</p><button class="big play" id="go">${again}</button>`)
+      + (!done && S.tries[id] >= 2 ? `<p class="tip">🏕 Tricky one! Lots of players leave this for later. Try a different skill and come back to it.</p>` : "");
+  }
+  $("sheet").innerHTML = `<div class="row" style="align-items:center"><span class="pathchip" style="background:${p.color};flex:none">${p.icon} ${esc(p.name)}</span><span></span><button class="ghost b" id="shClose" style="flex:none;min-height:40px">Close</button></div>
+    <h2>${esc(s.title)}</h2>${done ? `<div class="bigstars">${stars(n)}</div>` : ""}
+    ${GAME_AT[id] ? `<p class="tip">🎮 Opens a new game: <b>${esc(GAME_AT[id].name)}</b></p>` : ""}
+    ${body}
+    ${TEACHER ? `<div class="can"><small>I can</small>${esc(s.can.replace(/^I can /, ""))}</div>` : ""}
+    <button class="link" id="tLink">${TEACHER ? "Teacher: mark this skill done" : "Teacher code"}</button>
     <div id="tBox" hidden></div>`;
   $("sheetOv").hidden = false;
   $("shClose").onclick = closeSheet;
   $("sheetOv").onclick = e => { if(e.target === $("sheetOv")) closeSheet(); };
+  $("sheet").querySelectorAll("[data-go]").forEach(b => b.onclick = () => openSheet(b.dataset.go));
   if($("go")) $("go").onclick = () => { closeSheet(); runCheck(id); };
   if($("reCheck")) $("reCheck").onclick = () => {
-    if(c.test()){ closeSheet(); finished(id, "game"); }
+    if(c.test()){ closeSheet(); finished(id, "game", 3); }
     else{ $("reCheck").textContent = "Not yet: keep going in " + c.game; }
   };
   $("tLink").onclick = () => teacherBox(id);
@@ -339,42 +329,66 @@ function closeSheet(){ $("sheetOv").hidden = true; }
 function teacherBox(id){
   const b = $("tBox"); b.hidden = false;
   b.innerHTML = (TEACHER ? "" : `<input id="tCode" inputmode="numeric" maxlength="6" placeholder="Code" style="font:inherit;font-size:20px;padding:10px;border:2px solid var(--ink);border-radius:12px;width:100%;text-align:center">`)
-    + `<div class="row" style="margin-top:8px"><button class="ghost b" id="tOne">This step</button><button class="ghost b" id="tAll">Everything up to here</button></div><p class="err" id="tErr" hidden>That's not the code.</p>`;
+    + `<div class="row" style="margin-top:8px"><button class="ghost b" id="tOne">This skill</button><button class="ghost b" id="tAll">And everything it needs</button></div><p class="err" id="tErr" hidden>That's not the code.</p>`;
   const ok = () => TEACHER || ($("tCode").value.trim() === R.TEACHER_CODE);
-  const go = upTo => { if(!ok()){ $("tErr").hidden = false; return; } const r = R.teacher(id, upTo); closeSheet(); draw(); celebrate(id, { stages: r.stages, games: [] }, true); };
+  const go = upTo => { if(!ok()){ $("tErr").hidden = false; return; } const r = R.teacher(id, upTo); closeSheet(); draw(); celebrate(id, Object.assign({ quiet: true }, r)); };
   $("tOne").onclick = () => go(false); $("tAll").onclick = () => go(true);
   if($("tCode")) $("tCode").focus();
 }
-
-/* ======================= finishing a step ======================= */
-function finished(id, how){
-  const r = R.complete(id, how);
-  stopListening();
-  draw(); celebrate(id, r, false);
+// stuck: leave this one for later and pick another
+function elsewhere(id){
+  closeRun(); const n = R.tried(id); draw();
+  const st = R.status(), others = st.open.filter(Boolean).length - (st.open[R.by[id].i] ? 1 : 0);
+  toast(others > 0 ? `${others} other skill${others === 1 ? " is" : "s are"} ready. Pick any glowing one!` : "Have another go when you're ready.");
 }
-function celebrate(id, r, quiet){
+
+/* ======================= finishing a skill ======================= */
+function finished(id, how, n){
+  const r = R.complete(id, how, n);
+  stopListening();
+  (r.unlocked || []).forEach(s => fresh.add(s.id));
+  draw(); celebrate(id, r);
+}
+function celebrate(id, r){
   cfg = Player.get();
-  const s = R.by[id], st = R.status(), next = st.current >= 0 ? STEPS[st.current] : null;
+  const s = R.by[id], quiet = r.quiet, n = r.stars || 0, better = n > (r.was || 0);
+  const chests = (r.chests || []).map(x => `<div class="unlock"><span class="ic" style="width:64px;height:64px">${x.prize ? prizePic(x.prize) : "🎁"}</span><div><b>Treasure chest!</b><span class="muted">${x.prize ? "You found the " + esc(x.prize.label) + " for your character!" : x.picks + " picks!"}</span></div></div>`).join("");
   const games = (r.games || []).map(g => `<div class="unlock"><span class="ic">🎮</span><div><b>New game: ${esc(g.name)}</b><span class="muted">It's on your games menu now.</span></div><a class="fma-go small" href="${g.href}" style="flex:none;width:auto">Play</a></div>`).join("");
-  const stages = (r.stages || []).map(x => `<div class="unlock"><span class="ic" style="width:64px;height:64px">${x.prize ? prizePic(x.prize) : "🏆"}</span><div><b>Stage ${x.stage.i + 1} done: ${esc(x.stage.name)}</b><span class="muted">${x.prize ? "You won the " + esc(x.prize.label) + " for your character!" : ""}</span></div></div>`).join("");
   const feats = (r.features || []).map(f => `<div class="unlock"><span class="ic">✨</span><div><b>New: ${esc(f.name)}</b><span class="muted">${esc(f.what)}</span></div><a class="fma-go small" href="${f.id === "customise" ? "./#character" : "./"}" style="flex:none;width:auto">${f.id === "customise" ? "Try it" : "See it"}</a></div>`).join("");
-  $("win").innerHTML = `<div class="pic" id="winPic"></div><h2>${quiet ? "Ticked off!" : "Step done!"}</h2><p class="muted">${esc(s.title)}${quiet ? "" : ` · +${R.STEP_PICKS} picks`}</p>${stages}${games}${feats}
-    ${next ? `<button class="big play" id="winNext">Next: ${esc(next.title)}</button>` : `<button class="big" id="winCert">🎓 My certificate</button>`}
-    <button class="ghost b" id="winRoad" style="width:100%">Back to the road</button>`;
+  const unl = (r.unlocked || []).length ? `<p class="muted" style="margin-top:4px">New skills unlocked:</p><div class="chips">${r.unlocked.map(x => `<span style="background:${PATH[x.path].color}">${PATH[x.path].icon} ${esc(x.title)}</span>`).join("")}</div>` : "";
+  const picks = quiet ? 0 : (r.was ? 0 : R.STEP_PICKS) + Math.max(0, n - Math.max(1, r.was || 0)) * 10;
+  $("win").innerHTML = `<div class="pic" id="winPic"></div>
+    ${quiet ? `<h2>Ticked off!</h2>` : `<div class="winstars">${[1, 2, 3].map(k => `<i class="${k <= n ? "on" : ""}" style="animation-delay:${.25 + k * .3}s">★</i>`).join("")}</div>
+      <h2>${n === 3 ? "Perfect!" : n === 2 ? "Great playing!" : "You did it!"}</h2>`}
+    <p class="muted">${esc(s.title)}${picks ? ` · +${picks} picks` : ""}${!quiet && r.was && !better ? " · your best stays" : ""}</p>
+    ${r.levelUp ? `<div class="lvup"><small>LEVEL UP!</small>You're level ${r.levelUp}</div>` : ""}${chests}${games}${feats}${unl}
+    <button class="big play" id="winMap">Back to my map</button>
+    ${!quiet && n < 3 ? `<button class="ghost b" id="winAgain" style="width:100%">Play again for ${"★".repeat(n + 1)}</button>` : ""}`;
   $("winOv").hidden = false;
-  const pic = PlayerArt($("winPic"), cfg); setTimeout(() => { pic.pose(PlayerArt.MOMENTS ? PlayerArt.MOMENTS.win || "cheer" : "cheer", 2400); if(pic.cheer) pic.cheer(); }, 200);
-  $("winRoad").onclick = () => { $("winOv").hidden = true; scrollToNow(); };
-  if($("winNext")) $("winNext").onclick = () => { $("winOv").hidden = true; openSheet(next.id); };
-  if($("winCert")) $("winCert").onclick = () => { $("winOv").hidden = true; showCert(); };
+  const pic = PlayerArt($("winPic"), cfg); setTimeout(() => { pic.pose(PlayerArt.MOMENTS.win || "cheer", 2400); if(pic.cheer) pic.cheer(); }, 200);
+  $("winMap").onclick = () => { $("winOv").hidden = true; scrollToNow(); };
+  if($("winAgain")) $("winAgain").onclick = () => { $("winOv").hidden = true; runCheck(id); };
 }
 function showCert(){
   const name = (cfg.name || "").trim() || "Guitar player";
   $("win").innerHTML = `<div class="cert"><img src="logos/fma-logo-abrv.png" alt="" style="width:90px;align-self:center"><h2>Beginner Guitar</h2><p class="muted">This is to say that</p>
-    <div class="who">${esc(name)}</div><p>has finished every step of the Forbes Music Academy Guitar Road and can:</p>
+    <div class="who">${esc(name)}</div><p>has finished every skill on the Forbes Music Academy guitar skill map and can:</p>
     <ul>${STAGES.map(s => `<li>${esc(s.goal.replace(/^I can /, ""))}</li>`).join("")}</ul>
     <p class="muted">${new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}</p></div>
     <button class="big" onclick="print()">Print it</button><button class="ghost b" id="certClose" style="width:100%">Close</button>`;
   $("winOv").hidden = false; $("certClose").onclick = () => { $("winOv").hidden = true; };
+}
+// the first visit: what the map is, in three lines
+function intro(){
+  const S = R.load(); if(S.seen && S.seen.map) return;
+  S.seen = Object.assign({}, S.seen, { map: Date.now() }); R.save(S);
+  const w = document.createElement("div"); w.className = "intro";
+  w.innerHTML = `<div class="in"><div class="pic" id="inPic"></div><h2>Your skill map</h2>
+    <p>Glowing stones are skills you can play <b>right now</b>. Pick any one!</p><p>Earn ⭐ stars to level up, open treasure chests and unlock new games.</p><p class="muted">Stuck on one? Try a different path and come back later.</p>
+    <button class="big play" id="inGo">Let's go!</button></div>`;
+  document.body.append(w);
+  const pic = PlayerArt($("inPic"), cfg); setTimeout(() => pic.pose(PlayerArt.MOMENTS.hello, 2400), 300);
+  $("inGo").onclick = () => { w.remove(); scrollToNow(); };
 }
 
 /* ======================= sound: the road's own little guitar, and the clicks ======================= */
@@ -432,15 +446,17 @@ async function startMicNow(statusEl){
 let listenTimer = null;
 function listenOnsets(cb){
   stopListening();
-  const hist = []; let last = -9, pend = null;
+  const hist = []; let last = -9, pend = null, lastPeak = 0;
   const gate = Math.max(0.006, Math.pow(10, (det.gateDb || -50) / 20) * 1.6);
   listenTimer = setInterval(() => {
     if(!det.ready) return;
     const now = det.ctx.currentTime, rms = det.rms();
     hist.push({ t: now, rms }); while(hist.length && hist[0].t < now - .15) hist.shift();
     let prev = Infinity; for(const h of hist) if(h.t >= now - .08 && h.t <= now - .02) prev = Math.min(prev, h.rms);
-    if(pend){ pend.peak = Math.max(pend.peak, rms); if(now - pend.t > .12){ cb.onset && cb.onset(pend); pend = null; } }
-    if(rms > gate && prev < Infinity && rms > prev * 1.6 + .004 && now - last > .1){ last = now; pend = { t: now, peak: rms }; }
+    if(pend){ pend.peak = Math.max(pend.peak, rms); if(now - pend.t > .12){ lastPeak = pend.peak; cb.onset && cb.onset(pend); pend = null; } }
+    // a new strum must be a real jump AND reasonably loud next to the last one: a ringing chord wobbles as it fades, and the
+    // listener hears attacks well but held notes poorly, so nothing here ever depends on how long a note is held
+    if(rms > gate && prev < Infinity && rms > prev * 1.6 + .004 && now - last > .1 && (rms > lastPeak * .3 || now - last > 1.2)){ last = now; pend = { t: now, peak: rms }; }
     cb.level && cb.level(rms, now, gate);
   }, 12);
 }
@@ -448,7 +464,7 @@ function stopListening(){ clearInterval(listenTimer); listenTimer = null; clearI
 let noteTimer = null, chordTimer = null;
 
 /* ======================= the check runner ======================= */
-let runToken = 0;
+let runToken = 0, runId = null;
 function runCheck(id){
   const s = R.by[id], c = R.check(id), tok = ++runToken;
   audio();            // made inside the tap, so phones let it play sound
@@ -456,14 +472,15 @@ function runCheck(id){
   $("runIn").innerHTML = `<div class="hd"><b>${esc(s.title)}</b><button class="ghost" id="runX">Stop</button></div><div class="stage-area" id="area"></div>`;
   $("runX").onclick = closeRun;
   const area = $("area"), live = () => tok === runToken && !$("run").hidden;
-  const pass = () => { if(!live()) return; closeRun(); finished(id, "road"); };
+  const pass = n => { if(!live()) return; closeRun(); finished(id, "road", n || 3); };
+  runId = id;
   ({ cards: runCards, strum: runStrum, stop: runStop, note: runNote, beat: runBeat, chords: runChords })[c.type](c, area, pass, live, id);
 }
 function closeRun(){ runToken++; stopListening(); $("run").hidden = true; }
 function againBtn(area, msg, retry){
   const d = document.createElement("div");
-  d.innerHTML = `<p class="why">${msg}</p><button class="big play" style="margin-top:10px">Try again</button>`;
-  d.querySelector("button").onclick = retry; area.append(d);
+  d.innerHTML = `<p class="why">${msg}</p><button class="big play" style="margin-top:10px">Try again</button><button class="ghost b" style="width:100%;margin-top:8px">Try a different skill</button>`;
+  const [a, b] = d.querySelectorAll("button"); a.onclick = retry; const id = runId; b.onclick = () => elsewhere(id); area.append(d);
 }
 // a screen that needs the microphone: start it (once per page), then go
 async function withMic(area, live, then){
@@ -477,7 +494,7 @@ async function withMic(area, live, then){
 /* ---------- cards: the picture quiz ---------- */
 function runCards(c, area, pass, live){
   const bank = shuffle(QUIZ[c.qs]());
-  let queue = bank.slice(), nRight = 0, need = Math.min(c.need, bank.length);
+  let queue = bank.slice(), nRight = 0, miss = 0, need = Math.min(c.need, bank.length);
   // strum to lock in: only if the microphone is already allowed (no permission pop-up just for a quiz)
   if(navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "microphone" }).then(p => { if(p.state === "granted" || SELFTEST) startMic().then(ok => ok && live() && armStrum()); }).catch(() => {});
   let sel = -1, cur = null, busy = false, strumLock = false;
@@ -508,9 +525,9 @@ function runCards(c, area, pass, live){
       $("fb").innerHTML = `<p class="why good">✓ ${o.why || "That's it!"}</p>`;
       area.querySelector(".dots").innerHTML = Array.from({ length: need }, (_, i) => `<i class="${i < nRight ? "on" : ""}"></i>`).join("");
       setTimeout(() => { if(!live()) return; busy = false; cur = null;
-        if(nRight >= need) pass(); else{ if(!queue.length) queue = shuffle(bank); show(); } }, 1300);
+        if(nRight >= need) pass(miss === 0 ? 3 : miss <= 2 ? 2 : 1); else{ if(!queue.length) queue = shuffle(bank); show(); } }, 1300);
     }else{
-      btn.classList.add("wrong");
+      btn.classList.add("wrong"); miss++;
       $("fb").innerHTML = `<p class="why">${o.why || "Not that one."} Have another look.</p>`;
       queue.push(cur);              // it comes back later
       setTimeout(() => { if(!live()) return; busy = false; btn.classList.remove("wrong", "sel"); sel = -1; }, 900);
@@ -609,7 +626,7 @@ function runNote(c, area, pass, live){
           return;
         }
         if(pc === tg.pc){ got++; $("st").innerHTML = `<b style="color:var(--done)">✓ ${NN[pc]}. Yes!</b>`; ignoreUntil = when + 9;
-          setTimeout(() => { if(!live()) return; if(got >= need) pass(); else next(); }, 900); }
+          setTimeout(() => { if(!live()) return; if(got >= need) pass(wrong === 0 ? 3 : wrong <= 2 ? 2 : 1); else next(); }, 900); }
         else{ wrong++; $("st").textContent = `That was ${NN[pc]}. Try again.` + (wrong >= 3 && c.hear ? ` (It's ${NN[tg.pc]}.)` : ""); }
       }
     });
@@ -624,7 +641,7 @@ function runNote(c, area, pass, live){
 const COPY_PATTERNS = [[0, 1, 1.5, 2, 3, 3.5], [0, 1, 2, 2.5, 3, 3.5], [0, .5, 1, 2, 2.5, 3]];
 function runBeat(c, area, pass, live){
   withMic(area, live, () => {
-    let round = 0;
+    let round = 0, worst = 3;
     const rounds = c.rounds || 1;
     function go(){
       const beats = c.beats || 4, spb = 60 / c.bpm, hits = c.hits === "copy" ? COPY_PATTERNS[round % COPY_PATTERNS.length] : c.hits;
@@ -670,7 +687,8 @@ function runBeat(c, area, pass, live){
         area.innerHTML = `<p class="q">${ok ? "In time!" : "Nearly!"}</p><div class="res">${Array.from({ length: bars }, (_, b) =>
           `<div class="r"><small>Bar ${b + 1}</small>${expected.filter(e => e.bar === b).map(e => `<i class="${e.got ? "ok" : ""}"></i>`).join("")}</div>`).join("")}</div>
           <p class="status">${hit} of ${expected.length} on the beat${extra ? ` · ${extra} extra` : ""}</p>`;
-        if(ok){ round++; if(round >= rounds) setTimeout(pass, 1100); else{ const b = document.createElement("button"); b.className = "big play"; b.textContent = `Next pattern (${round + 1} of ${rounds})`; b.onclick = go; area.append(b); } }
+        const q = share >= .95 && extra === 0 ? 3 : share >= .85 && extra <= 1 ? 2 : 1; worst = Math.min(worst, q);
+        if(ok){ round++; if(round >= rounds){ const w = worst; setTimeout(() => pass(w), 1100); } else{ const b = document.createElement("button"); b.className = "big play"; b.textContent = `Next pattern (${round + 1} of ${rounds})`; b.onclick = go; area.append(b); } }
         else againBtn(area, dynMsg || (extra > hit / 2 ? "A few extra strums crept in. Play only where the dots are." : "Watch the big number and count out loud with it."), go);
       }
     }
@@ -726,7 +744,8 @@ function runChords(c, area, pass, live){
       const ok = slots.filter(s => s.ok).length, good = ok / slots.length >= .75;
       $("sl").querySelectorAll("span").forEach((x, k) => { x.classList.remove("now"); x.classList.add(slots[k].ok ? "ok" : "miss"); });
       $("bc").textContent = good ? "Yes!" : "Nearly!"; $("dg").innerHTML = ""; $("bl").textContent = `${ok} of ${slots.length} chords rang out in time`;
-      if(good) setTimeout(pass, 1200);
+      const q = ok === slots.length ? 3 : ok / slots.length >= .9 ? 2 : 1;
+      if(good) setTimeout(() => pass(q), 1200);
       else againBtn(area, "Check every string rings (play each chord slowly on its own first), then try again.", () => runChords(c, area, pass, live));
     }
   });
@@ -903,11 +922,13 @@ const QUIZ = {
 };
 
 /* ======================= start ======================= */
-const won = R.settle();          // prizes for stages a game already placed them past
+const won = R.settle();          // treasure for stars a player's games had already earned
 draw();
 setTimeout(scrollToNow, 300);
-if(won.length) celebrate(STEPS[Math.max(0, R.status().current - 1)].id, { stages: won, games: [] }, true);
-// back from a game: re-check the step it was for
+addEventListener("resize", () => draw());
+if(won.length) celebrate(STEPS[0].id, { quiet: true, chests: won });
+else intro();
+// back from a game: re-check
 document.addEventListener("visibilitychange", () => { if(!document.hidden && $("run").hidden){ R.settle(); draw(); } });
 if(Q.get("step") && R.by[Q.get("step")]) openSheet(Q.get("step"));
 </script>
