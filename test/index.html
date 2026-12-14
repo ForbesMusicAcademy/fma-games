@@ -176,6 +176,18 @@ body.fma .ask .row button.fma-go{flex:1;width:auto}
 .st-nums span:last-child{color:var(--muted)}
 .st-prize{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .studio.done .st-bar i{background:linear-gradient(90deg,#5fae6f,#3E7D4C)}
+.road{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#FFE9A8,#FFF6DB 55%,#fff);border:3px solid var(--accent);border-radius:24px;padding:16px;color:inherit;text-decoration:none;
+  box-shadow:0 0 0 5px rgba(255,184,5,.18),0 14px 40px -26px rgba(35,35,31,.4)}
+.road .rpic{width:74px;height:74px;flex:none;border-radius:50%;background:var(--accent);border:3px solid var(--fg);display:grid;place-items:center;font-family:var(--head);font-weight:900;font-size:26px}
+.road b{display:block;font-family:var(--head);font-weight:900;font-size:23px;line-height:1.1}
+.road .rsub{display:block;color:var(--muted);font-size:15px}
+.road .rbar{height:10px;border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.road .rbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC93C,#FFB805)}
+.road .rgo{margin-top:10px}
+body.fma .road .fma-go{width:auto;display:inline-flex}
+a.game.soon{background:#F4F0E6;box-shadow:none;border-style:dashed;pointer-events:none}
+a.game.soon img{filter:grayscale(1);opacity:.45}
+a.game.soon b{color:#9C9482}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -218,6 +230,10 @@ body.fma .ask .row button.fma-go{flex:1;width:auto}
     </section>
   </header>
 
+  <!-- the Guitar Road (14 Dec 2026): guitar players follow the Guitar Skills Ladder one step at a time (road.html, fma-road.js),
+       and each game appears on this menu when the road reaches it (or if they'd already played it before the road). -->
+  <a class="road" id="roadCard" href="road.html" hidden><div class="rpic" id="roadNum"></div><div style="flex:1;min-width:0"><b id="roadTitle">Your Guitar Road</b>
+    <span class="rsub" id="roadSub"></span><div class="rbar"><i id="roadBar"></i></div><span class="fma-go small play rgo" id="roadGo">Next step</span></div></a>
   <!-- "Tune up first?": a guitar player's first visit each day. Skip costs nothing. -->
   <section class="tunefirst" id="tuneFirst" hidden>
     <img src="characters/fret.png" alt="">
@@ -243,16 +259,19 @@ body.fma .ask .row button.fma-go{flex:1;width:auto}
   <!-- Bass (2 Nov 2026): its own games. Note Finder is for every instrument. -->
   <a class="game" href="grooves.html" data-for="bass"><img src="star-on.png" alt=""><div><b>Groove Lab <span class="tag2">NEW</span></b><span>Hear a groove, then play it back. Ten levels of bass lines, from your first root notes to funk.</span></div></a>
   <a class="game" href="notes.html" data-for="guitar bass piano"><img src="diamond.png" alt=""><div><b>Note Finder <span class="tag2">NEW</span></b><span>Learn where every note lives on your <span class="inst">guitar</span>. Rank up as your map fills in.</span></div></a>
+  <a class="game soon" id="nextGame" hidden aria-disabled="true"><img src="star-on.png" alt=""><div><b id="ngName"></b><span id="ngWhen"></span></div></a>
   <a class="game" href="league.html" id="leagueLink" hidden><img src="star-on.png" alt=""><div><b>Band League</b><span>Every class is a band. See which band is playing best this week, and help yours climb by practising.</span></div></a>
   <!-- the one place the site says what the microphone does (Dave, 4 Nov 2026: not on every game) -->
   <p class="privacy">The games listen through your device's microphone, or a plugged-in keyboard. <span data-tracked="No sound is recorded. Your scores, practice time and which games you open are saved to your progress so you and your teacher can see how you're going.">Nothing is recorded or sent anywhere. Your character is saved on this device only.</span></p>
   <small class="foot">Forbes Music Academy</small>
 </main>
 
-<script src="fma-student.js?v=11"></script>
+<script src="fma-student.js?v=12"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
+<script src="road-ladder.js?v=1"></script>
+<script src="fma-road.js?v=1"></script>
 <script src="boss-anim.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -408,7 +427,9 @@ function drawInstrument(){
   const inst = fmaInstrument.get() || "guitar";
   document.querySelectorAll(".inst").forEach(el => { el.textContent = inst; });
   document.querySelectorAll(".nstr").forEach(el => { el.textContent = inst === "bass" ? "four" : "six"; });
-  document.querySelectorAll("a.game[data-for]").forEach(a => { a.hidden = !a.dataset.for.split(" ").includes(inst); });
+  const road = inst === "guitar" && window.FMARoad;
+  document.querySelectorAll("a.game[data-for]").forEach(a => { a.hidden = !a.dataset.for.split(" ").includes(inst) || (road && !FMARoad.gameOpen(a.getAttribute("href"))); });
+  drawRoad(road);
   let chip = $("instChip");
   if(!chip){ chip = document.createElement("button"); chip.id = "instChip"; chip.className = "instchip"; chip.type = "button"; chip.onclick = askInstrument; document.body.append(chip); }
   chip.textContent = (inst === "piano" ? "🎹 Piano" : inst === "bass" ? "🎸 Bass" : "🎸 Guitar");
@@ -431,12 +452,29 @@ function askInstrument(){
   document.body.append(w);
 }
 
+/* ---------- the Guitar Road card, and the next game it opens ---------- */
+function drawRoad(on){
+  $("roadCard").hidden = !on; $("nextGame").hidden = true;
+  if(!on) return;
+  FMARoad.settle();
+  const st = FMARoad.status(), cur = st.current, S = FMARoad.steps, done = st.done.filter(Boolean).length;
+  if(cur < 0){ $("roadNum").textContent = "🎓"; $("roadTitle").textContent = "Beginner Guitar: graduated!"; $("roadSub").textContent = "You finished the whole Guitar Road.";
+    $("roadGo").textContent = "My certificate"; $("roadCard").href = "road.html"; }
+  else{ const s = S[cur]; $("roadNum").textContent = cur + 1; $("roadTitle").textContent = s.title;
+    $("roadSub").textContent = `Guitar Road · step ${cur + 1} of ${S.length} · ${FMARoad.stages[s.si].name}`;
+    $("roadGo").textContent = done ? "Next step" : "Start the road"; $("roadCard").href = "road.html?step=" + encodeURIComponent(s.id); }
+  $("roadBar").style.width = (100 * done / S.length) + "%";
+  const ng = FMARoad.nextGame();
+  if(ng){ $("nextGame").hidden = false; $("ngName").textContent = "🔒 " + ng.game.name;
+    $("ngWhen").textContent = `Opens at step ${ng.step.i + 1} of your Guitar Road: ${ng.step.title}.`; }
+}
+
 /* ---------- "Tune up first?": glows on a guitar player's first visit each day until they tune or skip ---------- */
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const TUNEDAY = fmaKey("fma-tuneup-day");
 function drawTuneFirst(){
   let done = false; try{ done = localStorage.getItem(TUNEDAY) === todayStr(); }catch(e){}
-  $("tuneFirst").hidden = done || !["guitar", "bass"].includes(fmaInstrument.get());
+  $("tuneFirst").hidden = done || (fmaInstrument.get() === "guitar" && window.FMARoad && !FMARoad.gameOpen("tuner.html")) || !["guitar", "bass"].includes(fmaInstrument.get());
 }
 $("tuneSkip").onclick = () => { try{ localStorage.setItem(TUNEDAY, todayStr()); }catch(e){} drawTuneFirst(); };
 
