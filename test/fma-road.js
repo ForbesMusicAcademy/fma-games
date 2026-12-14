@@ -1,31 +1,29 @@
-/* The Guitar Road (Dave, 14 Dec 2026): one path through the Guitar Skills Ladder for every guitar student.
-   Load after fma-student.js, player-art.js, fma-picks.js and road-ladder.js (made from the ladder by tools/build-road.py).
+/* The guitar skill map (Dave, 14 Dec 2026): the Guitar Skills Ladder as a skill tree. Load after fma-student.js,
+   player-art.js, fma-picks.js and road-ladder.js (made from the ladder by tools/build-road.py).
 
-   The steps, their order and the "I can ..." lines all come from the ladder, whose own checks prove no step comes before
-   what it needs. This file adds only how each step is shown to be done (CHECKS), which game each step opens (GAMES) and
-   what finishing a stage wins (PRIZES). Change those here; change the steps in the ladder.
+   The skills, their titles, "I can" lines and what each one NEEDS all come from the ladder, whose check.py proves no skill
+   needs something taught after it. A skill opens the moment everything it needs is done, so several are always open: a
+   player chooses, and can leave a hard one for later and go down another path. This file adds how each skill is shown to
+   be done (CHECKS), which of the four paths it sits on (PATHS), which skill opens each game and menu part (GAMES, FEATURES)
+   and the rewards (stars, levels, treasure chests).
 
-   How a step gets done:
-     - its check is passed on the road (a picture quiz, a strum, a note, a beat, a chord change), or
+   How a skill gets done:
+     - its check is passed on the map (picture quiz, strum, note, beat, chord change), earning 1 to 3 stars, or
      - the game it points at already shows it (a bronze Em in Chord Quest, 3 stars in a Song Pack): read straight from the
-       game's own save, so a student who has already played gets placed on the road with nothing to redo, or
-     - Dave types his teacher code in a lesson (one step, or everything up to it).
-   A step proven by a game also counts every step before it as done: you can't have a bronze Em without what comes first.
+       game's save, and everything that skill needs counts as done too, or
+     - Dave types his teacher code in a lesson (one skill, or it and everything it needs).
+   Listening checks hear attacks (a strum, a picked note, a chord as it's struck), never how long something is held: the
+   listener is good at the first and poor at the second.
 
-   Nothing is ever taken away, and there are no timers or countdowns (practice-games-framework red lines). Games a player had
-   already opened before the road stay open for them.
+   Hand-holding: below level GUIDE_UNTIL an arrow suggests a skill and only the next ring of locked skills shows; the fog
+   lifts as the player levels up. Nothing is ever taken away, no timers (practice-games-framework red lines).
 
-   FMARoad.steps / stages          the ladder (stage index on each step as .si, position as .i)
-   FMARoad.status()                -> { done: [bool], current: index or -1 when finished, placed: index proven by games }
-   FMARoad.check(id)               the check for a step (see CHECKS)
-   FMARoad.complete(id)            mark a step done (picks, prizes); returns { stage: prize or null, games: [newly opened] }
-   FMARoad.teacher(id, upTo)       Dave's code: this step, or everything up to and including it
-   FMARoad.gameOpen(href)          is this game open for this player?
-   FMARoad.featureOpen(id)         is this part of the menu open (customise, challenge, league)?
-   FMARoad.fresh()                 a brand-new player (nothing done or played): the menu shows only the way in
-   FMARoad.nextGame()              the next game to open: { game, step } or null
-   FMARoad.prize(si)               a stage's prize, with its label
-   FMARoad.TEACHER_CODE            the code Dave types (change it here) */
+   FMARoad.status()          -> { done, open, stars (per skill), total, level, current (suggested), all, next, from }
+   FMARoad.complete(id, how, stars) -> { stars, was, chests, games, features, unlocked, levelUp }
+   FMARoad.tried(id)         a "try a different skill" (2 or more marks the skill as one to come back to)
+   FMARoad.teacher(id, all)  Dave's code
+   FMARoad.gameOpen(href) / featureOpen(id) / fresh() / nextGame()
+   FMARoad.TEACHER_CODE      the code Dave types (change it here) */
 (function(){
   const L = window.ROAD_LADDER || { stages: [], steps: [] };
   const STAGES = L.stages.map((s, i) => Object.assign({ i }, s));
@@ -70,7 +68,7 @@
     stop:       { type: "stop", n: 3, say: "Strum, then lay your strumming hand flat on the strings to stop the sound. Do it 3 times." },
     beat:       { type: "beat", bpm: 80, bars: 4, hits: [0, 1, 2, 3], say: "Clap or strum on every beat. Count 1 2 3 4 out loud." },
     bars:       { type: "beat", bpm: 80, bars: 4, hits: [0], say: "Count 1 2 3 4 out loud and clap or strum only on beat 1." },
-    semibreves: { type: "beat", bpm: 80, bars: 4, hits: [0], say: "Strum on beat 1 and let it ring while you count 2 3 4." },
+    semibreves: { type: "beat", bpm: 80, bars: 4, hits: [0], say: "Strum on beat 1, then count 2 3 4 before the next strum." },
     strings:    { type: "cards", qs: "strings", need: 4 },
     pickone:    { type: "note", targets: [40, 45, 50, 55, 59, 64], n: 4, show: "string", say: "Pick just the string you see named. Only that one!" },
     roots:      { type: "note", targets: ["E:Em", "A:Am", "D:D", "G:G", "E:E", "A:A"], n: 4, show: "root", say: "Play the root note of each chord on its open string." },
@@ -92,7 +90,7 @@
     fpf:        { type: "note", targets: [46, 47, 48, 49], seq: true, rounds: 2, show: "fpf", say: "On the A string, play frets 1, 2, 3, 4 with fingers 1, 2, 3, 4. Twice." },
     // 3. Two-Finger Chords
     diagram:    { type: "cards", qs: "diagram", need: 3 },
-    curved:     { type: "chords", seq: ["D2G"], beats: 4, bpm: 60, rounds: 3, say: "Finger 2 on fret 2 of the D string, curved. Pick the D and the open G: both must ring." },
+    curved:     { type: "chords", seq: ["D2G"], beats: 4, bpm: 60, rounds: 3, say: "Finger 2 on fret 2 of the D string, curved. Strum the D and the open G together." },
     Em:         { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("Em"), say: "Win a bronze trophy for Em in Chord Quest." },
     EasyG:      { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("G"), say: "Win a bronze trophy for Easy-G in Chord Quest." },
     change:     { type: "chords", seq: ["Em", "G"], beats: 4, bpm: 60, rounds: 2, say: "Change between Em and Easy-G. Keep finger 1 down, only finger 2 moves." },
@@ -134,7 +132,7 @@
     crossing:   { type: "game", href: "songs.html#crossing", game: "Song Packs", test: () => packStars("crossing") >= 3, say: "Get 3 stars in the Crossing Over song pack." },
     backforth:  { type: "game", href: "songs.html#backforth", game: "Song Packs", test: () => packStars("backforth") >= 3, say: "Get 3 stars in the Back and Forth song pack." },
     threestrings: { type: "game", href: "songs.html#three", game: "Song Packs", test: () => packStars("three") >= 3, say: "Get 3 stars in the Three Strings song pack." },
-    dots:       { type: "beat", bpm: 90, bars: 4, beats: 3, hits: [0], say: "Strum on beat 1 and hold it for all 3 beats: 1 2 3." },
+    dots:       { type: "beat", bpm: 90, bars: 4, beats: 3, hits: [0], say: "Strum on beat 1 only, then count 2 3 before the next one." },
     dottedcrotchet: { type: "beat", bpm: 70, bars: 4, hits: [0, 1.5, 2, 3.5], say: "Long-short, long-short: 1 (& 2) &, 3 (& 4) &." },
     // 8. More Chords
     F:          { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("F"), say: "Win a bronze trophy for F in Chord Quest." },
@@ -152,7 +150,7 @@
     sevenths:   { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("E7") && chord("A7"), say: "Win bronze trophies for E7 and A7 in Chord Quest." },
     D7:         { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("D7"), say: "Win a bronze trophy for D7 in Chord Quest." },
     shuffle:    { type: "beat", bpm: 70, bars: 4, hits: [0, .667, 1, 1.667, 2, 2.667, 3, 3.667], say: "Shuffle feel: long-short, long-short, on every beat." },
-    arpeggio:   { type: "note", targets: [40, 47, 52, 55, 59, 64], seq: true, rounds: 2, show: "arp", say: "Hold Em and pick its strings one at a time from the low E up. Let them ring." }
+    arpeggio:   { type: "note", targets: [40, 47, 52, 55, 59, 64], seq: true, rounds: 2, show: "arp", say: "Hold Em and pick its strings one at a time, from the low E up to the high e." }
   };
   // extra chords the road listens for that aren't in Chord Quest's ladder (pitch classes, C = 0)
   const SHAPES = {
@@ -166,104 +164,133 @@
     fullC: { label: "C", pcs: [0, 4, 7], forbid: [11] }      // the B string fretted: an open B means it's still Easy-C
   };
 
-  /* ---------------- which step opens each game ----------------
-     A game shows on the menu once the road reaches its step, or if the player had already played it before the road. */
+  /* ---------------- the four paths on the skill map ----------------
+     Every skill sits on one path. The map lays them out from the ladder's own "needs", so a skill opens the moment
+     everything it needs is done: several are always open, and a player who finds one too hard can go down another path. */
+  const PATHS = [
+    { id: "rhythm", name: "Rhythm Ridge", icon: "🥁", color: "#E8553A" },
+    { id: "smarts", name: "Guitar Smarts", icon: "🧠", color: "#4E86E4" },
+    { id: "chords", name: "Chord Castle", icon: "🎸", color: "#E9A400" },
+    { id: "riffs", name: "Riff River", icon: "🎵", color: "#2FA36B" }
+  ];
+  const ON = {
+    smarts: "meet hold pick strings highlow alphabet chart fingers tab diagram fixit majmin aim sections capo hearchange fhmute tune",
+    rhythm: "beat bars semibreves minims crotchets keepgoing strum stop singstrum rests quavers upstrum missup missdown copystrum dynamics threefour sixeight dots dottedcrotchet shuffle",
+    chords: "curved Em EasyG EasyC change shapeshift liftland twoperbar leaveearly D Am F A E Dm fullG fullC sevenths D7 blues openpower power smallstrum",
+    riffs: "pickone roots fret frettedroots byear onestring fpf notesEA octaves sharps altpick slides hammer pulloff palmmute crossing backforth threestrings arpeggio"
+  };
+  const PATH_OF = {}; Object.entries(ON).forEach(([p, ids]) => ids.split(" ").forEach(id => PATH_OF[id] = p));
+  STEPS.forEach(s => { s.path = PATH_OF[s.id] || "smarts"; s.needs = (s.needs || []).filter(n => BY[n]); });
+  // every skill a skill relies on, all the way back
+  const ANC = {}; STEPS.forEach(s => { const a = new Set(); s.needs.forEach(n => { a.add(n); (ANC[n] || []).forEach(x => a.add(x)); }); ANC[s.id] = [...a]; });
+
+  /* ---------------- which skill opens each game, and each part of the menu ----------------
+     A game shows on the menu once its skill is open (or if the player had already played it before the road). */
   const GAMES = [
     { href: "quiz.html", name: "Note Quiz", at: "pickone", save: "fma-note-quiz-v1" },
     { href: "tuner.html", name: "Tune Up", at: "tune", save: "fma-tuner-v1" },
     { href: "notes.html", name: "Note Finder", at: "fret", save: "fma-note-finder-guitar-v1" },
     { href: "songs.html", name: "Song Packs", at: "onestring", save: "fma-tabs-v2" },
-    { href: "chords.html", name: "Chord Quest", at: "diagram", save: "fma-home-chords-v1" },
+    { href: "chords.html", name: "Chord Quest", at: "Em", save: "fma-home-chords-v1" },
     { href: "boss.html", name: "Boss Battle", at: "change", save: "fma-boss-v1" },
     { href: "songs.html?lab", name: "Riff Lab", at: "palmmute", save: "fma-riffs-v1" }
   ];
-  /* ---------------- which step opens each part of the menu (Dave, 14 Dec 2026: a new player sees one step, nothing else) ----
-     A player who'd already played any game before the road keeps everything. */
   const FEATURES = [
     { id: "customise", name: "Customise your player", what: "Change your look any time from the games menu.", at: "hold" },
     { id: "challenge", name: "Academy Challenge", what: "Everyone's practice added together, towards one prize.", at: "pickone" },
-    { id: "league", name: "Band League", what: "Your class is a band. Practise to help it climb.", at: "fingers" }
+    { id: "league", name: "Band League", what: "Your class is a band. Practise to help it climb.", at: "keepgoing" }
   ];
   const playedBefore = () => GAMES.some(g => has(g.save));
-  /* ---------------- what each stage wins: a character item, given free (picks instead if they already own it) -------- */
+
+  /* ---------------- rewards: stars, levels, treasure chests ----------------
+     Each skill earns 1 to 3 stars (play it again for more). Stars raise your level and open treasure chests. */
+  const LEVELS = [0, 3, 8, 14, 21, 30, 40, 52, 66, 82, 100, 120, 145, 170, 200, 230];
+  const CHESTS = [4, 10, 18, 28, 40, 54, 70, 88, 108, 130, 155, 180, 210, 240];
   const PRIZES = [
     { part: "acc", value: "band" }, { part: "shoes", value: "boots" }, { part: "neck", value: "chain" }, { part: "top", value: "flannel" },
     { part: "acc", value: "hippy" }, { part: "extra", value: "belt" }, { part: "bottom", value: "stage" }, { part: "top", value: "fringe" },
     { part: "extra", value: "cape" }, { part: "gear", value: "flyingv" }
   ];
-  const STEP_PICKS = 20;          // every step done on the road
+  const STEP_PICKS = 20, STAR_PICKS = 10, CHEST_PICKS = 150;
+  const GUIDE_UNTIL = 4;          // below this level an arrow shows the way and the map ahead stays foggy (hand-holding)
   const LISTS = { acc: "acc", shoes: "shoes", neck: "neck", top: "tops", extra: "extras", bottom: "bottoms", gear: "gear" };
-  function prize(si){
-    const p = PRIZES[si]; if(!p) return null;
+  function prize(ci){
+    const p = PRIZES[ci]; if(!p) return null;
     const list = (window.PlayerArt && PlayerArt.options && PlayerArt.options[LISTS[p.part]]) || [];
     const hit = list.find(o => (Array.isArray(o) ? o[0] : o) === p.value);
     return Object.assign({ label: hit && Array.isArray(hit) ? hit[1] : p.value }, p);
   }
+  const levelOf = n => { let l = 1; LEVELS.forEach((t, i) => { if(n >= t) l = i + 1; }); return l; };
 
-  /* ---------------- this player's road ---------------- */
+  /* ---------------- this player's map ---------------- */
   const KEY = "fma-road-guitar-v1";
-  const fresh = () => ({ done: {}, prizes: {}, seen: {} });
-  const load = () => Object.assign(fresh(), read(KEY) || {});
+  const fresh = () => ({ done: {}, chests: {}, tries: {}, seen: {} });
+  const load = () => { const S = Object.assign(fresh(), read(KEY) || {}); S.chests = S.chests || {}; S.tries = S.tries || {}; return S; };
   const save = S => { try{ localStorage.setItem(k(KEY), JSON.stringify(S)); }catch(e){} };
 
+  // done: passed here, ticked by Dave, or shown by a game (which also counts everything that skill needs)
   function status(){
-    const S = load(), done = STEPS.map(s => !!S.done[s.id]);
-    let placed = -1;
-    STEPS.forEach(s => { const c = CHECKS[s.id]; if(c && c.type === "game" && c.test()) placed = Math.max(placed, s.i); });
-    for(let i = 0; i <= placed; i++) done[i] = true;
-    const current = done.indexOf(false);
-    return { done, current, placed, S };
+    const S = load(), done = STEPS.map(s => !!S.done[s.id]), stars = STEPS.map(s => S.done[s.id] ? (S.done[s.id].stars || 2) : 0);
+    STEPS.forEach(s => { const c = CHECKS[s.id]; if(c && c.type === "game" && c.test()){
+      [s.id].concat(ANC[s.id]).forEach(id => { const j = BY[id].i; if(!done[j]){ done[j] = true; stars[j] = 2; } });
+      stars[s.i] = Math.max(stars[s.i], 3); } });
+    const open = STEPS.map(s => !done[s.i] && s.needs.every(n => done[BY[n].i]));
+    const total = stars.reduce((a, b) => a + b, 0), level = levelOf(total);
+    const current = open.indexOf(true);           // the suggested next skill: the first open one in the ladder's order
+    return { done, open, stars, total, level, current, all: done.every(Boolean), S,
+      next: LEVELS[level] != null ? LEVELS[level] : null, from: LEVELS[level - 1] };
   }
-  function opened(st, at){ const i = BY[at] ? BY[at].i : 0; return st.current < 0 || st.current >= i || st.done[i]; }
-  function gameOpen(href){
-    const g = GAMES.find(x => x.href === href); if(!g) return true;
-    return has(g.save) || opened(status(), g.at);
-  }
-  function featureOpen(id){
-    const f = FEATURES.find(x => x.id === id); if(!f) return true;
-    return playedBefore() || opened(status(), f.at);
-  }
-  // a brand-new player: nothing done, nothing played. The menu shows only the way in.
-  function fresh0(){ const st = status(); return st.current === 0 && !playedBefore(); }
+  const opened = (st, at) => { const s = BY[at]; return !s || st.done[s.i] || st.open[s.i]; };
+  function gameOpen(href){ const g = GAMES.find(x => x.href === href); return !g || has(g.save) || opened(status(), g.at); }
+  function featureOpen(id){ const f = FEATURES.find(x => x.id === id); return !f || playedBefore() || opened(status(), f.at); }
+  function fresh0(){ const st = status(); return !st.done.some(Boolean) && !playedBefore(); }
+  // the next game to open, and the skill that opens it (the locked one with the fewest skills still to do)
   function nextGame(){
-    const st = status();
-    const g = GAMES.filter(x => !has(x.save) && !opened(st, x.at)).sort((a, b) => BY[a.at].i - BY[b.at].i)[0];
+    const st = status(), left = s => [s.id].concat(ANC[s.id]).filter(id => !st.done[BY[id].i]).length;
+    const g = GAMES.filter(x => !has(x.save) && !opened(st, x.at)).sort((a, b) => left(BY[a.at]) - left(BY[b.at]))[0];
     return g ? { game: g, step: BY[g.at] } : null;
   }
-  // stages finished but not yet given their prize: give them now (once each)
-  function payPrizes(S, st){
+  // chests whose stars have been reached but not yet opened: open them now (once each)
+  function payChests(S, st){
     const won = [];
-    STAGES.forEach(sg => {
-      if(S.prizes[sg.id]) return;
-      if(!STEPS.filter(s => s.si === sg.i).every(s => st.done[s.i])) return;
-      S.prizes[sg.id] = Date.now();
-      const p = prize(sg.i);
-      if(p && window.FMAPicks) FMAPicks.grant(p.part, p.value, "road:" + sg.id, "finishing " + sg.name, 300);
-      won.push({ stage: sg, prize: p });
+    CHESTS.forEach((n, ci) => {
+      if(S.chests[ci] || st.total < n) return;
+      S.chests[ci] = Date.now();
+      const p = prize(ci);
+      if(window.FMAPicks){ if(p) FMAPicks.grant(p.part, p.value, "chest:" + ci, "a treasure chest on your skill map", 300); else FMAPicks.milestone("chest:" + ci, CHEST_PICKS, "a treasure chest on your skill map"); }
+      won.push({ ci, prize: p, picks: p ? 0 : CHEST_PICKS });
     });
     return won;
   }
-  function complete(id, how){
-    const st0 = status(), S = load();
-    const before = GAMES.filter(g => opened(st0, g.at)).map(g => g.href), fBefore = FEATURES.filter(f => opened(st0, f.at)).map(f => f.id), old = playedBefore();
-    if(!S.done[id]) S.done[id] = { at: Date.now(), how: how || "road" };
+  function complete(id, how, stars){
+    stars = Math.max(1, Math.min(3, stars || (how === "game" ? 3 : 2)));
+    const st0 = status(), S = load(), old = S.done[id], was = st0.stars[BY[id].i] || 0;
+    const before = GAMES.filter(g => opened(st0, g.at)).map(g => g.href), fBefore = FEATURES.filter(f => opened(st0, f.at)).map(f => f.id), oldPlayer = playedBefore();
+    S.done[id] = { at: old ? old.at : Date.now(), how: old ? old.how : (how || "road"), stars: Math.max(stars, old ? (old.stars || 0) : 0) };
+    delete S.tries[id];
     save(S);
-    if(window.FMAPicks && how !== "teacher") FMAPicks.milestone("road:" + id, STEP_PICKS, "a step on your Guitar Road");
-    const st = status(); const won = payPrizes(S, st); save(S);
+    if(window.FMAPicks && how !== "teacher"){
+      FMAPicks.milestone("road:" + id, STEP_PICKS, "a skill on your skill map");
+      for(let n = 2; n <= S.done[id].stars; n++) FMAPicks.milestone("road:" + id + ":" + n, STAR_PICKS, n + " stars on " + BY[id].title);
+    }
+    const st = status(), chests = payChests(S, st); save(S);
     const games = GAMES.filter(g => opened(st, g.at) && !before.includes(g.href) && !has(g.save));
-    const features = old ? [] : FEATURES.filter(f => opened(st, f.at) && !fBefore.includes(f.id));
-    return { stages: won, games, features };
+    const features = oldPlayer ? [] : FEATURES.filter(f => opened(st, f.at) && !fBefore.includes(f.id));
+    const unlocked = STEPS.filter(s => st.open[s.i] && !st0.open[s.i] && !st0.done[s.i]);
+    return { stars: st.stars[BY[id].i], was, chests, games, features, unlocked, level: st.level, levelUp: st.level > st0.level ? st.level : 0 };
   }
+  function tried(id){ const S = load(); S.tries[id] = (S.tries[id] || 0) + 1; save(S); return S.tries[id]; }
   function teacher(id, upTo){
     const S = load(), s = BY[id]; if(!s) return;
-    (upTo ? STEPS.slice(0, s.i + 1) : [s]).forEach(x => { if(!S.done[x.id]) S.done[x.id] = { at: Date.now(), how: "teacher" }; });
+    (upTo ? [id].concat(ANC[id]) : [id]).forEach(x => { if(!S.done[x]) S.done[x] = { at: Date.now(), how: "teacher", stars: 2 }; });
     save(S);
-    const st = status(); const won = payPrizes(S, st); save(S);
-    return { stages: won };
+    const st = status(), chests = payChests(S, st); save(S);
+    return { chests };
   }
-  // anything the road has already handed out (prizes for stages a game placed them past) is paid on the first look
-  function settle(){ const S = load(), st = status(), won = payPrizes(S, st); if(won.length) save(S); return won; }
+  // anything the map has already earned (chests for stars from games a player had already played) is paid on the first look
+  function settle(){ const S = load(), st = status(), won = payChests(S, st); if(won.length) save(S); return won; }
 
-  window.FMARoad = { steps: STEPS, stages: STAGES, by: BY, CHECKS, SHAPES, GAMES, PRIZES, TEACHER_CODE, STEP_PICKS,
-    FEATURES, status, check: id => CHECKS[id] || { type: "teacher" }, complete, teacher, gameOpen, featureOpen, fresh: fresh0, nextGame, prize, settle, load, save, KEY };
+  window.FMARoad = { steps: STEPS, stages: STAGES, by: BY, paths: PATHS, anc: ANC, CHECKS, SHAPES, GAMES, FEATURES, PRIZES, CHESTS, LEVELS,
+    TEACHER_CODE, STEP_PICKS, GUIDE_UNTIL, status, check: id => CHECKS[id] || { type: "teacher" }, complete, tried, teacher, gameOpen,
+    featureOpen, fresh: fresh0, nextGame, prize, settle, load, save, KEY };
 })();

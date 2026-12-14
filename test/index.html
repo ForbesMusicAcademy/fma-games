@@ -147,6 +147,7 @@ small.foot{color:var(--muted);text-align:center;margin-top:4px}
 .tunefirst img{width:58px;height:58px;object-fit:contain;flex:none}
 .tunefirst b{display:block;font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1}
 .tunefirst span{color:var(--muted);font-size:15px;display:block}
+.tunefirst span span{display:inline;font-size:inherit}
 .tfrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tfrow a,.tfrow button{min-height:44px;padding:0 18px;border-radius:14px;border:2px solid var(--fg);background:#fff;font-weight:800;font-size:16px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg)}
 .tfrow a.go{background:var(--accent)}
@@ -256,13 +257,13 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
 
   <!-- the Guitar Road (14 Dec 2026): guitar players follow the Guitar Skills Ladder one step at a time (road.html, fma-road.js),
        and each game appears on this menu when the road reaches it (or if they'd already played it before the road). -->
-  <section class="hero" id="roadHero" hidden aria-label="Your Guitar Road">
+  <section class="hero" id="roadHero" hidden aria-label="Your guitar adventure">
     <div class="scene"><svg id="heroSvg" viewBox="0 0 360 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <div class="htxt"><div class="kick">A whole new world</div><h2 id="heroTitle">Your Guitar Road</h2>
-        <p class="hsub">81 steps. 10 stages. Games, prizes and new gear to find along the way.</p></div>
+        <p class="hsub">Four paths. 81 skills. Stars, treasure and new games to find along the way.</p></div>
       <div class="hp" id="heroPic"></div></div>
-    <div class="hfoot"><div class="hstep">Step 1<b id="heroStep">Meet the guitar</b></div>
-      <a class="hgo" id="heroGo" href="road.html"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#23231F"/><path d="M9.5 7.5v9l7-4.5z" fill="#FFB805"/></svg>Take the first step</a>
+    <div class="hfoot"><div class="hstep">Your adventure starts here<b id="heroStep">Pick your first skill</b></div>
+      <a class="hgo" id="heroGo" href="road.html"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#23231F"/><path d="M9.5 7.5v9l7-4.5z" fill="#FFB805"/></svg>Open my skill map</a>
       <div class="who" id="heroWho"></div></div>
   </section>
   <a class="road" id="roadCard" href="road.html" hidden><div class="rpic" id="roadNum"></div><div style="flex:1;min-width:0"><b id="roadTitle">Your Guitar Road</b>
@@ -299,12 +300,12 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
   <small class="foot">Forbes Music Academy</small>
 </main>
 
-<script src="fma-student.js?v=12"></script>
+<script src="fma-student.js?v=13"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
-<script src="road-ladder.js?v=1"></script>
-<script src="fma-road.js?v=2"></script>
+<script src="road-ladder.js?v=2"></script>
+<script src="fma-road.js?v=3"></script>
 <script src="boss-anim.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -491,7 +492,7 @@ function askInstrument(){
 /* ---------- the Guitar Road card, and the next game it opens ---------- */
 function drawRoad(on){
   $("roadCard").hidden = !on; $("nextGame").hidden = true;
-  $("midiSlot").hidden = !!on;                          // the road is guitar: no "Got a keyboard?"
+  $("midiSlot").hidden = !!on;                          // the skill map is guitar: no "Got a keyboard?"
   $("yedit").hidden = on && !FMARoad.featureOpen("customise");
   const isNew = !!on && FMARoad.fresh();
   document.body.classList.toggle("roadnew", isNew); $("roadHero").hidden = !isNew;
@@ -499,24 +500,23 @@ function drawRoad(on){
   else if($("heroWho").firstChild) $("yview").insertBefore($("playingAs"), $("myPractice"));
   if(!on) return;
   FMARoad.settle();
-  const st = FMARoad.status(), cur = st.current, S = FMARoad.steps, done = st.done.filter(Boolean).length;
-  if(cur < 0){ $("roadNum").textContent = "🎓"; $("roadTitle").textContent = "Beginner Guitar: graduated!"; $("roadSub").textContent = "You finished the whole Guitar Road.";
-    $("roadGo").textContent = "My certificate"; $("roadCard").href = "road.html"; }
-  else{ const s = S[cur]; $("roadNum").textContent = cur + 1; $("roadTitle").textContent = s.title;
-    $("roadSub").textContent = `Guitar Road · step ${cur + 1} of ${S.length} · ${FMARoad.stages[s.si].name}`;
-    $("roadGo").textContent = done ? "Next step" : "Start the road"; $("roadCard").href = "road.html?step=" + encodeURIComponent(s.id); }
-  $("roadBar").style.width = (100 * done / S.length) + "%";
+  const st = FMARoad.status(), ready = st.open.filter(Boolean).length;
+  $("roadCard").href = "road.html";
+  if(st.all){ $("roadNum").textContent = "🎓"; $("roadTitle").textContent = "Beginner Guitar: graduated!"; $("roadSub").textContent = "Every skill on your map, done."; $("roadGo").textContent = "My certificate"; }
+  else{ $("roadNum").innerHTML = `<small style="font-size:12px;display:block;line-height:1">LEVEL</small>${st.level}`; $("roadTitle").textContent = "Your skill map";
+    $("roadSub").textContent = `⭐ ${st.total} stars · ${ready} skill${ready === 1 ? "" : "s"} ready to play`; $("roadGo").textContent = "Open my map"; }
+  $("roadBar").style.width = (st.next == null ? 100 : 100 * (st.total - st.from) / (st.next - st.from)) + "%";
   const ng = FMARoad.nextGame();
   if(ng){ $("nextGame").hidden = false; $("ngName").textContent = "🔒 " + ng.game.name;
-    $("ngWhen").textContent = `Opens at step ${ng.step.i + 1} of your Guitar Road: ${ng.step.title}.`; }
+    $("ngWhen").textContent = `Unlock "${ng.step.title}" on your skill map to open it.`; }
 }
 
 /* ---------- the way in: a dusk sky, a golden road winding to the horizon past ten lit stage posts, and the player at the start ---------- */
 let heroArt = null;
 function drawHero(){
-  const s0 = FMARoad.steps[0], nm = (cfg.name || "").trim();
-  $("heroTitle").textContent = nm ? nm + "'s Guitar Road" : "Your Guitar Road";
-  $("heroStep").textContent = s0.title; $("heroGo").href = "road.html?step=" + encodeURIComponent(s0.id);
+  const nm = (cfg.name || "").trim();
+  $("heroTitle").textContent = nm ? nm + "'s Guitar Adventure" : "Your Guitar Adventure";
+  $("heroGo").href = "road.html";
   $("heroWho").append($("playingAs"));
   const svg = $("heroSvg");
   if(!svg.firstChild){
