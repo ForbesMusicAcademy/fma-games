@@ -21,6 +21,8 @@
    FMARoad.complete(id)            mark a step done (picks, prizes); returns { stage: prize or null, games: [newly opened] }
    FMARoad.teacher(id, upTo)       Dave's code: this step, or everything up to and including it
    FMARoad.gameOpen(href)          is this game open for this player?
+   FMARoad.featureOpen(id)         is this part of the menu open (customise, challenge, league)?
+   FMARoad.fresh()                 a brand-new player (nothing done or played): the menu shows only the way in
    FMARoad.nextGame()              the next game to open: { game, step } or null
    FMARoad.prize(si)               a stage's prize, with its label
    FMARoad.TEACHER_CODE            the code Dave types (change it here) */
@@ -175,6 +177,14 @@
     { href: "boss.html", name: "Boss Battle", at: "change", save: "fma-boss-v1" },
     { href: "songs.html?lab", name: "Riff Lab", at: "palmmute", save: "fma-riffs-v1" }
   ];
+  /* ---------------- which step opens each part of the menu (Dave, 14 Dec 2026: a new player sees one step, nothing else) ----
+     A player who'd already played any game before the road keeps everything. */
+  const FEATURES = [
+    { id: "customise", name: "Customise your player", what: "Change your look any time from the games menu.", at: "hold" },
+    { id: "challenge", name: "Academy Challenge", what: "Everyone's practice added together, towards one prize.", at: "pickone" },
+    { id: "league", name: "Band League", what: "Your class is a band. Practise to help it climb.", at: "fingers" }
+  ];
+  const playedBefore = () => GAMES.some(g => has(g.save));
   /* ---------------- what each stage wins: a character item, given free (picks instead if they already own it) -------- */
   const PRIZES = [
     { part: "acc", value: "band" }, { part: "shoes", value: "boots" }, { part: "neck", value: "chain" }, { part: "top", value: "flannel" },
@@ -209,6 +219,12 @@
     const g = GAMES.find(x => x.href === href); if(!g) return true;
     return has(g.save) || opened(status(), g.at);
   }
+  function featureOpen(id){
+    const f = FEATURES.find(x => x.id === id); if(!f) return true;
+    return playedBefore() || opened(status(), f.at);
+  }
+  // a brand-new player: nothing done, nothing played. The menu shows only the way in.
+  function fresh0(){ const st = status(); return st.current === 0 && !playedBefore(); }
   function nextGame(){
     const st = status();
     const g = GAMES.filter(x => !has(x.save) && !opened(st, x.at)).sort((a, b) => BY[a.at].i - BY[b.at].i)[0];
@@ -229,13 +245,14 @@
   }
   function complete(id, how){
     const st0 = status(), S = load();
-    const before = GAMES.filter(g => opened(st0, g.at)).map(g => g.href);
+    const before = GAMES.filter(g => opened(st0, g.at)).map(g => g.href), fBefore = FEATURES.filter(f => opened(st0, f.at)).map(f => f.id), old = playedBefore();
     if(!S.done[id]) S.done[id] = { at: Date.now(), how: how || "road" };
     save(S);
     if(window.FMAPicks && how !== "teacher") FMAPicks.milestone("road:" + id, STEP_PICKS, "a step on your Guitar Road");
     const st = status(); const won = payPrizes(S, st); save(S);
     const games = GAMES.filter(g => opened(st, g.at) && !before.includes(g.href) && !has(g.save));
-    return { stages: won, games };
+    const features = old ? [] : FEATURES.filter(f => opened(st, f.at) && !fBefore.includes(f.id));
+    return { stages: won, games, features };
   }
   function teacher(id, upTo){
     const S = load(), s = BY[id]; if(!s) return;
@@ -248,5 +265,5 @@
   function settle(){ const S = load(), st = status(), won = payPrizes(S, st); if(won.length) save(S); return won; }
 
   window.FMARoad = { steps: STEPS, stages: STAGES, by: BY, CHECKS, SHAPES, GAMES, PRIZES, TEACHER_CODE, STEP_PICKS,
-    status, check: id => CHECKS[id] || { type: "teacher" }, complete, teacher, gameOpen, nextGame, prize, settle, load, save, KEY };
+    FEATURES, status, check: id => CHECKS[id] || { type: "teacher" }, complete, teacher, gameOpen, featureOpen, fresh: fresh0, nextGame, prize, settle, load, save, KEY };
 })();
