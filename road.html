@@ -190,7 +190,7 @@ p{margin:0}
 <script src="fma-picks.js?v=13"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="road-ladder.js?v=1"></script>
-<script src="fma-road.js?v=1"></script>
+<script src="fma-road.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -288,7 +288,8 @@ function celebrate(id, r, quiet){
   const s = R.by[id], st = R.status(), next = st.current >= 0 ? STEPS[st.current] : null;
   const games = (r.games || []).map(g => `<div class="unlock"><span class="ic">🎮</span><div><b>New game: ${esc(g.name)}</b><span class="muted">It's on your games menu now.</span></div><a class="fma-go small" href="${g.href}" style="flex:none;width:auto">Play</a></div>`).join("");
   const stages = (r.stages || []).map(x => `<div class="unlock"><span class="ic" style="width:64px;height:64px">${x.prize ? prizePic(x.prize) : "🏆"}</span><div><b>Stage ${x.stage.i + 1} done: ${esc(x.stage.name)}</b><span class="muted">${x.prize ? "You won the " + esc(x.prize.label) + " for your character!" : ""}</span></div></div>`).join("");
-  $("win").innerHTML = `<div class="pic" id="winPic"></div><h2>${quiet ? "Ticked off!" : "Step done!"}</h2><p class="muted">${esc(s.title)}${quiet ? "" : ` · +${R.STEP_PICKS} picks`}</p>${stages}${games}
+  const feats = (r.features || []).map(f => `<div class="unlock"><span class="ic">✨</span><div><b>New: ${esc(f.name)}</b><span class="muted">${esc(f.what)}</span></div><a class="fma-go small" href="${f.id === "customise" ? "./#character" : "./"}" style="flex:none;width:auto">${f.id === "customise" ? "Try it" : "See it"}</a></div>`).join("");
+  $("win").innerHTML = `<div class="pic" id="winPic"></div><h2>${quiet ? "Ticked off!" : "Step done!"}</h2><p class="muted">${esc(s.title)}${quiet ? "" : ` · +${R.STEP_PICKS} picks`}</p>${stages}${games}${feats}
     ${next ? `<button class="big play" id="winNext">Next: ${esc(next.title)}</button>` : `<button class="big" id="winCert">🎓 My certificate</button>`}
     <button class="ghost b" id="winRoad" style="width:100%">Back to the road</button>`;
   $("winOv").hidden = false;
