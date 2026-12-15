@@ -231,9 +231,9 @@ async function loadBank(){
 }
 /* Topics and question difficulty. Each player's recently asked questions are remembered (fmaKey, so it follows them to
    any device): questions they haven't had come first, and a question only comes back once they've seen the rest. */
-const CATS = [{k:"mix", e:"🎲", n:"Mix it up"}, {k:"Music", e:"🎵", n:"Music"}, {k:"Australia", e:"🦘", n:"Australia"},
-  {k:"Animals", e:"🐾", n:"Animals"}, {k:"Science", e:"🔬", n:"Science"}, {k:"Space", e:"🚀", n:"Space"},
-  {k:"World", e:"🌍", n:"World"}, {k:"Maths", e:"➗", n:"Maths"}, {k:"Words", e:"📚", n:"Words"}];
+const CATS = [{k:"mix", n:"Mix it up"}, {k:"Music", n:"Music"}, {k:"Australia", n:"Australia"},
+  {k:"Animals", n:"Animals"}, {k:"Science", n:"Science"}, {k:"Space", n:"Space"},
+  {k:"World", n:"World"}, {k:"Maths", n:"Maths"}, {k:"Words", n:"Words"}];
 const DIFFS = [{k:1, name:"Easier", sub:"Younger players"}, {k:2, name:"Harder", sub:"Older players"}];
 const SEEN_KEY = fmaKey("fma-quiz-seen-v1"), SEEN_MAX = 400;
 const qid = t => { let h = 5381; for(let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -360,7 +360,7 @@ function endGame(){
   if(G.bots.length){
     drawBoard($("endBoard"));
     const place = 1 + G.bots.filter(b => b.score > G.score).length;
-    $("endPlace").textContent = place === 1 ? "You won! 🏆" : "You came " + ord(place) + " of " + (G.bots.length + 1);
+    $("endPlace").textContent = place === 1 ? "You won!" : "You came " + ord(place) + " of " + (G.bots.length + 1);
   }
   const won = G.bots.length && G.bots.every(b => b.score <= G.score);
   setTimeout(() => endP.moment(won ? "win" : isBest && G.score > 0 ? "best" : "done", 0), 300);
@@ -419,7 +419,7 @@ function drawLevels(){
   $("bests").textContent = bits.length ? "Your best scores. " + bits.join(" · ") : "";
 }
 function drawCats(){
-  $("cats").innerHTML = CATS.map(c => `<button data-k="${c.k}" class="${G.cat === c.k ? "on" : ""}"><span>${c.e}</span>${c.n}</button>`).join("");
+  $("cats").innerHTML = CATS.map(c => `<button data-k="${c.k}" class="${G.cat === c.k ? "on" : ""}">${c.n}</button>`).join("");
   $("cats").querySelectorAll("button").forEach(b => b.onclick = () => { G.cat = b.dataset.k; saveSel(); drawCats(); });
   $("diffs").innerHTML = DIFFS.map(d => `<button data-k="${d.k}" class="${G.diff === d.k ? "on" : ""}"><b>${d.name}</b><small>${d.sub}</small></button>`).join("");
   $("diffs").querySelectorAll("button").forEach(b => b.onclick = () => { G.diff = Number(b.dataset.k); saveSel(); drawCats(); });

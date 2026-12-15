@@ -122,15 +122,15 @@ header p{margin:4px 0 0;color:var(--muted);max-width:820px;line-height:1.45}
 </style>
 </head>
 <body class="fma fma-flat">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>🗺️ Adventure</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
+<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Adventure</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
 <div class="wrap">
   <div class="hud">
       <div class="chip"><span id="lvName"></span> <small id="prog"></small></div>
       <div class="btns">
-        <button class="b" id="bLevels">🗺️ Levels</button>
-        <button class="b" id="bOverview">🔭 Whole level</button>
-        <button class="b" id="bSlow">🐢 Slow-mo</button>
-        <button class="b" id="bChar">🎲 New character</button>
+        <button class="b" id="bLevels">Levels</button>
+        <button class="b" id="bOverview">Whole level</button>
+        <button class="b" id="bSlow">Slow-mo</button>
+        <button class="b" id="bChar">New character</button>
         <button class="b" id="bReset">↺ Start again</button>
       </div>
     </div>
@@ -142,7 +142,7 @@ header p{margin:4px 0 0;color:var(--muted);max-width:820px;line-height:1.45}
     <div class="toast" id="toast"></div>
     <div class="flash" id="flash"></div>
     <div class="polaroids" id="pols"></div>
-    <div class="slowmo" id="slowmo">⏱ SLOW-MO</div>
+    <div class="slowmo" id="slowmo">SLOW-MO</div>
     <div id="edges"></div>
     <div class="card" id="card"><div class="in" id="cardIn"></div></div>
     <div class="card" id="map"><div class="in wide" id="mapIn"></div></div>
@@ -153,14 +153,14 @@ header p{margin:4px 0 0;color:var(--muted);max-width:820px;line-height:1.45}
   </div>
 
   <section class="lib">
-    <h2>🎬 Move library</h2>
+    <h2>Move library</h2>
     <p class="sub">Each move on its own. Slow it down, drag the scrubber, or turn on onion skin to see the whole arc.</p>
     <div class="stage"><svg id="lib" viewBox="0 20 900 320" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div class="ctl">
       <div class="moves" id="libMoves"></div>
       <div class="seg" id="libSpeed"><button class="b" data-s="1">1×</button><button class="b on" data-s=".5">½×</button><button class="b" data-s=".2">⅕×</button></div>
       <label><input type="checkbox" id="onion"> Onion skin (ghost frames)</label>
-      <label>⏯ <input type="range" id="scrub" min="0" max="1000" value="0"></label>
+      <label><input type="range" id="scrub" min="0" max="1000" value="0"></label>
       <div class="desc" id="libDesc"></div>
     </div>
   </section>
@@ -258,7 +258,7 @@ function drawNodes(){
   // choice checkpoints: a "Pick one!" banner over each group
   const groups = {}; Lv.nodes.forEach(n => { if(n.choice) (groups[n.choice] = groups[n.choice] || []).push(n); });
   Object.values(groups).forEach(g => { const x = g.reduce((a, n) => a + n.hx, 0) / g.length, y = Math.max(34, Math.min(...g.map(n => n.hy)) - 74), any = g.some(n => done.has(n.id));
-    s += `<g><rect x="${x - 70}" y="${y - 18}" width="140" height="30" rx="15" fill="${any ? "#4fb86a" : "#a070e8"}" stroke="${INK}" stroke-width="3"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#fff">${any ? "✓ Path open!" : "⭐ Pick one!"}</text></g>`; });
+    s += `<g><rect x="${x - 70}" y="${y - 18}" width="140" height="30" rx="15" fill="${any ? "#4fb86a" : "#a070e8"}" stroke="${INK}" stroke-width="3"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#fff">${any ? "✓ Path open!" : "Pick one!"}</text></g>`; });
   Lv.nodes.forEach(n => {
     const st = stateOf(n.id), r = n.boss ? 50 : 38, fill = n.boss && st !== "done" ? "hBoss" : st === "done" ? "hDone" : st === "open" ? "hCur" : "hLock";
     const pad = st === "done" ? "#ffd34d" : st === "open" ? "#4fd0c0" : "#9aa3ad";
@@ -268,8 +268,8 @@ function drawNodes(){
     if(st === "open") s += `<polygon points="${hexPts(n.hx, n.hy, r + 8)}" fill="none" stroke="#4fd0c0" stroke-width="5" opacity=".5"><animate attributeName="opacity" values=".15;.8;.15" dur="1.6s" repeatCount="indefinite"/></polygon>`;
     s += `<polygon points="${hexPts(n.hx, n.hy + 4, r)}" fill="#000" opacity=".35"/><polygon points="${hexPts(n.hx, n.hy, r)}" fill="url(#${fill})" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
     s += `<polygon points="${hexPts(n.hx, n.hy, r - 7)}" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/>`;
-    s += `<text x="${n.hx}" y="${n.hy + (n.boss ? 13 : 11)}" text-anchor="middle" font-size="${n.boss ? 38 : 30}" opacity="${st === "locked" && !n.boss ? .5 : 1}">${n.icon}</text>`;
-    const badge = st === "done" ? ["#4fb86a", "✓"] : st === "open" ? ["#4aa8ff", "▶"] : ["#5d6670", "🔒"], step = LABELS[n.id];
+    s += `<text x="${n.hx}" y="${n.hy + (n.boss ? 13 : 11)}" text-anchor="middle" font-size="${n.boss ? 34 : 28}" font-weight="900" fill="#26211F" opacity="${st === "locked" && !n.boss ? .5 : 1}">${n.boss ? "★" : Lv.nodes.indexOf(n) + 1}</text>`;
+    const badge = st === "done" ? ["#4fb86a", "✓"] : st === "open" ? ["#4aa8ff", "▶"] : ["#5d6670", ""], step = LABELS[n.id];
     s += `<circle cx="${n.hx - r * .8}" cy="${n.hy - r * .55}" r="14" fill="${INK}" stroke="#fff" stroke-width="2.5"/><text x="${n.hx - r * .8}" y="${n.hy - r * .55 + 5}" text-anchor="middle" font-size="${step.length > 1 ? 12 : 15}" font-weight="900" fill="#fff" font-family="Nunito">${step}</text>`;
     s += `<circle cx="${n.hx + r * .78}" cy="${n.hy - r * .55}" r="12" fill="${badge[0]}" stroke="${INK}" stroke-width="3"/><text x="${n.hx + r * .78}" y="${n.hy - r * .55 + 5}" text-anchor="middle" font-size="${st === "locked" ? 11 : 14}" font-weight="900" fill="#fff" font-family="Nunito">${badge[1]}</text>`;
     const lw = n.name.length * 7.6 + 24;
@@ -277,11 +277,11 @@ function drawNodes(){
     if(at === n.id && awaitingSecondTap) s += `<g><rect x="${n.hx - 78}" y="${n.hy - r - 46}" width="156" height="30" rx="15" fill="#ffc42b" stroke="${INK}" stroke-width="3"/><text x="${n.hx}" y="${n.hy - r - 26}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="${INK}">Tap again to play ▶</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1s" repeatCount="indefinite"/></g>`;
     s += `</g>`;
   });
-  (Lv.extras || []).forEach((x, i) => { s += `<g data-i="x${i}" style="cursor:pointer"><polygon points="${hexPts(x.hx, x.hy, 26)}" fill="url(#hLock)" stroke="${INK}" stroke-width="3.5"/><text x="${x.hx}" y="${x.hy + 8}" text-anchor="middle" font-size="22">${x.icon}</text></g>`; });
+  (Lv.extras || []).forEach((x, i) => { s += `<g data-i="x${i}" style="cursor:pointer"><polygon points="${hexPts(x.hx, x.hy, 26)}" fill="url(#hLock)" stroke="${INK}" stroke-width="3.5"/><text x="${x.hx}" y="${x.hy + 8}" text-anchor="middle" font-size="22" font-weight="900" fill="#26211F">?</text></g>`; });
   document.getElementById("L-nodes").innerHTML = s;
   const quests = Lv.nodes.length;
   document.getElementById("prog").textContent = `${Lv.nodes.filter(n => done.has(n.id)).length}/${quests} quests`;
-  document.getElementById("lvName").textContent = `${Lv.icon} ${Lv.name}`;
+  document.getElementById("lvName").textContent = Lv.name;
 }
 
 /* ---- the gear tray: this level's gear. Found gear is tapped to wear it (in every game); the rest says where to find it ---- */
@@ -294,7 +294,7 @@ function drawTray(fresh){
     b.className = "item" + (got ? "" : " locked") + (on ? " worn" : "") + (fresh && fresh.includes(a.id) ? " new" : "");
     b.title = got ? a.name + (on ? " (wearing, tap to take off)" : " (tap to wear)") : "Locked: " + a.name;
     b.innerHTML = `<svg viewBox="0 0 36 36">${a.svg}</svg>`;
-    b.onclick = () => { if(!got){ toast(`🔒 ${a.name}: clear “${a.quest}” to find it`); return; } wearGear(a.id, !on); drawTray(); };
+    b.onclick = () => { if(!got){ toast(`${a.name}: clear “${a.quest}” to find it`); return; } wearGear(a.id, !on); drawTray(); };
     tray.appendChild(b);
   });
 }
@@ -306,19 +306,19 @@ const card = document.getElementById("card"), cardIn = document.getElementById("
 function openCard(id, back){
   const n = nodeOf(id), st = stateOf(id), loot = (n.loot || []).map(k => (gearInfo(k) || { name: k }).name).join(" + ");
   const sibs = n.choice ? Lv.nodes.filter(m => m.choice === n.choice) : [];
-  cardIn.innerHTML = `<div class="lane">${n.lane.toUpperCase()} · ${n.spot}</div><h3>${n.icon} ${n.name}</h3>
-    ${back ? `<p style="margin:6px 0 0;font-weight:700">🎮 Welcome back from the game! How did you go?</p>` : ""}
-    ${sibs.length ? `<p style="margin:6px 0 0;font-weight:700;color:#7a4fc8">⭐ One of ${sibs.length} choices here. Clear any one to keep going, or try them all!</p>` : ""}
-    <dl><dt>Game</dt><dd>${n.game}</dd>${loot ? `<dt>Gear here</dt><dd>${loot}</dd>` : ""}<dt>Status</dt><dd>${st === "done" ? "✅ Cleared (play again any time)" : "Not cleared yet"}</dd></dl>
+  cardIn.innerHTML = `<div class="lane">${n.lane.toUpperCase()} · ${n.spot}</div><h3>${n.name}</h3>
+    ${back ? `<p style="margin:6px 0 0;font-weight:700">Welcome back from the game! How did you go?</p>` : ""}
+    ${sibs.length ? `<p style="margin:6px 0 0;font-weight:700;color:#7a4fc8">One of ${sibs.length} choices here. Clear any one to keep going, or try them all!</p>` : ""}
+    <dl><dt>Game</dt><dd>${n.game}</dd>${loot ? `<dt>Gear here</dt><dd>${loot}</dd>` : ""}<dt>Status</dt><dd>${st === "done" ? "Cleared (play again any time)" : "Not cleared yet"}</dd></dl>
     <div class="row"><a class="b go" id="cPlay" href="${n.url}" style="text-decoration:none">▶ Play the game</a><button class="b" id="cPass">✓ Passed (test)</button><button class="b" id="cNot">✗ Not yet (test)</button>
-    ${TEACHER && st !== "done" ? `<button class="b" id="cMentor" style="background:#d9f0ff">🎓 Mentor Pass: cleared in class</button>` : ""}<button class="b" id="cClose">Close</button></div>
+    ${TEACHER && st !== "done" ? `<button class="b" id="cMentor" style="background:#d9f0ff">Mentor Pass: cleared in class</button>` : ""}<button class="b" id="cClose">Close</button></div>
     <p style="font-size:12px;color:#7a6a5a;margin:10px 0 0">TEST: the Passed / Not yet buttons stand in until the games report back. Progress is saved on this device.</p>`;
   card.classList.add("show");
   cardIn.querySelector("#cClose").onclick = () => card.classList.remove("show");
   cardIn.querySelector("#cPlay").onclick = () => { saveLevel(); try { localStorage.setItem(PENDING(), JSON.stringify({ level: Lv.id, node: id })); } catch(e){} };
-  cardIn.querySelector("#cNot").onclick = () => { card.classList.remove("show"); toast("No worries, every try still counts 💪"); };
+  cardIn.querySelector("#cNot").onclick = () => { card.classList.remove("show"); toast("No worries, every try still counts"); };
   cardIn.querySelector("#cPass").onclick = () => { card.classList.remove("show"); clearQuest(id); };
-  const m = cardIn.querySelector("#cMentor"); if(m) m.onclick = () => { card.classList.remove("show"); clearQuest(id); toast("🎓 Mentor Pass: cleared in class", 2500); };
+  const m = cardIn.querySelector("#cMentor"); if(m) m.onclick = () => { card.classList.remove("show"); clearQuest(id); toast("Mentor Pass: cleared in class", 2500); };
 }
 function clearQuest(id){
   const n = nodeOf(id), first = !done.has(id); done.add(id); awaitingSecondTap = false;
@@ -331,8 +331,8 @@ function clearQuest(id){
   busy = true;
   hero.play([backflip(n.x + 24, n.g)], () => { busy = false; hero.state = { m: "side", cx: n.x, cy: plantCY(STAND, n.g), p: STAND }; });
   const i = LEVELS.indexOf(Lv), next = LEVELS[i + 1];
-  if(n.boss && first) toast(`🏆 ${Lv.name} complete!` + (next ? `<br>${next.icon} ${next.name} is open: tap 🗺️ Levels` : ""), 5000);
-  else toast(fresh.length ? `Quest cleared! You found: <br>${fresh.map(k => gearInfo(k).name).join(" + ")}` : "Quest cleared! ⭐", 3000);
+  if(n.boss && first) toast(`${Lv.name} complete!` + (next ? `<br>${next.name} is open: tap Levels` : ""), 5000);
+  else toast(fresh.length ? `Quest cleared! You found: <br>${fresh.map(k => gearInfo(k).name).join(" + ")}` : "Quest cleared!", 3000);
 }
 
 /* ---- travel ---- */
@@ -343,7 +343,7 @@ function nodeClick(id){
   if(view.target) setOverview(false);
   if(id[0] === "x"){ toast((Lv.extras[+id.slice(1)] || {}).msg || "Coming soon"); return; }
   if(id === at){ if(awaitingSecondTap || hero.state.m === "front") openCard(id); return; }
-  if(stateOf(id) === "locked" && !TEACHER && !window.FMA_UNLOCK_ALL){ const ps = preds(id).map(p => nodeOf(p).name); toast(`🔒 Clear ${ps.length > 1 ? "one of: " + ps.join(", ") : ps[0]} first`); return; }
+  if(stateOf(id) === "locked" && !TEACHER && !window.FMA_UNLOCK_ALL){ const ps = preds(id).map(p => nodeOf(p).name); toast(`Clear ${ps.length > 1 ? "one of: " + ps.join(", ") : ps[0]} first`); return; }
   const path = pathTo(at, id);
   // a drawn route forward if there is one; otherwise (going back to replay, or across to another choice) run there along the floors
   const from = nodeOf(at), to = nodeOf(id);
@@ -394,7 +394,7 @@ function edgeMarkers(){
     let el = edgeEls[n.id];
     const x = sx(n.hx), y = sy(n.hy), off = x < 0 || x > C.elW || y < 0 || y > C.elH;
     if(!want || !off){ if(el) el.style.display = "none"; return; }
-    if(!el){ el = edgeEls[n.id] = document.createElement("button"); el.className = "edge"; el.innerHTML = `<span>${n.icon}</span><i></i>`; el.title = "Go to " + n.name; el.onclick = () => nodeClick(n.id); edgesEl.appendChild(el); }
+    if(!el){ el = edgeEls[n.id] = document.createElement("button"); el.className = "edge"; el.innerHTML = `<span>→</span><i></i>`; el.title = "Go to " + n.name; el.onclick = () => nodeClick(n.id); edgesEl.appendChild(el); }
     const cx = clamp(x, pad, C.elW - pad), cy = clamp(y, top, C.elH - top), ang = Math.atan2(y - cy, x - cx) * 180 / Math.PI;
     el.style.display = ""; el.style.left = cx + "px"; el.style.top = cy + "px"; el.querySelector("i").style.transform = `rotate(${f1(ang)}deg) translateX(26px)`;
   });
@@ -403,14 +403,14 @@ function edgeMarkers(){
 /* ---- the levels map ---- */
 const mapEl = document.getElementById("map"), mapIn = document.getElementById("mapIn");
 function openMap(){
-  mapIn.innerHTML = `<h3>🗺️ Adventure levels</h3><div class="levels">` + LEVELS.map((lv, i) => {
+  mapIn.innerHTML = `<h3>Adventure levels</h3><div class="levels">` + LEVELS.map((lv, i) => {
     const open = levelOpen(i), d = readLevel(lv), n = d ? d.done.length : 0, prev = LEVELS[i - 1];
-    return `<button class="lvl ${lv === Lv ? "here" : ""} ${open ? "" : "shut"}" data-l="${i}"><span class="ico">${open ? lv.icon : "🔒"}</span><b>${lv.name}</b>`
-      + `<small>${open ? lv.blurb : `Beat ${bossOf(prev).name} in ${prev.name} to open it`}</small><em>${open ? (levelDone(lv) ? "🏆 Complete" : `${n}/${lv.nodes.length} quests`) : ""}</em></button>`; }).join("") + `</div><div class="row"><button class="b" id="mClose">Close</button></div>`;
+    return `<button class="lvl ${lv === Lv ? "here" : ""} ${open ? "" : "shut"}" data-l="${i}"><span class="ico">${open ? i + 1 : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'}</span><b>${lv.name}</b>`
+      + `<small>${open ? lv.blurb : `Beat ${bossOf(prev).name} in ${prev.name} to open it`}</small><em>${open ? (levelDone(lv) ? "Complete" : `${n}/${lv.nodes.length} quests`) : ""}</em></button>`; }).join("") + `</div><div class="row"><button class="b" id="mClose">Close</button></div>`;
   mapEl.classList.add("show");
   mapIn.querySelector("#mClose").onclick = () => mapEl.classList.remove("show");
   mapIn.querySelectorAll(".lvl").forEach(b => b.onclick = () => {
-    const i = +b.dataset.l; if(!levelOpen(i)){ toast(`🔒 Beat ${bossOf(LEVELS[i - 1]).name} in ${LEVELS[i - 1].name} first`); return; }
+    const i = +b.dataset.l; if(!levelOpen(i)){ toast(`Beat ${bossOf(LEVELS[i - 1]).name} in ${LEVELS[i - 1].name} first`); return; }
     mapEl.classList.remove("show"); if(LEVELS[i] !== Lv) fade(() => enterLevel(LEVELS[i]));
   });
 }
@@ -468,29 +468,29 @@ const FLOOR = 290;
 const floor = `<rect x="0" y="0" width="900" height="340" fill="#efe7da"/><g stroke="#d9cfbf" stroke-width="1">${Array.from({ length: 19 }, (_, i) => `<path d="M${i * 50} 0 V340"/>`).join("")}${Array.from({ length: 7 }, (_, i) => `<path d="M0 ${i * 50} H900"/>`).join("")}</g><rect x="0" y="${FLOOR}" width="900" height="50" fill="#cfc3b0"/><path d="M0 ${FLOOR} H900" stroke="${INK}" stroke-width="4"/>`;
 const crate = (x, y, w, h) => box(x, y, w, h, "#c08a4a") + `<path d="M${x} ${y} L${x + w} ${y + h} M${x + w} ${y} L${x} ${y + h}" stroke="${INK}" stroke-width="2.5"/>`;
 const DEMOS = [
-  { k: "run", name: "🏃 Run", desc: "The run cycle. Knees lift on the forward swing, arms pump opposite the legs, body leans in. Feet stay planted on the ground automatically.",
+  { k: "run", name: "Run", desc: "The run cycle. Knees lift on the forward swing, arms pump opposite the legs, body leans in. Feet stay planted on the ground automatically.",
     build: () => ({ props: "", moves: [hold({ m: "side", cx: 80, cy: plantCY(STAND, FLOOR), p: STAND }, .4), run(80, 780, FLOOR, { start: 1 }), stop(780, FLOOR), hold(null, .6)] }) },
-  { k: "kong", name: "📦 Kong vault", desc: "Dive at the crate, both hands land on top, knees tuck through, then land and keep running. Used for low walls and barriers.",
+  { k: "kong", name: "Kong vault", desc: "Dive at the crate, both hands land on top, knees tuck through, then land and keep running. Used for low walls and barriers.",
     build: () => ({ props: crate(420, 228, 62, 62), moves: [run(80, 345, FLOOR, { start: 1 }), kong(345, FLOOR, 420, 228, 62), run(544, 700, FLOOR), stop(700, FLOOR), hold(null, .6)] }) },
-  { k: "front", name: "🤸 Front flip", desc: "Crouch to load up, launch with arms high, tuck tight, a full forward rotation, reach for the ground, absorb the landing. Used for gaps and jumping up a level.",
+  { k: "front", name: "Front flip", desc: "Crouch to load up, launch with arms high, tuck tight, a full forward rotation, reach for the ground, absorb the landing. Used for gaps and jumping up a level.",
     build: () => ({ props: "", moves: [run(80, 300, FLOOR, { start: 1 }), jump(300, FLOOR, 540, FLOOR, { flips: 1, apex: 105 }), run(554, 700, FLOOR), stop(700, FLOOR), hold(null, .6)] }) },
-  { k: "back", name: "🔄 Standing back flip", desc: "A celebration move: from standing, crouch, throw the arms up and over, full backward tuck, stick the landing with arms up.",
+  { k: "back", name: "Standing back flip", desc: "A celebration move: from standing, crouch, throw the arms up and over, full backward tuck, stick the landing with arms up.",
     build: () => ({ props: "", moves: [hold({ m: "side", cx: 470, cy: plantCY(STAND, FLOOR), p: STAND }, .5), backflip(470, FLOOR), hold(null, .8)] }) },
-  { k: "bar", name: "🔩 Bar swing", desc: "Leap and catch the bar, swing back and forth to build speed, then let go at the top into a backflip flyaway and land. The body swings around the hands.",
+  { k: "bar", name: "Bar swing", desc: "Leap and catch the bar, swing back and forth to build speed, then let go at the top into a backflip flyaway and land. The body swings around the hands.",
     build: () => ({ props: pl([[440, 140], [440, FLOOR]], INK, 13) + pl([[440, 140], [440, FLOOR]], "#e8b23a", 8) + pl([[350, 140], [500, 140]], INK, 13) + pl([[350, 140], [500, 140]], "#e8b23a", 8),
       moves: [run(60, 260, FLOOR, { start: 1 }), barSwing(260, FLOOR, 420, 140, 660, FLOOR), hold(null, .6)] }) },
-  { k: "slide", name: "🛝 Slide", desc: "Drop the hips, lean back, lead with one leg and slide under the pipe (sparks off the metal), then pop back up into the run.",
+  { k: "slide", name: "Slide", desc: "Drop the hips, lean back, lead with one leg and slide under the pipe (sparks off the metal), then pop back up into the run.",
     build: () => ({ props: pl([[370, 140], [370, 196], [500, 196], [500, 140]], INK, 26) + pl([[370, 140], [370, 196], [500, 196], [500, 140]], "#4fa59f", 20) + box(340, 120, 190, 22, "#3e8f8a"),
       moves: [run(60, 290, FLOOR, { start: 1 }), slide(290, FLOOR, 560), run(560, 700, FLOOR), stop(700, FLOOR), hold(null, .6)] }) },
-  { k: "ledge", name: "🧗 Ledge grab", desc: "Jump at the wall and catch the edge, hang for a beat, pull up with bent arms, swing a knee over and stand. For anything too high to jump onto.",
+  { k: "ledge", name: "Ledge grab", desc: "Jump at the wall and catch the edge, hang for a beat, pull up with bent arms, swing a knee over and stand. For anything too high to jump onto.",
     build: () => ({ props: box(420, 165, 500, 200, "#9a8f86") + `<rect x="420" y="165" width="500" height="10" fill="url(#lhaz)" stroke="${INK}" stroke-width="3"/>`,
       moves: [run(60, 345, FLOOR, { start: 1 }), ledge(345, FLOOR, 420, 165), run(456, 680, 165, { start: 1 }), stop(680, 165), hold(null, .6)] }) },
-  { k: "roll", name: "🌀 Drop + roll", desc: "Run off a high edge, front flip on the way down, land and roll it out to soak up the fall, then come up running.",
+  { k: "roll", name: "Drop + roll", desc: "Run off a high edge, front flip on the way down, land and roll it out to soak up the fall, then come up running.",
     build: () => ({ props: box(-10, 170, 330, 200, "#9a8f86"), moves: [run(60, 290, 170, { start: 1 }), dropRoll(290, 170, 410, FLOOR), run(534, 720, FLOOR), stop(720, FLOOR), hold(null, .6)] }) },
-  { k: "ladder", name: "🪜 Ladder (back view)", desc: "The new back view. The character turns away from you and climbs hand over hand, opposite hand and foot, then turns side-on and hops onto the roof.",
+  { k: "ladder", name: "Ladder (back view)", desc: "The new back view. The character turns away from you and climbs hand over hand, opposite hand and foot, then turns side-on and hops onto the roof.",
     build: () => { let lad = pl([[221, 80], [221, FLOOR]], INK, 8) + pl([[221, 80], [221, FLOOR]], "#9aa3ad", 4) + pl([[279, 80], [279, FLOOR]], INK, 8) + pl([[279, 80], [279, FLOOR]], "#9aa3ad", 4); for(let y = 275; y > 85; y -= 30) lad += pl([[221, y], [279, y]], INK, 4);
       return { props: box(212, 110, 700, 200, "#8c4a3a") + lad, moves: [run(60, 226, FLOOR, { start: 1 }), stop(226, FLOOR), ladder(250, FLOOR, 110), jump(250, 110, 312, 110, { apex: 22, fromStand: 1 }), run(326, 560, 110), stop(560, 110), hold(null, .6)] }; } },
-  { k: "sheet", name: "📐 Model sheet", desc: "The three views side by side: the new side view, the new back view, and the existing front art. Tap 🎲 New character above to see them all re-colour together.", sheet: true }
+  { k: "sheet", name: "Model sheet", desc: "The three views side by side: the new side view, the new back view, and the existing front art. Tap New character above to see them all re-colour together.", sheet: true }
 ];
 const lib = {
   demo: DEMOS[0], speed: .5, t: 0, playing: true, onion: false, actor: null, seq: null, props: "",
@@ -579,7 +579,7 @@ window.__adv = { hero, nodeClick, enterLevel, openMap, clearQuest, LEVELS, get l
 // back from playing a quest's game: open its card and ask how it went
 let pending = null; try { pending = JSON.parse(localStorage.getItem(PENDING())); localStorage.removeItem(PENDING()); } catch(e){}
 if(pending && pending.level === Lv.id && pending.node === at) setTimeout(() => openCard(at, true), 700);
-else setTimeout(() => toast(resumed ? `Welcome back to ${Lv.name}! ${Lv.icon}` : "Tap the glowing ▶ hexagon to get there"), 700);
+else setTimeout(() => toast(resumed ? `Welcome back to ${Lv.name}!` : "Tap the glowing ▶ hexagon to get there"), 700);
 </script>
 </body>
 </html>
