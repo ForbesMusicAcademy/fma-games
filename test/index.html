@@ -147,6 +147,7 @@ small.foot{color:var(--muted);text-align:center;margin-top:4px}
 .tunefirst img{width:58px;height:58px;object-fit:contain;flex:none}
 .tunefirst b{display:block;font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1}
 .tunefirst span{color:var(--muted);font-size:15px;display:block}
+.tunefirst span span{display:inline;font-size:inherit}
 .tfrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tfrow a,.tfrow button{min-height:44px;padding:0 18px;border-radius:14px;border:2px solid var(--fg);background:#fff;font-weight:800;font-size:16px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg)}
 .tfrow a.go{background:var(--accent)}
@@ -176,6 +177,42 @@ body.fma .ask .row button.fma-go{flex:1;width:auto}
 .st-nums span:last-child{color:var(--muted)}
 .st-prize{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .studio.done .st-bar i{background:linear-gradient(90deg,#5fae6f,#3E7D4C)}
+.road{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#FFE9A8,#FFF6DB 55%,#fff);border:3px solid var(--accent);border-radius:24px;padding:16px;color:inherit;text-decoration:none;
+  box-shadow:0 0 0 5px rgba(255,184,5,.18),0 14px 40px -26px rgba(35,35,31,.4)}
+.road .rpic{width:74px;height:74px;flex:none;border-radius:50%;background:var(--accent);border:3px solid var(--fg);display:grid;place-items:center;font-family:var(--head);font-weight:900;font-size:26px}
+.road b{display:block;font-family:var(--head);font-weight:900;font-size:23px;line-height:1.1}
+.road .rsub{display:block;color:var(--muted);font-size:15px}
+.road .rbar{height:10px;border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.road .rbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC93C,#FFB805)}
+.road .rgo{margin-top:10px}
+body.fma .road .fma-go{width:auto;display:inline-flex}
+a.game.soon{background:#F4F0E6;box-shadow:none;border-style:dashed;pointer-events:none}
+a.game.soon img{filter:grayscale(1);opacity:.45}
+a.game.soon b{color:#9C9482}
+/* the way in (14 Dec 2026): a brand-new guitar player sees only this, their player at the start of a road into a new world */
+body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midiSlot,body.roadnew #nextGame,body.roadnew #leagueLink,body.roadnew #tuneFirst{display:none!important}
+.hero{position:relative;border-radius:28px;overflow:hidden;background:#1C1A3C;color:#fff;box-shadow:0 26px 60px -30px rgba(28,26,60,.8)}
+.hero .scene{position:relative;aspect-ratio:360/430}
+.hero .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .hp{position:absolute;left:13%;bottom:-2%;width:42%;aspect-ratio:1/1.05;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.hero .hp > div,.hero .hp svg{width:100%;height:100%}
+.hero .htxt{position:absolute;left:0;right:0;top:0;padding:22px 20px 0;text-align:center}
+.hero .kick{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#FFD66B}
+.hero h2{margin:4px 0 6px;font-family:var(--head);font-weight:900;font-size:clamp(30px,9vw,40px);line-height:1.02;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.hero .hsub{margin:0 auto;max-width:300px;font-size:15px;color:rgba(255,255,255,.82)}
+.hero .hfoot{padding:4px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#1C1A3C}
+.hero .hstep{font-size:15px;color:rgba(255,255,255,.75);text-align:center}
+.hero .hstep b{display:block;font-family:var(--head);font-weight:900;font-size:22px;color:#fff}
+.hero .hgo{width:100%;max-width:320px;min-height:64px;border-radius:18px;border:3px solid #23231F;background:linear-gradient(#FFD34D,#FFB805);color:#23231F;font-family:var(--head);font-weight:900;font-size:22px;
+  display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;box-shadow:0 6px 0 #0E0D22;animation:hpulse 2.4s ease-in-out infinite}
+.hero .hgo:active{transform:translateY(4px);box-shadow:0 2px 0 #0E0D22}
+.hero .who{font-size:13px;color:rgba(255,255,255,.6)}
+.hero .who *{color:inherit!important}
+@keyframes hpulse{0%,100%{filter:drop-shadow(0 0 2px rgba(255,200,60,.3))}50%{filter:drop-shadow(0 0 16px rgba(255,200,60,.85))}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes glowon{0%,100%{opacity:.35}50%{opacity:1}}
+.hero .tw{animation:twinkle 3s ease-in-out infinite}
+.hero .lamp{animation:glowon 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -218,6 +255,19 @@ body.fma .ask .row button.fma-go{flex:1;width:auto}
     </section>
   </header>
 
+  <!-- the Guitar Road (14 Dec 2026): guitar players follow the Guitar Skills Ladder one step at a time (road.html, fma-road.js),
+       and each game appears on this menu when the road reaches it (or if they'd already played it before the road). -->
+  <section class="hero" id="roadHero" hidden aria-label="Your guitar adventure">
+    <div class="scene"><svg id="heroSvg" viewBox="0 0 360 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="htxt"><div class="kick">A whole new world</div><h2 id="heroTitle">Your Guitar Road</h2>
+        <p class="hsub">Four paths. 81 skills. Stars, treasure and new games to find along the way.</p></div>
+      <div class="hp" id="heroPic"></div></div>
+    <div class="hfoot"><div class="hstep">Your adventure starts here<b id="heroStep">Pick your first skill</b></div>
+      <a class="hgo" id="heroGo" href="road.html"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#23231F"/><path d="M9.5 7.5v9l7-4.5z" fill="#FFB805"/></svg>Open my skill map</a>
+      <div class="who" id="heroWho"></div></div>
+  </section>
+  <a class="road" id="roadCard" href="road.html" hidden><div class="rpic" id="roadNum"></div><div style="flex:1;min-width:0"><b id="roadTitle">Your Guitar Road</b>
+    <span class="rsub" id="roadSub"></span><div class="rbar"><i id="roadBar"></i></div><span class="fma-go small play rgo" id="roadGo">Next step</span></div></a>
   <!-- "Tune up first?": a guitar player's first visit each day. Skip costs nothing. -->
   <section class="tunefirst" id="tuneFirst" hidden>
     <img src="characters/fret.png" alt="">
@@ -243,21 +293,27 @@ body.fma .ask .row button.fma-go{flex:1;width:auto}
   <!-- Bass (2 Nov 2026): its own games. Note Finder is for every instrument. -->
   <a class="game" href="grooves.html" data-for="bass"><img src="star-on.png" alt=""><div><b>Groove Lab <span class="tag2">NEW</span></b><span>Hear a groove, then play it back. Ten levels of bass lines, from your first root notes to funk.</span></div></a>
   <a class="game" href="notes.html" data-for="guitar bass piano"><img src="diamond.png" alt=""><div><b>Note Finder <span class="tag2">NEW</span></b><span>Learn where every note lives on your <span class="inst">guitar</span>. Rank up as your map fills in.</span></div></a>
+  <a class="game soon" id="nextGame" hidden aria-disabled="true"><img src="star-on.png" alt=""><div><b id="ngName"></b><span id="ngWhen"></span></div></a>
   <a class="game" href="league.html" id="leagueLink" hidden><img src="star-on.png" alt=""><div><b>Band League</b><span>Every class is a band. See which band is playing best this week, and help yours climb by practising.</span></div></a>
   <!-- the one place the site says what the microphone does (Dave, 4 Nov 2026: not on every game) -->
   <p class="privacy">The games listen through your device's microphone, or a plugged-in keyboard. <span data-tracked="No sound is recorded. Your scores, practice time and which games you open are saved to your progress so you and your teacher can see how you're going.">Nothing is recorded or sent anywhere. Your character is saved on this device only.</span></p>
   <small class="foot">Forbes Music Academy</small>
 </main>
 
-<script src="fma-student.js?v=11"></script>
+<script src="fma-student.js?v=13"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
+<script src="road-ladder.js?v=2"></script>
+<script src="fma-road.js?v=3"></script>
 <script src="boss-anim.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
+// guitar players on the road find each part of the menu as the road reaches it (fma-road.js FEATURES)
+const onRoad = () => (fmaInstrument.get() || "guitar") === "guitar" && !!window.FMARoad;
+const menuOpen = id => !onRoad() || FMARoad.featureOpen(id);
 // the Band League link only shows once the league is running (tracking on)
-if(window.FMAStudent && FMAStudent.league) FMAStudent.league().then(r => { if(r && r.teams && r.teams.length) document.getElementById("leagueLink").hidden = false; }).catch(() => {});
+if(window.FMAStudent && FMAStudent.league) FMAStudent.league().then(r => { if(r && r.teams && r.teams.length && menuOpen("league")) document.getElementById("leagueLink").hidden = false; }).catch(() => {});
 let cfg = Player.get();
 const O = PlayerArt.options;
 const TOUCHED = fmaKey("fma-player-touched");
@@ -408,7 +464,9 @@ function drawInstrument(){
   const inst = fmaInstrument.get() || "guitar";
   document.querySelectorAll(".inst").forEach(el => { el.textContent = inst; });
   document.querySelectorAll(".nstr").forEach(el => { el.textContent = inst === "bass" ? "four" : "six"; });
-  document.querySelectorAll("a.game[data-for]").forEach(a => { a.hidden = !a.dataset.for.split(" ").includes(inst); });
+  const road = inst === "guitar" && window.FMARoad;
+  document.querySelectorAll("a.game[data-for]").forEach(a => { a.hidden = !a.dataset.for.split(" ").includes(inst) || (road && !FMARoad.gameOpen(a.getAttribute("href"))); });
+  drawRoad(road);
   let chip = $("instChip");
   if(!chip){ chip = document.createElement("button"); chip.id = "instChip"; chip.className = "instchip"; chip.type = "button"; chip.onclick = askInstrument; document.body.append(chip); }
   chip.textContent = (inst === "piano" ? "🎹 Piano" : inst === "bass" ? "🎸 Bass" : "🎸 Guitar");
@@ -431,12 +489,71 @@ function askInstrument(){
   document.body.append(w);
 }
 
+/* ---------- the Guitar Road card, and the next game it opens ---------- */
+function drawRoad(on){
+  $("roadCard").hidden = !on; $("nextGame").hidden = true;
+  $("midiSlot").hidden = !!on;                          // the skill map is guitar: no "Got a keyboard?"
+  $("yedit").hidden = on && !FMARoad.featureOpen("customise");
+  const isNew = !!on && FMARoad.fresh();
+  document.body.classList.toggle("roadnew", isNew); $("roadHero").hidden = !isNew;
+  if(isNew) drawHero();
+  else if($("heroWho").firstChild) $("yview").insertBefore($("playingAs"), $("myPractice"));
+  if(!on) return;
+  FMARoad.settle();
+  const st = FMARoad.status(), ready = st.open.filter(Boolean).length;
+  $("roadCard").href = "road.html";
+  if(st.all){ $("roadNum").textContent = "🎓"; $("roadTitle").textContent = "Beginner Guitar: graduated!"; $("roadSub").textContent = "Every skill on your map, done."; $("roadGo").textContent = "My certificate"; }
+  else{ $("roadNum").innerHTML = `<small style="font-size:12px;display:block;line-height:1">LEVEL</small>${st.level}`; $("roadTitle").textContent = "Your skill map";
+    $("roadSub").textContent = `⭐ ${st.total} stars · ${ready} skill${ready === 1 ? "" : "s"} ready to play`; $("roadGo").textContent = "Open my map"; }
+  $("roadBar").style.width = (st.next == null ? 100 : 100 * (st.total - st.from) / (st.next - st.from)) + "%";
+  const ng = FMARoad.nextGame();
+  if(ng){ $("nextGame").hidden = false; $("ngName").textContent = "🔒 " + ng.game.name;
+    $("ngWhen").textContent = `Unlock "${ng.step.title}" on your skill map to open it.`; }
+}
+
+/* ---------- the way in: a dusk sky, a golden road winding to the horizon past ten lit stage posts, and the player at the start ---------- */
+let heroArt = null;
+function drawHero(){
+  const nm = (cfg.name || "").trim();
+  $("heroTitle").textContent = nm ? nm + "'s Guitar Adventure" : "Your Guitar Adventure";
+  $("heroGo").href = "road.html";
+  $("heroWho").append($("playingAs"));
+  const svg = $("heroSvg");
+  if(!svg.firstChild){
+    const H = 235, W = 360, B = 430, pts = [];          // horizon at y=H; road centreline winds up to it
+    for(let i = 0; i <= 60; i++){ const t = i / 60, y = B + 10 - (B + 10 - H) * Math.pow(t, .82), x = 200 + Math.sin(t * 5.2 + .4) * 62 * (1 - t) * (1 - t * .3) - 10 * t, w = 200 * Math.pow(1 - t, 1.7) + 2; pts.push({ x, y, w, t }); }
+    const L = pts.map(p => (p.x - p.w / 2).toFixed(1) + "," + p.y.toFixed(1)), R = pts.slice().reverse().map(p => (p.x + p.w / 2).toFixed(1) + "," + p.y.toFixed(1));
+    let stars = ""; for(let i = 0; i < 46; i++){ const x = (i * 97.3) % W, y = (i * 53.7) % (H - 60) + 4, r = (i % 5 === 0 ? 1.6 : .9); stars += `<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#fff" style="animation-delay:${(i % 7) * .4}s"/>`; }
+    let lamps = "", dots = "";
+    for(let k = 0; k < 10; k++){                         // the ten stages, posts beside the road getting smaller into the distance
+      const p = pts[Math.round(8 + k * 5.1)], side = k % 2 ? 1 : -1, sc = Math.max(.26, 1.25 - p.t * 1.3), x = p.x + side * (p.w / 2 + 10 * sc), y = p.y;
+      lamps += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(2)})"><rect x="-1.6" y="-34" width="3.2" height="34" fill="#2A2140"/><circle class="lamp" cx="0" cy="-38" r="22" fill="url(#glow)" style="animation-delay:${k * .26}s"/><circle cx="0" cy="-38" r="4.5" fill="${k ? "#FFE7A3" : "#fff"}"/>${k === 9 ? `<text x="0" y="-52" text-anchor="middle" font-size="20">🎓</text>` : ""}</g>`;
+    }
+    for(let i = 2; i < 58; i += 3){ const p = pts[i]; dots += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(3.4 * (1 - p.t) + .4).toFixed(1)}" fill="#FFF3C4" opacity="${(.9 - p.t * .5).toFixed(2)}"/>`; }
+    svg.innerHTML = `<defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16163A"/><stop offset=".45" stop-color="#4A2C6E"/><stop offset=".78" stop-color="#D9603F"/><stop offset="1" stop-color="#FFB847"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".35" stop-color="#FFD35A" stop-opacity=".95"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE7A3"/><stop offset="1" stop-color="#FFB805" stop-opacity="0"/></radialGradient>
+      <linearGradient id="road" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFC93C"/><stop offset=".7" stop-color="#FFB805"/><stop offset="1" stop-color="#FFE7A3"/></linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1A3C" stop-opacity="0"/><stop offset="1" stop-color="#1C1A3C"/></linearGradient>
+      <linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2752"/><stop offset="1" stop-color="#1C1A3C"/></linearGradient></defs>
+      <rect width="${W}" height="${H + 2}" fill="url(#sky)"/>${stars}
+      <circle cx="196" cy="${H}" r="74" fill="url(#sun)"/>
+      <path d="M0 ${H - 18} Q50 ${H - 44} 95 ${H - 20} T190 ${H - 14} T290 ${H - 36} T360 ${H - 16} V${H + 2} H0Z" fill="#5B3470" opacity=".85"/>
+      <path d="M0 ${H - 4} Q70 ${H - 22} 130 ${H - 6} T260 ${H - 10} T360 ${H - 4} V${H + 2} H0Z" fill="#3B2752"/>
+      <rect y="${H}" width="${W}" height="${B - H}" fill="url(#land)"/><ellipse cx="160" cy="${B - 4}" rx="120" ry="26" fill="#FFB805" opacity=".18"/>
+      <polygon points="${L.join(" ")} ${R.join(" ")}" fill="url(#road)"/>
+      <polygon points="${L.join(" ")} ${R.join(" ")}" fill="none" stroke="#23231F" stroke-opacity=".35" stroke-width="2"/>${dots}${lamps}<rect y="${B - 46}" width="${W}" height="46" fill="url(#fade)"/>`;
+  }
+  if(!heroArt){ heroArt = PlayerArt($("heroPic"), cfg); setTimeout(() => heroArt.pose(PlayerArt.MOMENTS.hello, 2600), 500); }
+}
+
 /* ---------- "Tune up first?": glows on a guitar player's first visit each day until they tune or skip ---------- */
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const TUNEDAY = fmaKey("fma-tuneup-day");
 function drawTuneFirst(){
   let done = false; try{ done = localStorage.getItem(TUNEDAY) === todayStr(); }catch(e){}
-  $("tuneFirst").hidden = done || !["guitar", "bass"].includes(fmaInstrument.get());
+  $("tuneFirst").hidden = done || (fmaInstrument.get() === "guitar" && window.FMARoad && !FMARoad.gameOpen("tuner.html")) || !["guitar", "bass"].includes(fmaInstrument.get());
 }
 $("tuneSkip").onclick = () => { try{ localStorage.setItem(TUNEDAY, todayStr()); }catch(e){} drawTuneFirst(); };
 
@@ -449,8 +566,9 @@ function hello(){
     <input id="hname" maxlength="10" placeholder="Your player's name" autocomplete="off" autocapitalize="words" aria-label="Your player's name" value="${(cfg.name || "").replace(/"/g, "")}">
     <div class="btns"><button id="hmix">🎲 Mix it up</button><button id="hdress">Customise</button><button class="go fma-go play" id="hgo">Let's play!</button></div></div>`;
   document.body.append(w);
+  if(onRoad() && !FMARoad.featureOpen("customise")){ $("hdress").hidden = true; w.querySelector("p").textContent = "This is you in every game. Mix it up until you like it, and give them a name."; }
   let pic = PlayerArt($("hpic"), cfg); setTimeout(() => pic.pose(PlayerArt.MOMENTS.hello, 2400), 300);
-  const close = () => { cfg.name = $("hname").value.replace(/[<>&"]/g, "").slice(0, 10); save(); w.remove(); drawYou(true); };
+  const close = () => { cfg.name = $("hname").value.replace(/[<>&"]/g, "").slice(0, 10); save(); w.remove(); drawYou(true); heroArt = null; if(!$("roadHero").hidden){ $("heroPic").innerHTML = ""; drawHero(); } };
   $("hmix").onclick = () => { const keep = $("hname").value; cfg = Player.random(); cfg.name = keep; pic = PlayerArt($("hpic"), cfg); pic.react(); if(Math.random() < .5) pic.cheer(); };
   $("hdress").onclick = () => { close(); openEditor(); };
   $("hgo").onclick = close;
@@ -462,6 +580,7 @@ BossArt($("menuBoss"), { kind: "amp" });
 if(window.FMAStudent && FMAStudent.challenge) FMAStudent.challenge().then(c => {
   if(!c || !c.goal) return;
   const n = x => Math.round(x).toLocaleString("en-AU"), pct = Math.min(100, 100 * c.minutes / c.goal), done = c.minutes >= c.goal;
+  if(!menuOpen("challenge")) return;
   $("studio").hidden = false; $("studio").classList.toggle("done", done);
   // the sheet's old default title still says "Studio": show the new name until that row is renamed
   $("stTitle").textContent = !c.title || /studio/i.test(c.title) ? "Academy Challenge" : c.title;

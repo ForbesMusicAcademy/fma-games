@@ -9,6 +9,8 @@
    Player.get() / Player.set(cfg) / Player.random()          the saved character (a random one the first time)
    PlayerArt(container, cfg, { idle, pose })  -> a live, animated character and its controller:
        setDamage(0..1), hurt(), attack(dir), cheer(), react(), ko(), reset(), fidget(name), idle(on), destroy(),
+       oops()  the smallest reaction, for a miss (no face change, at most once every 3 s). Games use this, not hurt()/ko(), for misses.
+       dance()  a rare surprise celebration after a win
        fire()  a burst of flames from a Flying V (it also does this on its own every so often)
        pose(name, ms)  strike a pose for ms (0 = hold it) and then go back to the resting one
        moment(name, ms)  the pose for a game moment from PlayerArt.MOMENTS, with a jump for joy on win/best/cheer
@@ -1095,6 +1097,10 @@
 .pa.atk .pa-hitg{animation:pa-atk .55s cubic-bezier(.3,0,.2,1)}
 @keyframes pa-atk{0%{transform:none}35%{transform:translateX(calc(var(--ad,1) * 56px)) rotate(calc(var(--ad,1) * 7deg)) scale(1.07)}100%{transform:none}}
 .pa.cheer .pa-hitg{animation:pa-cheer .6s ease-out}
+.pa.oops .pa-fid{animation:pa-oops .4s ease-out}
+@keyframes pa-oops{0%,100%{transform:none}40%{transform:translateY(3px) scale(1.01,.985)}}
+.pa.twirl .pa-fid{animation:pa-twirl .7s ease-in-out}
+@keyframes pa-twirl{0%,100%{transform:none}25%{transform:scaleX(.05) translateY(-10px)}50%{transform:scaleX(-1) translateY(-16px)}75%{transform:scaleX(.05) translateY(-10px)}}
 @keyframes pa-cheer{0%,100%{transform:none}35%{transform:translateY(-26px) scale(.97,1.05)}60%{transform:translateY(0) scale(1.04,.96)}}
 .pa.ko .pa-hitg{animation:pa-ko .9s cubic-bezier(.3,0,.4,1) forwards}
 @keyframes pa-ko{0%{transform:none}35%{transform:translateY(-18px) rotate(-6deg)}100%{transform:translate(-16px,34px) rotate(-76deg)}}
@@ -1210,9 +1216,9 @@
     let b = build(cfg, true), shown = cfg.pose, poseT = null;
     el.innerHTML = `<svg class="pa" viewBox="0 0 400 400" xmlns="${NS}" aria-hidden="true" style="--look:${b.look.toFixed(1)}px"><ellipse cx="200" cy="384" rx="92" ry="9" fill="${INK}" opacity=".14"/><g class="pa-hitg"><g class="pa-all"><g class="pa-fid">${b.svg}</g></g></g><g class="pa-fxl"></g></svg>`;
     const svg = el.querySelector("svg"), timers = new Set();
-    let stage = 0, ko = false, dir = 1, idle = opts.idle;
+    let stage = 0, ko = false, dir = 1, idle = opts.idle, lastOops = 0;
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-    const ACTIONS = ["hurt", "atk", "cheer", "joy", "glad", "ko"], FIDGETS = ["hop", "tilt", "bob", "bang", "wavebig", "pump", "lookl", "lookr", "lookup"];
+    const ACTIONS = ["hurt", "atk", "cheer", "joy", "glad", "ko"], FIDGETS = ["hop", "tilt", "bob", "bang", "wavebig", "pump", "lookl", "lookr", "lookup", "oops", "twirl"];
     const busy = () => ACTIONS.some(c => svg.classList.contains(c));
     const flick = (cls, ms) => { svg.classList.remove(cls); void svg.getBoundingClientRect(); svg.classList.add(cls); later(() => svg.classList.remove(cls), ms); };
     const calm = () => FIDGETS.forEach(c => svg.classList.remove(c));
@@ -1250,6 +1256,12 @@
       attack(d){ if(ko) return; d = d || 1; calm(); svg.style.setProperty("--ad", d); flick("atk", 580);
         later(() => spawn(svg, b.fx.kind, b.fx.pts || [b.fx.hands[d > 0 ? 1 : 0]], d), 180); },
       cheer(){ if(ko) return; calm(); flick("cheer", 620); flick("joy", 1300); if(holding) flick("bang", 1600); },
+      /* oops: the smallest possible reaction to a miss (Dave, 15 Dec 2026: a miss or a fail never gets a big expression,
+         movement or noise). A tiny dip, face unchanged, and never twice within 3 seconds, so a run of misses stays quiet. */
+      oops(){ if(ko || RM) return; const now = performance.now(); if(now - lastOops < 3000 || busy()) return; lastOops = now; calm(); flick("oops", 420); },
+      // dance: a rare little celebration (a surprise after a win, never promised). About 3 seconds of hops, a twirl and pumps.
+      dance(){ if(ko || RM) return; calm(); flick("hop", 600); later(() => flick("twirl", 720), 560); later(() => flick("tilt", 1550), 1300);
+        later(() => flick("hop", 600), 1450); later(() => { flick("pump", 1300); if(holding) flick("bang", 1600); }, 2050); },
       // a little jump, for when something changes (the editor uses it). The face stays as chosen.
       react(){ if(ko) return; calm(); flick("hop", 600); },
       fidget(name){ if(!ko && !busy()) fidget(name); },
@@ -1319,7 +1331,10 @@
     const c = PlayerArt(d, window.Player.get(), { tap: false }); setTimeout(() => c.moment(moment, 0), 150); return c;
   };
   // which pose each game moment uses (all poses stay friendly: there is no sad or losing pose)
-  PlayerArt.MOMENTS = { hello: "wave", wait: "hips", start: "thumbs", hit: "thumbs", streak: "flex", best: "star", win: "rock", cheer: "cheer", done: "peace" };
+  PlayerArt.MOMENTS = { hello: "wave", wait: "hips", start: "thumbs", hit: "thumbs", streak: "flex", comeback: "flex", best: "star", win: "rock", cheer: "cheer", done: "peace" };
+  // big moments (a streak, a win) take turns through these, so the same pose doesn't fire every time
+  PlayerArt.CELEBRATE = ["flex", "rock", "star", "cheer"];
+  PlayerArt.celebrate = (() => { let last = ""; return () => { const o = PlayerArt.CELEBRATE.filter(p => p !== last); last = o[Math.floor(Math.random() * o.length)]; return last; }; })();
   PlayerArt.presets = [];
   PlayerArt.norm = norm;
   PlayerArt.pullY = body => PULL_Y(AGES[body] || AGES.kid);     // in the 400 x 400 viewBox
