@@ -593,7 +593,7 @@
     rock: g => [-1, 1].map(sg => [...reach(g, sg, 64, 1.06), "rock", { cls: "pumper" }]),
     relax: g => [restHand(g, -1), restHand(g, 1)],
     // superhero flight (Dave, 15 Dec 2026): one fist punched straight up, the other hand on the hip. The diamond cinematic uses it.
-    fly: g => [hipHand(g, -1), [...reach(g, 1, 33, 1.85), "fist", { cls: "pumper" }]],
+    fly: g => [hipHand(g, -1), [...reach(g, 1, 33, 1.85), "fist", { cls: "pumper", front: true }]],
     // Tug of War (5 Nov 2026): both fists out to one side at waist height, gripping a rope that runs off that way
     // (pullr = screen right, pulll = screen left). The far arm crosses in front of the body. Only the classroom screen uses them.
     pullr: g => pullHands(g, 1),
