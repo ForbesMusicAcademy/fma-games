@@ -607,7 +607,7 @@ function finish(quit){
   const endP = PlayerArt($("endPlayer"), me);
   if(win) setTimeout(() => { endP.pose(PlayerArt.celebrate(), 0); endP.cheer(); endP.mood("win", 2600); }, 300);
   else if(isBest) setTimeout(() => endP.pose(PlayerArt.MOMENTS.best, 0), 300);      // lost, but a new best combo: that's worth a star jump
-  if(milestone){ setTimeout(victory, 350); setTimeout(() => endP.cheer(), 1500); }
+  if(milestone && !newDia){ setTimeout(victory, 350); setTimeout(() => endP.cheer(), 1500); }      // a first diamond gets the cinematic instead (below)
   if(win && (G.gold || Math.random() < DANCE_CHANCE)) setTimeout(() => endP.dance(), milestone ? 2400 : 1500);
   if(!SIM) FMAStudent.send("boss-battle", {detail:song.t, mode:S.mode, level:S.speed, score:G.hits, right:win ? 1 : 0, total:G.bars, improved:isBest, instrument:INST});
   if(win && G.gold && window.FMAPicks && FMAPicks.bonus) FMAPicks.bonus(GOLD_PICKS, "beating a golden boss");
@@ -619,6 +619,10 @@ function finish(quit){
   const bt = BADGES.find(b => b[0] === lvl);
   $("endGoal").innerHTML = newBadge ? `<span class="newbadge">New badge: ${esc(bt[1])}!</span>` + (newDia ? "<br>Perfect! A diamond!" : "")
     : newDia ? "Perfect! A diamond!" : win && stars > bestBefore ? "New best!" : "";
+  // A first diamond on a badge (Dave, 15 Dec 2026): the player rushes up into the sky, then the diamond appears with the
+  // victory sound. The end screen's stars pop in again once it's gone, so they aren't missed underneath.
+  if(newDia){ const starsHTML = $("endStars").innerHTML;
+    setTimeout(() => PlayerArt.ascend(me, { onDiamond: victory }).then(() => { $("endStars").innerHTML = starsHTML; endP.cheer(); }), 250); }
   const played = G.outcomes.filter(x => x !== undefined).length;
   $("endHits").textContent = G.hits + " / " + played; $("endStreak").textContent = G.bestStreak; $("endDmg").textContent = Math.round(100 * G.hits / Math.max(1, played)) + "%"; $("endDmg").classList.toggle("won", !!win);
   $("endBest").innerHTML = (G.gold && win ? `<p><span class="gold">+${GOLD_PICKS} bonus picks!</span></p>` : "") +
