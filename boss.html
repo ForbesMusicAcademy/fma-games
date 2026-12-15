@@ -328,7 +328,7 @@ const wonOf = id => (store.get().won || {})[id] || {};
    Fast (whole chords at Fast). Each badge keeps its own best stars, so a perfect run on Slow shows 3 stars and a diamond,
    and the next challenge is a new badge, not a better score. Badges still decide what's next (the pacing is unchanged). */
 const BADGES = [["any", "Beat it"], ["chord", "Chords"], ["fast", "Fast"]];     // no emojis in the games (Dave, 15 Dec 2026)
-const DIA = '<img class="dia" src="diamond.png" alt="diamond">';
+const DIA = '<img class="dia" src="diamond.svg" alt="diamond">';
 const badgesOf = id => { const w = wonOf(id); return (w.any ? 1 : 0) + (w.chord ? 1 : 0) + (w.fast ? 1 : 0); };
 const starsOf = badgesOf;      // old name, kept for the test hook
 const rateOf = id => (store.get().rate || {})[id] || {};          // best stars per badge: 1-3, 4 = diamond
@@ -617,7 +617,7 @@ function finish(quit){
   // this fight's stars, popping in one by one; a perfect fight adds the diamond. No stars row after a loss.
   $("endStars").hidden = !win;
   // a perfect fight shows one big diamond instead of the stars: it's the higher prize (Dave, 15 Dec 2026)
-  $("endStars").innerHTML = stars === 4 ? `<span class="dia diabig new"><img src="diamond.png" alt="diamond"></span>`
+  $("endStars").innerHTML = stars === 4 ? `<span class="dia diabig new"><img src="diamond.svg" alt="diamond"></span>`
     : [1, 2, 3].map(i => `<span class="${i <= stars ? "got new" : ""}" style="animation-delay:${(i - 1) * 0.25}s">★</span>`).join("");
   const bt = BADGES.find(b => b[0] === lvl);
   // no filler words (Dave, 15 Dec 2026): the diamond and the score already say "perfect"

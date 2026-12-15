@@ -159,7 +159,7 @@ const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + St
 
 /* ---------- song list ---------- */
 let SONGS = [], cur = null;
-const starImgs = (n, dia) => [1, 2, 3].map(i => `<img class="${n >= i ? "" : "off"}" src="${n >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (dia ? `<img class="dia" src="diamond.png" alt="diamond">` : "");
+const starImgs = (n, dia) => [1, 2, 3].map(i => `<img class="${n >= i ? "" : "off"}" src="${n >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (dia ? `<img class="dia" src="diamond.svg" alt="diamond">` : "");
 function drawList(){
   $("list").innerHTML = SONGS.map((s, i) => { const r = rec(s.id);
     return `<button class="song" data-i="${i}"><span class="meta"><b>${s.title}</b><span class="lv">${s.level || ""}</span></span><span class="rew">${starImgs(r.stars, r.diamond)}</span></button>`; }).join("");
@@ -422,7 +422,7 @@ function finish(){
     r.runs++; if (won) r.diamond = true;
     P.log.push({ d: todayStr(), t: new Date().toISOString(), song: cur.id, mode: "diamond", pct, diamond: won });
     html = won
-      ? `<div class="stars"><img class="dia ${before.diamond ? "" : "new"}" src="diamond.png" alt="diamond"></div><div class="pct won">${pct}%</div><h3 class="won">${before.diamond ? "Diamond again!" : "Diamond!"}</h3><p>${stats.hit} of ${total} right and on time</p>
+      ? `<div class="stars"><img class="dia ${before.diamond ? "" : "new"}" src="diamond.svg" alt="diamond"></div><div class="pct won">${pct}%</div><h3 class="won">${before.diamond ? "Diamond again!" : "Diamond!"}</h3><p>${stats.hit} of ${total} right and on time</p>
          <button class="big" id="songs">All songs</button><button class="ghost" id="again">Play again</button>`
       : `<div class="pct">${pct}%</div><h3>Not this time</h3><p>${stats.hit} of ${total} right and on time</p>
          <div class="need">Diamond at ${DIAMOND_PCT}%</div><p style="font-size:15px">All late? Raise the timing delay.</p>
@@ -582,7 +582,7 @@ function stopRun(){ resetRun(); $("latBox").hidden = true; }
 $("go").onclick = () => { if (running) stopRun(); else startRun(true); };
 function diamondIntro(){
   const r = rec(cur.id); if (r.stars < DIAMOND_NEEDS_STARS || running) return;
-  showResult(`<div class="stars"><img class="dia" src="diamond.png" alt=""></div><h3>Go for the diamond</h3>
+  showResult(`<div class="stars"><img class="dia" src="diamond.svg" alt=""></div><h3>Go for the diamond</h3>
     <p>The whole song to a click. Right notes, on time.</p>
     <div class="need">Diamond at ${DIAMOND_PCT}% · headphones help</div>
     ${api.score && api.score.tracks.length > 1 ? `<label style="display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0 0;font-weight:700"><input type="checkbox" id="dband" style="width:22px;height:22px"${bandOn ? " checked" : ""}> With the band (headphones only)</label>` : ""}
