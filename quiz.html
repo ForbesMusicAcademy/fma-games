@@ -56,6 +56,7 @@ h3.pick{margin:14px 0 -4px;font-family:var(--head);font-weight:900;font-size:14p
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .cats button{min-height:62px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:var(--head);font-weight:900;font-size:15px;line-height:1.1;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .cats button span{font-size:22px;line-height:1}
+.cats button span .fmaic{width:30px;height:30px}
 .cats button.on{border-color:var(--fg);background:var(--accent)}
 .levels button.on small{color:var(--fg)}
 .best{color:var(--muted);font-size:14px;text-align:center;margin-top:8px}
@@ -171,6 +172,7 @@ h3.pick{margin:14px 0 -4px;font-family:var(--head);font-weight:900;font-size:14p
 <script src="fma-student.js?v=11"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=1"></script>
+<script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script>
@@ -231,9 +233,9 @@ async function loadBank(){
 }
 /* Topics and question difficulty. Each player's recently asked questions are remembered (fmaKey, so it follows them to
    any device): questions they haven't had come first, and a question only comes back once they've seen the rest. */
-const CATS = [{k:"mix", n:"Mix it up"}, {k:"Music", n:"Music"}, {k:"Australia", n:"Australia"},
-  {k:"Animals", n:"Animals"}, {k:"Science", n:"Science"}, {k:"Space", n:"Space"},
-  {k:"World", n:"World"}, {k:"Maths", n:"Maths"}, {k:"Words", n:"Words"}];
+const CATS = [{k:"mix", e:"dice", n:"Mix it up"}, {k:"Music", e:"notes", n:"Music"}, {k:"Australia", e:"roo", n:"Australia"},
+  {k:"Animals", e:"paw", n:"Animals"}, {k:"Science", e:"flask", n:"Science"}, {k:"Space", e:"rocket", n:"Space"},
+  {k:"World", e:"globe", n:"World"}, {k:"Maths", e:"divide", n:"Maths"}, {k:"Words", e:"books", n:"Words"}];
 const DIFFS = [{k:1, name:"Easier", sub:"Younger players"}, {k:2, name:"Harder", sub:"Older players"}];
 const SEEN_KEY = fmaKey("fma-quiz-seen-v1"), SEEN_MAX = 400;
 const qid = t => { let h = 5381; for(let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -419,7 +421,7 @@ function drawLevels(){
   $("bests").textContent = bits.length ? "Your best scores. " + bits.join(" · ") : "";
 }
 function drawCats(){
-  $("cats").innerHTML = CATS.map(c => `<button data-k="${c.k}" class="${G.cat === c.k ? "on" : ""}">${c.n}</button>`).join("");
+  $("cats").innerHTML = CATS.map(c => `<button data-k="${c.k}" class="${G.cat === c.k ? "on" : ""}"><span>${FMAIcon(c.e)}</span>${c.n}</button>`).join("");
   $("cats").querySelectorAll("button").forEach(b => b.onclick = () => { G.cat = b.dataset.k; saveSel(); drawCats(); });
   $("diffs").innerHTML = DIFFS.map(d => `<button data-k="${d.k}" class="${G.diff === d.k ? "on" : ""}"><b>${d.name}</b></button>`).join(""); // names only, no description (Dave, 15 Dec 2026)
   $("diffs").querySelectorAll("button").forEach(b => b.onclick = () => { G.diff = Number(b.dataset.k); saveSel(); drawCats(); });

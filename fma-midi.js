@@ -179,7 +179,7 @@
     pill.hidden = !host && !(access && ins.length);           // in a game, only while a keyboard is plugged in
     if(!access){
       pill.className = "fmamidi idle" + (host ? " inline" : "");
-      pill.innerHTML = note ? `<span class="msg" style="padding:6px 10px">${note}</span>` : `<button type="button" data-a="connect" title="Play the games on a MIDI keyboard">Got a keyboard?</button>`;
+      pill.innerHTML = note ? `<span class="msg" style="padding:6px 10px">${note}</span>` : `<button type="button" data-a="connect" title="Play the games on a MIDI keyboard">${(window.FMAIcon ? FMAIcon("keys") + " " : "")}Got a keyboard?</button>`;
     }else if(!ins.length){
       pill.className = "fmamidi idle" + (host ? " inline" : "");
       pill.innerHTML = `<span class="msg" style="padding:6px 10px">Plug in your keyboard to play the games on it</span>`;
@@ -188,7 +188,7 @@
       pill.className = "fmamidi" + (host ? " inline" : "");
       pill.innerHTML = `<span class="lbl" title="${esc(name)}">${pref.mic ? "Keyboard ready" : esc(short(name))}</span>`
         + (pref.mic ? "" : `<span class="keys" aria-live="off">${h.length ? h.slice(0, 4).map(n => NAMES[n % 12]).join(" ") : "–"}</span>`)
-        + (pref.mic ? "" : `<button type="button" class="opt" data-a="sound" aria-pressed="${pref.sound}" title="Play a piano sound from this device (for keyboards without a speaker)">${pref.sound ? "Sound on" : "Sound off"}</button>`)
+        + (pref.mic ? "" : `<button type="button" class="opt" data-a="sound" aria-pressed="${pref.sound}" title="Play a piano sound from this device (for keyboards without a speaker)">${(window.FMAIcon ? FMAIcon(pref.sound ? "speaker" : "mute") + " " : "")}${pref.sound ? "Sound on" : "Sound off"}</button>`)
         + `<button type="button" class="opt" data-a="mic" aria-pressed="${pref.mic}" title="${pref.mic ? "Listen to the keyboard again" : "Use the microphone instead (e.g. to play guitar)"}">${pref.mic ? "Use keyboard" : "Use the mic"}</button>`;
     }
     pill.querySelectorAll("button").forEach(b => b.onclick = () => {

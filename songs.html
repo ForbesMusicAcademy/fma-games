@@ -180,6 +180,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 <script src="fma-student.js?v=11"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=1"></script>
+<script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script>
@@ -225,68 +226,68 @@ const LAB = q.has("lab");
 const R1e = [1, 12, [0]], R1E = [1, 12, [5]], R2 = [1, 12, [1, 2, 3, 4]], R3 = [2, 12], R4 = [2, 5], R5 = [3, 12];
 // a pack's songs: [id, rule] (rule null = all six strings, first position)
 const SONG_PACKS = [
-  { id: "first", lv: 1, name: "First Notes", col: "#3E9A57", col2: "#7CC36B", open: true,
+  { id: "first", ic: "sprout", lv: 1, name: "First Notes", col: "#3E9A57", col2: "#7CC36B", open: true,
     skill: "One string: the high E or the low E. Find every fret from 0 to 12.",
     songs: [["hot-cross-buns", R1e], ["mary-had-a-little-lamb", R1E], ["lightly-row", R1e], ["twinkle-twinkle", R1E], ["this-old-man", R1e]],
     prize: { part: "acc", value: "party", label: "Party hat" } },
-  { id: "explorer", lv: 2, name: "String Explorer", col: "#2E7DA8", col2: "#8ECAE6",
+  { id: "explorer", ic: "compass", lv: 2, name: "String Explorer", col: "#2E7DA8", col2: "#8ECAE6",
     skill: "One string at a time, now on the B, G, D and A strings.",
     songs: [["london-bridge", R2], ["riff-robot-stomp", R2], ["riff-skateboard-sun", R2], ["riff-gravel-road", R2], ["frere-jacques", R2]],
     prize: { part: "eyewear", value: "round", label: "Round glasses" } },
-  { id: "crossing", lv: 3, name: "Crossing Over", col: "#7A4EA8", col2: "#C9A7F0",
+  { id: "crossing", ic: "bridge", lv: 3, name: "Crossing Over", col: "#7A4EA8", col2: "#C9A7F0",
     skill: "Two strings: the tune steps from one string to the next.",
     songs: [["row-row-row-your-boat", R3], ["when-the-saints", R3], ["pop-goes-the-weasel", R3], ["hot-cross-buns", R2], ["this-old-man", R1E]],
     prize: { part: "neck", value: "beads", label: "Beads" } },
-  { id: "backforth", lv: 4, name: "Back and Forth", col: "#C2501B", col2: "#FFB805",
+  { id: "backforth", ic: "arrows", lv: 4, name: "Back and Forth", col: "#C2501B", col2: "#FFB805",
     skill: "Two strings, picking back and forth between them.",
     songs: [["spooky-zombie-march", R3], ["spooky-witchs-cauldron", R3], ["old-macdonald", R4], ["frere-jacques", R3], ["mary-had-a-little-lamb", R2], ["lightly-row", R1E]],
     prize: { part: "acc", value: "visor", label: "Visor" } },
-  { id: "three", lv: 5, name: "Three Strings", col: "#1F7A6B", col2: "#7FD1C2",
+  { id: "three", ic: "strings", lv: 5, name: "Three Strings", col: "#1F7A6B", col2: "#7FD1C2",
     skill: "Three strings side by side.",
     songs: [["ode-to-joy", R5], ["amazing-grace", R5], ["drunken-sailor", R5], ["oh-susanna", R4], ["london-bridge", R3], ["twinkle-twinkle", R2]],
     prize: { part: "acc", value: "bucket", label: "Bucket hat" } },
-  { id: "sharps", lv: 6, name: "Sharp Shooter", col: "#B8322C", col2: "#FF8A6B",
+  { id: "sharps", ic: "target", lv: 6, name: "Sharp Shooter", col: "#B8322C", col2: "#FF8A6B",
     skill: "Sharps and flats: the notes in between.",
     songs: [["greensleeves", R5], ["spring-vivaldi", R5], ["yankee-doodle", R5], ["when-the-saints", R4], ["mary-had-a-little-lamb", R3]],
     prize: { part: "neck", value: "bowtie", label: "Bow tie" } },
-  { id: "neck", lv: 7, name: "Whole Neck", col: "#26211F", col2: "#FFB805",
+  { id: "neck", ic: "neck", lv: 7, name: "Whole Neck", col: "#26211F", col2: "#FFB805",
     skill: "All six strings.",
     songs: [["beethoven-5-riff", null], ["minuet-in-g", null], ["hall-of-the-mountain-king", null], ["fur-elise", null], ["frere-jacques", R5], ["twinkle-twinkle", R4]],
     prize: { part: "top", value: "jacket", label: "Jacket" } },
-  { id: "groove", lv: 8, name: "Groove", col: "#C23B7A", col2: "#FF9BC8",
+  { id: "groove", ic: "record", lv: 8, name: "Groove", col: "#C23B7A", col2: "#FF9BC8",
     skill: "Tricky rhythms: dotted notes, swing, 3/4 and 6/8.",
     songs: [["twelve-bar-shuffle-in-a", null], ["riff-space-gallop", R4], ["riff-thunder-chug", R4], ["brahms-lullaby", null], ["happy-birthday", null], ["yankee-doodle", null], ["greensleeves", R5], ["drunken-sailor", R5]],
     prize: { part: "acc", value: "phones", label: "Headphones" } },
-  { id: "speed", lv: 9, name: "Speed Run", col: "#2D5C9A", col2: "#FFD34D",
+  { id: "speed", ic: "bolt", lv: 9, name: "Speed Run", col: "#2D5C9A", col2: "#FFD34D",
     skill: "Faster notes. Can you do them at Full speed?",
     songs: [["korobeiniki", null], ["eine-kleine-nachtmusik", null], ["can-can", null], ["toccata-d-minor", null], ["mars-riff", null], ["happy-birthday", null], ["minuet-in-g", null]],
     prize: { part: "extra", value: "sweatbands", label: "Sweatbands" } },
-  { id: "picking", lv: 10, name: "Picking Patterns", col: "#8A6A1F", col2: "#FFC42B",
+  { id: "picking", ic: "pick", lv: 10, name: "Picking Patterns", col: "#8A6A1F", col2: "#FFC42B",
     skill: "Long picking patterns across all six strings.",
     songs: [["house-of-the-rising-sun", null], ["bach-prelude-in-c", null], ["canon-in-d", null], ["korobeiniki", null], ["brahms-lullaby", null]],
     prize: { part: "acc", value: "crown", label: "Crown" } },
   // seasonal packs, separate from the ladder
-  { id: "spooky", name: "Spooky Season", col: "#5B3A8C", col2: "#FF8A1C", open: true, seasonal: true,
+  { id: "spooky", ic: "pumpkin", name: "Spooky Season", col: "#5B3A8C", col2: "#FF8A1C", open: true, seasonal: true,
     skill: "One string, then two.",
     songs: [["spooky-creaky-staircase", [1, 12]], ["spooky-haunted-music-box", [1, 12]], ["spooky-ghost-in-the-hallway", [1, 12]], ["spooky-zombie-march", [2, 12]], ["spooky-witchs-cauldron", [2, 12]]],
     prize: { part: "acc", value: "pumpkin", label: "Pumpkin hat", only: true } },
-  { id: "christmas", name: "Christmas", col: "#1F7A45", col2: "#E8433F", december: true, seasonal: true,
+  { id: "christmas", ic: "tree", name: "Christmas", col: "#1F7A45", col2: "#E8433F", december: true, seasonal: true,
     skill: "One string, then two and three.",
     songs: [["jingle-bells", [1, 12]], ["joy-to-the-world", [2, 12]], ["silent-night", [3, 12]], ["deck-the-halls", [3, 12]], ["we-wish-you-a-merry-christmas", [3, 12]]],
     prize: { part: "acc", value: "santa", label: "Santa hat" } }
 ];
 // each lab's look and prize (its riffs and skill line come from riff-lab.json)
 const LAB_LOOK = [
-  { col: "#3E9A57", col2: "#7CC36B", prize: { part: "acc", value: "band", label: "Headband" } },
-  { col: "#26211F", col2: "#8C8576", prize: { part: "neck", value: "chain", label: "Chain" } },
-  { col: "#2E7DA8", col2: "#8ECAE6", prize: { part: "bottom", value: "ripped", label: "Ripped jeans" } },
-  { col: "#B8322C", col2: "#FF8A6B", prize: { part: "top", value: "leather", label: "Leather jacket" } },
-  { col: "#7A4EA8", col2: "#C9A7F0", prize: { part: "eyewear", value: "shades", label: "Shades" } },
-  { col: "#1F7A6B", col2: "#7FD1C2", prize: { part: "hair", value: "mohawk", label: "Mohawk" } },
-  { col: "#C23B7A", col2: "#FF9BC8", prize: { part: "shoes", value: "platforms", label: "Platform boots" } },
-  { col: "#C2501B", col2: "#FFB805", prize: { part: "gear", value: "bass", label: "Bass guitar" } },
-  { col: "#8A1F1F", col2: "#FF6B3D", prize: { part: "gear", value: "flyingv", label: "Flying V guitar" } },
-  { col: "#8A6A1F", col2: "#FFC42B", prize: { part: "gear", value: "doubleneck", label: "Double-neck guitar" } }
+  { ic: "note", col: "#3E9A57", col2: "#7CC36B", prize: { part: "acc", value: "band", label: "Headband" } },
+  { ic: "mute", col: "#26211F", col2: "#8C8576", prize: { part: "neck", value: "chain", label: "Chain" } },
+  { ic: "slide", col: "#2E7DA8", col2: "#8ECAE6", prize: { part: "bottom", value: "ripped", label: "Ripped jeans" } },
+  { ic: "hammer", col: "#B8322C", col2: "#FF8A6B", prize: { part: "top", value: "leather", label: "Leather jacket" } },
+  { ic: "hook", col: "#7A4EA8", col2: "#C9A7F0", prize: { part: "eyewear", value: "shades", label: "Shades" } },
+  { ic: "moon", col: "#1F7A6B", col2: "#7FD1C2", prize: { part: "hair", value: "mohawk", label: "Mohawk" } },
+  { ic: "wave", col: "#C23B7A", col2: "#FF9BC8", prize: { part: "shoes", value: "platforms", label: "Platform boots" } },
+  { ic: "bolt", col: "#C2501B", col2: "#FFB805", prize: { part: "gear", value: "bass", label: "Bass guitar" } },
+  { ic: "fire", col: "#8A1F1F", col2: "#FF6B3D", prize: { part: "gear", value: "flyingv", label: "Flying V guitar" } },
+  { ic: "crown", col: "#8A6A1F", col2: "#FFC42B", prize: { part: "gear", value: "doubleneck", label: "Double-neck guitar" } }
 ];
 /* ---------- pace (13 Oct 2026, Dave: early packs have to feel achievable, mainly how many notes and how fast) ----------
    Each level sets the fastest "Full" speed can be (bpm), how busy a song can be (notes a second on average, nps) and how long
@@ -400,7 +401,7 @@ function drawPacks(){
     const got = packStars(p), tot = p.songs.length * 3, won = !!PK.won[wonKey(p)], pct = Math.round(100 * got / tot), pv = prevPack(p);
     const lockLine = st === "locked" ? `<div class="lockline"><svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> Opens at ${NEED} stars in ${esc(pv.name)} <small>(you have ${packStars(pv)})</small></div>` : "";
     html += `<button class="pack ${st === "open" ? "" : "locked"} ${won ? "won" : ""}" data-i="${i}" ${st === "open" ? "" : 'aria-disabled="true"'}>
-      <div class="cover" style="background:linear-gradient(135deg,${p.col} 0%,${p.col} 55%,${p.col2} 140%)"><b>${p.lv ? `<small style="display:block;font-size:14px;opacity:.85">${LAB ? "Lab" : "Level"} ${p.lv}</small>` : ""}${esc(p.name)}</b><span class="emo">${p.lv || ""}</span><span class="tro">${won ? trophy(p, true) : ""}</span></div>
+      <div class="cover" style="background:linear-gradient(135deg,${p.col} 0%,${p.col} 55%,${p.col2} 140%)"><b>${p.lv ? `<small style="display:block;font-size:14px;opacity:.85">${LAB ? "Lab" : "Level"} ${p.lv}</small>` : ""}${esc(p.name)}</b><span class="emo">${p.ic ? FMAIcon(p.ic) : (p.lv || "")}</span><span class="tro">${won ? trophy(p, true) : ""}</span></div>
       <div class="body">${lockLine || `<div class="bar"><i style="width:${pct}%"></i></div><div class="nums"><span><img src="star-on.png" alt=""> ${got} of ${tot} stars</span><span>${won ? "Trophy won!" : pct + "%"}</span></div>`}
         ${INST === "guitar" && p.skill ? `<small>${esc(p.skill)}</small>` : ""}
         <div class="prize"><span class="pic">${prizePic(p)}</span><span>${won ? "You won the" : "Finish it to win the"} <b>${esc(p.prize.label)}</b></span></div></div></button>`;
@@ -434,7 +435,7 @@ function openPack(p){
 }
 function drawPack(){
   const p = pack, got = packStars(p), tot = p.songs.length * 3;
-  $("packHead").innerHTML = `<div class="cover" style="background:linear-gradient(135deg,${p.col} 0%,${p.col} 55%,${p.col2} 140%)"><span class="emo">${p.lv || ""}</span><div><b>${esc(p.name)}</b>
+  $("packHead").innerHTML = `<div class="cover" style="background:linear-gradient(135deg,${p.col} 0%,${p.col} 55%,${p.col2} 140%)"><span class="emo">${p.ic ? FMAIcon(p.ic) : (p.lv || "")}</span><div><b>${esc(p.name)}</b>
     <div style="font-weight:700;opacity:.9">${p.lv ? (LAB ? "Lab " : "Level ") + p.lv + " · " : ""}${got} of ${tot} stars${PK.won[wonKey(p)] ? " · trophy won" : ""}</div></div><span style="margin-left:auto">${trophy(p, !!PK.won[wonKey(p)], 54)}</span></div>
     <div class="bar" style="margin-top:10px"><i style="width:${Math.round(100 * got / tot)}%"></i></div>${INST === "guitar" && p.skill ? `<p style="margin:8px 2px 0;color:var(--muted);font-weight:600">${esc(p.skill)}</p>` : ""}`;
   $("viewPick").hidden = INST !== "piano";

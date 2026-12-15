@@ -119,7 +119,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
         <div class="modes" id="modes"></div>
         <div class="row" style="flex-wrap:nowrap;gap:8px">
           <span class="seg" id="speed" style="flex:none"><button data-f="0.8">Slow</button><button data-f="1">Full speed</button></span>
-          <button class="ghost" id="hear" style="min-height:48px;padding:0 10px;flex:1;white-space:nowrap">Hear it</button>
+          <button class="ghost" id="hear" style="min-height:48px;padding:0 10px;flex:1;white-space:nowrap"><i data-ic="speaker"></i> Hear it</button>
         </div>
         <button class="big play" id="go" style="margin-top:14px">Start</button>
         <p id="err" style="color:var(--bad);font-weight:700" hidden></p>
@@ -137,6 +137,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 <script src="fma-student.js?v=11"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=1"></script>
+<script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script>
@@ -169,52 +170,52 @@ const LEN = { w: 4, h: 2, dq: 1.5, q: 1, e: 0.5, s: 0.25, l3: 2 / 3, t: 1 / 3 };
 const L = (n, name, style, emo, col, col2, tempo, skill, tip, grooves) => ({ n, name, style, emo, col, col2, tempo, skill, tip, grooves });
 const G = (id, title, hook, bars, drums) => ({ id, title, hook, bars, drums });
 const LEVELS = [
-  L(1, "Hold It Down", "Rock", "", "#3E9A57", "#7CC36B", 76, "Open strings, one note a beat.",
+  L(1, "Hold It Down", "Rock", "bricks", "#3E9A57", "#7CC36B", 76, "Open strings, one note a beat.",
     "The bass and the kick drum are a team. Listen for the kick and play right on top of it.", [
     G("first-stomp", "First Stomp", "Four on E, four on A. Count out loud: 1 2 3 4.", ["E0:q E0:q E0:q E0:q", "A0:q A0:q A0:q A0:q"]),
     G("big-steps", "Big Steps", "Long notes. Let each one ring for two whole beats.", ["E0:h A0:h", "D0:h A0:h"], "halftime"),
     G("three-strings", "Three Strings", "Two short, one long, on three different strings.", ["E0:q E0:q A0:h", "E0:q E0:q D0:h"])]),
-  L(2, "Eighth-Note Engine", "Punk", "", "#B8322C", "#FF8A6B", 84, "Two notes every beat.",
+  L(2, "Eighth-Note Engine", "Punk", "train", "#B8322C", "#FF8A6B", 84, "Two notes every beat.",
     "Keep your plucking hand moving like an engine: two notes a beat, every note the same size.", [
     G("engine-room", "Engine Room", "Eight on E, eight on A. Don't slow down on the change.", ["E0:e E0:e E0:e E0:e E0:e E0:e E0:e E0:e", "A0:e A0:e A0:e A0:e A0:e A0:e A0:e A0:e"], "punk"),
     G("night-drive", "Night Drive", "A string change every two beats.", ["E0:e E0:e E0:e E0:e A0:e A0:e A0:e A0:e", "D0:e D0:e D0:e D0:e A0:e A0:e A0:e A0:e"], "punk"),
     G("steady-rocker", "Steady Rocker", "One long, two short. Feel the gallop.", ["E0:q E0:e E0:e A0:q A0:e A0:e", "D0:q D0:e D0:e A0:q A0:e A0:e"])]),
-  L(3, "Find the Root", "Garage rock", "", "#2E7DA8", "#8ECAE6", 84, "Fretted root notes on the E and A strings.",
+  L(3, "Find the Root", "Garage rock", "key", "#2E7DA8", "#8ECAE6", 84, "Fretted root notes on the E and A strings.",
     "The root is the note a chord is named after. G is fret 3 on the E string, C is fret 3 on the A string, F is fret 1 on the E string.", [
     G("garage-door", "Garage Door", "G, then C, then A and E. Fret 3 twice, then open strings.", ["E3:e E3:e E3:e E3:e A3:e A3:e A3:e A3:e", "A0:e A0:e A0:e A0:e E0:e E0:e E0:e E0:e"]),
     G("steady-on", "Steady On", "C and G, then D and a long A.", ["A3:q A3:q E3:q E3:q", "D0:q D0:q A0:h"]),
     G("sunny-side", "Sunny Side", "F, C, G, A. Four chords, four roots.", ["E1:e E1:e E1:e E1:e A3:e A3:e A3:e A3:e", "E3:e E3:e E3:e E3:e A0:e A0:e A0:e A0:e"])]),
-  L(4, "Root and Five", "Country", "", "#8A6A1F", "#FFC42B", 88, "The root, then its fifth.",
+  L(4, "Root and Five", "Country", "hat", "#8A6A1F", "#FFC42B", 88, "The root, then its fifth.",
     "The fifth is two frets up on the next string, or the open string just below. Root, five, root, five: that's a country bass line.", [
     G("two-step", "Two-Step", "A and its fifth below (open E), then D and open A.", ["A0:q E0:q A0:q E0:q", "D0:q A0:q D0:q A0:q"], "country"),
     G("root-five", "Root Five", "Fret 3 on E, fret 5 on A. Then the same shape one string over.", ["E3:q A5:q E3:q A5:q", "A3:q D5:q A3:q D5:q"], "country"),
     G("back-porch", "Back Porch", "Root, a quick double on the fifth, root, fifth.", ["A0:q E0:e E0:e A0:q E0:q", "D0:q A0:e A0:e D0:q A0:q"], "country")]),
-  L(5, "Octave Jumps", "Disco", "", "#C23B7A", "#FF9BC8", 96, "The same note, an octave higher.",
+  L(5, "Octave Jumps", "Disco", "disco", "#C23B7A", "#FF9BC8", 96, "The same note, an octave higher.",
     "The octave is two strings over and two frets up. Bounce between them and you've got a dance floor.", [
     G("mirror-ball", "Mirror Ball", "Open E and its octave (D string, fret 2), then A and its octave.", ["E0:e D2:e E0:e D2:e E0:e D2:e E0:e D2:e", "A0:e G2:e A0:e G2:e A0:e G2:e A0:e G2:e"], "disco"),
     G("roller-disco", "Roller Disco", "The octave shape moves: A, G, then A, B.", ["E5:e D7:e E5:e D7:e E3:e D5:e E3:e D5:e", "A0:e G2:e A0:e G2:e A2:e G4:e A2:e G4:e"], "disco"),
     G("up-and-down", "Up and Down", "Low, high, a quick double, high.", ["A0:q G2:q A0:e A0:e G2:q", "A5:q G7:q A5:e A5:e G7:q"], "disco")]),
-  L(6, "Make Some Space", "Hip hop", "", "#26211F", "#8C8576", 84, "Rests are part of the groove.",
+  L(6, "Make Some Space", "Hip hop", "headphones", "#26211F", "#8C8576", 84, "Rests are part of the groove.",
     "Stop the string ringing in the gaps (lift your fretting finger or touch the string with your plucking hand). Quiet gaps make a groove hit hard.", [
     G("hit-the-one", "Hit the One", "One big note, a long gap, and a pickup back to the start.", ["E0:q r:q r:q r:e E0:e", "A0:q r:q r:q r:e A0:e"], "hiphop"),
     G("lazy-pocket", "Lazy Pocket", "A long note and a short one, then wait.", ["A0:dq A0:e r:h", "E3:dq E3:e r:q E0:q"], "hiphop"),
     G("stop-start", "Stop Start", "Two notes, stop. Two notes, stop.", ["E0:e E0:e r:q E0:e E0:e r:q", "A0:e A0:e r:q D0:q r:q"], "hiphop")]),
-  L(7, "Walking Steps", "Soul", "", "#7A4EA8", "#C9A7F0", 92, "Walk from one note to the next.",
+  L(7, "Walking Steps", "Soul", "steps", "#7A4EA8", "#C9A7F0", 92, "Walk from one note to the next.",
     "Instead of jumping to the next root, walk there one step at a time. The last note of each bar leads into the next.", [
     G("step-up", "Step Up", "Walk up the E string to A, then up the A string to D.", ["E0:q E2:q E3:q E4:q", "A0:q A2:q A3:q A4:q"], "soul"),
     G("stroll", "Stroll", "Up two steps and back down, on the A string then the D string.", ["A0:q A2:q A4:q A2:q", "D0:q D2:q D4:q D2:q"], "soul"),
     G("sneaky-step", "Sneaky Step", "Sit on a note, then sneak in from one fret below.", ["A0:q A0:q A0:q A4:q", "A5:q A5:q A5:q E4:q"], "soul")]),
-  L(8, "Off the Beat", "Reggae", "", "#1F7A6B", "#7FD1C2", 80, "Notes on the 'and'.",
+  L(8, "Off the Beat", "Reggae", "palm", "#1F7A6B", "#7FD1C2", 80, "Notes on the 'and'.",
     "Count 1 & 2 & 3 & 4 & out loud. Some notes land on the '&', between the beats. That bounce is syncopation.", [
     G("one-drop", "One Drop", "Leave beat 1 empty, then come in on beat 2.", ["r:q A0:e A0:e A3:q E3:q", "r:q D0:e D0:e D2:q A0:q"], "reggae"),
     G("push-and-pull", "Push and Pull", "A note on the beat, then two on the '&'.", ["E0:q r:e E0:e r:e E0:e E3:q", "A0:q r:e A0:e r:e A0:e A3:q"], "reggae"),
     G("skank", "Skank", "Short and bouncy, with little gaps.", ["A0:e r:e A0:e A0:e r:e A0:e E3:e E0:e", "D0:e r:e D0:e D0:e r:e D0:e A3:e A0:e"], "reggae")]),
-  L(9, "Shuffle", "Blues", "", "#8A1F1F", "#FF6B3D", 88, "Swing it, and walk the blues.",
+  L(9, "Shuffle", "Blues", "sax", "#8A1F1F", "#FF6B3D", 88, "Swing it, and walk the blues.",
     "A shuffle goes long-short, long-short. A blues walk climbs up the chord and back down, one note a beat.", [
     G("boogie-walk", "Boogie Walk", "Up the A chord and back down, a note on every beat.", ["A0:q A4:q D2:q D4:q", "D5:q D4:q D2:q A4:q"], "shuffle"),
     G("up-the-street", "Up the Street", "The same walk, moved up to D.", ["D0:q D4:q G2:q G4:q", "G5:q G4:q G2:q D4:q"], "shuffle"),
     G("shuffle-stomp", "Shuffle Stomp", "Long-short then a beat, on E, A, D and A.", ["E0:l3 E0:t E0:q A0:l3 A0:t A0:q", "D0:l3 D0:t D0:q A0:l3 A0:t A0:q"], "shuffle")]),
-  L(10, "Funk", "Funk", "", "#C2501B", "#FFB805", 88, "Sixteenths, octaves and gaps.",
+  L(10, "Funk", "Funk", "crown", "#C2501B", "#FFB805", 88, "Sixteenths, octaves and gaps.",
     "Funk is tight. Short notes, clean gaps, and a big root on beat 1. The quick notes are sixteenths: four to a beat.", [
     G("rubber-band", "Rubber Band", "A big E, a quick one, then up the E blues scale.", ["E0:e r:s E0:s r:e E0:e D2:e E0:e E3:e A0:e", "E0:e r:s E0:s r:e E0:e D0:e D2:e A2:e A0:e"], "funk"),
     G("sticky-floor", "Sticky Floor", "Two quick notes, a gap, then hop around the A.", ["A0:s A0:s r:e A3:e A0:e A5:e r:e A3:e A0:e", "D0:s D0:s r:e D3:e D0:e A3:e r:e A5:e A0:e"], "funk"),
@@ -263,7 +264,7 @@ function drawLevels(){
   $("levels").innerHTML = LEVELS.map(l => {
     const open = levelOpen(l), got = levelStars(l), prev = LEVELS[l.n - 2];
     return `<button class="lv ${open ? "" : "locked"}" data-n="${l.n}">
-      <div class="cover" style="background:linear-gradient(135deg,${l.col} 0%,${l.col} 55%,${l.col2} 140%)"><b><small>Level ${l.n} · ${esc(l.style)}</small>${esc(l.name)}</b><span class="emo">${open ? l.n : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'}</span></div>
+      <div class="cover" style="background:linear-gradient(135deg,${l.col} 0%,${l.col} 55%,${l.col2} 140%)"><b><small>Level ${l.n} · ${esc(l.style)}</small>${esc(l.name)}</b><span class="emo">${open ? FMAIcon(l.emo) : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'}</span></div>
       <div class="body">${open ? esc(l.skill) : `Get ${NEED} stars in ${esc(prev.name)} to open (${levelStars(prev)} so far)`}
       <div class="bar"><i style="width:${Math.round(100 * got / 9)}%"></i></div><div style="margin-top:4px;font-weight:700">${got} of 9 stars</div></div></button>`;
   }).join("");

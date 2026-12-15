@@ -129,7 +129,7 @@ LEVELS.push((() => {
         z, kf([{ u: 0, p: z1.p, x: z1.cx, y: z1.cy }, { u: .5, p: P(LEAP, { rot: 40 }), x: z1.cx + 20, y: z1.cy + 10 }, { u: 1, p: SURF, x: 2800, y: 500 }], .5, [], { veh: "crowd" }), ...surfToBoss(2800, 500)]; } }
   ];
   return {
-    id: "backstage", name: "Backstage Pass", icon: "", blurb: "A night at the rock festival: drive the crew cart, climb the lighting rig, stage-dive and crowd-surf.",
+    id: "backstage", name: "Backstage Pass", icon: "stardoor", blurb: "A night at the rock festival: drive the crew cart, climb the lighting rig, stage-dive and crowd-surf.",
     W, ground: G,
     parallax: { "L-sun": .03, "L-far": .2, "L-mid": .55, "L-fore": 1.3 },
     layers: () => ({ defs, sky: sky(), sun: sun(), far: far(), mid: mid(), main: main(), crowd: crowd(), fore: fore() }),

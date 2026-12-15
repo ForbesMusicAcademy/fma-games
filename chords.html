@@ -210,6 +210,7 @@ a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid 
 <script src="fma-student.js?v=11"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=1"></script>
+<script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="fma-chords.js?v=6"></script>
@@ -343,7 +344,7 @@ drawLens();
 function newSession(){ Object.assign(sess, { left: lens * 60000, hits: 0, tries: 0, last: performance.now(), on: true }); }
 function sessionTick(){
   const now = performance.now(); if(sess.on && !paused) sess.left -= now - sess.last; sess.last = now;
-  const s = Math.max(0, Math.ceil(sess.left / 1000)); $("left").textContent = sess.on ? "" + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : "";
+  const s = Math.max(0, Math.ceil(sess.left / 1000)); $("left").innerHTML = sess.on ? FMAIcon("stopwatch") + " " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : "";
 }
 function sessionDone(){
   sess.on = false; paused = true; game.over = true; $("left").textContent = "";
@@ -353,7 +354,7 @@ function sessionDone(){
 function timesUp(){
   const mins = lens, pct = sess.tries ? Math.round(100 * sess.hits / sess.tries) : 0;
   $("popBox").innerHTML = `<span><b>Time's up!</b></span><div class="score ${sess.hits ? "won" : ""}">${sess.hits}</div><div class="scoreSub">chord${sess.hits === 1 ? "" : "s"} right${sess.tries ? ` out of ${sess.tries}` : ""}</div>
-    <button class="big play" id="sAgain" style="margin-top:12px">Play again</button><button class="ghost" id="sHome" style="margin-top:8px;width:100%">Trophies</button>`;
+    <button class="big play" id="sAgain" style="margin-top:12px">Play again</button><button class="ghost" id="sHome" style="margin-top:8px;width:100%">${FMAIcon("trophy")} Trophies</button>`;
   $("pop").hidden = false; PlayerArt.popIn($("popBox"), sess.hits ? "win" : "done");
   $("sAgain").onclick = () => { $("pop").hidden = true; newSession(); paused = false; game.begin(pickChord()); };
   $("sHome").onclick = () => { $("pop").hidden = true; $("toHome").onclick(); };
@@ -424,7 +425,7 @@ const game = {
         const names = ns.songs.slice(0, 3).map(x => esc(x.t)).join(", ") + (ns.songs.length > 3 ? ` and ${ns.songs.length - 3} more` : "");
         // The boss news waits for the end of the round (Dave, 9 Nov 2026): trophy, new chord and new boss all at once was too much.
         sess.boss = `<span><div class="bossmini" data-boss="${ns.boss || FMABoss.bossOf(ns.songs[0])}"></div><b>${ns.songs.length} new song${ns.songs.length > 1 ? "s" : ""} in Boss Battle!</b><span class="songlist">${names}</span>${ns.boss ? `<span class="songlist">A new boss is waiting: <b style="display:inline;font-size:inherit;color:var(--fg)">${esc(FMABoss.name(ns.boss))}</b></span>` : ""}</span>`;
-        $("newSongs").innerHTML = `<a class="newsongs" href="boss.html?song=${ns.songs[0].id}"><span>New in Boss Battle: <b>${names}</b></span><span class="go">Play ›</span></a>`;
+        $("newSongs").innerHTML = `<a class="newsongs" href="boss.html?song=${ns.songs[0].id}">${FMAIcon("guitar")}<span>New in Boss Battle: <b>${names}</b></span><span class="go">Play ›</span></a>`;
       }
     }
     const next = () => { if(sess.on && sess.left <= 0) sessionDone(); else game.begin(pickChord()); };

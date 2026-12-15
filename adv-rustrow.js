@@ -122,7 +122,7 @@ LEVELS.push((() => {
   }
   
   return {
-    id: "rustrow", name: "Rust Row", icon: "", blurb: "Parkour across an old industrial district: vaults, flips, bar swings and ladders.",
+    id: "rustrow", name: "Rust Row", icon: "factory", blurb: "Parkour across an old industrial district: vaults, flips, bar swings and ladders.",
     W, ground: 620, legacy: "fma-rustrow-v1",
     parallax: { "L-sun": .06, "L-far": .22, "L-mid": .5, "L-fore": 1.3 },
     layers: () => ({ sky: skyLayer(), sun: sunLayer(), far: farLayer(), mid: midLayer(), main: mainLayer() + people(), fore: foreLayer() }),

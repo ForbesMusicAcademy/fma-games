@@ -138,7 +138,7 @@ LEVELS.push((() => {
     { from: "b2", to: "boss", route: () => [mount(2880, 470), push(2890, 2930, 470, { start: 1 }), ...dropIn(2930)] }
   ];
   return {
-    id: "skate", name: "Skate City", icon: "", blurb: "Skate a sunny city street: ollies, grinds, a handrail, kickflips and the half-pipe.",
+    id: "skate", name: "Skate City", icon: "skateboard", blurb: "Skate a sunny city street: ollies, grinds, a handrail, kickflips and the half-pipe.",
     W, ground: G, prop: "board",
     parallax: { "L-sun": .04, "L-far": .2, "L-mid": .5, "L-fore": 1.25 },
     layers: () => ({ defs, sky: sky(), sun: sun(), far: far(), mid: mid(), main: main(), crowd: crowd(), fore: fore() }),
