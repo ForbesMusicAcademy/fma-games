@@ -1345,7 +1345,7 @@
 `;
   const CLOUD = w => `<svg viewBox="0 0 120 60" width="${w}" xmlns="${NS}"><path d="M20 52 Q2 52 6 38 Q8 26 24 28 Q28 10 48 12 Q62 2 76 14 Q96 8 100 28 Q118 30 114 44 Q112 54 98 52 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
   PlayerArt.ascend = (cfg, opts) => new Promise(resolve => {
-    opts = Object.assign({ diamond: "diamond.png", onDiamond: null }, opts || {});
+    opts = Object.assign({ diamond: "diamond.svg", onDiamond: null }, opts || {});
     if(!document.getElementById("pa-asc-css")){ const st = document.createElement("style"); st.id = "pa-asc-css"; st.textContent = ASC_CSS; document.head.appendChild(st); }
     const c = norm(Object.assign({}, cfg, { eyes: "happy", mouth: "grin" }));
     if(INSTRUMENTS.includes(c.gear)) c.gear = "none";       // both hands free for the superhero pose

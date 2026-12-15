@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 34 168 144">
+  <!-- FMA diamond (15 Dec 2026): drawn in the games' style, thick ink outline, flat brand colours
+       (Sky Blue #8ECAE6 and its shades, a Magenta #CD499D facet and a Mustard #FFB805 one, shine in white). Replaces the old Canva diamond.png. -->
+  <g stroke="#26211F" stroke-linejoin="round" stroke-linecap="round">
+    <!-- crown -->
+    <polygon points="22,82 58,40 64,82" fill="#5DA9D4" stroke-width="3.5"/>
+    <polygon points="58,40 100,40 100,82 64,82" fill="#D8EFFA" stroke-width="3.5"/>
+    <polygon points="100,40 142,40 136,82 100,82" fill="#A6D8EE" stroke-width="3.5"/>
+    <polygon points="142,40 178,82 136,82" fill="#E7A6D0" stroke-width="3.5"/>
+    <!-- pavilion -->
+    <polygon points="22,82 64,82 100,172" fill="#8ECAE6" stroke-width="3.5"/>
+    <polygon points="64,82 100,82 100,172" fill="#F2FAFE" stroke-width="3.5"/>
+    <polygon points="100,82 136,82 100,172" fill="#FFB805" stroke-width="3.5"/>
+    <polygon points="136,82 178,82 100,172" fill="#CD499D" stroke-width="3.5"/>
+    <!-- outline -->
+    <polygon points="58,40 142,40 178,82 100,172 22,82" fill="none" stroke-width="8"/>
+  </g>
+  <!-- shine -->
+  <path d="M70 50 L88 50 L80 72 L64 72 Z" fill="#FFFFFF" opacity=".9"/>
+  <path d="M78 96 L88 96 L96 140 Z" fill="#FFFFFF" opacity=".75"/>
+</svg>
