@@ -213,6 +213,15 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
 @keyframes glowon{0%,100%{opacity:.35}50%{opacity:1}}
 .hero .tw{animation:twinkle 3s ease-in-out infinite}
 .hero .lamp{animation:glowon 2.6s ease-in-out infinite}
+/* Bigger screens (iPad, computer, 15 Dec 2026): the menu widens and the game cards sit two to a row.
+   Phones keep the single column. Everything else (character, skill map, challenge) still spans the full width. */
+@media (min-width:740px){
+  main{max-width:980px;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+  main > *{grid-column:1 / -1}
+  main > a.game{grid-column:auto}
+  .logo img{width:min(125%,330px);margin:-20px auto}
+  .yview .yart{max-width:210px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
