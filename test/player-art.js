@@ -11,6 +11,7 @@
        setDamage(0..1), hurt(), attack(dir), cheer(), react(), ko(), reset(), fidget(name), idle(on), destroy(),
        oops()  the smallest reaction, for a miss (no face change, at most once every 3 s). Games use this, not hurt()/ko(), for misses.
        dance()  a rare surprise celebration after a win
+       face(eyes, mouth, ms) / mood(name, ms)  borrow an eyes/mouth preset for a moment (moods in PlayerArt.FACES), then back
        fire()  a burst of flames from a Flying V (it also does this on its own every so often)
        pose(name, ms)  strike a pose for ms (0 = hold it) and then go back to the resting one
        moment(name, ms)  the pose for a game moment from PlayerArt.MOMENTS, with a jump for joy on win/best/cheer
@@ -1224,8 +1225,9 @@
     const calm = () => FIDGETS.forEach(c => svg.classList.remove(c));
     let pool = fidgetsFor(cfg);
     // swap the drawn pose; damage and action classes live on the svg, so they carry over
+    let tempFace = null, faceT = null;       // a borrowed eyes/mouth preset for a game moment (face()), then back to the player's own
     function draw(p){
-      const c = Object.assign({}, cfg, { pose: p }); b = build(c, true); shown = p; pool = fidgetsFor(c);
+      const c = Object.assign({}, cfg, tempFace || {}, { pose: p }); b = build(c, true); shown = p; pool = fidgetsFor(Object.assign({}, cfg, { pose: p }));
       svg.querySelector(".pa-fid").innerHTML = b.svg; svg.style.setProperty("--look", b.look.toFixed(1) + "px");
     }
     function fidget(name){
@@ -1260,7 +1262,7 @@
          movement or noise). A tiny dip, face unchanged, and never twice within 3 seconds, so a run of misses stays quiet. */
       oops(){ if(ko || RM) return; const now = performance.now(); if(now - lastOops < 3000 || busy()) return; lastOops = now; calm(); flick("oops", 420); },
       // dance: a rare little celebration (a surprise after a win, never promised). About 3 seconds of hops, a twirl and pumps.
-      dance(){ if(ko || RM) return; calm(); flick("hop", 600); later(() => flick("twirl", 720), 560); later(() => flick("tilt", 1550), 1300);
+      dance(){ if(ko || RM) return; calm(); ctl.mood("dance", 3200); flick("hop", 600); later(() => flick("twirl", 720), 560); later(() => flick("tilt", 1550), 1300);
         later(() => flick("hop", 600), 1450); later(() => { flick("pump", 1300); if(holding) flick("bang", 1600); }, 2050); },
       // a little jump, for when something changes (the editor uses it). The face stays as chosen.
       react(){ if(ko) return; calm(); flick("hop", 600); },
@@ -1276,6 +1278,17 @@
         calm(); flick("hop", 600); if(name === "solo") flick("bang", 1600);
         if(ms > 0){ poseT = setTimeout(() => { timers.delete(poseT); poseT = null; if(!ko && shown !== cfg.pose) draw(cfg.pose); }, ms); timers.add(poseT); }
       },
+      /* face(eyes, mouth, ms): borrow one of the editor's eye and mouth presets for a moment (Dave, 15 Dec 2026), then go back
+         to the face the player chose. Either can be null to keep the player's own. Games use it for good moments only. */
+      face(eyes, mouth, ms){
+        if(ko) return;
+        const f = {}; if(eyes && inList(eyes, OPTIONS.eyes)) f.eyes = eyes; if(mouth && inList(mouth, OPTIONS.mouths)) f.mouth = mouth;
+        if(faceT){ clearTimeout(faceT); timers.delete(faceT); faceT = null; }
+        tempFace = Object.keys(f).length ? f : null; draw(shown);
+        if(tempFace && ms > 0){ faceT = setTimeout(() => { timers.delete(faceT); faceT = null; tempFace = null; if(!ko) draw(shown); }, ms); timers.add(faceT); }
+      },
+      // a face for a game moment, picked from PlayerArt.FACES so it isn't the same every time
+      mood(name, ms){ const l = PlayerArt.FACES[name]; if(!l) return; const [e, m] = l[Math.floor(Math.random() * l.length)]; ctl.face(e, m, ms === undefined ? 1200 : ms); },
       idle(on){ idle = on !== false; if(!idle) calm(); },
       ko(){ if(ko) return; ko = true; calm(); svg.classList.remove("joy", "glad", "hurt"); svg.classList.add("ko"); },
       moment(name, ms){
@@ -1334,6 +1347,17 @@
   PlayerArt.MOMENTS = { hello: "wave", wait: "hips", start: "thumbs", hit: "thumbs", streak: "flex", comeback: "flex", best: "star", win: "rock", cheer: "cheer", done: "peace" };
   // big moments (a streak, a win) take turns through these, so the same pose doesn't fire every time
   PlayerArt.CELEBRATE = ["flex", "rock", "star", "cheer"];
+  /* Faces for game moments, borrowed from the editor's presets for a second or so (Dave, 15 Dec 2026). Good moments only:
+     a miss or a loss never changes the face. [eyes, mouth]; null keeps the player's own. */
+  PlayerArt.FACES = {
+    ready:    [["sly", "smirk"], ["calm", "smirk"], ["happy", "smile"]],
+    hit:      [["happy", null], [null, "open"], ["happy", "smile"]],
+    streak:   [["wide", "grin"], ["happy", "tongue"], ["wide", "open"], ["wink", "grin"]],
+    comeback: [["grumpy", "grin"], ["sly", "grin"], ["grumpy", "smirk"]],
+    surprise: [["wide", "wow"], ["wide", "open"]],
+    win:      [["happy", "grin"], ["happy", "tongue"], ["wink", "tongue"], ["wide", "grin"]],
+    dance:    [["wink", "tongue"], ["happy", "tongue"], ["sleepy", "grin"]]
+  };
   PlayerArt.celebrate = (() => { let last = ""; return () => { const o = PlayerArt.CELEBRATE.filter(p => p !== last); last = o[Math.floor(Math.random() * o.length)]; return last; }; })();
   PlayerArt.presets = [];
   PlayerArt.norm = norm;
