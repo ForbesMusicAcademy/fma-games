@@ -148,7 +148,7 @@ LEVELS.push((() => {
     { from: "q1", to: "boss", route: () => coneRide(3400) }
   ];
   return {
-    id: "amp", name: "Inside the Amp", icon: "", blurb: "Shrink down inside the gear: drum bounces, a string slide, piano keys that play and the speaker cone.",
+    id: "amp", name: "Inside the Amp", icon: "amp", blurb: "Shrink down inside the gear: drum bounces, a string slide, piano keys that play and the speaker cone.",
     W, ground: G, onFrame,
     parallax: { "L-far": .25, "L-mid": .55, "L-fore": 1.3 },
     layers: () => { lastKey = lastPedal = lastDrum = -1; return { defs, sky: sky(), sun: sun(), far: far(), mid: mid(), main: main(), fore: fore() }; },

@@ -127,10 +127,10 @@ header p{margin:4px 0 0;color:var(--muted);max-width:820px;line-height:1.45}
   <div class="hud">
       <div class="chip"><span id="lvName"></span> <small id="prog"></small></div>
       <div class="btns">
-        <button class="b" id="bLevels">Levels</button>
+        <button class="b" id="bLevels"><i data-ic="map"></i> Levels</button>
         <button class="b" id="bOverview">Whole level</button>
-        <button class="b" id="bSlow">Slow-mo</button>
-        <button class="b" id="bChar">New character</button>
+        <button class="b" id="bSlow"><i data-ic="turtle"></i> Slow-mo</button>
+        <button class="b" id="bChar"><i data-ic="dice"></i> New character</button>
         <button class="b" id="bReset">↺ Start again</button>
       </div>
     </div>
@@ -142,7 +142,7 @@ header p{margin:4px 0 0;color:var(--muted);max-width:820px;line-height:1.45}
     <div class="toast" id="toast"></div>
     <div class="flash" id="flash"></div>
     <div class="polaroids" id="pols"></div>
-    <div class="slowmo" id="slowmo">SLOW-MO</div>
+    <div class="slowmo" id="slowmo"><i data-ic="stopwatch"></i> SLOW-MO</div>
     <div id="edges"></div>
     <div class="card" id="card"><div class="in" id="cardIn"></div></div>
     <div class="card" id="map"><div class="in wide" id="mapIn"></div></div>
@@ -173,6 +173,7 @@ header p{margin:4px 0 0;color:var(--muted);max-width:820px;line-height:1.45}
 </div>
 
 <script src="fma-student.js?v=11"></script>
+<script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="adv-engine.js?v=7"></script>
@@ -189,6 +190,8 @@ header p{margin:4px 0 0;color:var(--muted);max-width:820px;line-height:1.45}
    choice tag: clearing any one of them opens the way on.
    ===================================================================== */
 const Q = new URLSearchParams(location.search), TEACHER = Q.has("teacher"), DEV = Q.has("dev");
+// each stop shows the game it opens, as a drawn icon (no emojis, Dave 15 Dec 2026)
+const STOP_IC = n => n.boss ? "boss" : ({ "tuner.html": "fork", "chords.html": "chord", "tabs.html": "pick", "quiz.html": "cards", "boss.html": "boss" })[n.url] || "star";
 if(DEV) document.body.classList.add("dev");
 // progress is saved on this device, one save per player (fmaKey), like the other games
 const key = k => window.fmaKey ? window.fmaKey(k) : k;
@@ -268,7 +271,7 @@ function drawNodes(){
     if(st === "open") s += `<polygon points="${hexPts(n.hx, n.hy, r + 8)}" fill="none" stroke="#4fd0c0" stroke-width="5" opacity=".5"><animate attributeName="opacity" values=".15;.8;.15" dur="1.6s" repeatCount="indefinite"/></polygon>`;
     s += `<polygon points="${hexPts(n.hx, n.hy + 4, r)}" fill="#000" opacity=".35"/><polygon points="${hexPts(n.hx, n.hy, r)}" fill="url(#${fill})" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
     s += `<polygon points="${hexPts(n.hx, n.hy, r - 7)}" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/>`;
-    s += `<text x="${n.hx}" y="${n.hy + (n.boss ? 13 : 11)}" text-anchor="middle" font-size="${n.boss ? 34 : 28}" font-weight="900" fill="#26211F" opacity="${st === "locked" && !n.boss ? .5 : 1}">${n.boss ? "★" : Lv.nodes.indexOf(n) + 1}</text>`;
+    s += `<g opacity="${st === "locked" && !n.boss ? .5 : 1}">${FMAIcon.at(STOP_IC(n), n.hx, n.hy, n.boss ? 46 : 36)}</g>`;
     const badge = st === "done" ? ["#4fb86a", "✓"] : st === "open" ? ["#4aa8ff", "►"] : ["#5d6670", ""], step = LABELS[n.id];
     s += `<circle cx="${n.hx - r * .8}" cy="${n.hy - r * .55}" r="14" fill="${INK}" stroke="#fff" stroke-width="2.5"/><text x="${n.hx - r * .8}" y="${n.hy - r * .55 + 5}" text-anchor="middle" font-size="${step.length > 1 ? 12 : 15}" font-weight="900" fill="#fff" font-family="Nunito">${step}</text>`;
     s += `<circle cx="${n.hx + r * .78}" cy="${n.hy - r * .55}" r="12" fill="${badge[0]}" stroke="${INK}" stroke-width="3"/><text x="${n.hx + r * .78}" y="${n.hy - r * .55 + 5}" text-anchor="middle" font-size="${st === "locked" ? 11 : 14}" font-weight="900" fill="#fff" font-family="Nunito">${badge[1]}</text>`;
@@ -281,7 +284,7 @@ function drawNodes(){
   document.getElementById("L-nodes").innerHTML = s;
   const quests = Lv.nodes.length;
   document.getElementById("prog").textContent = `${Lv.nodes.filter(n => done.has(n.id)).length}/${quests} quests`;
-  document.getElementById("lvName").textContent = Lv.name;
+  document.getElementById("lvName").innerHTML = FMAIcon(Lv.icon) + " " + Lv.name;
 }
 
 /* ---- the gear tray: this level's gear. Found gear is tapped to wear it (in every game); the rest says where to find it ---- */
@@ -306,12 +309,12 @@ const card = document.getElementById("card"), cardIn = document.getElementById("
 function openCard(id, back){
   const n = nodeOf(id), st = stateOf(id), loot = (n.loot || []).map(k => (gearInfo(k) || { name: k }).name).join(" + ");
   const sibs = n.choice ? Lv.nodes.filter(m => m.choice === n.choice) : [];
-  cardIn.innerHTML = `<div class="lane">${n.lane.toUpperCase()} · ${n.spot}</div><h3>${n.name}</h3>
-    ${back ? `<p style="margin:6px 0 0;font-weight:700">Welcome back from the game! How did you go?</p>` : ""}
+  cardIn.innerHTML = `<div class="lane">${n.lane.toUpperCase()} · ${n.spot}</div><h3>${FMAIcon(STOP_IC(n))} ${n.name}</h3>
+    ${back ? `<p style="margin:6px 0 0;font-weight:700">${FMAIcon("controller")} Welcome back from the game! How did you go?</p>` : ""}
     ${sibs.length ? `<p style="margin:6px 0 0;font-weight:700;color:#7a4fc8">One of ${sibs.length} choices here. Clear any one to keep going, or try them all!</p>` : ""}
     <dl><dt>Game</dt><dd>${n.game}</dd>${loot ? `<dt>Gear here</dt><dd>${loot}</dd>` : ""}<dt>Status</dt><dd>${st === "done" ? "Cleared (play again any time)" : "Not cleared yet"}</dd></dl>
     <div class="row"><a class="b go" id="cPlay" href="${n.url}" style="text-decoration:none">► Play the game</a><button class="b" id="cPass">✓ Passed (test)</button><button class="b" id="cNot">✗ Not yet (test)</button>
-    ${TEACHER && st !== "done" ? `<button class="b" id="cMentor" style="background:#d9f0ff">Mentor Pass: cleared in class</button>` : ""}<button class="b" id="cClose">Close</button></div>
+    ${TEACHER && st !== "done" ? `<button class="b" id="cMentor" style="background:#d9f0ff">${FMAIcon("gradcap")} Mentor Pass: cleared in class</button>` : ""}<button class="b" id="cClose">Close</button></div>
     <p style="font-size:12px;color:#7a6a5a;margin:10px 0 0">TEST: the Passed / Not yet buttons stand in until the games report back. Progress is saved on this device.</p>`;
   card.classList.add("show");
   cardIn.querySelector("#cClose").onclick = () => card.classList.remove("show");
@@ -331,7 +334,7 @@ function clearQuest(id){
   busy = true;
   hero.play([backflip(n.x + 24, n.g)], () => { busy = false; hero.state = { m: "side", cx: n.x, cy: plantCY(STAND, n.g), p: STAND }; });
   const i = LEVELS.indexOf(Lv), next = LEVELS[i + 1];
-  if(n.boss && first) toast(`${Lv.name} complete!` + (next ? `<br>${next.name} is open: tap Levels` : ""), 5000);
+  if(n.boss && first) toast(`${FMAIcon("trophy")} ${Lv.name} complete!` + (next ? `<br>${next.name} is open: tap Levels` : ""), 5000);
   else toast(fresh.length ? `Quest cleared! You found: <br>${fresh.map(k => gearInfo(k).name).join(" + ")}` : "Quest cleared!", 3000);
 }
 
