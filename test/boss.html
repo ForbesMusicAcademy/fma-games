@@ -14,7 +14,7 @@
 <style>
 /* Home Boss Battle (Wave 2, 13 Oct 2026). Eight bosses guard the songs your chords open in Chord Quest. Pick a song, a
    drum beat plays, play the chord of each bar to hit the boss. Chords in a row build a combo (3 in a row: hits do 3
-   damage; 6 in a row: 5 damage), the same rule as the classroom rig. Each song has 3 stars. Listens through the
+   damage; 6 in a row: 5 damage), the same rule as the classroom rig. Each song has 3 badges (Beat it, Whole chords, Fast), and each fight earns 1-3 stars or a diamond for how well it went. Listens through the
    microphone, never records. The beat is made on the device (no audio files). */
 :root{color-scheme:light;--bg:#FBF8EF;--fma-width:560px;--card:#FFFFFF;--fg:#23231F;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;--accent:#FFB805;--bad:#C0392B;--pink:#D4668C;
   --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
@@ -59,6 +59,11 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .pill.need{background:#fff;border:2px dashed var(--accent)}
 .stars{flex:none;font-size:18px;letter-spacing:1px;color:#E0A400;white-space:nowrap}
 .stars i{font-style:normal;color:#D9D2C2}
+.badges{flex:none;display:flex;gap:4px;align-items:center}
+.bdg{display:inline-flex;align-items:center;gap:1px;font-size:15px;padding:3px 6px;border-radius:999px;background:#F1EDE4;filter:grayscale(1);opacity:.45;white-space:nowrap}
+.bdg.on{background:#FFF1C2;filter:none;opacity:1}
+.bdg i{font-style:normal;font-size:11px;color:#E0A400;letter-spacing:-1px}
+.newbadge{display:inline-block;background:#FFF1C2;border:2px solid #E0A400;border-radius:999px;padding:6px 14px;font-weight:800;margin:4px 0}
 .srow:disabled{cursor:default}
 .srow:disabled .t b{color:var(--muted)}
 .srow .lk{flex:none;font-size:13px;font-weight:700;color:var(--muted)}
@@ -163,6 +168,7 @@ body.piano #diag{width:100%;max-width:380px}
 .bigstars{display:flex;justify-content:center;gap:6px;margin:6px 0}
 .bigstars span{font-size:80px;line-height:1;color:#E3DCCB;transition:color .2s}
 .bigstars span.got{color:#FFB805;-webkit-text-stroke:2px #B07D00}
+.bigstars span.dia{font-size:64px;align-self:center}
 .bigstars span.new{animation:starpop .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes starpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
 .end .goalnote{font-weight:700;color:var(--fg);margin:4px 0}
@@ -314,9 +320,20 @@ function saveSel(){ const st = store.get(); st.sel = S; store.set(st); }
 
 /* ---------- stars: 1 for beating the boss, 2 for beating it with whole chords, 3 for whole chords at Fast ---------- */
 const wonOf = id => (store.get().won || {})[id] || {};
-const starsOf = id => { const w = wonOf(id); return (w.any ? 1 : 0) + (w.chord ? 1 : 0) + (w.fast ? 1 : 0); };
-const GOALS = boss => [["any", `Beat ${boss}`], ["chord", "Beat it playing whole chords"], ["fast", "Beat it with whole chords at Fast"]];
-const starRow = n => "★".repeat(n) + `<i>${"★".repeat(3 - n)}</i>`;
+/* Stars and badges (Dave, 15 Dec 2026). Stars say how well you played, nothing else: a win is 1 star, 70% of the chords 2,
+   85% 3, and a perfect fight (no misses) is a diamond. Badges are for the harder versions of a song: Beat it, Whole chords,
+   Fast (whole chords at Fast). Each badge keeps its own best stars, so a perfect run on Slow shows 3 stars and a diamond,
+   and the next challenge is a new badge, not a better score. Badges still decide what's next (the pacing is unchanged). */
+const BADGES = [["any", "Beat it", "👊"], ["chord", "Whole chords", "🎸"], ["fast", "Fast", "⚡"]];
+const badgesOf = id => { const w = wonOf(id); return (w.any ? 1 : 0) + (w.chord ? 1 : 0) + (w.fast ? 1 : 0); };
+const starsOf = badgesOf;      // old name, kept for the test hook
+const rateOf = id => (store.get().rate || {})[id] || {};          // best stars per badge: 1-3, 4 = diamond
+const roundStars = pct => pct >= 1 ? 4 : pct >= 0.85 ? 3 : pct >= 0.7 ? 2 : 1;
+const levelOf = () => S.mode === "chord" ? (S.speed === "fast" ? "fast" : "chord") : "any";
+const starRow = n => n >= 4 ? "★★★💎" : "★".repeat(n) + `<i>${"★".repeat(3 - n)}</i>`;
+// a song's badges on the boss map: lit once won, with that badge's best stars (or a diamond)
+const badgeRow = id => { const w = wonOf(id), r = rateOf(id);
+  return BADGES.map(([k, t, ic]) => `<span class="bdg ${w[k] ? "on" : ""}" title="${t}">${ic}${w[k] ? `<i>${r[k] >= 4 ? "💎" : "★".repeat(r[k] || 1)}</i>` : ""}</span>`).join(""); };
 
 /* ---------- what each boss says (a short line at the start, when you miss, at half health, and at the end) ---------- */
 const LINES = {
@@ -408,7 +425,7 @@ function sndStart(bpm, mode){
 }
 function sndStop(){ clearInterval(snd.timer); }
 /* The one reward sound (Dave, 15 Dec 2026): this is a music game, so no sounds for every hit. A short bright arpeggio plays only
-   for a milestone (a new star: the first win on a song, whole chords, Fast). Misses and losses never make a sound. */
+   for a milestone (a new badge, or the first diamond on a badge). Misses and losses never make a sound. */
 function victory(){
   if(!snd.ctx) return;
   const t = snd.ctx.currentTime + 0.05;
@@ -563,17 +580,27 @@ function finish(quit){
   if(isBest){ st.comboBest = st.comboBest || {}; st.comboBest[key] = G.bestStreak; }
   delete st.dmgBest;       // the old damage scores (before 14 Oct 2026, when damage stopped being the score)
   delete st.best;          // the old hits-per-song list (before damage became the score): dropped to keep the cloud save small
-  const before = starsOf(song.id);
+  const before = badgesOf(song.id), lvl = levelOf(), wasBadge = !!wonOf(song.id)[lvl];
+  const played0 = G.outcomes.filter(x => x !== undefined).length + (G.idx >= 0 && G.outcomes[G.idx] === undefined ? 1 : 0);
+  const pct = G.hits / Math.max(1, played0), stars = win ? roundStars(G.misses ? Math.min(pct, 0.99) : 1) : 0;
+  const bestBefore = rateOf(song.id)[lvl] || 0;
+  if(win){
+    // this round's stars count for its badge, and for the easier badges below it (a great chord fight is a great fight)
+    st.rate = st.rate || {}; const r = st.rate[song.id] = st.rate[song.id] || {};
+    BADGES.slice(0, BADGES.findIndex(b => b[0] === lvl) + 1).forEach(([k]) => { r[k] = Math.max(r[k] || 0, stars); });
+  }
   if(win){
     st.won = st.won || {}; const w = st.won[song.id] = st.won[song.id] || {};
     w.any = 1; if(S.mode === "chord"){ w.chord = 1; if(S.speed === "fast") w.fast = 1; }
   }
   store.set(st);
-  const after = starsOf(song.id), name = (G.gold ? "the golden " : "") + FMABoss.name(boss);
+  const after = badgesOf(song.id), name = (G.gold ? "the golden " : "") + FMABoss.name(boss);
   const endArt = BossArt($("endImg"), { kind:boss, gold:G.gold }); endArt.setDamage(1 - G.bossHp / G.maxHp); if(win) endArt.die(); else setTimeout(() => endArt.taunt(), 500);
   /* The player on the end screen (Dave, 15 Dec 2026): no bruises or knock-out after a loss: it just stands relaxed.
-     A milestone (a new star) gets the one victory sound and a second cheer. Now and then a win gets a surprise dance. */
-  const endP = PlayerArt($("endPlayer"), me), milestone = win && after > before;
+     A milestone (a new badge or diamond) gets the one victory sound and a second cheer. Now and then a win gets a surprise dance. */
+  // a milestone gets the one victory sound: a new badge, or the first diamond on a badge
+  const newBadge = win && !wasBadge, newDia = stars === 4 && bestBefore < 4, milestone = newBadge || newDia;
+  const endP = PlayerArt($("endPlayer"), me);
   if(win) setTimeout(() => { endP.pose(PlayerArt.celebrate(), 0); endP.cheer(); }, 300);
   else if(isBest) setTimeout(() => endP.pose(PlayerArt.MOMENTS.best, 0), 300);      // lost, but a new best combo: that's worth a star jump
   if(milestone){ setTimeout(victory, 350); setTimeout(() => endP.cheer(), 1500); }
@@ -581,10 +608,13 @@ function finish(quit){
   if(!SIM) FMAStudent.send("boss-battle", {detail:song.t, mode:S.mode, level:S.speed, score:G.hits, right:win ? 1 : 0, total:G.bars, improved:isBest, instrument:INST});
   if(win && G.gold && window.FMAPicks && FMAPicks.bonus) FMAPicks.bonus(GOLD_PICKS, "beating a golden boss");
   $("endTitle").textContent = win ? (G.gold ? "Golden boss beaten!" : `You beat ${FMABoss.name(boss)}!`) : `${FMABoss.name(boss)} won this time!`;
-  $("endStars").innerHTML = [1, 2, 3].map(i => `<span class="${i <= after ? "got" : ""} ${i > before && i <= after ? "new" : ""}" style="animation-delay:${(i - before - 1) * 0.25}s">★</span>`).join("");
-  const goals = GOALS(FMABoss.name(boss)), nextGoal = goals[after];
-  $("endGoal").innerHTML = after > before ? (after === 3 ? "New star! All three!" : `New star! Next: ${esc(nextGoal[1].toLowerCase())}`)
-    : after < 3 ? `Next star: ${esc(nextGoal[1].toLowerCase())}` : "";
+  // this fight's stars, popping in one by one; a perfect fight adds the diamond. No stars row after a loss.
+  $("endStars").hidden = !win;
+  $("endStars").innerHTML = [1, 2, 3].map(i => `<span class="${i <= stars ? "got new" : ""}" style="animation-delay:${(i - 1) * 0.25}s">★</span>`).join("") +
+    (stars === 4 ? `<span class="dia new" style="animation-delay:.8s">💎</span>` : "");
+  const bt = BADGES.find(b => b[0] === lvl);
+  $("endGoal").innerHTML = newBadge ? `<span class="newbadge">${bt[2]} New badge: ${esc(bt[1])}!</span>` + (newDia ? "<br>Perfect! A diamond!" : "")
+    : newDia ? "💎 Perfect! A diamond!" : win && stars > bestBefore ? "New best!" : "";
   const played = G.outcomes.filter(x => x !== undefined).length;
   $("endHits").textContent = G.hits + " / " + played; $("endStreak").textContent = G.bestStreak; $("endDmg").textContent = Math.round(100 * G.hits / Math.max(1, played)) + "%"; $("endDmg").classList.toggle("won", !!win);
   $("endBest").innerHTML = (G.gold && win ? `<p><span class="gold">+${GOLD_PICKS} bonus picks!</span></p>` : "") +
@@ -593,13 +623,12 @@ function finish(quit){
   // The nudge up (Dave, 2 Nov 2026): a player who keeps beating a song on the root note (one key on piano) is shown the next
   // step, the whole chord at Slow, instead of replaying the same easy fight. Shown after a root-note win at Fast, or any
   // root-note win once the song's already beaten, until they've beaten it with whole chords.
-  if(win && S.mode === "root" && !wonOf(song.id).chord && (S.speed === "fast" || before >= 1)){
-    $("endBest").insertAdjacentHTML("afterbegin", `<div class="nudge"><b>You've got the ${PIANO ? "keys" : "root notes"} down!</b> Next star: whole chords, at Slow.</div>`);
-  }
+  // Said once, on the big button (Dave, 15 Dec 2026: it used to be said three times on one screen).
+  const nudge = win && S.mode === "root" && !wonOf(song.id).chord && (S.speed === "fast" || before >= 1);
   /* One big button, one ghost under it (Dave, 8 Nov 2026: never two big buttons). The big one is the best next step:
      whole chords after the nudge, the next song after a win, otherwise fight again. */
-  const nudge = !!$("endBest").querySelector(".nudge"), nx = win ? nextSong() : null, fight = () => begin(), toMap = () => { drawMap(); show("map"); };
-  const prim = nudge ? ["Try whole chords", () => { S.mode = "chord"; S.speed = "slow"; saveSel(); openSetup(); }]
+  const nx = win ? nextSong() : null, fight = () => begin(), toMap = () => { drawMap(); show("map"); };
+  const prim = nudge ? [`Next badge: 🎸 Whole chords`, () => { S.mode = "chord"; S.speed = "slow"; saveSel(); openSetup(); }]
     : nx ? [`Next: ${nx.t}`, () => { S.song = nx.id; saveSel(); openSetup(); }] : ["Fight again", fight];
   const sec = nudge || nx ? ["Fight again", fight] : ["All bosses", toMap];
   $("again").textContent = prim[0]; $("again").onclick = prim[1];
@@ -607,10 +636,10 @@ function finish(quit){
   if(!win) setTimeout(() => say(pickLine(boss, "win"), 1800), 300);
   show("end");
 }
-// the next open song that still has stars to win, after this one
+// the next open song that still has badges to win, after this one
 function nextSong(){
   const open = openSongs(), i = open.indexOf(song);
-  return open.slice(i + 1).concat(open.slice(0, i)).find(s => starsOf(s.id) < 3) || null;
+  return open.slice(i + 1).concat(open.slice(0, i)).find(s => badgesOf(s.id) < 3) || null;
 }
 
 /* ---------- The boss map ---------- */
@@ -621,29 +650,29 @@ const expanded = new Set();
 function drawMap(){
   const open = openSet(), order = FMABoss.order(), byBoss = {};
   order.forEach(s => (byBoss[FMABoss.bossOf(s)] = byBoss[FMABoss.bossOf(s)] || []).push(s));
-  let totalStars = 0, beaten = 0, songsOpen = 0;
+  let totalBadges = 0, diamonds = 0, beaten = 0, songsOpen = 0;
   const html = FMABoss.ROSTER.filter(b => byBoss[b]).map(b => {
-    const songs = byBoss[b], openHere = songs.filter(s => FMABoss.isOpen(s, open)), stars = songs.reduce((a, s) => a + starsOf(s.id), 0);
-    totalStars += stars; songsOpen += openHere.length;
+    const songs = byBoss[b], openHere = songs.filter(s => FMABoss.isOpen(s, open)), stars = songs.reduce((a, s) => a + badgesOf(s.id), 0);
+    totalBadges += stars; diamonds += songs.reduce((a, s) => a + Object.values(rateOf(s.id)).filter(n => n >= 4).length, 0); songsOpen += openHere.length;
     const won = songs.some(s => wonOf(s.id).any); if(won) beaten++;
     const locked = !openHere.length;
     const firstNeed = locked ? songs[0].c.find(n => !open.has(n)) : null;
-    const tag = locked ? `Unlock ${esc(L(firstNeed))} in Chord Quest to meet this boss.` : won ? "Beaten! Win every star to finish it off." : "Not beaten yet.";
+    const tag = locked ? `Unlock ${esc(L(firstNeed))} in Chord Quest to meet this boss.` : won ? "Beaten! Win every badge to finish it off." : "Not beaten yet.";
     // a boss's open songs, then the next couple of locked ones (the rest behind "show more")
     const lockedSongs = songs.filter(s => !FMABoss.isOpen(s, open)), showLocked = expanded.has(b) ? lockedSongs : lockedSongs.slice(0, locked ? 0 : 2);
     const rows = openHere.concat(showLocked).map(s => {
       const isO = FMABoss.isOpen(s, open), need = s.c.filter(n => !open.has(n));
       return `<li><button class="srow" data-id="${s.id}" ${isO ? "" : "disabled"}><span class="t"><b>${esc(s.t)}</b><small>${esc(s.a)}</small><span class="pills">${[...new Set(s.c)].map(n => `<span class="pill ${need.includes(n) ? "need" : ""}">${esc(L(n))}</span>`).join("")}</span></span>` +
-        (isO ? `<span class="stars" aria-label="${starsOf(s.id)} of 3 stars">${starRow(starsOf(s.id))}</span>` : `<span class="lk">🔒 ${esc(L(need[0]))}</span>`) + `</button></li>`;
+        (isO ? `<span class="badges" aria-label="${badgesOf(s.id)} of 3 badges">${badgeRow(s.id)}</span>` : `<span class="lk">🔒 ${esc(L(need[0]))}</span>`) + `</button></li>`;
     }).join("");
     const rest = lockedSongs.length - showLocked.length;
     return `<section class="card lair ${locked ? "locked" : ""} ${won && stars === songs.length * 3 ? "beaten" : ""}"><div class="top"><div class="bimg" data-boss="${b}"></div><div class="who"><b>${locked ? "???" : esc(FMABoss.name(b))}</b><small>${tag}</small>` +
-      `${locked ? "" : `<span class="prog">★ ${stars} / ${songs.length * 3}</span>`}</div></div>` +
+      `${locked ? "" : `<span class="prog">🏅 ${stars} / ${songs.length * 3} badges</span>`}</div></div>` +
       (rows ? `<ul class="slist">${rows}</ul>` : "") + (rest > 0 && !locked ? `<button class="more" data-more="${b}">${rest} more song${rest > 1 ? "s" : ""} to unlock</button>` : "") + `</section>`;
   }).join("");
   $("lairs").innerHTML = html;
   $("lairs").querySelectorAll(".bimg").forEach(el => { const a = BossArt(el, { kind: el.dataset.boss }); if(el.closest(".beaten")) a.die(); });
-  $("tally").innerHTML = `<span>🎸 ${songsOpen} song${songsOpen === 1 ? "" : "s"} open</span><span>★ ${totalStars} stars</span><span>👊 ${beaten} / ${FMABoss.ROSTER.length} bosses beaten</span>`;
+  $("tally").innerHTML = `<span>🎸 ${songsOpen} song${songsOpen === 1 ? "" : "s"} open</span><span>🏅 ${totalBadges} badges</span>${diamonds ? `<span>💎 ${diamonds}</span>` : ""}<span>👊 ${beaten} / ${FMABoss.ROSTER.length} bosses beaten</span>`;
   const m = Player.get(); const mp = PlayerArt($("mapMe"), m); setTimeout(() => mp.pose(PlayerArt.MOMENTS.hello, 2600), 400);
 }
 $("lairs").onclick = e => {
@@ -684,7 +713,8 @@ function drawSetup(){
   $("suTitle").textContent = s.t; $("suBy").textContent = s.a + " · the loop: " + s.c.map(L).join(" ");
   const ba = BossArt($("suBoss"), { kind: b }); setTimeout(() => ba.taunt(), 500);
   const pa = PlayerArt($("suMe"), Player.get()); setTimeout(() => pa.pose(PlayerArt.MOMENTS.start, 1800), 300);
-  $("goals").innerHTML = GOALS(FMABoss.name(b)).map(([k, t]) => `<li class="${w[k] ? "done" : ""}"><span class="s">★</span>${esc(t)}</li>`).join("");
+  const r = rateOf(s.id), how = { any: `Beat ${FMABoss.name(b)}`, chord: "Beat it playing whole chords", fast: "Beat it with whole chords at Fast" };
+  $("goals").innerHTML = BADGES.map(([k, t, ic]) => `<li class="${w[k] ? "done" : ""}"><span class="s">${ic}</span>${esc(how[k])}${w[k] ? `<span class="stars" style="margin-left:auto">${starRow(r[k] || 1)}</span>` : ""}</li>`).join("");
   chips("speeds", SPEEDS, "speed", o => Math.round(100 * WIN_RATE[o.k]) + "% to win");
   chips("modes", MODES, "mode", o => o.s);
   chips("backs", BACKS, "back", o => o.s);
