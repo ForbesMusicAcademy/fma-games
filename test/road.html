@@ -214,7 +214,7 @@ FMAChords.load().catch(() => {});
 /* ======================= the skill map ======================= */
 const PATH = {}; R.paths.forEach(p => PATH[p.id] = p);
 const LANES = ["rhythm", "smarts", "chords", "riffs"], LANE_X = [14, 38, 62, 86];
-const ICON = { cards: "🃏", strum: "🎸", stop: "✋", note: "🎵", beat: "🥁", chords: "🎼", game: "🎮", teacher: "🧑‍🏫" };
+const ICON = { cards: "?", strum: "♫", stop: "■", note: "♪", beat: "♩", chords: "♫", game: "►", teacher: "T" };      // no emojis (Dave, 15 Dec 2026)
 const GAME_AT = {}; R.GAMES.forEach(g => GAME_AT[g.at] = g);
 // rows: a skill sits below everything it needs; two skills never share a spot on the same path
 const ROW = {};
@@ -240,10 +240,10 @@ function draw(){
   const xp = st.next == null ? 100 : 100 * (st.total - st.from) / (st.next - st.from);
   $("hud").innerHTML = `<div class="av" id="hudPic"></div><div class="lv"><b>Level ${st.level}</b><div class="xp"><i style="width:${xp}%"></i></div>
       <small>${st.next == null ? "Top level!" : `${st.next - st.total} ★ to level ${st.level + 1}`}</small></div>
-    <span class="pill">⭐ ${st.total}</span>${st.all ? `<button class="pill" id="certBtn">🎓</button>` : nextChest ? `<span class="pill" title="Next treasure chest">🎁 ${st.total}/${nextChest}</span>` : ""}`;
+    <span class="pill">★ ${st.total}</span>${st.all ? `<button class="pill" id="certBtn">Certificate</button>` : nextChest ? `<span class="pill" title="Next treasure chest">Chest at ${nextChest} ★</span>` : ""}`;
   try{ $("hudPic").innerHTML = PlayerArt.svg(cfg, "head"); }catch(e){}
   $("paths").innerHTML = R.paths.map(p => { const on = STEPS.filter(s => s.path === p.id), d = on.filter(s => st.done[s.i]).length;
-    return `<span style="background:${p.color}">${p.icon} ${esc(p.name)}<em>${d}/${on.length}</em></span>`; }).join("");
+    return `<span style="background:${p.color}">${esc(p.name)}<em>${d}/${on.length}</em></span>`; }).join("");
   // the nodes
   const W = $("map").clientWidth || 360;
   const shown = STEPS.filter(s => A[s.id] <= reach + 1);
@@ -254,11 +254,11 @@ function draw(){
     const c = R.check(s.id), p = PATH[s.path], P = pos(s), d = st.done[s.i], o = st.open[s.i], a = A[s.id];
     const cls = d ? "done" : o ? "open" : a <= reach ? "lock" : "fog";
     const name = cls === "fog" ? "" : `<span class="nm">${esc(s.title)}</span>`;
-    const ic = cls === "fog" ? "?" : cls === "lock" ? "🔒" : ICON[c.type] || "⭐";
-    const tries = o && S.tries[s.id] >= 2 ? `<span class="tries" title="Come back later">🏕</span>` : "";
+    const ic = cls === "fog" ? "?" : cls === "lock" ? '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>' : ICON[c.type] || "★";
+    const tries = o && S.tries[s.id] >= 2 ? `<span class="tries" title="Come back later">↺</span>` : "";
     return `<button class="node ${cls} ${fresh.has(s.id) ? "new" : ""}" data-id="${s.id}" style="left:${P.x}px;top:${P.y}px;--c:${p.color}">
-      <span class="st">${ic}${GAME_AT[s.id] && cls !== "fog" ? `<span class="gm">🎮</span>` : ""}${tries}</span>${name}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
-  }).join("") + (shown.length < STEPS.length ? `<div class="fogband">☁️ More skills to discover as you level up</div>` : "")
+      <span class="st">${ic}${GAME_AT[s.id] && cls !== "fog" ? `<span class="gm">►</span>` : ""}${tries}</span>${name}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
+  }).join("") + (shown.length < STEPS.length ? `<div class="fogband">More skills to discover as you level up</div>` : "")
     + (guide && st.current >= 0 ? (() => { const P = pos(STEPS[st.current]); const right = P.x < W * .6; return `<div class="guide ${right ? "r" : "l"}" style="left:${P.x + (right ? 38 : -38)}px;top:${P.y}px"><i></i><b>${st.done.some(Boolean) ? "Try this one!" : "Start here!"}</b></div>`; })() : "");
   // paths between skills: each skill hangs from the one it needs that's lowest on the map
   $("edges").setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -282,7 +282,7 @@ function prizePic(p){
     if(p.part === "gear") return PlayerArt.gear(p.value, cfg.gearColor);
     if(["top", "bottom", "shoes", "neck", "extra"].includes(p.part)) return PlayerArt.item(Object.assign({}, cfg, { [p.part]: p.value }), p.part);
     return PlayerArt.svg(Object.assign({}, cfg, { [p.part]: p.value }), "head");
-  }catch(e){ return "🎁"; }
+  }catch(e){ return "?"; }
 }
 function scrollToNow(){
   const st = R.status(), id = st.current >= 0 ? STEPS[st.current].id : null, n = id && document.querySelector(`.node[data-id="${id}"]`);
@@ -298,18 +298,18 @@ function openSheet(id){
   let body;
   if(!done && !open && !TEACHER && !window.FMA_UNLOCK_ALL){
     const left = s.needs.map(x => R.by[x]).filter(x => !st.done[x.i]);
-    body = `<p class="say">🔒 Unlock this one by finishing:</p><div class="needs">${left.map(x => `<button data-go="${x.id}"><span style="font-size:22px">${st.open[x.i] ? ICON[R.check(x.id).type] : "🔒"}</span>${A[x.id] <= 2 ? esc(x.title) : "A skill further along"}</button>`).join("")}</div>`;
+    body = `<p class="say">Unlock this one by finishing:</p><div class="needs">${left.map(x => `<button data-go="${x.id}"><span style="font-size:22px">${st.open[x.i] ? ICON[R.check(x.id).type] : ""}</span>${A[x.id] <= 2 ? esc(x.title) : "A skill further along"}</button>`).join("")}</div>`;
   }else{
     const say = c.say || KID[c.type] || "";
     const again = done ? (n < 3 ? `Play again for ${"★".repeat(n + 1)}` : "Play it again") : "Play";
     body = (c.type === "game"
       ? `<p class="say">${esc(say)}</p><a class="big play" href="${c.href}">Go to ${esc(c.game)}</a><button class="ghost b" id="reCheck">I've done it: check</button>`
       : `<p class="say">${esc(say)}</p><button class="big play" id="go">${again}</button>`)
-      + (!done && S.tries[id] >= 2 ? `<p class="tip">🏕 Tricky one! Lots of players leave this for later. Try a different skill and come back to it.</p>` : "");
+      + (!done && S.tries[id] >= 2 ? `<p class="tip">Tricky one! Lots of players leave this for later. Try a different skill and come back to it.</p>` : "");
   }
-  $("sheet").innerHTML = `<div class="row" style="align-items:center"><span class="pathchip" style="background:${p.color};flex:none">${p.icon} ${esc(p.name)}</span><span></span><button class="ghost b" id="shClose" style="flex:none;min-height:40px">Close</button></div>
+  $("sheet").innerHTML = `<div class="row" style="align-items:center"><span class="pathchip" style="background:${p.color};flex:none">${esc(p.name)}</span><span></span><button class="ghost b" id="shClose" style="flex:none;min-height:40px">Close</button></div>
     <h2>${esc(s.title)}</h2>${done ? `<div class="bigstars">${stars(n)}</div>` : ""}
-    ${GAME_AT[id] ? `<p class="tip">🎮 Opens a new game: <b>${esc(GAME_AT[id].name)}</b></p>` : ""}
+    ${GAME_AT[id] ? `<p class="tip">Opens a new game: <b>${esc(GAME_AT[id].name)}</b></p>` : ""}
     ${body}
     ${TEACHER ? `<div class="can"><small>I can</small>${esc(s.can.replace(/^I can /, ""))}</div>` : ""}
     <button class="link" id="tLink">${TEACHER ? "Teacher: mark this skill done" : "Teacher code"}</button>
@@ -352,9 +352,9 @@ function finished(id, how, n){
 function celebrate(id, r){
   cfg = Player.get();
   const s = R.by[id], quiet = r.quiet, n = r.stars || 0, better = n > (r.was || 0);
-  const chests = (r.chests || []).map(x => `<div class="unlock"><span class="ic" style="width:64px;height:64px">${x.prize ? prizePic(x.prize) : "🎁"}</span><div><b>Treasure chest!</b><span class="muted">${x.prize ? "You found the " + esc(x.prize.label) + " for your character!" : x.picks + " picks!"}</span></div></div>`).join("");
-  const games = (r.games || []).map(g => `<div class="unlock"><span class="ic">🎮</span><div><b>New game: ${esc(g.name)}</b><span class="muted">It's on your games menu now.</span></div><a class="fma-go small" href="${g.href}" style="flex:none;width:auto">Play</a></div>`).join("");
-  const feats = (r.features || []).map(f => `<div class="unlock"><span class="ic">✨</span><div><b>New: ${esc(f.name)}</b><span class="muted">${esc(f.what)}</span></div><a class="fma-go small" href="${f.id === "customise" ? "./#character" : "./"}" style="flex:none;width:auto">${f.id === "customise" ? "Try it" : "See it"}</a></div>`).join("");
+  const chests = (r.chests || []).map(x => `<div class="unlock"><span class="ic" style="width:64px;height:64px">${x.prize ? prizePic(x.prize) : "?"}</span><div><b>Treasure chest!</b><span class="muted">${x.prize ? "You found the " + esc(x.prize.label) + " for your character!" : x.picks + " picks!"}</span></div></div>`).join("");
+  const games = (r.games || []).map(g => `<div class="unlock"><span class="ic">►</span><div><b>New game: ${esc(g.name)}</b><span class="muted">It's on your games menu now.</span></div><a class="fma-go small" href="${g.href}" style="flex:none;width:auto">Play</a></div>`).join("");
+  const feats = (r.features || []).map(f => `<div class="unlock"><span class="ic">+</span><div><b>New: ${esc(f.name)}</b><span class="muted">${esc(f.what)}</span></div><a class="fma-go small" href="${f.id === "customise" ? "./#character" : "./"}" style="flex:none;width:auto">${f.id === "customise" ? "Try it" : "See it"}</a></div>`).join("");
   const unl = (r.unlocked || []).length ? `<p class="muted" style="margin-top:4px">New skills unlocked:</p><div class="chips">${r.unlocked.map(x => `<span style="background:${PATH[x.path].color}">${PATH[x.path].icon} ${esc(x.title)}</span>`).join("")}</div>` : "";
   const picks = quiet ? 0 : (r.was ? 0 : R.STEP_PICKS) + Math.max(0, n - Math.max(1, r.was || 0)) * 10;
   $("win").innerHTML = `<div class="pic" id="winPic"></div>
@@ -384,7 +384,7 @@ function intro(){
   S.seen = Object.assign({}, S.seen, { map: Date.now() }); R.save(S);
   const w = document.createElement("div"); w.className = "intro";
   w.innerHTML = `<div class="in"><div class="pic" id="inPic"></div><h2>Your skill map</h2>
-    <p>Glowing stones are skills you can play <b>right now</b>. Pick any one!</p><p>Earn ⭐ stars to level up, open treasure chests and unlock new games.</p><p class="muted">Stuck on one? Try a different path and come back later.</p>
+    <p>Glowing stones are skills you can play <b>right now</b>. Pick any one!</p><p>Earn ★ stars to level up, open treasure chests and unlock new games.</p><p class="muted">Stuck on one? Try a different path and come back later.</p>
     <button class="big play" id="inGo">Let's go!</button></div>`;
   document.body.append(w);
   const pic = PlayerArt($("inPic"), cfg); setTimeout(() => pic.pose(PlayerArt.MOMENTS.hello, 2400), 300);
@@ -504,11 +504,11 @@ function runCards(c, area, pass, live){
     sel = -1;
     const textMode = !cur.opts.some(o => o.img);
     area.innerHTML = `<div class="dots">${Array.from({ length: need }, (_, i) => `<i class="${i < nRight ? "on" : ""}"></i>`).join("")}</div>
-      <p class="q">${cur.q}</p>${cur.pic ? `<div class="qpic">${cur.pic}</div>` : ""}${cur.sound ? `<button class="ghost play-sound" id="snd">🔊 Play it</button>` : ""}
+      <p class="q">${cur.q}</p>${cur.pic ? `<div class="qpic">${cur.pic}</div>` : ""}${cur.sound ? `<button class="ghost play-sound" id="snd">Play it</button>` : ""}
       <div class="cards ${textMode ? "text" : ""}" id="cards">${cur.opts.map((o, i) => `<button data-i="${i}"${SELFTEST && o.ok ? ' data-ok="1"' : ""}>${o.img ? `<img src="${o.img}" alt="${esc(o.alt || "")}">` : ""}${o.t ? `<span>${o.t}</span>` : ""}</button>`).join("")}</div>
       <div id="fb"></div>
       <button class="big" id="lock" disabled>Lock it in</button>
-      <p class="lockhint">${strumLock ? "🎸 Or strum your guitar to lock it in." : "Tap a card, then lock it in."}</p>`;
+      <p class="lockhint">${strumLock ? "Or strum your guitar to lock it in." : "Tap a card, then lock it in."}</p>`;
     if(cur.sound){ $("snd").onclick = () => cur.sound(); setTimeout(() => live() && cur.sound(), 400); }
     area.querySelectorAll("#cards button").forEach(b => b.onclick = () => {
       if(busy) return; sel = +b.dataset.i;
@@ -554,18 +554,18 @@ function runStrum(c, area, pass, live){
 function runStop(c, area, pass, live){
   withMic(area, live, () => {
     let n = 0, ring = null;
-    area.innerHTML = `<p class="say">${esc(c.say)}</p><div class="pulse" id="pl">🎸</div><p class="status" id="st">Strum!</p><div class="dots">${Array.from({ length: c.n }, () => "<i></i>").join("")}</div>`;
+    area.innerHTML = `<p class="say">${esc(c.say)}</p><div class="pulse" id="pl">♪</div><p class="status" id="st">Strum!</p><div class="dots">${Array.from({ length: c.n }, () => "<i></i>").join("")}</div>`;
     listenOnsets({
-      onset: o => { if(o.peak < .02 || (ring && o.t - ring.t < .25)) return; ring = { t: o.t, peak: o.peak, quiet: 0 }; $("pl").textContent = "🔊"; $("st").textContent = "Now stop it!"; },
+      onset: o => { if(o.peak < .02 || (ring && o.t - ring.t < .25)) return; ring = { t: o.t, peak: o.peak, quiet: 0 }; $("pl").textContent = "♫"; $("st").textContent = "Now stop it!"; },
       level: (r, now) => {
         if(!ring) return;
         if(r < ring.peak * .16){ if(!ring.quiet) ring.quiet = now; }
         else ring.quiet = 0;
         if(ring.quiet && now - ring.quiet > .15){
           const fast = ring.quiet - ring.t < 1.0; ring = null;
-          if(fast){ n++; $("pl").textContent = "✋"; $("st").textContent = n >= c.n ? "Nice and quiet!" : "Stopped! Strum again."; area.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", i < n)); if(n >= c.n) setTimeout(pass, 700); }
-          else{ $("pl").textContent = "🎸"; $("st").textContent = "That one rang out by itself. Lay your hand flat on the strings to stop it quicker."; }
-        }else if(now - ring.t > 2.2){ ring = null; $("pl").textContent = "🎸"; $("st").textContent = "Still ringing! Lay your whole hand flat on the strings. Strum again."; }
+          if(fast){ n++; $("pl").textContent = "■"; $("st").textContent = n >= c.n ? "Nice and quiet!" : "Stopped! Strum again."; area.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", i < n)); if(n >= c.n) setTimeout(pass, 700); }
+          else{ $("pl").textContent = "♪"; $("st").textContent = "That one rang out by itself. Lay your hand flat on the strings to stop it quicker."; }
+        }else if(now - ring.t > 2.2){ ring = null; $("pl").textContent = "♪"; $("st").textContent = "Still ringing! Lay your whole hand flat on the strings. Strum again."; }
       }
     });
     if(SELFTEST){ const t = audio().currentTime + .5; for(let i = 0; i < c.n; i++) strumAt(VOICE.Em, t + i * 1.6, .35, .3, true); }
@@ -608,7 +608,7 @@ function runNote(c, area, pass, live){
         const pool = c.targets.map(t => targetOf(t, c)).filter(t => !tg || t.pc !== tg.pc || c.targets.length < 3);
         tg = pickOne(pool); wrong = 0;
         area.innerHTML = `<p class="say">${esc(c.say)}</p><div class="dots">${Array.from({ length: need }, (_, k) => `<i class="${k < got ? "on" : ""}"></i>`).join("")}</div>
-          <div class="target" id="tg">${noteText(tg, c)}</div>${c.hear ? `<button class="ghost play-sound" id="hear">🔊 Hear it again</button>` : ""}<p class="status" id="st"></p><div class="meter"><i id="mt"></i></div>`;
+          <div class="target" id="tg">${noteText(tg, c)}</div>${c.hear ? `<button class="ghost play-sound" id="hear">Hear it again</button>` : ""}<p class="status" id="st"></p><div class="meter"><i id="mt"></i></div>`;
         if(c.hear){ const play = () => { ignoreUntil = audio().currentTime + 1.6; pluck(tg.midi, audio().currentTime + .05, 1.4, .25); }; $("hear").onclick = play; setTimeout(() => live() && play(), 300); }
         if(SELFTEST) setTimeout(() => live() && pluck(tg.midi || (40 + ((tg.pc - 4 + 12) % 12)), audio().currentTime, .8, .3, true), c.hear ? 2200 : 800);
       }
@@ -670,7 +670,7 @@ function runBeat(c, area, pass, live){
         const pl = $("pl"); pl.textContent = pos < 0 ? "" : hidden ? "" : inBar + 1;
         pl.classList.toggle("ghost", !!hidden); pl.classList.toggle("hit", !hidden && pos >= 0 && frac < .18);
         $("cn").querySelectorAll("span").forEach((s, k) => s.classList.toggle("on", !hidden && pos >= 0 && k === inBar));
-        if(c.dyn && $("dy")) $("dy").textContent = bar >= 0 ? (c.dyn[bar] === "loud" ? "LOUD 💥" : "soft 🤫") : "";
+        if(c.dyn && $("dy")) $("dy").textContent = bar >= 0 ? (c.dyn[bar] === "loud" ? "LOUD" : "soft") : "";
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -804,10 +804,10 @@ const QUIZ = {
       opts: shuffle([right(P[k], WHY[k])].concat(shuffle(Object.keys(P).filter(x => x !== k)).slice(0, 2).map(x => wrong(P[x], "That's the " + P[x].toLowerCase() + ": " + WHY[x])))) }));
   },
   hold: () => [
-    { q: "Which is the way to sit with your guitar?", opts: shuffle([right("🪑 Sit tall, guitar on your leg, its back against your tummy", "Tall and comfy. Check it at the start of every lesson."),
-      wrong("🛋️ Lie it flat on your lap, strings facing the ceiling", "Then you can't reach round the neck properly."), wrong("🐢 Slump right over it so you can see the strings", "Slumping is the first habit to sneak in. Sit tall!")]) },
-    { q: "Which way does the neck point?", opts: shuffle([right("↗️ A little bit up", "A little up makes the frets easy to reach."), wrong("↘️ Down towards the floor", "Then the guitar slides off your leg."), wrong("⬆️ Straight up at the ceiling", "That's a long way to reach!")]) },
-    { q: "Where does your strumming arm go?", opts: shuffle([right("💪 Resting over the top of the guitar", "Your arm rests on the top edge of the body, near the bridge."), wrong("👇 Under the guitar", "From under there you can't reach the strings."), wrong("🙌 Up in the air, not touching it", "Resting it on the guitar keeps your strums steady.")]) }
+    { q: "Which is the way to sit with your guitar?", opts: shuffle([right("Sit tall, guitar on your leg, its back against your tummy", "Tall and comfy. Check it at the start of every lesson."),
+      wrong("Lie it flat on your lap, strings facing the ceiling", "Then you can't reach round the neck properly."), wrong("Slump right over it so you can see the strings", "Slumping is the first habit to sneak in. Sit tall!")]) },
+    { q: "Which way does the neck point?", opts: shuffle([right("A little bit up", "A little up makes the frets easy to reach."), wrong("Down towards the floor", "Then the guitar slides off your leg."), wrong("Straight up at the ceiling", "That's a long way to reach!")]) },
+    { q: "Where does your strumming arm go?", opts: shuffle([right("Resting over the top of the guitar", "Your arm rests on the top edge of the body, near the bridge."), wrong("Under the guitar", "From under there you can't reach the strings."), wrong("Up in the air, not touching it", "Resting it on the guitar keeps your strums steady.")]) }
   ],
   pick: () => {
     const s = skinIdx(), img = v => `road/grip-${v}-${s}.png`;
@@ -829,7 +829,7 @@ const QUIZ = {
     for(let k = 0; k < 4; k++){
       const a = 45 + Math.floor(Math.random() * 12), up = Math.random() < .5, b = up ? a + 3 + Math.floor(Math.random() * 7) : a - 3 - Math.floor(Math.random() * 7);
       qs.push({ q: "Which note was higher?", sound: () => { const t = audio().currentTime + .1; pluck(a, t, .9, .2); pluck(b, t + 1, .9, .2); },
-        opts: [{ t: "1️⃣ The first one", ok: !up, why: up ? "The second one went up." : "Yes, the first was higher." }, { t: "2️⃣ The second one", ok: up, why: up ? "Yes, the second was higher." : "The second one went down." }] });
+        opts: [{ t: "1⃣ The first one", ok: !up, why: up ? "The second one went up." : "Yes, the first was higher." }, { t: "2⃣ The second one", ok: up, why: up ? "Yes, the second was higher." : "The second one went down." }] });
     }
     qs.push({ q: "Which string sounds the lowest?", opts: shuffle([right("The thickest one (low E)", "Thickest string, lowest sound."), wrong("The thinnest one (high e)", "The thinnest string is the highest sound."), wrong("The G string in the middle", "The low E is lower than that.")]) });
     return qs;
@@ -857,7 +857,7 @@ const QUIZ = {
       return { q: `Which root note do you play in bar ${k + 1}?`, pic: chartSVG(bars), opts: shuffle([right(r, `${bars[k]}: its root is ${r}, the first letter.`)].concat(others.map(o => wrong(o, `Look at bar ${k + 1}: the root is the first letter of the chord.`)))) }; });
   },
   fingers: () => {
-    const F = ["pointer", "middle", "ring", "pinky"], E = ["☝️", "🖕", "💍", "🤙"];
+    const F = ["pointer", "middle", "ring", "pinky"], E = ["1", "2", "3", "4"];      // finger numbers (no emojis)
     return [0, 1, 2, 3].map(k => ({ q: `Which finger is finger ${k + 1}?`, opts: shuffle([right(`${E[k]} ${F[k]}`, `Finger ${k + 1} is your ${F[k]}.`)].concat(shuffle(F.map((f, j) => j).filter(j => j !== k)).slice(0, 2).map(j => wrong(`${E[j]} ${F[j]}`, `That's finger ${j + 1}. Count from your pointer: 1 2 3 4.`)))) }));
   },
   tab: () => {
@@ -884,7 +884,7 @@ const QUIZ = {
     [["G", "Gm"], ["C", "Cm"], ["A", "Am"], ["E", "Em"], ["D", "Dm"]].forEach(([M, m]) => {
       const minor = Math.random() < .5, c = minor ? m : M;
       qs.push({ q: "Listen. Bright or dark?", sound: () => strumAt(VOICE[c] || VOICE.Em, audio().currentTime + .1, 2, .14),
-        opts: [{ t: "☀️ Bright (major)", ok: !minor, why: minor ? "That one sounded dark: a minor chord." : "Bright: a major chord." }, { t: "🌧️ Dark (minor)", ok: minor, why: minor ? "Dark: a minor chord." : "That one was bright: a major chord." }] });
+        opts: [{ t: "Bright (major)", ok: !minor, why: minor ? "That one sounded dark: a minor chord." : "Bright: a major chord." }, { t: "Dark (minor)", ok: minor, why: minor ? "Dark: a minor chord." : "That one was bright: a major chord." }] });
     });
     qs.push({ q: "What does the little m in Am mean?", opts: shuffle([right("Minor", "Am is A minor: dark."), wrong("Major", "Major has no m: just A."), wrong("Medium", "m means minor.")]) });
     return qs;

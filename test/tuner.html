@@ -297,7 +297,7 @@ const race = {
       $("popBox").innerHTML = `<span>${[1,2,3].map(i => `<img class="${stars >= i ? "new" : "off"}" style="animation-delay:${0.15 * i}s" src="${stars >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("")}</span>
         <b>${isBest ? (prevBest === null ? "Tuned!" : "New best!") : "Tuned!"}</b>
         <span class="time ${isBest || stars === 3 ? "won" : ""}">${fmt(total)}</span>
-        <p>${isBest && prevBest !== null ? "Old best " + fmt(prevBest) : !isBest ? "Best " + fmt(P.best) : ""}${streak() > 1 ? (isBest && prevBest === null ? "" : " · ") + streak() + " days in a row 🔥" : ""}</p>
+        <p>${isBest && prevBest !== null ? "Old best " + fmt(prevBest) : !isBest ? "Best " + fmt(P.best) : ""}${streak() > 1 ? (isBest && prevBest === null ? "" : " · ") + streak() + " days in a row" : ""}</p>
         <div class="splits">${sp}</div>
         <p style="font-size:14px">Now strum all ${STRINGS.length === 4 ? "four" : "six"} to check.</p>
         <a class="big play" href="${NEXT.href}" style="text-decoration:none;color:var(--fg)">${NEXT.label}</a>

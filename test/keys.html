@@ -123,7 +123,7 @@ kbd{font:700 14px var(--ui);background:#fff;border:1px solid var(--line);border-
     <div class="row">
       <button class="opt" id="names" aria-pressed="true">Note names</button>
       <button class="opt" id="backing" aria-pressed="true">Backing music</button>
-      <button class="opt" id="mic" aria-pressed="true" hidden>🎤 Real piano (mic)</button>
+      <button class="opt" id="mic" aria-pressed="true" hidden>Real piano (mic)</button>
     </div>
     <div class="row" id="micRow" hidden><span id="heard">Hearing: –</span><span id="lvl"><i></i></span></div>
     <div class="row" id="latBox" hidden><span>Timing delay (raise it if notes land late)</span> <button id="lm">−</button> <b id="lat"></b> <button id="lp">+</button></div>
@@ -382,7 +382,7 @@ function playPress(pc, when, setShow){
 const nearest = (pc, m) => { const b = m - (((m % 12) + 12) % 12) + pc; return [b - 12, b, b + 12].reduce((a, x) => Math.abs(x - m) < Math.abs(a - m) ? x : a); };
 function flash(m, cls){ lit.set(m, { until: performance.now() + (cls === "bad" ? 350 : 260), cls }); }
 function score(){
-  $("score").textContent = "✔ " + stats.hit + " / " + notes.length;
+  $("score").textContent = "✓ " + stats.hit + " / " + notes.length;
   const c = $("combo"); c.textContent = stats.combo >= 5 ? stats.combo + " in a row!" : ""; c.style.opacity = stats.combo >= 5 ? 1 : 0;
 }
 

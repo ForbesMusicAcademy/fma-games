@@ -97,14 +97,14 @@ LEVELS.push((() => {
 
   /* ---- quests ---- */
   const nodes = [
-    { id: "c1", x: 200, g: G, hx: 200, hy: 280, icon: "🎚️", name: "Soundcheck", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "the loading bay", loot: ["laminate"], prop: "cart" },
-    { id: "k1", x: 700, g: G, hx: 700, hy: 300, icon: "🛋️", name: "Green Room Warm-up", url: "chords.html", lane: "Chords", game: "Chords · A, D and E", spot: "the green room", loot: ["towel"], choice: "k", prop: "cart" },
-    { id: "k2", x: 976, g: 540, hx: 976, hy: 230, icon: "🧳", name: "Road Case Riff", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff on two strings", spot: "the road cases", loot: ["headset"], choice: "k" },
-    { id: "k3", x: 1230, g: G, hx: 1230, hy: 320, icon: "👕", name: "Merch Stand", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2", spot: "the merch stand", loot: ["starshades"], choice: "k", prop: "cart" },
-    { id: "c2", x: 2470, g: ST, hx: 2470, hy: 232, icon: "🎤", name: "Side of Stage", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2 · 10 questions", spot: "stage right", loot: [], prop: "cart" },
-    { id: "t1", x: 2050, g: 420, hx: 2050, hy: 170, icon: "🥁", name: "Drum Riser", url: "chords.html", lane: "Chords", game: "Chords · Am, C, G and F", spot: "the drum riser", loot: ["lightup"], choice: "t" },
-    { id: "t2", x: 2330, g: TRUSS, hx: 2330, hy: 92, icon: "💡", name: "Lighting Rig", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a longer riff", spot: "the lighting truss", loot: ["glowchain"], choice: "t" },
-    { id: "boss", x: 3480, g: G, hx: 3720, hy: 190, icon: "🔈", name: "The Feedback Beast", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Stand By Me · medium · root notes", spot: "front of house", loot: ["glitter"], boss: true }
+    { id: "c1", x: 200, g: G, hx: 200, hy: 280, icon: "", name: "Soundcheck", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "the loading bay", loot: ["laminate"], prop: "cart" },
+    { id: "k1", x: 700, g: G, hx: 700, hy: 300, icon: "", name: "Green Room Warm-up", url: "chords.html", lane: "Chords", game: "Chords · A, D and E", spot: "the green room", loot: ["towel"], choice: "k", prop: "cart" },
+    { id: "k2", x: 976, g: 540, hx: 976, hy: 230, icon: "", name: "Road Case Riff", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff on two strings", spot: "the road cases", loot: ["headset"], choice: "k" },
+    { id: "k3", x: 1230, g: G, hx: 1230, hy: 320, icon: "", name: "Merch Stand", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2", spot: "the merch stand", loot: ["starshades"], choice: "k", prop: "cart" },
+    { id: "c2", x: 2470, g: ST, hx: 2470, hy: 232, icon: "", name: "Side of Stage", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2 · 10 questions", spot: "stage right", loot: [], prop: "cart" },
+    { id: "t1", x: 2050, g: 420, hx: 2050, hy: 170, icon: "", name: "Drum Riser", url: "chords.html", lane: "Chords", game: "Chords · Am, C, G and F", spot: "the drum riser", loot: ["lightup"], choice: "t" },
+    { id: "t2", x: 2330, g: TRUSS, hx: 2330, hy: 92, icon: "", name: "Lighting Rig", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a longer riff", spot: "the lighting truss", loot: ["glowchain"], choice: "t" },
+    { id: "boss", x: 3480, g: G, hx: 3720, hy: 190, icon: "", name: "The Feedback Beast", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Stand By Me · medium · root notes", spot: "front of house", loot: ["glitter"], boss: true }
   ];
   /* ---- routes ---- */
   // three poses for the crowd's cameras: rock-on horns, a wave, pointing at the fans
@@ -129,7 +129,7 @@ LEVELS.push((() => {
         z, kf([{ u: 0, p: z1.p, x: z1.cx, y: z1.cy }, { u: .5, p: P(LEAP, { rot: 40 }), x: z1.cx + 20, y: z1.cy + 10 }, { u: 1, p: SURF, x: 2800, y: 500 }], .5, [], { veh: "crowd" }), ...surfToBoss(2800, 500)]; } }
   ];
   return {
-    id: "backstage", name: "Backstage Pass", icon: "🎸", blurb: "A night at the rock festival: drive the crew cart, climb the lighting rig, stage-dive and crowd-surf.",
+    id: "backstage", name: "Backstage Pass", icon: "", blurb: "A night at the rock festival: drive the crew cart, climb the lighting rig, stage-dive and crowd-surf.",
     W, ground: G,
     parallax: { "L-sun": .03, "L-far": .2, "L-mid": .55, "L-fore": 1.3 },
     layers: () => ({ defs, sky: sky(), sun: sun(), far: far(), mid: mid(), main: main(), crowd: crowd(), fore: fore() }),
@@ -137,10 +137,10 @@ LEVELS.push((() => {
     nodes, edges,
     moments: {
       // the crowd films you going past the front of the stage: time slows, three Polaroids
-      photos(M){ M.phones(true); M.slow(.2, 3400); M.polaroidsAt([1925, 1990, 2058], ["FRONT ROW!! 🤘", "omg hiii 👋", "LEGEND 🔥"]); M.after(4400, () => M.phones(false)); M.after(5200, () => M.clearPolaroids()); }
+      photos(M){ M.phones(true); M.slow(.2, 3400); M.polaroidsAt([1925, 1990, 2058], ["FRONT ROW!!", "omg hiii", "LEGEND"]); M.after(4400, () => M.phones(false)); M.after(5200, () => M.clearPolaroids()); }
     },
     polaroidBack: (cx, cy) => `<rect x="${cx - 200}" y="${cy - 200}" width="400" height="400" fill="#2a1550"/><polygon points="${cx - 60},${cy - 160} ${cx - 40},${cy - 160} ${cx + 60},${cy + 120} ${cx - 120},${cy + 120}" fill="url(#bpBeamP)"/><polygon points="${cx + 50},${cy - 160} ${cx + 70},${cy - 160} ${cx + 160},${cy + 120} ${cx},${cy + 120}" fill="url(#bpBeamC)"/>`
       + Array.from({ length: 9 }, (_, i) => `<circle cx="${cx - 120 + i * 30}" cy="${cy + 112 + (i % 2) * 6}" r="18" fill="#140f20"/>`).join(""),
-    extras: [{ hx: 900, hy: 140, icon: "❓", name: "Tour Bus", from: "c1", msg: "❓ The tour bus: a side quest, coming soon" }]
+    extras: [{ hx: 900, hy: 140, icon: "", name: "Tour Bus", from: "c1", msg: "The tour bus: a side quest, coming soon" }]
   };
 })());

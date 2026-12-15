@@ -136,7 +136,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
     <button class="big play" id="tutGo">Got it, let's play</button>
   </section>
 
-  <section class="card" id="turn"><div class="ph">📱</div><h2>Turn your phone sideways</h2><button class="ghost" id="turnStop" style="min-height:44px;padding:0 24px;margin-top:10px">Stop</button></section>
+  <section class="card" id="turn"><div class="ph">↻</div><h2>Turn your phone sideways</h2><button class="ghost" id="turnStop" style="min-height:44px;padding:0 24px;margin-top:10px">Stop</button></section>
 
   <section class="card" id="game" hidden>
     <div class="top"><span id="qnum"></span><span id="hearts" hidden></span><span id="score">0</span></div>
@@ -200,12 +200,12 @@ const LEVELS = PIANO ? [
   { n: 4, name: "Sharps and flats", sub: "All 12, every string", strs: STR.map((_, i) => i), pcs: [...Array(12).keys()] }
 ];
 const MODES = [
-  { k: "find", n: "Find it 🎸", sub: PIANO ? "Play the note it names" : "Play the note on the string it names" },
-  { k: "name", n: "Name it 👆", sub: "Tap the name of the note that lights up. No instrument needed." }];
-if (PIANO) MODES[0].n = "Find it 🎹";
+  { k: "find", n: "Find it", sub: PIANO ? "Play the note it names" : "Play the note on the string it names" },
+  { k: "name", n: "Name it", sub: "Tap the name of the note that lights up. No instrument needed." }];
+if (PIANO) MODES[0].n = "Find it";
 // Catch it (4 Nov 2026, Dave): notes fall toward the neck and you tap a fret that plays each one before it lands. Bass and
 // guitar only. No instrument needed; every tap plays the real note.
-else MODES.push({ k: "catch", n: "Catch it 🌠", sub: "Notes fall toward the neck. Tap a fret that plays each one before it lands." });
+else MODES.push({ k: "catch", n: "Catch it", sub: "Notes fall toward the neck. Tap a fret that plays each one before it lands." });
 const ROUND = 12, Q_SECS = 20;
 
 /* ---------- progress ---------- */
@@ -309,8 +309,8 @@ const TUT = {
   lv4: PIANO ? null : { h: "Sharps and flats", dots: [[{ s: low, f: 1 }, "#FFFFFF", "F"], [{ s: low, f: 2 }, "#FFB805", "F♯"], [{ s: low, f: 3 }, "#FFFFFF", "G"]], str: low,
       items: ["The frets between letter notes are sharps (♯) and flats (♭).", "One fret up from F is F♯. One down from G is G♭. Same fret, two names.", "None between B and C, or E and F."] },
   "m-name": { items: [PIANO ? "A key lights up. Tap its name." : "A dot lights up. Tap its name."] },
-  "m-catch": { h: "Catch it 🌠", items: ["Tap a fret that plays each falling note before it lands.", "Miss one and you lose a heart. You have 3."] },
-  "m-find": { h: PIANO ? "Find it 🎹" : "Find it 🎸", items: [PIANO ? "Play the note it names on your keyboard. Any octave." : `Grab your ${INSTR}. Play the note on the string it names.`,
+  "m-catch": { h: "Catch it", items: ["Tap a fret that plays each falling note before it lands.", "Miss one and you lose a heart. You have 3."] },
+  "m-find": { h: PIANO ? "Find it" : "Find it", items: [PIANO ? "Play the note it names on your keyboard. Any octave." : `Grab your ${INSTR}. Play the note on the string it names.`,
     "Wrong note? It tells you what you played. Try again."] }
 };
 // the card for a rank: what's new about its notes and its way of playing (everything, when asked for "How to play")
@@ -353,7 +353,7 @@ function drawStart(){
 }
 function drawRanks(){
   $("ranks").innerHTML = RANKS.map((x, i) => { const n = i + 1, open = window.FMA_UNLOCK_ALL || n <= P.rank;
-    return `<button data-n="${n}" class="${n === P.play ? "on" : ""}" ${open ? "" : "disabled"}><b>${open ? "" : "🔒 "}Rank ${n}</b><small>${LEVELS[x.level - 1].name} · ${modeOf(x.mode).n}${n === P.rank + 1 ? " · pass Rank " + P.rank + " to unlock" : ""}</small></button>`; }).join("");
+    return `<button data-n="${n}" class="${n === P.play ? "on" : ""}" ${open ? "" : "disabled"}><b>${open ? "" : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> '}Rank ${n}</b><small>${LEVELS[x.level - 1].name} · ${modeOf(x.mode).n}${n === P.rank + 1 ? " · pass Rank " + P.rank + " to unlock" : ""}</small></button>`; }).join("");
 }
 $("earlierBtn").onclick = () => { $("ranks").hidden = !$("ranks").hidden; $("earlierBtn").textContent = $("ranks").hidden ? "Play an earlier rank" : "Hide the ranks"; };
 $("ranks").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; setRank(Number(b.dataset.n)); saveP(); $("ranks").hidden = true; $("earlierBtn").textContent = "Play an earlier rank"; drawStart(); };
@@ -483,7 +483,7 @@ function finish(){
   const k = P.mode + P.level, prev = P.best[k] || 0, isBest = R.score > prev;
   if (isBest) { P.best[k] = R.score; saveP(); }
   const lv = LEVELS[P.level - 1], sp = spotsOf(lv), known = sp.filter(x => state(spotKey(x)) === 2).length;
-  $("endH").textContent = isBest && prev ? "New best! 🎉" : (P.mode === "catch" ? R.right : R.first) === R.qs.length ? (P.mode === "catch" ? "Caught every one! 🎉" : "Every one right! 🎉")
+  $("endH").textContent = isBest && prev ? "New best!" : (P.mode === "catch" ? R.right : R.first) === R.qs.length ? (P.mode === "catch" ? "Caught every one!" : "Every one right!")
     : P.mode === "catch" && R.hearts <= 0 ? "Out of hearts!" : "Round done!";
   $("endScore").textContent = R.score; $("endRight").textContent = R.right + "/" + R.qs.length;
   $("endAvg").textContent = R.times.length ? (R.times.reduce((a, b) => a + b, 0) / R.times.length).toFixed(1) + "s" : "–";
@@ -503,7 +503,7 @@ function finish(){
   $("again").textContent = "Play again";
   if (up) {
     P.rank++; setRank(P.rank); saveP();
-    $("endH").textContent = "Rank up! 🎉";
+    $("endH").textContent = "Rank up!";
     const nx = RANKS[P.rank - 1];
     $("endRank").textContent = `Rank ${P.rank}: ${LEVELS[nx.level - 1].name} · ${modeOf(nx.mode).n}`;
     $("again").textContent = "Play Rank " + P.rank;
@@ -597,7 +597,7 @@ function allSpots(pc){
 function catchDraw(){
   const t = CR.clock;
   $("qnum").textContent = "Note " + Math.min(CR.next, CR.list.length) + " of " + CR.list.length;
-  $("hearts").textContent = "❤️".repeat(Math.max(0, R.hearts)) + "🤍".repeat(C_HEARTS - Math.max(0, R.hearts));
+  $("hearts").innerHTML = `<span style="color:#E8433F">${"♥".repeat(Math.max(0, R.hearts))}</span><span style="color:#D9D2C2">${"♥".repeat(C_HEARTS - Math.max(0, R.hearts))}</span>`;
   $("score").textContent = R.score;
   let h = `<line x1="0" x2="1000" y1="${C_LAND + 26}" y2="${C_LAND + 26}" stroke="#E09A00" stroke-width="3" stroke-dasharray="14 10"/>`;
   CR.falling.forEach(f => {
