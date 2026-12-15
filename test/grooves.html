@@ -253,7 +253,7 @@ const MODES = [
 const gs = id => P.g[id] || (P.g[id] = { copy: false, lock: false, ear: false, best: {} });
 const starsOf = g => { const s = P.g[g.id]; return s ? MODES.filter(m => s[m.k]).length : 0; };
 const levelStars = l => l.grooves.reduce((a, g) => a + starsOf(g), 0);
-const levelOpen = l => TEACHER || l.n === 1 || levelStars(LEVELS[l.n - 2]) >= NEED;
+const levelOpen = l => TEACHER || window.FMA_UNLOCK_ALL || l.n === 1 || levelStars(LEVELS[l.n - 2]) >= NEED;
 const starImg = on => `<img src="${on ? "star-on.png" : "star-off.png"}" alt="${on ? "star" : "no star yet"}">`;
 
 /* ---------- views ---------- */
