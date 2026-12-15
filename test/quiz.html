@@ -186,9 +186,9 @@ const CHARS = {
 // Level 3 (all 12 notes, sharps and flats too) added 14 Oct 2026 (Dave), the same as the classroom quiz's Level 3.
 const PIANO = !!(window.fmaInstrument && fmaInstrument.get() === "piano");
 const LEVELS = [
-  PIANO ? {n:1, name:"Level 1", sub:"C D E F G", pool:[0,2,4,5,7]} : {n:1, name:"Level 1", sub:"Open strings", pool:[4,9,2,7,11]},
-  {n:2, name:"Level 2", sub:"All the natural notes", pool:[0,2,4,5,7,9,11]},
-  {n:3, name:"Level 3", sub:"All 12 notes", pool:[0,1,2,3,4,5,6,7,8,9,10,11]}
+  PIANO ? {n:1, name:"C D E F G", sub:"C D E F G", pool:[0,2,4,5,7]} : {n:1, name:"Open strings", sub:"Open strings", pool:[4,9,2,7,11]},
+  {n:2, name:"Natural notes", sub:"All the natural notes", pool:[0,2,4,5,7,9,11]},
+  {n:3, name:"All 12 notes", sub:"All 12 notes", pool:[0,1,2,3,4,5,6,7,8,9,10,11]}
 ];
 const Q_SECS = 30, HOLD_MS = 700, DROP_MS = 600,      // hold 0.7 s, gaps up to 0.6 s forgiven (was 1 s / 0.35 s: notes on a phone mic fade too fast; 14 Oct 2026)
       MAX_PTS = 1000, REVEAL_MS = 3800;   // an instant answer = 1000, a last-second one = 500
@@ -413,7 +413,7 @@ function tick(){
 
 /* ---------- Start screen ---------- */
 function drawLevels(){
-  $("levels").innerHTML = LEVELS.map(l => `<button data-n="${l.n}" class="${G.level.n === l.n ? "on" : ""}"><b>${l.name}</b><small>${l.sub}</small></button>`).join("");
+  $("levels").innerHTML = LEVELS.map(l => `<button data-n="${l.n}" class="${G.level.n === l.n ? "on" : ""}"><b>${l.name}</b></button>`).join(""); // names only, no description (Dave, 15 Dec 2026)
   $("levels").querySelectorAll("button").forEach(b => b.onclick = () => { G.level = LEVELS[Number(b.dataset.n) - 1]; drawLevels(); });
   const st = store.get(), bits = LEVELS.filter(l => st["best" + l.n]).map(l => l.name + ": " + st["best" + l.n]);
   $("bests").textContent = bits.length ? "Your best scores. " + bits.join(" · ") : "";
@@ -421,13 +421,13 @@ function drawLevels(){
 function drawCats(){
   $("cats").innerHTML = CATS.map(c => `<button data-k="${c.k}" class="${G.cat === c.k ? "on" : ""}">${c.n}</button>`).join("");
   $("cats").querySelectorAll("button").forEach(b => b.onclick = () => { G.cat = b.dataset.k; saveSel(); drawCats(); });
-  $("diffs").innerHTML = DIFFS.map(d => `<button data-k="${d.k}" class="${G.diff === d.k ? "on" : ""}"><b>${d.name}</b><small>${d.sub}</small></button>`).join("");
+  $("diffs").innerHTML = DIFFS.map(d => `<button data-k="${d.k}" class="${G.diff === d.k ? "on" : ""}"><b>${d.name}</b></button>`).join(""); // names only, no description (Dave, 15 Dec 2026)
   $("diffs").querySelectorAll("button").forEach(b => b.onclick = () => { G.diff = Number(b.dataset.k); saveSel(); drawCats(); });
 }
 function saveSel(){ const st = store.get(); st.sel = { cat: G.cat, diff: G.diff }; store.set(st); }
 const MODES = [{k:"solo", name:"Just me", sub:"Beat your best score"}, {k:"cpu", name:"Race the CPUs", sub:"Three rivals, same questions"}];
 function drawModes(){
-  $("modes").innerHTML = MODES.map(m => `<button data-k="${m.k}" class="${G.mode === m.k ? "on" : ""}"><b>${m.name}</b><small>${m.sub}</small></button>`).join("");
+  $("modes").innerHTML = MODES.map(m => `<button data-k="${m.k}" class="${G.mode === m.k ? "on" : ""}"><b>${m.name}</b></button>`).join(""); // names only, no description (Dave, 15 Dec 2026)
   $("modes").querySelectorAll("button").forEach(b => b.onclick = () => { G.mode = b.dataset.k; drawModes(); });
 }
 async function begin(){

@@ -353,7 +353,7 @@ function drawStart(){
 }
 function drawRanks(){
   $("ranks").innerHTML = RANKS.map((x, i) => { const n = i + 1, open = window.FMA_UNLOCK_ALL || n <= P.rank;
-    return `<button data-n="${n}" class="${n === P.play ? "on" : ""}" ${open ? "" : "disabled"}><b>${open ? "" : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> '}Rank ${n}</b><small>${LEVELS[x.level - 1].name} · ${modeOf(x.mode).n}${n === P.rank + 1 ? " · pass Rank " + P.rank + " to unlock" : ""}</small></button>`; }).join("");
+    return `<button data-n="${n}" class="${n === P.play ? "on" : ""}" ${open ? "" : "disabled"}><b>${open ? "" : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> '}Rank ${n}</b></button>`; }).join("");
 }
 $("earlierBtn").onclick = () => { $("ranks").hidden = !$("ranks").hidden; $("earlierBtn").textContent = $("ranks").hidden ? "Play an earlier rank" : "Hide the ranks"; };
 $("ranks").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; setRank(Number(b.dataset.n)); saveP(); $("ranks").hidden = true; $("earlierBtn").textContent = "Play an earlier rank"; drawStart(); };
