@@ -115,7 +115,7 @@ a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid 
       <div id="buddy" style="width:72px;height:72px;flex:none;margin:-10px -4px -6px -8px"></div>
       <button class="big play" id="go" style="flex:2">Start</button>
       <button class="ghost" id="dia" style="flex:1;min-height:56px;border-radius:16px;font-size:17px;white-space:nowrap;padding:0 8px"></button>
-      <button class="ghost" id="listen" style="flex:1;min-height:56px;border-radius:16px;font-size:17px;white-space:nowrap;padding:0 8px">▶ Listen</button>
+      <button class="ghost" id="listen" style="flex:1;min-height:56px;border-radius:16px;font-size:17px;white-space:nowrap;padding:0 8px">► Listen</button>
     </div>
     <p id="diaHint" style="margin:8px 0 0;font-size:15px;color:var(--muted);font-weight:600"></p>
     </div>
@@ -555,7 +555,7 @@ async function listen(){
 function stopListen(){
   if (!listening) return;
   listening = false; stopBand(); setApiPlaying(false); fed = -1; feed(0); scroller.scrollLeft = 0;
-  waitMode = true; document.body.classList.add("wait"); $("listen").textContent = "▶ Listen"; $("go").disabled = false;
+  waitMode = true; document.body.classList.add("wait"); $("listen").textContent = "► Listen"; $("go").disabled = false;
 }
 $("listen").onclick = listen;
 
