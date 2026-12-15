@@ -68,6 +68,10 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .srow:disabled{cursor:default}
 .srow:disabled .t b{color:var(--muted)}
 .srow .lk{flex:none;font-size:13px;font-weight:700;color:var(--muted)}
+.srow.lockd .t b{color:var(--muted)}
+.srow.lockd .lk{background:#FFF1C2;border:2px solid var(--ink);border-radius:999px;padding:4px 11px;color:var(--ink);font-weight:800}
+.cqgo{display:inline-flex;align-items:center;margin-top:6px;padding:7px 14px;border-radius:999px;background:var(--mustard);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--ink);text-decoration:none}
+.cqgo:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .more{display:block;width:calc(100% - 16px);margin:0 8px 10px;min-height:38px;border-radius:12px;border:2px dashed var(--line);background:none;color:var(--muted);font-weight:700}
 
 /* ---- setup sheet ---- */
@@ -676,13 +680,14 @@ function drawMap(){
     const won = songs.some(s => wonOf(s.id).any); if(won) beaten++;
     const locked = !openHere.length;
     const firstNeed = locked ? songs[0].c.find(n => !open.has(n)) : null;
-    const tag = locked ? `Unlock ${esc(L(firstNeed))} in Chord Quest to meet this boss.` : won ? "Beaten! Win every badge to finish it off." : "Not beaten yet.";
+    // locked: one button straight to Chord Quest, as few words as possible (Dave, 15 Dec 2026)
+    const tag = locked ? `<a class="cqgo" href="chords.html">Unlock ${esc(L(firstNeed))} in Chord Quest</a>` : won ? "Beaten! Win every badge to finish it off." : "Not beaten yet.";
     // a boss's open songs, then the next couple of locked ones (the rest behind "show more")
     const lockedSongs = songs.filter(s => !FMABoss.isOpen(s, open)), showLocked = expanded.has(b) ? lockedSongs : lockedSongs.slice(0, locked ? 0 : 2);
     const rows = openHere.concat(showLocked).map(s => {
       const isO = FMABoss.isOpen(s, open), need = s.c.filter(n => !open.has(n));
-      return `<li><button class="srow" data-id="${s.id}" ${isO ? "" : "disabled"}><span class="t"><b>${esc(s.t)}</b><small>${esc(s.a)}</small><span class="pills">${[...new Set(s.c)].map(n => `<span class="pill ${need.includes(n) ? "need" : ""}">${esc(L(n))}</span>`).join("")}</span></span>` +
-        (isO ? `<span class="badges" aria-label="${badgesOf(s.id)} of 3 badges">${badgeRow(s.id)}</span>` : `<span class="lk">Needs ${esc(L(need[0]))}</span>`) + `</button></li>`;
+      return `<li><button class="srow ${isO ? "" : "lockd"}" data-id="${s.id}" ${isO ? "" : 'data-cq="1"'}><span class="t"><b>${esc(s.t)}</b><small>${esc(s.a)}</small><span class="pills">${[...new Set(s.c)].map(n => `<span class="pill ${need.includes(n) ? "need" : ""}">${esc(L(n))}</span>`).join("")}</span></span>` +
+        (isO ? `<span class="badges" aria-label="${badgesOf(s.id)} of 3 badges">${badgeRow(s.id)}</span>` : `<span class="lk">Unlock ${esc(L(need[0]))}</span>`) + `</button></li>`;
     }).join("");
     const rest = lockedSongs.length - showLocked.length;
     return `<section class="card lair ${locked ? "locked" : ""} ${won && stars === songs.length * 3 ? "beaten" : ""}"><div class="top"><div class="bimg" data-boss="${b}"></div><div class="who"><b>${locked ? "???" : esc(FMABoss.name(b))}</b><small>${tag}</small>` +
@@ -697,6 +702,7 @@ function drawMap(){
 $("lairs").onclick = e => {
   const m = e.target.closest("[data-more]"); if(m){ expanded.add(m.dataset.more); drawMap(); return; }
   const b = e.target.closest(".srow"); if(!b || b.disabled) return;
+  if(b.dataset.cq){ location.href = "chords.html"; return; }      // a locked song: off to Chord Quest for the chord
   S.song = b.dataset.id; saveSel(); openSetup();
 };
 
