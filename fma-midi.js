@@ -3,7 +3,7 @@
    no room noise, no tuning. Chrome, Edge and Android support it; iPhone and iPad browsers don't, so there it simply
    never shows up and the games carry on with the microphone as before.
 
-   What the player sees: a "🎹 Got a keyboard?" button on the games menu. Tapping it asks the browser for keyboard access
+   What the player sees: a "Got a keyboard?" button on the games menu. Tapping it asks the browser for keyboard access
    once (no surprise permission pop-ups on page load); after that it connects by itself on every visit, and a small pill
    in the bottom corner of each game shows the keyboard and the notes it's playing. While a keyboard is
    plugged in the games listen to it instead of the microphone. The pill also turns the keyboard's sound on or off:
@@ -179,16 +179,16 @@
     pill.hidden = !host && !(access && ins.length);           // in a game, only while a keyboard is plugged in
     if(!access){
       pill.className = "fmamidi idle" + (host ? " inline" : "");
-      pill.innerHTML = note ? `<span class="msg" style="padding:6px 10px">${note}</span>` : `<button type="button" data-a="connect" title="Play the games on a MIDI keyboard">🎹 Got a keyboard?</button>`;
+      pill.innerHTML = note ? `<span class="msg" style="padding:6px 10px">${note}</span>` : `<button type="button" data-a="connect" title="Play the games on a MIDI keyboard">Got a keyboard?</button>`;
     }else if(!ins.length){
       pill.className = "fmamidi idle" + (host ? " inline" : "");
-      pill.innerHTML = `<span class="msg" style="padding:6px 10px">🎹 Plug in your keyboard to play the games on it</span>`;
+      pill.innerHTML = `<span class="msg" style="padding:6px 10px">Plug in your keyboard to play the games on it</span>`;
     }else{
       const name = ins[0].name || "Keyboard", h = held();
       pill.className = "fmamidi" + (host ? " inline" : "");
-      pill.innerHTML = `<span class="lbl" title="${esc(name)}">🎹 ${pref.mic ? "Keyboard ready" : esc(short(name))}</span>`
+      pill.innerHTML = `<span class="lbl" title="${esc(name)}">${pref.mic ? "Keyboard ready" : esc(short(name))}</span>`
         + (pref.mic ? "" : `<span class="keys" aria-live="off">${h.length ? h.slice(0, 4).map(n => NAMES[n % 12]).join(" ") : "–"}</span>`)
-        + (pref.mic ? "" : `<button type="button" class="opt" data-a="sound" aria-pressed="${pref.sound}" title="Play a piano sound from this device (for keyboards without a speaker)">${pref.sound ? "🔊" : "🔇"}</button>`)
+        + (pref.mic ? "" : `<button type="button" class="opt" data-a="sound" aria-pressed="${pref.sound}" title="Play a piano sound from this device (for keyboards without a speaker)">${pref.sound ? "Sound on" : "Sound off"}</button>`)
         + `<button type="button" class="opt" data-a="mic" aria-pressed="${pref.mic}" title="${pref.mic ? "Listen to the keyboard again" : "Use the microphone instead (e.g. to play guitar)"}">${pref.mic ? "Use keyboard" : "Use the mic"}</button>`;
     }
     pill.querySelectorAll("button").forEach(b => b.onclick = () => {
