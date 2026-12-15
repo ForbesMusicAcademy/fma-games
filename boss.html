@@ -78,7 +78,9 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .setup h2{text-align:center;margin-top:4px!important}
 .setup .by{text-align:center;color:var(--muted);margin:0!important}
 .goals{list-style:none;margin:12px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
-.goals li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#FAF7EE;font-weight:600;font-size:15px}
+.goals li{position:relative;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:#FAF7EE;font-weight:600;font-size:15px}
+/* an earned diamond sits on its badge's band, oversized and tilted, poking out past the edges (Dave, 15 Dec 2026) */
+.goals .goaldia{position:absolute;right:-12px;top:50%;height:62px;width:auto;transform:translateY(-50%) rotate(14deg);filter:drop-shadow(0 3px 0 rgba(38,33,31,.18));pointer-events:none}
 .goals li .s{font-size:20px;color:#D9D2C2;flex:none}
 .goals li.done{background:#FFF4D1}
 .goals li.done .s{color:#E0A400}
@@ -89,6 +91,11 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .chips button.on{border-color:var(--fg);background:var(--pick-bg)}
 .tip{background:var(--sky-bg);color:var(--sky-ink)!important;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;margin:14px 0!important}
 .back{display:block;margin:10px auto 0;min-height:44px;padding:0 18px}
+/* the way back to the boss list: top left of the song and result screens, where people look for back (Dave, 15 Dec 2026) */
+.card{position:relative}
+.tomap{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.tomap:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.setup .vs,.end .endarena{margin-top:40px}
 
 /* ---- the fight ---- */
 .stage{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
@@ -219,6 +226,7 @@ body.piano #diag{width:100%;max-width:380px}
 
   <!-- getting ready for one song -->
   <section class="card setup" id="setup" hidden>
+    <button class="tomap" data-tomap>← All bosses</button>
     <div class="vs"><div class="p" id="suMe"></div><div class="vsword">VS</div><div class="b" id="suBoss"></div></div>
     <h2 id="suTitle"></h2>
     <p class="by" id="suBy"></p>
@@ -230,7 +238,6 @@ body.piano #diag{width:100%;max-width:380px}
     <div class="hpq" id="hpq" hidden><b id="hpqTitle"></b><p id="hpqText"></p><button class="big" id="hpqYes"></button><button class="ghost" id="hpqNo"></button></div>
     <button class="big play" id="go">Fight!</button>
     <p id="err" style="color:var(--bad);font-weight:700" hidden></p>
-    <button class="ghost back" id="toMap">All bosses</button>
   </section>
 
   <section class="card" id="play" hidden>
@@ -253,6 +260,7 @@ body.piano #diag{width:100%;max-width:380px}
   </section>
 
   <section class="card end" id="end" hidden>
+    <button class="tomap" data-tomap>← All bosses</button>
     <div class="endarena"><div class="fart" id="endPlayer" style="flex:1;aspect-ratio:1"></div><div class="fart" id="endImg" style="flex:1;aspect-ratio:1"></div></div>
     <h2 id="endTitle"></h2>
     <div class="bigstars" id="endStars"></div>
@@ -725,7 +733,7 @@ function drawSetup(){
   const ba = BossArt($("suBoss"), { kind: b }); setTimeout(() => ba.taunt(), 500);
   const pa = PlayerArt($("suMe"), Player.get()); setTimeout(() => { pa.pose(PlayerArt.MOMENTS.start, 1800); pa.mood("ready", 1800); }, 300);
   const r = rateOf(s.id), how = { any: `Beat ${FMABoss.name(b)}`, chord: "Beat it playing whole chords", fast: "Beat it with whole chords at Fast" };
-  $("goals").innerHTML = BADGES.map(([k, t]) => `<li class="${w[k] ? "done" : ""}"><span class="s">★</span>${esc(how[k])}${w[k] ? `<span class="stars" style="margin-left:auto">${starRow(r[k] || 1)}</span>` : ""}</li>`).join("");
+  $("goals").innerHTML = BADGES.map(([k, t]) => `<li class="${w[k] ? "done" : ""}"><span class="s">★</span>${esc(how[k])}${w[k] ? (r[k] >= 4 ? `<img class="goaldia" src="diamond.svg" alt="diamond">` : `<span class="stars" style="margin-left:auto">${starRow(r[k] || 1)}</span>`) : ""}</li>`).join("");
   chips("speeds", SPEEDS, "speed", o => Math.round(100 * WIN_RATE[o.k]) + "% to win");
   chips("modes", MODES, "mode", o => o.s);
   chips("backs", BACKS, "back", o => o.s);
@@ -756,7 +764,7 @@ async function begin(){
   $("go").disabled = false; $("again").disabled = false;
 }
 $("go").onclick = begin;
-$("toMap").onclick = () => { drawMap(); show("map"); };
+document.querySelectorAll("[data-tomap]").forEach(b => b.onclick = () => { drawMap(); show("map"); });
 $("quit").onclick = () => finish(true);
 FMAChords.load().then(() => {
   const want = q.get("song");
