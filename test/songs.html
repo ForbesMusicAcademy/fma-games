@@ -363,7 +363,7 @@ O.mic = true;      // the real instrument only: the mic, or a MIDI keyboard when
 const saveOpts = () => { P.packOpts = O; save(); };
 
 let SONGS = {}, pack = null, cur = null;
-const starImgs = (n, dia) => [1, 2, 3].map(i => `<img class="${n >= i ? "" : "off"}" src="${n >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (dia ? `<img src="diamond.png" alt="diamond">` : "");
+const starImgs = (n, dia) => [1, 2, 3].map(i => `<img class="${n >= i ? "" : "off"}" src="${n >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (dia ? `<img src="diamond.svg" alt="diamond">` : "");
 const packStars = p => ids(p).reduce((b, id) => b + starsOf(p, id), 0);
 const prevPack = p => { const ladder = PACKS.filter(x => !x.seasonal), i = ladder.indexOf(p); return i > 0 ? ladder[i - 1] : null; };
 function packState(p){
@@ -672,7 +672,7 @@ const SPEED_STARS = { slow: 1, med: 2, full: 3 };      // Play along at PLAY_PCT
 function drawSpeedStars(r){
   $("speeds").querySelectorAll("button").forEach(b => { const n = SPEED_STARS[b.dataset.k], st = b.querySelector(".spst"); if (!st) return;
     st.className = "spst" + (r && r.stars >= n ? " won" : "");
-    st.innerHTML = "★".repeat(n) + (b.dataset.k === "full" && r && r.diamond ? '<img src="diamond.png" alt="diamond">' : ""); });
+    st.innerHTML = "★".repeat(n) + (b.dataset.k === "full" && r && r.diamond ? '<img src="diamond.svg" alt="diamond">' : ""); });
 }
 const speedF = () => (SPEEDS.find(s => s.k === speed) || SPEEDS[0]).f;
 function resetRun(){
@@ -1067,7 +1067,7 @@ function finish(){
     else { main = again; alt = next; }
     mom = newDia || r.stars > before ? "win" : improved ? "best" : "done";
   }
-  const html = `<h3>${head}</h3><div class="stars">${[1, 2, 3].map(i => `<img class="${r.stars >= i ? (i > before ? "new" : "") : "off"}" src="${r.stars >= i ? "star-on.png" : "star-off.png"}" alt="${r.stars >= i ? "star" : "no star yet"}">`).join("")}${r.diamond ? `<img class="${newDia ? "new" : ""}" src="diamond.png" alt="diamond">` : ""}</div>
+  const html = `<h3>${head}</h3><div class="stars">${[1, 2, 3].map(i => `<img class="${r.stars >= i ? (i > before ? "new" : "") : "off"}" src="${r.stars >= i ? "star-on.png" : "star-off.png"}" alt="${r.stars >= i ? "star" : "no star yet"}">`).join("")}${r.diamond ? `<img class="${newDia ? "new" : ""}" src="diamond.svg" alt="diamond">` : ""}</div>
     <div class="pct ${won ? "won" : ""}">${pct}%</div><p class="sub">${sub}</p>${need ? `<div class="need">${need}</div>` : ""}
     <button class="big play" id="pMain">${main.t}</button>${alt ? `<button class="ghost" id="pAlt">${alt.t}</button>` : ""}
     <div><button class="textlink" id="pSongs">${"Back to " + esc(pack.name)}</button></div>`
