@@ -407,6 +407,15 @@ function sndStart(bpm, mode){
   }, 25);
 }
 function sndStop(){ clearInterval(snd.timer); }
+/* The one reward sound (Dave, 15 Dec 2026): this is a music game, so no sounds for every hit. A short bright arpeggio plays only
+   for a milestone (a new star: the first win on a song, whole chords, Fast). Misses and losses never make a sound. */
+function victory(){
+  if(!snd.ctx) return;
+  const t = snd.ctx.currentTime + 0.05;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tn(t + i * 0.09, f, f, 0.22, i === 3 ? 0.7 : 0.16, "triangle"));
+  tn(t + 0.27, 1318.5, 1318.5, 0.08, 0.6, "sine");
+}
+const DANCE_CHANCE = 0.2;     // about one win in five gets the surprise dance (every golden boss does)
 const barDur = () => 4 * 60 / snd.bpm;
 const barPos = () => (snd.ctx.currentTime - snd.t0) / barDur() - 1;       // <0 during the count-in
 
@@ -440,7 +449,7 @@ function comboUI(pop){
 }
 function startFight(){
   buildFight();
-  Object.assign(G, { on:true, idx:-9, hit:false, hits:0, outcomes:[], run:0, done:false, misses:0, ko:false, bossHp:G.maxHp, streak:0, bestStreak:0, dmg:0, raged:false, down:false });
+  Object.assign(G, { on:true, idx:-9, hit:false, hits:0, outcomes:[], run:0, done:false, misses:0, ko:false, bossHp:G.maxHp, streak:0, bestStreak:0, dmg:0, raged:false, down:false, comeback:false });
   G.gold = !SIM && !!wonOf(song.id).any && Math.random() < GOLD_CHANCE;      // a rare golden boss, once you've beaten this song
   G.latched.fill(false); G.onFor.fill(0);
   art = BossArt($("bimg"), { kind:boss, gold:G.gold });
@@ -494,19 +503,23 @@ function frame(){
 function miss(){
   if(G.done) return;
   const lost = G.streak; G.streak = 0; G.misses++;
-  setHp(); pArt.hurt(); pArt.setDamage(Math.min(1, G.misses / (G.spare + 1))); art.taunt();
+  // Misses get the smallest reaction (Dave, 15 Dec 2026): a tiny dip at most, no hurt face, no bruises, no sound. The boss can be cheeky.
+  setHp(); pArt.oops(); art.taunt();
   floatNum($("pimg"), "-1 ♥");
   comboUI(false);
   $("status").textContent = lost >= 3 ? "Combo dropped! Start a new one." : "Missed that one. Next chord!"; $("status").style.color = "var(--bad)";
   if(performance.now() - lastTaunt > 4000){ lastTaunt = performance.now(); say(pickLine(boss, "taunt"), 1500); }
-  if(G.misses > G.spare && !G.down){ G.done = true; G.ko = true; pArt.ko(); sndStop(); setTimeout(() => finish(), 1200); }
+  if(G.misses > G.spare && !G.down){ G.done = true; G.ko = true; sndStop(); setTimeout(() => finish(), 1200); }     // no knock-out animation: the player just stays put
 }
 function landHit(){
   G.hit = true; G.hits++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
   const d = dmgOf(G.streak); G.dmg += d;
   G.bossHp = Math.max(0, G.bossHp - d);
   setHp(); if(!G.down){ art.setDamage(1 - G.bossHp / G.maxHp); art.hit(G.streak >= 6 ? 3 : G.streak >= 3 ? 2 : 1); }
-  pArt.pose([3, 6, 10].includes(G.streak) ? PlayerArt.MOMENTS.streak : PlayerArt.MOMENTS.hit, 1100); pArt.attack(1);
+  const low = G.misses >= Math.ceil((G.spare + 1) / 2);      // half the hearts gone
+  if(low && G.streak === 2 && !G.comeback && G.bossHp > 0){ G.comeback = true; pArt.pose(PlayerArt.MOMENTS.comeback, 1400); pArt.fidget("pump"); shout("COMEBACK!", "s1"); }
+  else pArt.pose([3, 6, 10, 16].includes(G.streak) ? PlayerArt.celebrate() : PlayerArt.MOMENTS.hit, 1100);
+  pArt.attack(1);
   floatNum($("bimg"), "-" + d, G.streak >= 6 ? "c2" : G.streak >= 3 ? "c1" : "");
   comboUI(true);
   if(G.streak === 3) shout("COMBO!", "s1");
@@ -518,7 +531,7 @@ function landHit(){
   if(G.bossHp <= 0 && !G.down){
     // boss down: the fight (and the practice clock) stops here
     G.down = true; G.done = true; G.outcomes[G.idx] = true; sndStop(); art.die(); say(pickLine(boss, "lose"), 1600);
-    setTimeout(() => { pArt.pose(PlayerArt.MOMENTS.win, 1500); pArt.cheer(); shout("BOSS DOWN!", "s1"); }, 500);
+    setTimeout(() => { pArt.pose(PlayerArt.celebrate(), 1500); pArt.cheer(); shout("BOSS DOWN!", "s1"); }, 500);
     $("hptxt").textContent = "DEFEATED!";
     setTimeout(() => finish(), 2300);
   }
@@ -558,7 +571,13 @@ function finish(quit){
   store.set(st);
   const after = starsOf(song.id), name = (G.gold ? "the golden " : "") + FMABoss.name(boss);
   const endArt = BossArt($("endImg"), { kind:boss, gold:G.gold }); endArt.setDamage(1 - G.bossHp / G.maxHp); if(win) endArt.die(); else setTimeout(() => endArt.taunt(), 500);
-  const endP = PlayerArt($("endPlayer"), me); endP.setDamage(Math.min(1, G.misses / (G.spare + 1))); if(G.ko) endP.ko(); else setTimeout(() => { endP.pose(win ? PlayerArt.MOMENTS.win : isBest ? PlayerArt.MOMENTS.best : PlayerArt.MOMENTS.done, 0); if(win) endP.cheer(); }, 300);
+  /* The player on the end screen (Dave, 15 Dec 2026): no bruises or knock-out after a loss: it just stands relaxed.
+     A milestone (a new star) gets the one victory sound and a second cheer. Now and then a win gets a surprise dance. */
+  const endP = PlayerArt($("endPlayer"), me), milestone = win && after > before;
+  if(win) setTimeout(() => { endP.pose(PlayerArt.celebrate(), 0); endP.cheer(); }, 300);
+  else if(isBest) setTimeout(() => endP.pose(PlayerArt.MOMENTS.best, 0), 300);      // lost, but a new best combo: that's worth a star jump
+  if(milestone){ setTimeout(victory, 350); setTimeout(() => endP.cheer(), 1500); }
+  if(win && (G.gold || Math.random() < DANCE_CHANCE)) setTimeout(() => endP.dance(), milestone ? 2400 : 1500);
   if(!SIM) FMAStudent.send("boss-battle", {detail:song.t, mode:S.mode, level:S.speed, score:G.hits, right:win ? 1 : 0, total:G.bars, improved:isBest, instrument:INST});
   if(win && G.gold && window.FMAPicks && FMAPicks.bonus) FMAPicks.bonus(GOLD_PICKS, "beating a golden boss");
   $("endTitle").textContent = win ? (G.gold ? "Golden boss beaten!" : `You beat ${FMABoss.name(boss)}!`) : `${FMABoss.name(boss)} won this time!`;
