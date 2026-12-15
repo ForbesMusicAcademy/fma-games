@@ -473,7 +473,7 @@ function startFight(){
   $("bname").textContent = (G.gold ? "Golden " : "") + FMABoss.name(boss);
   me = Player.get();
   pArt = PlayerArt($("pimg"), me);
-  setTimeout(() => pArt.pose(PlayerArt.MOMENTS.start, 1800), 300);
+  setTimeout(() => { pArt.pose(PlayerArt.MOMENTS.start, 1800); pArt.mood("ready", 1800); }, 300);
   $("pname").textContent = me.name || "You";
   comboUI(false); setHp();
   $("bars").innerHTML = G.chords.map(() => "<i></i>").join("");
@@ -534,8 +534,9 @@ function landHit(){
   G.bossHp = Math.max(0, G.bossHp - d);
   setHp(); if(!G.down){ art.setDamage(1 - G.bossHp / G.maxHp); art.hit(G.streak >= 6 ? 3 : G.streak >= 3 ? 2 : 1); }
   const low = G.misses >= Math.ceil((G.spare + 1) / 2);      // half the hearts gone
-  if(low && G.streak === 2 && !G.comeback && G.bossHp > 0){ G.comeback = true; pArt.pose(PlayerArt.MOMENTS.comeback, 1400); pArt.fidget("pump"); shout("COMEBACK!", "s1"); }
-  else pArt.pose([3, 6, 10, 16].includes(G.streak) ? PlayerArt.celebrate() : PlayerArt.MOMENTS.hit, 1100);
+  const big = [3, 6, 10, 16].includes(G.streak);
+  if(low && G.streak === 2 && !G.comeback && G.bossHp > 0){ G.comeback = true; pArt.pose(PlayerArt.MOMENTS.comeback, 1400); pArt.fidget("pump"); pArt.mood("comeback", 1500); shout("COMEBACK!", "s1"); }
+  else { pArt.pose(big ? PlayerArt.celebrate() : PlayerArt.MOMENTS.hit, 1100); pArt.mood(big ? "streak" : "hit", big ? 1300 : 700); }
   pArt.attack(1);
   floatNum($("bimg"), "-" + d, G.streak >= 6 ? "c2" : G.streak >= 3 ? "c1" : "");
   comboUI(true);
@@ -544,11 +545,11 @@ function landHit(){
   else if(G.streak === 10 || G.streak === 16) shout(G.streak === 16 ? "PERFECT!" : "UNSTOPPABLE!", "s3");
   else if(d >= 5){ $("stage").classList.remove("shake"); void $("stage").offsetWidth; $("stage").classList.add("shake"); }
   $("status").textContent = d > 1 ? `Hit! ${d} damage` : "Hit!"; $("status").style.color = "var(--good)";
-  if(!G.raged && G.bossHp > 0 && G.bossHp <= G.maxHp / 2){ G.raged = true; art.rage(); setTimeout(() => { if(!G.down) say(pickLine(boss, "rage"), 1700); }, 450); }
+  if(!G.raged && G.bossHp > 0 && G.bossHp <= G.maxHp / 2){ G.raged = true; art.rage(); setTimeout(() => pArt.mood("surprise", 900), 300); setTimeout(() => { if(!G.down) say(pickLine(boss, "rage"), 1700); }, 450); }
   if(G.bossHp <= 0 && !G.down){
     // boss down: the fight (and the practice clock) stops here
     G.down = true; G.done = true; G.outcomes[G.idx] = true; sndStop(); art.die(); say(pickLine(boss, "lose"), 1600);
-    setTimeout(() => { pArt.pose(PlayerArt.celebrate(), 1500); pArt.cheer(); shout("BOSS DOWN!", "s1"); }, 500);
+    setTimeout(() => { pArt.pose(PlayerArt.celebrate(), 1500); pArt.cheer(); pArt.mood("win", 1800); shout("BOSS DOWN!", "s1"); }, 500);
     $("hptxt").textContent = "DEFEATED!";
     setTimeout(() => finish(), 2300);
   }
@@ -601,7 +602,7 @@ function finish(quit){
   // a milestone gets the one victory sound: a new badge, or the first diamond on a badge
   const newBadge = win && !wasBadge, newDia = stars === 4 && bestBefore < 4, milestone = newBadge || newDia;
   const endP = PlayerArt($("endPlayer"), me);
-  if(win) setTimeout(() => { endP.pose(PlayerArt.celebrate(), 0); endP.cheer(); }, 300);
+  if(win) setTimeout(() => { endP.pose(PlayerArt.celebrate(), 0); endP.cheer(); endP.mood("win", 2600); }, 300);
   else if(isBest) setTimeout(() => endP.pose(PlayerArt.MOMENTS.best, 0), 300);      // lost, but a new best combo: that's worth a star jump
   if(milestone){ setTimeout(victory, 350); setTimeout(() => endP.cheer(), 1500); }
   if(win && (G.gold || Math.random() < DANCE_CHANCE)) setTimeout(() => endP.dance(), milestone ? 2400 : 1500);
@@ -712,7 +713,7 @@ function drawSetup(){
   const s = FMABoss.byId(S.song), b = FMABoss.bossOf(s), w = wonOf(s.id);
   $("suTitle").textContent = s.t; $("suBy").textContent = s.a + " · the loop: " + s.c.map(L).join(" ");
   const ba = BossArt($("suBoss"), { kind: b }); setTimeout(() => ba.taunt(), 500);
-  const pa = PlayerArt($("suMe"), Player.get()); setTimeout(() => pa.pose(PlayerArt.MOMENTS.start, 1800), 300);
+  const pa = PlayerArt($("suMe"), Player.get()); setTimeout(() => { pa.pose(PlayerArt.MOMENTS.start, 1800); pa.mood("ready", 1800); }, 300);
   const r = rateOf(s.id), how = { any: `Beat ${FMABoss.name(b)}`, chord: "Beat it playing whole chords", fast: "Beat it with whole chords at Fast" };
   $("goals").innerHTML = BADGES.map(([k, t, ic]) => `<li class="${w[k] ? "done" : ""}"><span class="s">${ic}</span>${esc(how[k])}${w[k] ? `<span class="stars" style="margin-left:auto">${starRow(r[k] || 1)}</span>` : ""}</li>`).join("");
   chips("speeds", SPEEDS, "speed", o => Math.round(100 * WIN_RATE[o.k]) + "% to win");
