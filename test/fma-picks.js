@@ -1,4 +1,4 @@
-/* Picks 🎸: the practice games' currency. Load after fma-student.js and player-art.js.
+/* Picks: the practice games' currency. Load after fma-student.js and player-art.js.
    Students start with a small set of character items and earn picks by practising, then spend them in the character editor
    to unlock more. Picks are only ever EARNED by playing, never bought (red line 1: no money, ever), and they only buy
    character items (red line 6: no real-world prizes). Every locked item shows its price, so the path is always clear.

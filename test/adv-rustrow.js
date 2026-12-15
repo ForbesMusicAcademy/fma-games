@@ -122,26 +122,26 @@ LEVELS.push((() => {
   }
   
   return {
-    id: "rustrow", name: "Rust Row", icon: "🏭", blurb: "Parkour across an old industrial district: vaults, flips, bar swings and ladders.",
+    id: "rustrow", name: "Rust Row", icon: "", blurb: "Parkour across an old industrial district: vaults, flips, bar swings and ladders.",
     W, ground: 620, legacy: "fma-rustrow-v1",
     parallax: { "L-sun": .06, "L-far": .22, "L-mid": .5, "L-fore": 1.3 },
     layers: () => ({ sky: skyLayer(), sun: sunLayer(), far: farLayer(), mid: midLayer(), main: mainLayer() + people(), fore: foreLayer() }),
   platforms: [{ a: -100, b: W + 100, y: 620 }, { a: 80, b: 420, y: 540 }, { a: 630, b: 694, y: 570 }, { a: 860, b: 1160, y: 520 }, { a: 980, b: 1160, y: 420 },
   { a: 1425, b: 1825, y: 360 }, { a: 2452, b: 2788, y: 300 }],
   nodes: [
-  { id: "q1", x: 250, g: 540, hx: 250, hy: 292, icon: "🎛️", name: "Tune Up!", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "Loading Dock 3", loot: ["hat"] },
-  { id: "q2", x: 1060, g: 420, hx: 1070, hy: 160, icon: "🎯", name: "Six Strings, Six Names", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 1 · 5 questions", spot: "the container yard", loot: ["vest"] },
-  { id: "q3", x: 1600, g: 360, hx: 1600, hy: 122, icon: "📜", name: "First Riff", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a Beginner riff", spot: "the high catwalk", loot: ["goggles"] },
-  { id: "q4", x: 2300, g: 620, hx: 2300, hy: 340, icon: "🎸", name: "Two-Chord Friends", url: "chords.html", lane: "Chords", game: "Chords · Em + Am", spot: "the stinky sewer grate", loot: ["mask", "strap"], choice: "r" },
-  { id: "q5", x: 2640, g: 300, hx: 2640, hy: 72, icon: "⚡", name: "Open String Speed Round", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 1 · 10 questions", spot: "the factory rooftop", loot: ["gloves"], choice: "r" },
-  { id: "q6", x: 3030, g: 620, hx: 3180, hy: 290, icon: "🔊", name: "The Grumpy Amp", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Zombie (Em C G D) · slow · root notes", spot: "the factory gate", loot: ["rust"], boss: true }
+  { id: "q1", x: 250, g: 540, hx: 250, hy: 292, icon: "", name: "Tune Up!", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "Loading Dock 3", loot: ["hat"] },
+  { id: "q2", x: 1060, g: 420, hx: 1070, hy: 160, icon: "", name: "Six Strings, Six Names", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 1 · 5 questions", spot: "the container yard", loot: ["vest"] },
+  { id: "q3", x: 1600, g: 360, hx: 1600, hy: 122, icon: "", name: "First Riff", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a Beginner riff", spot: "the high catwalk", loot: ["goggles"] },
+  { id: "q4", x: 2300, g: 620, hx: 2300, hy: 340, icon: "", name: "Two-Chord Friends", url: "chords.html", lane: "Chords", game: "Chords · Em + Am", spot: "the stinky sewer grate", loot: ["mask", "strap"], choice: "r" },
+  { id: "q5", x: 2640, g: 300, hx: 2640, hy: 72, icon: "", name: "Open String Speed Round", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 1 · 10 questions", spot: "the factory rooftop", loot: ["gloves"], choice: "r" },
+  { id: "q6", x: 3030, g: 620, hx: 3180, hy: 290, icon: "", name: "The Grumpy Amp", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Zombie (Em C G D) · slow · root notes", spot: "the factory gate", loot: ["rust"], boss: true }
 ],
     moments: {
       // letting go of the bar: time slows for the flyaway, the workers whip out their phones
-      flyaway(M){ M.slow(.25, 1900); M.phones(true); M.polaroidsAt([1360], ["BIG AIR!! 🏗️"]); M.after(2600, () => M.phones(false)); M.after(3600, () => M.clearPolaroids()); }
+      flyaway(M){ M.slow(.25, 1900); M.phones(true); M.polaroidsAt([1360], ["BIG AIR!!"]); M.after(2600, () => M.phones(false)); M.after(3600, () => M.clearPolaroids()); }
     },
     polaroidBack: (cx, cy) => `<rect x="${cx - 200}" y="${cy - 200}" width="400" height="400" fill="#e0705a"/><circle cx="${cx - 40}" cy="${cy + 30}" r="70" fill="#ffd99a" opacity=".8"/>`,
-    extras: [{ hx: 1905, hy: 248, icon: "❓", name: "Crane Hook", msg: "❓ Crane Hook: a side quest, coming soon" }],
+    extras: [{ hx: 1905, hy: 248, icon: "", name: "Crane Hook", msg: "Crane Hook: a side quest, coming soon" }],
     edges: [
     { from: "q1", to: "q2", route: () => [run(250, 400, 540, { start: 1 }), jump(400, 540, 500, 620, { apex: 26 }), run(514, 565, 620), kong(565, 620, 640, 570, 44), run(746, 785, 620),
     ledge(785, 620, 860, 520), run(896, 915, 520), jump(915, 520, 1010, 420, { flips: 1, apex: 64 }), run(1024, 1036, 420), stop(1036, 420)] },

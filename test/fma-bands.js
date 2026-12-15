@@ -79,7 +79,7 @@
     el.innerHTML = `<div class="fmab ${opts.size === "big" ? "big" : ""}" style="--fmab-cols:repeat(${cols},1fr)">` +
       `<div class="wk"><span>This week's scene: <b>${esc(wk.name)}</b></span>${data && data.lastWinner ? `<span>Last week's winners: <b>${esc(data.lastWinner)}</b></span>` : ""}</div>` +
       `<div class="cols">` + teams.map((t, i) =>
-        `<div class="band ${leads(i) ? "lead" : ""}" data-i="${i}"><div class="rk">${leads(i) ? "🏆" : (tied(i) ? "=" : "") + place[i]}</div>` +
+        `<div class="band ${leads(i) ? "lead" : ""}" data-i="${i}"><div class="rk">${leads(i) ? "★" : (tied(i) ? "=" : "") + place[i]}</div>` +
         `<div class="nm"><span>${esc(t.name)}</span><small>${t.perMember} pts each${leads(i) && tied(i) ? " · equal 1st" : ""}</small></div>` +
         `<div class="stage"></div><div class="bar"><i style="width:${Math.max(2, 100 * (t.perMember || 0) / top).toFixed(0)}%"></i></div>` +
         `<div class="sub">${t.practised} of ${t.members} practised at home${t.practised === t.members && t.members ? " · whole-band bonus!" : ""}` +

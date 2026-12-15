@@ -109,14 +109,14 @@ LEVELS.push((() => {
 
   /* ---- quests: three to choose from after the start, then two before the boss ---- */
   const nodes = [
-    { id: "s1", x: 220, g: G, hx: 220, hy: 300, icon: "🛹", name: "Kick-Off", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "the skate shop", loot: ["skatehelmet"] },
-    { id: "a1", x: 880, g: G, hx: 880, hy: 340, icon: "🚌", name: "Bus Stop Bop", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2 · natural notes", spot: "the bus stop", loot: ["kneepads"], choice: "a" },
-    { id: "a2", x: 1250, g: 520, hx: 1250, hy: 250, icon: "🌳", name: "Plaza Ledge", url: "chords.html", lane: "Chords", game: "Chords · G, C and D", spot: "the plaza", loot: ["skateshoes"], choice: "a" },
-    { id: "a3", x: 1850, g: G, hx: 1850, hy: 330, icon: "🎨", name: "Mural Jam", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a Beginner riff", spot: "the mural wall", loot: ["graffiti"], choice: "a" },
-    { id: "s2", x: 2150, g: G, hx: 2150, hy: 360, icon: "🌮", name: "Food Truck Chords", url: "chords.html", lane: "Chords", game: "Chords · Em, Am, G and C", spot: "the taco truck", loot: [] },
-    { id: "b1", x: 2520, g: G, hx: 2520, hy: 360, icon: "🔁", name: "Kickflip Corner", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2 · 10 questions", spot: "the corner", loot: ["shutter"], choice: "b" },
-    { id: "b2", x: 2880, g: 470, hx: 2880, hy: 210, icon: "🛝", name: "Deck Riff", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff on two strings", spot: "the half-pipe deck", loot: ["bandana"], choice: "b" },
-    { id: "boss", x: 3360, g: G, hx: 3560, hy: 280, icon: "🗑️", name: "The Garbage Gobbler", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Wagon Wheel (G D Em C) · slow · whole chords", spot: "the end of the street", loot: ["stickerbomb"], boss: true }
+    { id: "s1", x: 220, g: G, hx: 220, hy: 300, icon: "", name: "Kick-Off", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "the skate shop", loot: ["skatehelmet"] },
+    { id: "a1", x: 880, g: G, hx: 880, hy: 340, icon: "", name: "Bus Stop Bop", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2 · natural notes", spot: "the bus stop", loot: ["kneepads"], choice: "a" },
+    { id: "a2", x: 1250, g: 520, hx: 1250, hy: 250, icon: "", name: "Plaza Ledge", url: "chords.html", lane: "Chords", game: "Chords · G, C and D", spot: "the plaza", loot: ["skateshoes"], choice: "a" },
+    { id: "a3", x: 1850, g: G, hx: 1850, hy: 330, icon: "", name: "Mural Jam", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a Beginner riff", spot: "the mural wall", loot: ["graffiti"], choice: "a" },
+    { id: "s2", x: 2150, g: G, hx: 2150, hy: 360, icon: "", name: "Food Truck Chords", url: "chords.html", lane: "Chords", game: "Chords · Em, Am, G and C", spot: "the taco truck", loot: [] },
+    { id: "b1", x: 2520, g: G, hx: 2520, hy: 360, icon: "", name: "Kickflip Corner", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 2 · 10 questions", spot: "the corner", loot: ["shutter"], choice: "b" },
+    { id: "b2", x: 2880, g: 470, hx: 2880, hy: 210, icon: "", name: "Deck Riff", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff on two strings", spot: "the half-pipe deck", loot: ["bandana"], choice: "b" },
+    { id: "boss", x: 3360, g: G, hx: 3560, hy: 280, icon: "", name: "The Garbage Gobbler", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Wagon Wheel (G D Em C) · slow · whole chords", spot: "the end of the street", loot: ["stickerbomb"], boss: true }
   ];
   /* ---- the routes (on the board the whole way) ---- */
   const toBench = () => [mount(220, G), push(230, 400, G, { start: 1 }), ollie(400, G, 520, G), push(534, 585, G), ollie(585, G, 650, 586, { apex: 22 }), grind(664, 586, 758, 586), ollie(758, 586, 800, G, { apex: 14 })];
@@ -138,7 +138,7 @@ LEVELS.push((() => {
     { from: "b2", to: "boss", route: () => [mount(2880, 470), push(2890, 2930, 470, { start: 1 }), ...dropIn(2930)] }
   ];
   return {
-    id: "skate", name: "Skate City", icon: "🛹", blurb: "Skate a sunny city street: ollies, grinds, a handrail, kickflips and the half-pipe.",
+    id: "skate", name: "Skate City", icon: "", blurb: "Skate a sunny city street: ollies, grinds, a handrail, kickflips and the half-pipe.",
     W, ground: G, prop: "board",
     parallax: { "L-sun": .04, "L-far": .2, "L-mid": .5, "L-fore": 1.25 },
     layers: () => ({ defs, sky: sky(), sun: sun(), far: far(), mid: mid(), main: main(), crowd: crowd(), fore: fore() }),
@@ -146,9 +146,9 @@ LEVELS.push((() => {
     nodes, edges,
     moments: {
       // a 360 off the kicker: time slows, the judges hold up their scores, and someone gets the shot
-      judges(M){ M.slow(.22, 2600); M.phones(true); M.after(500, () => M.cls("scores", true)); M.polaroidsAt([2700], ["SICK 360!! 🛹"]); M.after(3800, () => { M.cls("scores", false); M.phones(false); }); M.after(4400, () => M.clearPolaroids()); }
+      judges(M){ M.slow(.22, 2600); M.phones(true); M.after(500, () => M.cls("scores", true)); M.polaroidsAt([2700], ["SICK 360!!"]); M.after(3800, () => { M.cls("scores", false); M.phones(false); }); M.after(4400, () => M.clearPolaroids()); }
     },
     polaroidBack: (cx, cy) => `<rect x="${cx - 200}" y="${cy - 200}" width="400" height="400" fill="#8fd3ff"/><circle cx="${cx + 60}" cy="${cy - 70}" r="40" fill="#fff6c8"/><rect x="${cx - 200}" y="${cy + 60}" width="400" height="200" fill="#d9a066"/>`,
-    extras: [{ hx: 1650, hy: 150, icon: "❓", name: "Rooftop", from: "a2", msg: "❓ A rooftop side quest, coming soon" }]
+    extras: [{ hx: 1650, hy: 150, icon: "", name: "Rooftop", from: "a2", msg: "A rooftop side quest, coming soon" }]
   };
 })());

@@ -319,7 +319,7 @@ function listenFrame(){
    so the key is moved to the octave of the note the tab wants: only the note name has to be right. */
 if (window.FMAMidi) FMAMidi.onNote(ev => {
   if (!ev.on || !FMAMidi.active()) return;
-  $("heard").textContent = "Hearing: " + FMAMidi.name(ev.note) + " 🎹"; lastHeardAt = performance.now();
+  $("heard").textContent = "Hearing: " + FMAMidi.name(ev.note) + ""; lastHeardAt = performance.now();
   if (!running) return;
   const now = songTime();
   let ref = null;
@@ -356,7 +356,7 @@ function waitJudge(){
       paint(e, "hit"); $("last").textContent = name + " ✓";
       e.res = { cls: e.tries ? "near" : "hit" };
       stats[e.res.cls]++; stats.done++; idx++; markNow(); showBar();
-      $("score").textContent = "✔ " + stats.done + " / " + expected.length;
+      $("score").textContent = "✓ " + stats.done + " / " + expected.length;
       continue;
     }
     if (o.n < 3) { dbg(o, "ignored: not sure enough it was wrong"); continue; }
@@ -372,7 +372,7 @@ function mark(e, cls, text){
   e.res = { cls, text }; paint(e, cls); stats[cls]++; stats.done++;
   buddyRun = cls === "hit" ? buddyRun + 1 : 0;
   if (buddy && buddyRun && buddyRun % 8 === 0) buddy.moment("streak", 1200);
-  $("score").textContent = "✔ " + stats.hit + " / " + expected.length; $("last").textContent = text;
+  $("score").textContent = "✓ " + stats.hit + " / " + expected.length; $("last").textContent = text;
 }
 function judge(now){
   for (let i = 0; i < expected.length; i++) {
@@ -409,13 +409,13 @@ function finish(){
     P.log.push({ d: todayStr(), t: new Date().toISOString(), song: cur.id, mode: "learn", pct, stars });
     newStar = stars > before.stars;
     const diaNow = r.stars >= DIAMOND_NEEDS_STARS && before.stars < DIAMOND_NEEDS_STARS && !r.diamond;   // the diamond just opened
-    const need = stars === 3 ? "" : stars === 2 ? "⭐ 3: every note first time" : "⭐ 2 at " + TWO_STAR_PCT + "%";
+    const need = stars === 3 ? "" : stars === 2 ? "★ 3: every note first time" : "★ 2 at " + TWO_STAR_PCT + "%";
     html = `<div class="stars">${starsNew(stars, before.stars)}</div>
       <div class="pct ${newStar || stars === 3 ? "won" : ""}">${pct}%</div>
       <h3 class="${newStar ? "won" : ""}">${stars === 3 ? "Perfect!" : newStar ? "New star!" : "Finished!"}</h3>
       <p>${stats.hit} of ${total} first time</p>
       ${need ? `<div class="need">${need}</div>` : ""}
-      ${diaNow ? `<button class="big" id="goDia">💎 Go for the diamond</button><button class="ghost" id="again">Play again</button>`
+      ${diaNow ? `<button class="big" id="goDia">Go for the diamond</button><button class="ghost" id="again">Play again</button>`
                : `<button class="big play" id="again">Play again</button><button class="ghost" id="songs">All songs</button>`}`;
   } else {
     const won = pct >= DIAMOND_PCT;
@@ -425,7 +425,7 @@ function finish(){
       ? `<div class="stars"><img class="dia ${before.diamond ? "" : "new"}" src="diamond.png" alt="diamond"></div><div class="pct won">${pct}%</div><h3 class="won">${before.diamond ? "Diamond again!" : "Diamond!"}</h3><p>${stats.hit} of ${total} right and on time</p>
          <button class="big" id="songs">All songs</button><button class="ghost" id="again">Play again</button>`
       : `<div class="pct">${pct}%</div><h3>Not this time</h3><p>${stats.hit} of ${total} right and on time</p>
-         <div class="need">💎 at ${DIAMOND_PCT}%</div><p style="font-size:15px">All late? Raise the timing delay.</p>
+         <div class="need">Diamond at ${DIAMOND_PCT}%</div><p style="font-size:15px">All late? Raise the timing delay.</p>
          <button class="big play" id="again">Try again</button><button class="ghost" id="songs">All songs</button>`;
   }
   save(); drawList(); refreshButtons();
@@ -584,8 +584,8 @@ function diamondIntro(){
   const r = rec(cur.id); if (r.stars < DIAMOND_NEEDS_STARS || running) return;
   showResult(`<div class="stars"><img class="dia" src="diamond.png" alt=""></div><h3>Go for the diamond</h3>
     <p>The whole song to a click. Right notes, on time.</p>
-    <div class="need">💎 at ${DIAMOND_PCT}% · headphones help</div>
-    ${api.score && api.score.tracks.length > 1 ? `<label style="display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0 0;font-weight:700"><input type="checkbox" id="dband" style="width:22px;height:22px"${bandOn ? " checked" : ""}> 🎧 With the band (headphones only)</label>` : ""}
+    <div class="need">Diamond at ${DIAMOND_PCT}% · headphones help</div>
+    ${api.score && api.score.tracks.length > 1 ? `<label style="display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0 0;font-weight:700"><input type="checkbox" id="dband" style="width:22px;height:22px"${bandOn ? " checked" : ""}> With the band (headphones only)</label>` : ""}
     <button class="big play" id="dgo">Start the click</button><button class="ghost" id="dno">Not now</button>`);
   $("dgo").onclick = () => { bandOn = !!($("dband") && $("dband").checked); startRun(false); };
   $("dno").onclick = showSetup;
@@ -595,8 +595,8 @@ function refreshButtons(){
   if (!cur) return;
   const r = rec(cur.id);
   const open = r.stars >= DIAMOND_NEEDS_STARS;
-  $("dia").textContent = (open ? "💎 " : "🔒 ") + "Diamond";
-  $("diaHint").textContent = r.diamond ? "💎 Diamond earned!" : open ? "💎 Diamond: play it to a click." : "⭐ " + DIAMOND_NEEDS_STARS + " stars open the diamond.";
+  $("dia").textContent = "Diamond";
+  $("diaHint").textContent = r.diamond ? "Diamond earned!" : open ? "Diamond: play it to a click." : "★ " + DIAMOND_NEEDS_STARS + " stars open the diamond.";
   $("dia").disabled = r.stars < DIAMOND_NEEDS_STARS;
   $("dia").style.opacity = r.stars < DIAMOND_NEEDS_STARS ? .5 : 1;
 }

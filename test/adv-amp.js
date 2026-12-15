@@ -115,14 +115,14 @@ LEVELS.push((() => {
 
   /* ---- quests ---- */
   const nodes = [
-    { id: "m1", x: 200, g: G, hx: 330, hy: 330, icon: "🔌", name: "Plug In", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "the input jack", loot: ["pickpendant"] },
-    { id: "p2", x: 1078, g: 470, hx: 1078, hy: 230, icon: "🥁", name: "Drum Bounce", url: "chords.html", lane: "Chords", game: "Chords · E, A and D", spot: "the floor tom", loot: ["spark"], choice: "p" },
-    { id: "p1", x: 1718, g: CAB, hx: 1718, hy: 150, icon: "〰️", name: "String Slide", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 3 · all 12 notes", spot: "the fretboard block", loot: ["tuningcrown"], choice: "p" },
-    { id: "p3", x: 2430, g: KEYTOP, hx: 2400, hy: 330, icon: "🎹", name: "Keyboard Run", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff across three strings", spot: "the piano keys", loot: ["vumeter"], choice: "p", prop: "pick" },
-    { id: "s2", x: 2650, g: G, hx: 2650, hy: 300, icon: "💡", name: "Valve Garden", url: "chords.html", lane: "Chords", game: "Chords · G, Em, C and D", spot: "the glowing valves", loot: [] },
-    { id: "q2", x: 3174, g: PED, hx: 3120, hy: 330, icon: "🎛️", name: "Pedal Board", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff with a power chord", spot: "the pedal board", loot: ["circuit"], choice: "q" },
-    { id: "q1", x: 3400, g: CAB, hx: 3420, hy: 150, icon: "🔊", name: "Speaker Stack", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 3 · 10 questions", spot: "the speaker cabinet", loot: ["cablecoil"], choice: "q" },
-    { id: "boss", x: 3906, g: G, hx: 4075, hy: 260, icon: "😠", name: "Captain Fuzz", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Someone Like You · medium · whole chords", spot: "the end of the signal chain", loot: ["lightning"], boss: true }
+    { id: "m1", x: 200, g: G, hx: 330, hy: 330, icon: "", name: "Plug In", url: "tuner.html", lane: "Notes", game: "Tuning Race", spot: "the input jack", loot: ["pickpendant"] },
+    { id: "p2", x: 1078, g: 470, hx: 1078, hy: 230, icon: "", name: "Drum Bounce", url: "chords.html", lane: "Chords", game: "Chords · E, A and D", spot: "the floor tom", loot: ["spark"], choice: "p" },
+    { id: "p1", x: 1718, g: CAB, hx: 1718, hy: 150, icon: "〰", name: "String Slide", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 3 · all 12 notes", spot: "the fretboard block", loot: ["tuningcrown"], choice: "p" },
+    { id: "p3", x: 2430, g: KEYTOP, hx: 2400, hy: 330, icon: "", name: "Keyboard Run", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff across three strings", spot: "the piano keys", loot: ["vumeter"], choice: "p", prop: "pick" },
+    { id: "s2", x: 2650, g: G, hx: 2650, hy: 300, icon: "", name: "Valve Garden", url: "chords.html", lane: "Chords", game: "Chords · G, Em, C and D", spot: "the glowing valves", loot: [] },
+    { id: "q2", x: 3174, g: PED, hx: 3120, hy: 330, icon: "", name: "Pedal Board", url: "tabs.html", lane: "Riffs & TAB", game: "Songs · a riff with a power chord", spot: "the pedal board", loot: ["circuit"], choice: "q" },
+    { id: "q1", x: 3400, g: CAB, hx: 3420, hy: 150, icon: "", name: "Speaker Stack", url: "quiz.html", lane: "Notes", game: "Note Quiz · level 3 · 10 questions", spot: "the speaker cabinet", loot: ["cablecoil"], choice: "q" },
+    { id: "boss", x: 3906, g: G, hx: 4075, hy: 260, icon: "", name: "Captain Fuzz", url: "boss.html", lane: "Gate boss", game: "Boss Battle · Someone Like You · medium · whole chords", spot: "the end of the signal chain", loot: ["lightning"], boss: true }
   ];
   /* ---- routes ---- */
   const drums3 = () => [run(200, 560, G, { start: 1 }), jump(560, G, 690, 560, { apex: 50 }), jump(704, 560, 870, 510, { apex: 70, flips: 1 }), jump(884, 510, 1040, 470, { apex: 60 })];
@@ -148,7 +148,7 @@ LEVELS.push((() => {
     { from: "q1", to: "boss", route: () => coneRide(3400) }
   ];
   return {
-    id: "amp", name: "Inside the Amp", icon: "🔌", blurb: "Shrink down inside the gear: drum bounces, a string slide, piano keys that play and the speaker cone.",
+    id: "amp", name: "Inside the Amp", icon: "", blurb: "Shrink down inside the gear: drum bounces, a string slide, piano keys that play and the speaker cone.",
     W, ground: G, onFrame,
     parallax: { "L-far": .25, "L-mid": .55, "L-fore": 1.3 },
     layers: () => { lastKey = lastPedal = lastDrum = -1; return { defs, sky: sky(), sun: sun(), far: far(), mid: mid(), main: main(), fore: fore() }; },
@@ -157,9 +157,9 @@ LEVELS.push((() => {
     nodes, edges,
     moments: {
       // riding the pick down the speaker cone: slow-mo, and your friend on the cab gets the shot
-      cone(M){ M.slow(.25, 1700); M.phones(true); M.polaroidsAt([3660], ["TURN IT UP TO 11! 🔊"]); M.after(2400, () => M.phones(false)); M.after(3400, () => M.clearPolaroids()); }
+      cone(M){ M.slow(.25, 1700); M.phones(true); M.polaroidsAt([3660], ["TURN IT UP TO 11!"]); M.after(2400, () => M.phones(false)); M.after(3400, () => M.clearPolaroids()); }
     },
     polaroidBack: (cx, cy) => `<rect x="${cx - 200}" y="${cy - 200}" width="400" height="400" fill="#0d1f33"/><circle cx="${cx}" cy="${cy}" r="120" fill="url(#ampCone)"/>`,
-    extras: [{ hx: 2200, hy: 120, icon: "❓", name: "Tone Knob", from: "p1", msg: "❓ The tone knob: a side quest, coming soon" }]
+    extras: [{ hx: 2200, hy: 120, icon: "", name: "Tone Knob", from: "p1", msg: "The tone knob: a side quest, coming soon" }]
   };
 })());
