@@ -269,12 +269,12 @@ function drawNodes(){
     s += `<polygon points="${hexPts(n.hx, n.hy + 4, r)}" fill="#000" opacity=".35"/><polygon points="${hexPts(n.hx, n.hy, r)}" fill="url(#${fill})" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
     s += `<polygon points="${hexPts(n.hx, n.hy, r - 7)}" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/>`;
     s += `<text x="${n.hx}" y="${n.hy + (n.boss ? 13 : 11)}" text-anchor="middle" font-size="${n.boss ? 34 : 28}" font-weight="900" fill="#26211F" opacity="${st === "locked" && !n.boss ? .5 : 1}">${n.boss ? "★" : Lv.nodes.indexOf(n) + 1}</text>`;
-    const badge = st === "done" ? ["#4fb86a", "✓"] : st === "open" ? ["#4aa8ff", "▶"] : ["#5d6670", ""], step = LABELS[n.id];
+    const badge = st === "done" ? ["#4fb86a", "✓"] : st === "open" ? ["#4aa8ff", "►"] : ["#5d6670", ""], step = LABELS[n.id];
     s += `<circle cx="${n.hx - r * .8}" cy="${n.hy - r * .55}" r="14" fill="${INK}" stroke="#fff" stroke-width="2.5"/><text x="${n.hx - r * .8}" y="${n.hy - r * .55 + 5}" text-anchor="middle" font-size="${step.length > 1 ? 12 : 15}" font-weight="900" fill="#fff" font-family="Nunito">${step}</text>`;
     s += `<circle cx="${n.hx + r * .78}" cy="${n.hy - r * .55}" r="12" fill="${badge[0]}" stroke="${INK}" stroke-width="3"/><text x="${n.hx + r * .78}" y="${n.hy - r * .55 + 5}" text-anchor="middle" font-size="${st === "locked" ? 11 : 14}" font-weight="900" fill="#fff" font-family="Nunito">${badge[1]}</text>`;
     const lw = n.name.length * 7.6 + 24;
     s += `<rect x="${n.hx - lw / 2}" y="${n.hy + r + 8}" width="${lw}" height="24" rx="12" fill="${INK}" stroke="#000" stroke-width="2"/><text x="${n.hx}" y="${n.hy + r + 25}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="14" fill="${st === "open" ? "#4fd0c0" : st === "done" ? "#ffd34d" : "#c9c2cf"}">${n.name}</text>`;
-    if(at === n.id && awaitingSecondTap) s += `<g><rect x="${n.hx - 78}" y="${n.hy - r - 46}" width="156" height="30" rx="15" fill="#ffc42b" stroke="${INK}" stroke-width="3"/><text x="${n.hx}" y="${n.hy - r - 26}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="${INK}">Tap again to play ▶</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1s" repeatCount="indefinite"/></g>`;
+    if(at === n.id && awaitingSecondTap) s += `<g><rect x="${n.hx - 78}" y="${n.hy - r - 46}" width="156" height="30" rx="15" fill="#ffc42b" stroke="${INK}" stroke-width="3"/><text x="${n.hx}" y="${n.hy - r - 26}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="${INK}">Tap again to play ►</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1s" repeatCount="indefinite"/></g>`;
     s += `</g>`;
   });
   (Lv.extras || []).forEach((x, i) => { s += `<g data-i="x${i}" style="cursor:pointer"><polygon points="${hexPts(x.hx, x.hy, 26)}" fill="url(#hLock)" stroke="${INK}" stroke-width="3.5"/><text x="${x.hx}" y="${x.hy + 8}" text-anchor="middle" font-size="22" font-weight="900" fill="#26211F">?</text></g>`; });
@@ -310,7 +310,7 @@ function openCard(id, back){
     ${back ? `<p style="margin:6px 0 0;font-weight:700">Welcome back from the game! How did you go?</p>` : ""}
     ${sibs.length ? `<p style="margin:6px 0 0;font-weight:700;color:#7a4fc8">One of ${sibs.length} choices here. Clear any one to keep going, or try them all!</p>` : ""}
     <dl><dt>Game</dt><dd>${n.game}</dd>${loot ? `<dt>Gear here</dt><dd>${loot}</dd>` : ""}<dt>Status</dt><dd>${st === "done" ? "Cleared (play again any time)" : "Not cleared yet"}</dd></dl>
-    <div class="row"><a class="b go" id="cPlay" href="${n.url}" style="text-decoration:none">▶ Play the game</a><button class="b" id="cPass">✓ Passed (test)</button><button class="b" id="cNot">✗ Not yet (test)</button>
+    <div class="row"><a class="b go" id="cPlay" href="${n.url}" style="text-decoration:none">► Play the game</a><button class="b" id="cPass">✓ Passed (test)</button><button class="b" id="cNot">✗ Not yet (test)</button>
     ${TEACHER && st !== "done" ? `<button class="b" id="cMentor" style="background:#d9f0ff">Mentor Pass: cleared in class</button>` : ""}<button class="b" id="cClose">Close</button></div>
     <p style="font-size:12px;color:#7a6a5a;margin:10px 0 0">TEST: the Passed / Not yet buttons stand in until the games report back. Progress is saved on this device.</p>`;
   card.classList.add("show");
@@ -579,7 +579,7 @@ window.__adv = { hero, nodeClick, enterLevel, openMap, clearQuest, LEVELS, get l
 // back from playing a quest's game: open its card and ask how it went
 let pending = null; try { pending = JSON.parse(localStorage.getItem(PENDING())); localStorage.removeItem(PENDING()); } catch(e){}
 if(pending && pending.level === Lv.id && pending.node === at) setTimeout(() => openCard(at, true), 700);
-else setTimeout(() => toast(resumed ? `Welcome back to ${Lv.name}!` : "Tap the glowing ▶ hexagon to get there"), 700);
+else setTimeout(() => toast(resumed ? `Welcome back to ${Lv.name}!` : "Tap the glowing ► hexagon to get there"), 700);
 </script>
 </body>
 </html>

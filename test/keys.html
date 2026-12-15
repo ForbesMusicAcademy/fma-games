@@ -113,7 +113,7 @@ kbd{font:700 14px var(--ui);background:#fff;border:1px solid var(--line);border-
     <div class="row">
       <div id="buddy" style="width:72px;height:72px;flex:none;margin:-10px -4px -6px -8px"></div>
       <button class="big play" id="go" style="flex:2">Start</button>
-      <button class="ghost" id="hear" style="flex:1;min-height:56px;border-radius:16px;white-space:nowrap">▶ Hear it</button>
+      <button class="ghost" id="hear" style="flex:1;min-height:56px;border-radius:16px;white-space:nowrap">► Hear it</button>
     </div>
     <p id="hint"></p>
     <div class="row">
@@ -277,7 +277,7 @@ function resetRun(){
   pos = mode === "learn" ? -1.5 : -countBeats;
   Object.assign(stats, { hit: 0, first: 0, perfect: 0, miss: 0, combo: 0, maxCombo: 0 });
   pops.length = 0; lit.clear();
-  $("go").textContent = "Start"; $("hear").textContent = "▶ Hear it"; $("score").textContent = ""; $("count").style.opacity = 0; $("combo").style.opacity = 0;
+  $("go").textContent = "Start"; $("hear").textContent = "► Hear it"; $("score").textContent = ""; $("count").style.opacity = 0; $("combo").style.opacity = 0;
   $("latBox").hidden = !(O.mic && mode === "play");
   hint();
 }
