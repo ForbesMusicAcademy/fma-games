@@ -15,6 +15,9 @@
    closes. The sheet is the master; this device's copy is only a cache.
    With ENDPOINT blank (tracking off) none of this happens: tokens are only stripped from the address, nothing is kept,
    nothing is shown, nothing is sent, and every game uses its plain storage keys. */
+/* Unlock everything (15 Dec 2026): every game, level, pack, rank, boss song and road skill open, for Dave testing the test copy.
+   Off on the live site; tools/make-test-copy.sh switches it on in test/ only. It only opens things: no progress is saved or changed. */
+window.FMA_UNLOCK_ALL = false;
 (function(){
   // Paste the portal web app's /exec URL here (Apps Script > Deploy > Manage deployments). Blank = tracking off.
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbz300hcF1srTeOc5haho_yF4mqySLhDwtzEuRrLc4S3pVx3DrnktDlw114RXuoVgCJu/exec";

@@ -352,7 +352,7 @@ function drawStart(){
   $("noMic").hidden = true; $("err").hidden = true;
 }
 function drawRanks(){
-  $("ranks").innerHTML = RANKS.map((x, i) => { const n = i + 1, open = n <= P.rank;
+  $("ranks").innerHTML = RANKS.map((x, i) => { const n = i + 1, open = window.FMA_UNLOCK_ALL || n <= P.rank;
     return `<button data-n="${n}" class="${n === P.play ? "on" : ""}" ${open ? "" : "disabled"}><b>${open ? "" : "🔒 "}Rank ${n}</b><small>${LEVELS[x.level - 1].name} · ${modeOf(x.mode).n}${n === P.rank + 1 ? " · pass Rank " + P.rank + " to unlock" : ""}</small></button>`; }).join("");
 }
 $("earlierBtn").onclick = () => { $("ranks").hidden = !$("ranks").hidden; $("earlierBtn").textContent = $("ranks").hidden ? "Play an earlier rank" : "Hide the ranks"; };
