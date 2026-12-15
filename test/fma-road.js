@@ -168,10 +168,10 @@
      Every skill sits on one path. The map lays them out from the ladder's own "needs", so a skill opens the moment
      everything it needs is done: several are always open, and a player who finds one too hard can go down another path. */
   const PATHS = [
-    { id: "rhythm", name: "Rhythm Ridge", icon: "", color: "#E8553A" },
-    { id: "smarts", name: "Guitar Smarts", icon: "", color: "#4E86E4" },
-    { id: "chords", name: "Chord Castle", icon: "", color: "#E9A400" },
-    { id: "riffs", name: "Riff River", icon: "", color: "#2FA36B" }
+    { id: "rhythm", name: "Rhythm Ridge", icon: "drum", color: "#E8553A" },
+    { id: "smarts", name: "Guitar Smarts", icon: "brain", color: "#4E86E4" },
+    { id: "chords", name: "Chord Castle", icon: "guitar", color: "#E9A400" },
+    { id: "riffs", name: "Riff River", icon: "note", color: "#2FA36B" }
   ];
   const ON = {
     smarts: "meet hold pick strings highlow alphabet chart fingers tab diagram fixit majmin aim sections capo hearchange fhmute tune",

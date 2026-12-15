@@ -62,6 +62,8 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .badges{flex:none;display:flex;gap:4px;align-items:center}
 .bdg{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:#F1EDE4;color:#9A927F;white-space:nowrap}
 .bdg.on{background:#FFF1C2;color:var(--fg)}
+.bdg .fmaic{width:15px;height:15px;margin-right:1px}.bdg:not(.on) .fmaic,.goals li:not(.done) .s .fmaic{filter:grayscale(1);opacity:.45}
+.newbadge .fmaic{width:26px;height:26px;vertical-align:-7px}
 .bdg img.dia,.stars img.dia{height:12px;width:auto;vertical-align:-1px;margin-left:1px}
 .bdg i{font-style:normal;font-size:11px;color:#E0A400;letter-spacing:-1px}
 .newbadge{display:inline-block;background:#FFF1C2;border:2px solid #E0A400;border-radius:999px;padding:6px 14px;font-weight:800;margin:4px 0}
@@ -285,6 +287,7 @@ body.piano #diag{width:100%;max-width:380px}
 <script src="boss-anim.js?v=2"></script>
 <script src="boss-art-metronome.js?v=1"></script><script src="boss-art-kit.js?v=1"></script><script src="boss-art-stompbox.js?v=1"></script>
 <script src="boss-art-sournote.js?v=1"></script><script src="boss-art-mic.js?v=1"></script><script src="boss-art-smoke.js?v=1"></script>
+<script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="fma-chords.js?v=6"></script>
@@ -339,7 +342,7 @@ const wonOf = id => (store.get().won || {})[id] || {};
    85% 3, and a perfect fight (no misses) is a diamond. Badges are for the harder versions of a song: Beat it, Whole chords,
    Fast (whole chords at Fast). Each badge keeps its own best stars, so a perfect run on Slow shows 3 stars and a diamond,
    and the next challenge is a new badge, not a better score. Badges still decide what's next (the pacing is unchanged). */
-const BADGES = [["any", "Beat it"], ["chord", "Chords"], ["fast", "Fast"]];     // no emojis in the games (Dave, 15 Dec 2026)
+const BADGES = [["any", "Beat it", "fist"], ["chord", "Chords", "guitar"], ["fast", "Fast", "bolt"]];     // no emojis in the games (Dave, 15 Dec 2026)
 const DIA = '<img class="dia" src="diamond.svg" alt="diamond">';
 const badgesOf = id => { const w = wonOf(id); return (w.any ? 1 : 0) + (w.chord ? 1 : 0) + (w.fast ? 1 : 0); };
 const starsOf = badgesOf;      // old name, kept for the test hook
@@ -349,7 +352,7 @@ const levelOf = () => S.mode === "chord" ? (S.speed === "fast" ? "fast" : "chord
 const starRow = n => n >= 4 ? DIA : "★".repeat(n) + `<i>${"★".repeat(3 - n)}</i>`;      // a diamond replaces the stars
 // a song's badges on the boss map: lit once won, with that badge's best stars (or a diamond)
 const badgeRow = id => { const w = wonOf(id), r = rateOf(id);
-  return BADGES.map(([k, t]) => `<span class="bdg ${w[k] ? "on" : ""}">${t}${w[k] ? `<i>${r[k] >= 4 ? DIA : "★".repeat(r[k] || 1)}</i>` : ""}</span>`).join(""); };
+  return BADGES.map(([k, t, ic]) => `<span class="bdg ${w[k] ? "on" : ""}">${FMAIcon(ic)}${t}${w[k] ? `<i>${r[k] >= 4 ? DIA : "★".repeat(r[k] || 1)}</i>` : ""}</span>`).join(""); };
 
 /* ---------- what each boss says (a short line at the start, when you miss, at half health, and at the end) ---------- */
 const LINES = {
@@ -633,7 +636,7 @@ function finish(quit){
     : [1, 2, 3].map(i => `<span class="${i <= stars ? "got new" : ""}" style="animation-delay:${(i - 1) * 0.25}s">★</span>`).join("");
   const bt = BADGES.find(b => b[0] === lvl);
   // no filler words (Dave, 15 Dec 2026): the diamond and the score already say "perfect"
-  $("endGoal").innerHTML = newBadge ? `<span class="newbadge">New badge: ${esc(bt[1])}!</span>` : win && stars > bestBefore && stars < 4 ? "New best!" : "";
+  $("endGoal").innerHTML = newBadge ? `<span class="newbadge">${FMAIcon(bt[2])} New badge: ${esc(bt[1])}</span>` : win && stars > bestBefore && stars < 4 ? "New best!" : "";
   // A first diamond on a badge (Dave, 15 Dec 2026): the player rushes up into the sky, then the diamond appears with the
   // victory sound. The end screen's stars pop in again once it's gone, so they aren't missed underneath.
   if(newDia){ const starsHTML = $("endStars").innerHTML;
@@ -739,7 +742,7 @@ function drawSetup(){
   const ba = BossArt($("suBoss"), { kind: b }); setTimeout(() => ba.taunt(), 500);
   const pa = PlayerArt($("suMe"), Player.get()); setTimeout(() => { pa.pose(PlayerArt.MOMENTS.start, 1800); pa.mood("ready", 1800); }, 300);
   const r = rateOf(s.id), how = { any: `Beat ${FMABoss.name(b)}`, chord: "Beat it playing whole chords", fast: "Beat it with whole chords at Fast" };
-  $("goals").innerHTML = BADGES.map(([k, t]) => `<li class="${w[k] ? "done" : ""}"><span class="s">★</span>${esc(how[k])}${w[k] ? (r[k] >= 4 ? `<img class="goaldia" src="diamond.svg" alt="diamond">` : `<span class="stars" style="margin-left:auto">${starRow(r[k] || 1)}</span>`) : ""}</li>`).join("");
+  $("goals").innerHTML = BADGES.map(([k, t, ic]) => `<li class="${w[k] ? "done" : ""}"><span class="s">${FMAIcon(ic)}</span>${esc(how[k])}${w[k] ? (r[k] >= 4 ? `<img class="goaldia" src="diamond.svg" alt="diamond">` : `<span class="stars" style="margin-left:auto">${starRow(r[k] || 1)}</span>`) : ""}</li>`).join("");
   chips("speeds", SPEEDS, "speed", o => Math.round(100 * WIN_RATE[o.k]) + "% to win");
   chips("modes", MODES, "mode", o => o.s);
   chips("backs", BACKS, "back", o => o.s);

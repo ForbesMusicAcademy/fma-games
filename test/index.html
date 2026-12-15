@@ -229,7 +229,7 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
         <div class="wallet" id="ywallet"></div>
         <button id="yedit" class="fma-go small">Customise</button>
         <div id="playingAs" style="font-size:14px;color:var(--muted);margin-top:8px;text-align:center"></div>
-        <a id="myPractice" class="ghost" hidden style="display:inline-flex;align-items:center;min-height:38px;padding:0 14px;margin-top:8px;text-decoration:none;font-size:15px" target="_blank" rel="noopener">My practice</a>
+        <a id="myPractice" class="ghost" hidden style="display:inline-flex;align-items:center;min-height:38px;padding:0 14px;margin-top:8px;text-decoration:none;font-size:15px" target="_blank" rel="noopener"><i data-ic="chart"></i>&nbsp;My practice</a>
       </div>
       <div class="yeditor" id="yeditor" hidden>
         <div class="ecols">
@@ -302,6 +302,7 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
 
 <script src="fma-student.js?v=13"></script>
 <script src="fma-midi.js?v=1"></script>
+<script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=34"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="road-ladder.js?v=2"></script>
@@ -483,7 +484,7 @@ function askInstrument(){
   const cur = fmaInstrument.get(), w = document.createElement("div");
   w.className = "instq";
   w.innerHTML = `<div class="in"><b>${again ? "New: bass games!" : "What do you play?"}</b><p>${again ? "Do you play bass? Pick it to see the new bass games. " : ""}We'll show you the games for your instrument. You can change it any time with the button in the corner.</p>
-    <div class="row"><button data-v="guitar" class="${cur === "guitar" ? "on" : ""}">Guitar</button><button data-v="piano" class="${cur === "piano" ? "on" : ""}">Piano</button><button data-v="bass" class="${cur === "bass" ? "on" : ""}">Bass</button></div></div>`;
+    <div class="row"><button data-v="guitar" class="${cur === "guitar" ? "on" : ""}">${FMAIcon("guitar")}Guitar</button><button data-v="piano" class="${cur === "piano" ? "on" : ""}">${FMAIcon("keys")}Piano</button><button data-v="bass" class="${cur === "bass" ? "on" : ""}">${FMAIcon("guitar")}Bass</button></div></div>`;
   w.querySelectorAll("button").forEach(b => b.onclick = () => { fmaInstrument.set(b.dataset.v); w.remove(); drawInstrument(); drawTuneFirst(); if(!cur && !touched()) hello(); });
   if(cur) w.addEventListener("click", e => { if(e.target === w) w.remove(); });    // the first time, they choose
   document.body.append(w);
@@ -502,7 +503,7 @@ function drawRoad(on){
   FMARoad.settle();
   const st = FMARoad.status(), ready = st.open.filter(Boolean).length;
   $("roadCard").href = "road.html";
-  if(st.all){ $("roadNum").textContent = "★"; $("roadTitle").textContent = "Beginner Guitar: graduated!"; $("roadSub").textContent = "Every skill on your map, done."; $("roadGo").textContent = "My certificate"; }
+  if(st.all){ $("roadNum").innerHTML = FMAIcon("gradcap"); $("roadTitle").textContent = "Beginner Guitar: graduated!"; $("roadSub").textContent = "Every skill on your map, done."; $("roadGo").textContent = "My certificate"; }
   else{ $("roadNum").innerHTML = `<small style="font-size:12px;display:block;line-height:1">LEVEL</small>${st.level}`; $("roadTitle").textContent = "Your skill map";
     $("roadSub").textContent = `★ ${st.total} stars · ${ready} skill${ready === 1 ? "" : "s"} ready to play`; $("roadGo").textContent = "Open my map"; }
   $("roadBar").style.width = (st.next == null ? 100 : 100 * (st.total - st.from) / (st.next - st.from)) + "%";
@@ -564,7 +565,7 @@ function hello(){
   w.innerHTML = `<div class="in"><h2>Make your player</h2><p>This is you in every game. Mix it up until you like it, or dress them up properly. You can change it any time.</p>
     <div class="pic" id="hpic"></div>
     <input id="hname" maxlength="10" placeholder="Your player's name" autocomplete="off" autocapitalize="words" aria-label="Your player's name" value="${(cfg.name || "").replace(/"/g, "")}">
-    <div class="btns"><button id="hmix">Mix it up</button><button id="hdress">Customise</button><button class="go fma-go play" id="hgo">Let's play!</button></div></div>`;
+    <div class="btns"><button id="hmix">${FMAIcon("dice")} Mix it up</button><button id="hdress">Customise</button><button class="go fma-go play" id="hgo">Let's play!</button></div></div>`;
   document.body.append(w);
   if(onRoad() && !FMARoad.featureOpen("customise")){ $("hdress").hidden = true; w.querySelector("p").textContent = "This is you in every game. Mix it up until you like it, and give them a name."; }
   let pic = PlayerArt($("hpic"), cfg); setTimeout(() => pic.pose(PlayerArt.MOMENTS.hello, 2400), 300);
