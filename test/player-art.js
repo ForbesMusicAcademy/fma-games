@@ -592,6 +592,8 @@
     flex: g => [-1, 1].map(sg => { const S = shoulder(g, sg > 0); return [S[0] + sg * 54, S[1] - 38, "fist", { C: [S[0] + sg * 62, S[1] + 12], cls: "pumper", flex: true }]; }),
     rock: g => [-1, 1].map(sg => [...reach(g, sg, 64, 1.06), "rock", { cls: "pumper" }]),
     relax: g => [restHand(g, -1), restHand(g, 1)],
+    // superhero flight (Dave, 15 Dec 2026): one fist punched straight up, the other hand on the hip. The diamond cinematic uses it.
+    fly: g => [hipHand(g, -1), [...reach(g, 1, 33, 1.85), "fist", { cls: "pumper" }]],
     // Tug of War (5 Nov 2026): both fists out to one side at waist height, gripping a rope that runs off that way
     // (pullr = screen right, pulll = screen left). The far arm crosses in front of the body. Only the classroom screen uses them.
     pullr: g => pullHands(g, 1),
@@ -1310,7 +1312,7 @@
   }
   /* ---- the diamond cinematic (Dave, 15 Dec 2026) ----
      PlayerArt.ascend(cfg, { diamond, onDiamond }) -> a Promise that resolves when it's gone.
-     The player, whole body and big on screen, arms up, rushing upward through the sky: clouds and speed lines stream past and the sky darkens
+     The player, whole body and big on screen, in a superhero pose (one fist up, one hand on the hip), rushing upward through the sky: clouds and speed lines stream past and the sky darkens
      as they climb. We never see where they're going. They shoot off the top, a flash, then the diamond appears with rays.
      About 4 seconds; a tap skips it. With reduced motion it just shows the diamond. No words, no emojis. */
   const ASC_CSS = `
@@ -1346,7 +1348,8 @@
     opts = Object.assign({ diamond: "diamond.png", onDiamond: null }, opts || {});
     if(!document.getElementById("pa-asc-css")){ const st = document.createElement("style"); st.id = "pa-asc-css"; st.textContent = ASC_CSS; document.head.appendChild(st); }
     const c = norm(Object.assign({}, cfg, { eyes: "happy", mouth: "grin" }));
-    const me = PlayerArt.svg(c, "full", "cheer").replace(/viewBox="[^"]*"/, 'viewBox="20 -10 360 400"');      // the whole player, arms up (Dave: whole body)
+    if(INSTRUMENTS.includes(c.gear)) c.gear = "none";       // both hands free for the superhero pose
+    const me = PlayerArt.svg(c, "full", "fly").replace(/viewBox="[^"]*"/, 'viewBox="20 -10 360 400"');      // the whole player, arms up (Dave: whole body)
     const o = document.createElement("div"); o.className = "pa-asc"; o.setAttribute("role", "img"); o.setAttribute("aria-label", "Diamond!");
     const r = (a, b) => a + Math.random() * (b - a);
     let bits = "";
