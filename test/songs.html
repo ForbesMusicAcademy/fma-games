@@ -369,7 +369,7 @@ const prevPack = p => { const ladder = PACKS.filter(x => !x.seasonal), i = ladde
 function packState(p){
   if (p.december) return xmas(p);
   const pv = prevPack(p);
-  if (p.open || PK.won[(LAB ? "lab:" : "") + p.id] || !pv || packStars(pv) >= NEED) return "open";
+  if (window.FMA_UNLOCK_ALL || p.open || PK.won[(LAB ? "lab:" : "") + p.id] || !pv || packStars(pv) >= NEED) return "open";
   return "locked";
 }
 const wonKey = p => (LAB ? "lab:" : "") + p.id;

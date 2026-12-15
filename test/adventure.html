@@ -226,13 +226,13 @@ const preds = id => Lv.edges.filter(e => e.to === id).map(e => e.from);
 function stateOf(id){ if(done.has(id)) return "done"; if(id === Lv.nodes[0].id) return "open"; return preds(id).some(p => done.has(p)) ? "open" : "locked"; }
 const bossOf = lv => lv.nodes.find(n => n.boss);
 const levelDone = lv => { const d = readLevel(lv), b = bossOf(lv); return !!(d && b && d.done.includes(b.id)); };
-const levelOpen = i => i === 0 || TEACHER || levelDone(LEVELS[i - 1]);
+const levelOpen = i => i === 0 || TEACHER || window.FMA_UNLOCK_ALL || levelDone(LEVELS[i - 1]);
 // the way forward from one quest to another, through quests already cleared (breadth-first); null if there isn't one
 function pathTo(from, to){
   const prev = { [from]: null }, q = [from];
   while(q.length){
     const a = q.shift(); if(a === to) break;
-    Lv.edges.filter(e => e.from === a).forEach(e => { if(prev[e.to] !== undefined) return; if(e.to !== to && !done.has(e.to) && !TEACHER) return; prev[e.to] = e; q.push(e.to); });
+    Lv.edges.filter(e => e.from === a).forEach(e => { if(prev[e.to] !== undefined) return; if(e.to !== to && !done.has(e.to) && !TEACHER && !window.FMA_UNLOCK_ALL) return; prev[e.to] = e; q.push(e.to); });
   }
   if(prev[to] === undefined) return null;
   const list = []; for(let n = to; prev[n]; n = prev[n].from) list.unshift(prev[n]); return list;
@@ -343,7 +343,7 @@ function nodeClick(id){
   if(view.target) setOverview(false);
   if(id[0] === "x"){ toast((Lv.extras[+id.slice(1)] || {}).msg || "Coming soon"); return; }
   if(id === at){ if(awaitingSecondTap || hero.state.m === "front") openCard(id); return; }
-  if(stateOf(id) === "locked" && !TEACHER){ const ps = preds(id).map(p => nodeOf(p).name); toast(`🔒 Clear ${ps.length > 1 ? "one of: " + ps.join(", ") : ps[0]} first`); return; }
+  if(stateOf(id) === "locked" && !TEACHER && !window.FMA_UNLOCK_ALL){ const ps = preds(id).map(p => nodeOf(p).name); toast(`🔒 Clear ${ps.length > 1 ? "one of: " + ps.join(", ") : ps[0]} first`); return; }
   const path = pathTo(at, id);
   // a drawn route forward if there is one; otherwise (going back to replay, or across to another choice) run there along the floors
   const from = nodeOf(at), to = nodeOf(id);

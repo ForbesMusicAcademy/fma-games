@@ -234,18 +234,19 @@
     STEPS.forEach(s => { const c = CHECKS[s.id]; if(c && c.type === "game" && c.test()){
       [s.id].concat(ANC[s.id]).forEach(id => { const j = BY[id].i; if(!done[j]){ done[j] = true; stars[j] = 2; } });
       stars[s.i] = Math.max(stars[s.i], 3); } });
-    const open = STEPS.map(s => !done[s.i] && s.needs.every(n => done[BY[n].i]));
+    const open = STEPS.map(s => !done[s.i] && (window.FMA_UNLOCK_ALL || s.needs.every(n => done[BY[n].i])));
     const total = stars.reduce((a, b) => a + b, 0), level = levelOf(total);
     const current = open.indexOf(true);           // the suggested next skill: the first open one in the ladder's order
     return { done, open, stars, total, level, current, all: done.every(Boolean), S,
       next: LEVELS[level] != null ? LEVELS[level] : null, from: LEVELS[level - 1] };
   }
   const opened = (st, at) => { const s = BY[at]; return !s || st.done[s.i] || st.open[s.i]; };
-  function gameOpen(href){ const g = GAMES.find(x => x.href === href); return !g || has(g.save) || opened(status(), g.at); }
-  function featureOpen(id){ const f = FEATURES.find(x => x.id === id); return !f || playedBefore() || opened(status(), f.at); }
-  function fresh0(){ const st = status(); return !st.done.some(Boolean) && !playedBefore(); }
+  function gameOpen(href){ if(window.FMA_UNLOCK_ALL) return true; const g = GAMES.find(x => x.href === href); return !g || has(g.save) || opened(status(), g.at); }
+  function featureOpen(id){ if(window.FMA_UNLOCK_ALL) return true; const f = FEATURES.find(x => x.id === id); return !f || playedBefore() || opened(status(), f.at); }
+  function fresh0(){ if(window.FMA_UNLOCK_ALL) return false; const st = status(); return !st.done.some(Boolean) && !playedBefore(); }
   // the next game to open, and the skill that opens it (the locked one with the fewest skills still to do)
   function nextGame(){
+    if(window.FMA_UNLOCK_ALL) return null;
     const st = status(), left = s => [s.id].concat(ANC[s.id]).filter(id => !st.done[BY[id].i]).length;
     const g = GAMES.filter(x => !has(x.save) && !opened(st, x.at)).sort((a, b) => left(BY[a.at]) - left(BY[b.at]))[0];
     return g ? { game: g, step: BY[g.at] } : null;

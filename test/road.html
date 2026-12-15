@@ -233,8 +233,8 @@ function awayOf(st){
   return A;
 }
 function draw(){
-  const st = R.status(), A = awayOf(st), guide = !TEACHER && st.level < R.GUIDE_UNTIL;
-  const reach = TEACHER ? 99 : st.level < R.GUIDE_UNTIL ? 1 : st.level < 9 ? 2 : 99;     // the fog lifts as you level up
+  const st = R.status(), A = awayOf(st), guide = !TEACHER && !window.FMA_UNLOCK_ALL && st.level < R.GUIDE_UNTIL;
+  const reach = TEACHER || window.FMA_UNLOCK_ALL ? 99 : st.level < R.GUIDE_UNTIL ? 1 : st.level < 9 ? 2 : 99;     // the fog lifts as you level up
   // the HUD: you, your level, stars, the next treasure chest
   const S = st.S, nextChest = R.CHESTS.find((n, i) => !S.chests[i]);
   const xp = st.next == null ? 100 : 100 * (st.total - st.from) / (st.next - st.from);
@@ -296,7 +296,7 @@ function openSheet(id){
   const s = R.by[id], c = R.check(id), st = R.status(), done = st.done[s.i], open = st.open[s.i], p = PATH[s.path], S = st.S;
   const n = st.stars[s.i], A = awayOf(st);
   let body;
-  if(!done && !open && !TEACHER){
+  if(!done && !open && !TEACHER && !window.FMA_UNLOCK_ALL){
     const left = s.needs.map(x => R.by[x]).filter(x => !st.done[x.i]);
     body = `<p class="say">🔒 Unlock this one by finishing:</p><div class="needs">${left.map(x => `<button data-go="${x.id}"><span style="font-size:22px">${st.open[x.i] ? ICON[R.check(x.id).type] : "🔒"}</span>${A[x.id] <= 2 ? esc(x.title) : "A skill further along"}</button>`).join("")}</div>`;
   }else{

@@ -615,7 +615,7 @@ function nextSong(){
 
 /* ---------- The boss map ---------- */
 const show = id => { ["map","setup","play","end","cal"].forEach(s => { $(s).hidden = s !== id; }); scrollTo(0, 0); };
-const openSet = () => TEACHER ? new Set(FMAChords.list.map(c => c.name)) : FMAChords.unlocked();
+const openSet = () => TEACHER || window.FMA_UNLOCK_ALL ? new Set(FMAChords.list.map(c => c.name)) : FMAChords.unlocked();
 const openSongs = () => { const o = openSet(); return FMABoss.order().filter(s => FMABoss.isOpen(s, o)); };
 const expanded = new Set();
 function drawMap(){
