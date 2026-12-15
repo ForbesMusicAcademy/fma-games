@@ -100,7 +100,7 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
   }
 
   /* ---------- the bug button (every page): the games are brand new, so make telling us easy ----------
-     A small 🐞 in the bottom corner opens a box to say what went wrong. It goes to the portal's "Bug Reports" tab with the
+     A small bug button in the bottom corner opens a box to say what went wrong. It goes to the portal's "Bug Reports" tab with the
      page, the device and the last few errors the page hit; with a student playing, their first name comes from the token
      on the sheet's side. Hide it on a page with <body data-no-bug>. */
   const BUG_EMAIL = "hello@forbesmusic.com.au";
@@ -115,7 +115,7 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     const box = document.createElement("div");
     box.style.cssText = "background:#fff;color:#23231F;border:2px solid #23231F;border-radius:18px;padding:18px;max-width:420px;width:100%;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);font:16px/1.4 " + font;
     const me = ON ? prof() : null;
-    box.innerHTML = `<div style="font:800 21px/1.2 'Nunito',ui-rounded,system-ui,sans-serif;margin-bottom:6px">🐞 Found a bug?</div>
+    box.innerHTML = `<div style="font:800 21px/1.2 'Nunito',ui-rounded,system-ui,sans-serif;margin-bottom:6px">Found a bug?</div>
       <div style="color:#6B6558;font-size:15px;margin-bottom:10px">These games are brand new. If something broke, looked wrong, or was confusing, tell us and we'll fix it. Thank you!</div>
       <textarea id="fmaBugText" rows="4" maxlength="1000" placeholder="What happened? What were you doing just before?" style="width:100%;box-sizing:border-box;border:2px solid #E8E1D2;border-radius:12px;padding:10px;font:16px/1.4 ${font};resize:vertical"></textarea>
       ${me ? "" : `<input id="fmaBugWho" maxlength="80" placeholder="Your name or email (optional)" style="width:100%;box-sizing:border-box;margin-top:8px;border:2px solid #E8E1D2;border-radius:12px;padding:10px;font:16px ${font}">`}
@@ -140,14 +140,14 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
       try{
         const r = await post(report);
         if(!r || !r.ok) throw 0;
-        box.innerHTML = `<div style="font:800 21px/1.2 'Nunito',ui-rounded,system-ui,sans-serif;margin-bottom:6px">Thanks! 🙌</div><div style="color:#6B6558">We've got it, and we'll take a look.</div>`;
+        box.innerHTML = `<div style="font:800 21px/1.2 'Nunito',ui-rounded,system-ui,sans-serif;margin-bottom:6px">Thanks!</div><div style="color:#6B6558">We've got it, and we'll take a look.</div>`;
         setTimeout(close, 2200);
       }catch(e){ $("fmaBugSend").disabled = false; mail(); }
     };
   }
   document.addEventListener("DOMContentLoaded", () => {
     if(document.body.hasAttribute("data-no-bug")) return;
-    const b = document.createElement("button"); b.type = "button"; b.textContent = "🐞"; b.title = "Found a bug? Tell us"; b.setAttribute("aria-label", "Report a bug");
+    const b = document.createElement("button"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block;margin:auto"><g fill="none" stroke="#23231F" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6" fill="#E8433F"/><path d="M12 8v12M9 5.5l1.5 2.5M15 5.5l-1.5 2.5M7 12H3.5M7 16l-3 2M17 12h3.5M17 16l3 2M7.5 9 5 7M16.5 9 19 7"/></g></svg>'; b.title = "Found a bug? Tell us"; b.setAttribute("aria-label", "Report a bug");
     b.style.cssText = "position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147482000;width:40px;height:40px;" +
       "border-radius:50%;border:2px solid #23231F;background:#fff;font-size:20px;line-height:1;padding:0;cursor:pointer;opacity:.8;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)";
     b.onclick = bugBox; document.body.append(b);
