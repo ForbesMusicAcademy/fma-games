@@ -45,6 +45,23 @@ body{padding-top:0}
 .map{position:relative;min-width:100%;background:radial-gradient(ellipse at 50% 100%,#FFF6DD 0,#F3EEDF 45%,#E6EEF6 100%);overflow:hidden}
 .map svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .map .node,.map .guide{z-index:3}
+.node .pay{position:absolute;right:-12px;bottom:-6px;display:flex;align-items:center;gap:1px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 6px 0 3px;font-family:var(--font-display);font-weight:900;font-size:12px;line-height:20px;color:var(--ink)}
+.node .pay .fmaic{width:14px;height:14px}
+.waitboss{position:absolute;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;width:96px}
+.waitboss .wb-art{width:84px;height:84px;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
+.waitboss b{font-family:var(--font-display);font-weight:900;font-size:12px;color:#fff;background:var(--ink);border-radius:8px;padding:1px 7px;margin-top:-4px;white-space:nowrap}
+.ring{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;font-family:var(--font-display);font-weight:900;font-size:11.5px;color:rgba(35,35,31,.45);white-space:nowrap;pointer-events:none;z-index:1}
+.ring.now{color:var(--ink);background:#fff;border-radius:999px;padding:2px 10px 2px 3px;box-shadow:0 1px 4px rgba(0,0,0,.12);transform:translate(-100%,-50%)}
+.ring b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(35,35,31,.35);color:#fff;font-size:10.5px}
+.mapme{position:absolute;width:80px;height:114px;transform:translate(-50%,-58%);z-index:4;pointer-events:none;transition:left 1.3s ease-in-out,top 1.3s ease-in-out}
+.mapme .art,.mapme svg{width:100%;height:100%;overflow:visible;display:block}
+.mapme .say{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:5px 10px;font-family:var(--font-display);font-weight:900;font-size:14px;white-space:nowrap;animation:bob 1.1s ease-in-out infinite}
+.mapme .say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink)}
+.mapme.hop{animation:mehop 1.3s ease-in-out}
+@keyframes mehop{0%,100%{margin-top:0}25%,75%{margin-top:-16px}50%{margin-top:-4px}}
+.node.route .st{box-shadow:0 0 0 6px #fff,0 0 0 9px var(--ink)}
+#routeG .rt{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-dasharray:3 9;stroke-linecap:round;animation:rtmove 1s linear infinite}
+@keyframes rtmove{to{stroke-dashoffset:-24}}
 .floor{position:absolute;left:0;right:0;border-top:2px dashed rgba(35,35,31,.12)}
 .floor.odd{background:rgba(255,255,255,.35)}
 .fl-sign{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);font-weight:900;font-size:13px;color:var(--fg);background:#fff;border-radius:999px;padding:3px 12px 3px 4px;box-shadow:0 1px 4px rgba(0,0,0,.12);z-index:2}
@@ -76,9 +93,10 @@ body{padding-top:0}
 .sheet .pathchip{align-self:flex-start;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
 .sheet .bigstars{font-size:30px;letter-spacing:2px;color:#D4CBB5}.sheet .bigstars i{font-style:normal}.sheet .bigstars i.on{color:#F5A800}
 .sheet .say{font-size:17px}
+.tabmini{display:block;white-space:pre;font-family:ui-monospace,Menlo,monospace;font-size:22px;line-height:1.25;text-align:left;margin:4px auto 6px;width:max-content}
 .sheet .needs{display:flex;flex-direction:column;gap:8px}
 .sheet .needs button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;min-height:48px}
-.sheet .tip{background:#FFF4D6;border-radius:14px;padding:10px 12px;font-size:15px}
+.sheet .tip{background:#F4F1EA;border-radius:14px;padding:10px 12px;font-size:15px}
 .winstars{font-size:54px;letter-spacing:6px;color:#D4CBB5;line-height:1}
 .winstars i{font-style:normal;display:inline-block}
 .winstars i.on{color:#F5A800;animation:starpop .5s cubic-bezier(.3,1.7,.5,1) both}
@@ -208,8 +226,16 @@ body{padding-top:0}
 <script src="player-art.js?v=37"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="fma-chords.js?v=6"></script>
+<script src="boss-anim.js?v=2"></script>
+<script src="boss-art-metronome.js?v=1"></script>
+<script src="boss-art-kit.js?v=1"></script>
+<script src="boss-art-stompbox.js?v=1"></script>
+<script src="boss-art-sournote.js?v=1"></script>
+<script src="boss-art-mic.js?v=1"></script>
+<script src="boss-art-smoke.js?v=1"></script>
+<script src="fma-boss-songs.js?v=2"></script>
 <script src="road-ladder.js?v=2"></script>
-<script src="fma-road.js?v=3"></script>
+<script src="fma-road.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -233,6 +259,24 @@ const GAME_AT = {}; R.GAMES.forEach(g => GAME_AT[g.at] = g);
    A skill hangs from the latest-taught skill it needs on its own path; skills that need nothing on their path grow
    straight from the limb. Leaves fan out into a crown. The tree is wider than a phone, so the map frame swipes sideways.
    Needs that cross between paths aren't drawn (they made the spaghetti): a locked skill's sheet lists what it needs. */
+/* what each skill pays off (16 Dec 2026, Dave: give every step something worth chasing). A chord skill is won in Chord
+   Quest, which is what opens Boss Battle songs, so a chord skill shows how many songs it opens, and the boss that first
+   needs that chord waits on the tree beside it (the next two bosses show even through the fog). */
+const CHORD_SKILL = { Em: "Em", G: "EasyG", C: "EasyC", D: "D", Am: "Am", F: "F", A: "A", E: "E", Dm: "Dm", E7: "sevenths", A7: "sevenths", D7: "D7" };
+let PAY = { songs: {}, boss: {} };
+function buildPayoffs(){
+  if(!window.FMABoss || !window.FMAChords || !FMAChords.list || !FMAChords.list.length) return false;
+  const idx = n => FMAChords.list.findIndex(c => c.name === n), seen = new Set();
+  PAY = { songs: {}, boss: {} };
+  FMABoss.order().forEach(song => {
+    const hard = song.c.slice().sort((a, b) => idx(b) - idx(a))[0], k = CHORD_SKILL[String(hard).split(":")[0]];
+    if(!k || !R.by[k]) return;
+    PAY.songs[k] = (PAY.songs[k] || 0) + 1;
+    const b = FMABoss.bossOf(song); if(!seen.has(b)){ seen.add(b); (PAY.boss[k] = PAY.boss[k] || []).push(b); }
+  });
+  return true;
+}
+if(window.FMAChords) FMAChords.load().then(() => { if(buildPayoffs()) draw(); }).catch(() => {});
 const TREE = (() => {
   const kids = { trunk: [] }, par = {}, depth = { trunk: 0 };
   LANES.forEach(l => { kids["limb:" + l] = []; kids.trunk.push("limb:" + l); par["limb:" + l] = "trunk"; });
@@ -287,7 +331,9 @@ function draw(){
     return `<span style="background:${p.color}">${PIC(p.icon)} ${esc(p.name)}<em>${d}/${on.length}</em></span>`; }).join("");
   // the tree: every spot comes from TREE (angle and distance from the top of the trunk)
   const shown = STEPS.filter(s => A[s.id] <= reach + 1), more = shown.length < STEPS.length, vis = new Set(shown.map(s => s.id));
-  const PAD = 70, TRUNK = 120, pts = shown.map(x => TREE.xy[x.id]).concat(LANES.map(l => TREE.xy["limb:" + l]));      // sized to what they can see
+  // the next two bosses not yet met wait on the tree, even beyond the fog: something to look forward to
+  const waiting = Object.keys(PAY.boss).map(id => R.by[id]).filter(x => x && !st.done[x.i]).sort((a, b) => a.i - b.i).slice(0, 2);
+  const PAD = 70, TRUNK = 120, pts = shown.map(x => TREE.xy[x.id]).concat(LANES.map(l => TREE.xy["limb:" + l]), waiting.map(x => { const p = TREE.xy[x.id]; return { x: p.x + (p.x < 0 ? -1 : 1) * 130, y: p.y - 60 }; }));      // sized to what they can see
   const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x)), minY = Math.min(...pts.map(p => p.y));
   const half = Math.max(-minX, maxX) + PAD;
   const W = Math.max($("mapFrame").clientWidth || 360, 2 * half), H = -minY + PAD + 30 + TRUNK + (more ? 50 : 0);
@@ -302,9 +348,9 @@ function draw(){
     const ic = cls === "fog" ? "?" : cls === "lock" ? '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>' : ICON[c.type] || "★";
     const tries = o && S.tries[s.id] >= 2 ? `<span class="tries" title="Come back later">${PIC("tent")}</span>` : "";
     return `<button class="node ${cls} ${fresh.has(s.id) ? "new" : ""}" data-id="${s.id}" style="left:${P.x}px;top:${P.y}px;--c:${p.color}">
-      <span class="st">${ic}${GAME_AT[s.id] && cls !== "fog" ? `<span class="gm">${PIC("controller")}</span>` : ""}${tries}</span>${name}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
+      <span class="st">${ic}${GAME_AT[s.id] && cls !== "fog" ? `<span class="gm">${PIC("controller")}</span>` : ""}${tries}${PAY.songs[s.id] && cls !== "fog" ? `<span class="pay" title="Opens ${PAY.songs[s.id]} Boss Battle songs">${PIC("note")}${PAY.songs[s.id]}</span>` : ""}</span>${name}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
   }).join("") + (more ? `<div class="fogband">${PIC("cloud")} More skills to discover as you level up</div>` : "")
-    + (guide && st.current >= 0 && vis.has(STEPS[st.current].id) ? (() => { const P = pos(STEPS[st.current]); const right = P.x < cx; return `<div class="guide ${right ? "r" : "l"}" style="left:${P.x + (right ? 38 : -38)}px;top:${P.y}px"><i></i><b>${st.done.some(Boolean) ? "Try this one!" : "Start here!"}</b></div>`; })() : "");
+    ;
   // branches: curved, thick near the trunk and thin at the tips. A branch is in its path's colour once the player has
   // reached the skill at its tip, bark-coloured before that.
   const BARK = "#B9A88C", reached = id => { const s = R.by[id]; return s ? !!(st.done[s.i] || st.open[s.i]) : true; };
@@ -320,6 +366,38 @@ function draw(){
   shown.forEach(s => { const p = TREE.par[s.id]; if(p.startsWith("limb:") || vis.has(p)) paths += branch(p, s.id, wOf(s.id), reached(s.id) ? PATH[s.path].color : BARK); });
   $("edges").setAttribute("viewBox", `0 0 ${W} ${H}`); $("edges").style.width = W + "px"; $("edges").style.height = H + "px";
   $("edges").innerHTML = paths;
+  // bosses waiting beside the skill that brings them (a tap opens that skill)
+  waiting.forEach(x => { const P = pos(x), out = P.x < cx ? -1 : 1, b = PAY.boss[x.id][0];
+    $("nodes").insertAdjacentHTML("beforeend", `<button class="waitboss" data-id="${x.id}" style="left:${P.x + out * 74}px;top:${P.y - 34}px" aria-label="${esc(FMABoss.name(b))} waits here"><span class="wb-art" data-boss="${b}"></span><b>${esc(FMABoss.name(b))}</b></button>`); });
+  clearInterval(window.__tauntT); const arts = [];
+  $("nodes").querySelectorAll(".wb-art").forEach(el => { try{ arts.push(BossArt(el, { kind: el.dataset.boss })); }catch(e){} });
+  window.__tauntT = setInterval(() => arts.forEach((a, k) => setTimeout(() => a.taunt(), k * 1300)), 4200);
+  $("nodes").querySelectorAll(".waitboss").forEach(b => b.onclick = () => openSheet(b.dataset.id));
+  // tree rings: the ladder's stages, as faint rings round the trunk (each at the middle distance of its skills)
+  // only the ring the player is in carries its name; the rest just their number, so the labels never pile up
+  const nowStage = (st.current >= 0 ? STEPS[st.current] : STEPS.filter(x => st.done[x.i]).sort((a, b) => b.i - a.i)[0] || STEPS[0]).stage;
+  let rings = "", lastR = 60;
+  R.stages.forEach((g, gi) => {
+    const mine = STEPS.filter(x => x.stage === g.id && vis.has(x.id)); if(!mine.length) return;
+    const d = mine.map(x => Math.hypot(TREE.xy[x.id].x, TREE.xy[x.id].y)).sort((a, b) => a - b), r = Math.max(lastR + 46, d[Math.floor(d.length / 2)]); lastR = r;
+    rings += `<path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(35,35,31,.09)" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>`;
+    const a = 166 * Math.PI / 180, lx = cx + r * Math.cos(a), ly = cy - r * Math.sin(a), here = g.id === nowStage;
+    $("nodes").insertAdjacentHTML("beforeend", `<span class="ring ${here ? "now" : ""}" style="left:${lx}px;top:${ly}px"><b>${gi + 1}</b>${here ? esc(g.name || "") : ""}</span>`);
+  });
+  $("edges").innerHTML = rings + $("edges").innerHTML;
+  // you, standing by the skill you're on (or the last one you finished), on the inner side; the arrow goes outside
+  // the player stands beside the skill they're on (outward, where there's room), and while they're new it says where to go
+  { const here = st.current >= 0 && vis.has(STEPS[st.current].id) ? STEPS[st.current] : STEPS.filter(x => st.done[x.i]).sort((a, b) => b.i - a.i)[0];
+    let me = $("mapMe"); if(!me){ me = document.createElement("div"); me.id = "mapMe"; me.className = "mapme"; me.innerHTML = `<div class="art"></div><b class="say" hidden></b>`; $("map").append(me); }
+    if(here){ const P = pos(here), room = sd => Math.min(...shown.filter(x => x !== here).map(x => { const q = pos(x); return Math.hypot(q.x - (P.x + sd * 72), q.y - P.y); }));
+      const side = room(-1) > room(1) ? -1 : 1;          // whichever side has more space
+      const was = me.dataset.at; me.dataset.at = here.id;
+      try{ const k = JSON.stringify(cfg); if(me.dataset.cfg !== k){ me.querySelector(".art").innerHTML = PlayerArt.svg(cfg, "full").replace(/viewBox="[^"]*"/, 'viewBox="70 20 260 370"'); me.dataset.cfg = k; } }catch(e){}
+      const say = me.querySelector(".say"), talk = guide && here === STEPS[st.current];
+      say.hidden = !talk; say.textContent = st.done.some(Boolean) ? "Try this one!" : "Start here!";
+      me.style.left = (P.x + side * 72) + "px"; me.style.top = P.y + "px"; me.hidden = false;
+      if(was && was !== here.id){ me.classList.remove("hop"); void me.offsetWidth; me.classList.add("hop"); }
+    } else me.hidden = true; }
   document.querySelectorAll(".node").forEach(b => b.onclick = () => openSheet(b.dataset.id));
   if($("certBtn")) $("certBtn").onclick = showCert;
   fresh = new Set();
@@ -353,9 +431,11 @@ function openSheet(id){
   const s = R.by[id], c = R.check(id), st = R.status(), done = st.done[s.i], open = st.open[s.i], p = PATH[s.path], S = st.S;
   const n = st.stars[s.i], A = awayOf(st);
   let body;
+  clearRoute();
   if(!done && !open && !TEACHER && !window.FMA_UNLOCK_ALL){
+    showRoute(id);
     const left = s.needs.map(x => R.by[x]).filter(x => !st.done[x.i]);
-    body = `<p class="say">Unlock this one by finishing:</p><div class="needs">${left.map(x => `<button data-go="${x.id}"><span style="font-size:22px">${st.open[x.i] ? ICON[R.check(x.id).type] : ""}</span>${A[x.id] <= 2 ? esc(x.title) : "A skill further along"}</button>`).join("")}</div>`;
+    body = `<p class="say">Unlock this one by finishing:</p><div class="needs">${left.map(x => `<button data-go="${x.id}"><span style="font-size:22px">${st.open[x.i] ? ICON[R.check(x.id).type] : ""}</span>${A[x.id] <= 2 ? esc(x.title) : "A skill further along"}</button>`).join("")}</div><button class="ghost b" id="showWay" style="width:100%;margin-top:10px">Show me the way</button>`;
   }else{
     const say = c.say || KID[c.type] || "";
     const again = done ? (n < 3 ? `Play again for ${"★".repeat(n + 1)}` : "Play it again") : "Play";
@@ -367,6 +447,7 @@ function openSheet(id){
   $("sheet").innerHTML = `<div class="row" style="align-items:center"><span class="pathchip" style="background:${p.color};flex:none">${PIC(p.icon)} ${esc(p.name)}</span><span></span><button class="ghost b" id="shClose" style="flex:none;min-height:40px">Close</button></div>
     <h2>${esc(s.title)}</h2>${done ? `<div class="bigstars">${stars(n)}</div>` : ""}
     ${GAME_AT[id] ? `<p class="tip">${PIC("controller")} Opens a new game: <b>${esc(GAME_AT[id].name)}</b></p>` : ""}
+    ${PAY.songs[id] ? `<p class="tip">${PIC("note")} Opens <b>${PAY.songs[id]} Boss Battle song${PAY.songs[id] === 1 ? "" : "s"}</b>${PAY.boss[id] ? `. <b>${PAY.boss[id].map(b => esc(FMABoss.name(b))).join(" and ")}</b> ${PAY.boss[id].length > 1 ? "are" : "is"} waiting.` : ""}</p>` : ""}
     ${body}
     ${TEACHER ? `<div class="can"><small>I can</small>${esc(s.can.replace(/^I can /, ""))}</div>` : ""}
     <button class="link" id="tLink">${TEACHER ? "Teacher: mark this skill done" : "Teacher code"}</button>
@@ -381,8 +462,22 @@ function openSheet(id){
     else{ $("reCheck").textContent = "Not yet: keep going in " + c.game; }
   };
   $("tLink").onclick = () => teacherBox(id);
+  if($("showWay")) $("showWay").onclick = () => { closeSheet(); const n = document.querySelector(`.node[data-id="${id}"]`), f = $("mapFrame");
+    if(n){ f.scrollLeft = Math.max(0, parseFloat(n.style.left) - f.clientWidth / 2); window.scrollTo(0, Math.max(0, f.getBoundingClientRect().top + scrollY + parseFloat(n.style.top) - innerHeight / 2)); } };
 }
 function closeSheet(){ $("sheetOv").hidden = true; }
+/* a locked skill: light up the way to it across the whole tree, cross-path needs included (16 Dec 2026). The skills still
+   to do get a ring, and a moving dashed line runs from each to what it opens. It stays until the next skill is tapped. */
+function showRoute(id){
+  clearRoute();
+  const st = R.status(), todo = new Set(), add = x => { const s = R.by[x]; if(!s || st.done[s.i] || todo.has(x)) return; todo.add(x); s.needs.forEach(add); }; add(id);
+  const at = x => { const n = document.querySelector(`.node[data-id="${x}"]`); return n && { x: parseFloat(n.style.left), y: parseFloat(n.style.top) }; };
+  let lines = "";
+  todo.forEach(x => { const n = document.querySelector(`.node[data-id="${x}"]`); if(n) n.classList.add("route");
+    R.by[x].needs.forEach(nd => { if(!todo.has(nd)) return; const a = at(nd), b = at(x); if(a && b) lines += `<path d="M${a.x} ${a.y} L${b.x} ${b.y}" class="rt"/>`; }); });
+  $("edges").insertAdjacentHTML("beforeend", `<g id="routeG">${lines}</g>`);
+}
+function clearRoute(){ const g = $("routeG"); if(g) g.remove(); document.querySelectorAll(".node.route").forEach(n => n.classList.remove("route")); }
 function teacherBox(id){
   const b = $("tBox"); b.hidden = false;
   b.innerHTML = (TEACHER ? "" : `<input id="tCode" inputmode="numeric" maxlength="6" placeholder="Code" style="font:inherit;font-size:20px;padding:10px;border:2px solid var(--ink);border-radius:12px;width:100%;text-align:center">`)
@@ -529,7 +624,8 @@ function runCheck(id){
   $("runIn").innerHTML = `<div class="hd"><b>${esc(s.title)}</b><button class="ghost" id="runX">Stop</button></div><div class="stage-area" id="area"></div>`;
   $("runX").onclick = closeRun;
   const area = $("area"), live = () => tok === runToken && !$("run").hidden;
-  const pass = n => { if(!live()) return; closeRun(); finished(id, "road", n || 3); };
+  // a picture quiz (no instrument) earns at most 1 star, so the quickest way up is always to play (16 Dec 2026)
+  const pass = n => { if(!live()) return; closeRun(); finished(id, "road", c.type === "cards" ? 1 : n || 3); };
   runId = id;
   ({ cards: runCards, strum: runStrum, stop: runStop, note: runNote, beat: runBeat, chords: runChords })[c.type](c, area, pass, live, id);
 }
@@ -635,11 +731,15 @@ const NN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const OPEN_NAME = { 40: "low E", 45: "A", 50: "D", 55: "G", 59: "B", 64: "high e" };
 function targetOf(t, c){
   if(typeof t === "number") return { pc: t % 12, midi: t };
-  const [n, lab] = t.split(":"); return { pc: PCN[n], label: lab || n, name: n };
+  if(typeof t === "object") return { pc: (t.s + t.f) % 12, midi: t.s + t.f, tab: t };       // a tab spot: string + fret
+  const [n, lab] = t.split(":"); return { pc: PCN[n], label: lab || n, name: n, midi: 40 + ((PCN[n] - 4 + 12) % 12) };      // midi: where it sits on the low E (self-test and "hear it")
 }
 function noteText(tg, c){
   switch(c.show){
     case "string": return `${OPEN_NAME[tg.midi]}<small>Pick the ${OPEN_NAME[tg.midi]} string</small>`;
+    case "sname": return `${{ 40: "E", 45: "A", 50: "D", 55: "G", 59: "B", 64: "e" }[tg.midi]}<small>${tg.midi === 40 ? "the thickest one" : tg.midi === 64 ? "the thinnest one" : "Which string is it?"}</small>`;
+    case "tab": { const S = [64, 59, 55, 50, 45, 40], L = ["e", "B", "G", "D", "A", "E"];
+      return `<span class="tabmini">${S.map((o, k) => `${L[k]}|${o === tg.tab.s ? `--${tg.tab.f}--` : "-----"}|`).join("\n")}</span>`; }
     case "root": return `${esc(tg.label)}<small>Play its root note on an open string</small>`;
     case "fretroot": return `${esc(tg.label)}<small>Play its root on a fretted note</small>`;
     case "fret": { const s = c.strings.filter(o => tg.midi - o >= 1 && tg.midi - o <= 5); const o = s.length ? pickOne(s) : c.strings[0]; return `Fret ${tg.midi - o}<small>on the ${OPEN_NAME[o]} string</small>`; }
@@ -648,7 +748,7 @@ function noteText(tg, c){
     default: return esc(tg.label || NN[tg.pc]);
   }
 }
-const SEQ_LABEL = { fpf: ["Fret 1", "Fret 2", "Fret 3", "Fret 4"], octave: ["Open A", "A at fret 12"], arp: ["low E", "B", "E", "G", "B", "high e"] };
+const SEQ_LABEL = { fpf: ["Fret 1", "Fret 2", "Fret 3", "Fret 4"], octave: ["Open A", "A at fret 12"], highlow: ["Lowest", "Highest"], alpha: ["A", "B", "D", "E", "G"], arp: ["low E", "B", "E", "G", "B", "high e"] };
 function runNote(c, area, pass, live){
   withMic(area, live, () => {
     const seqMode = !!c.seq;
@@ -658,7 +758,7 @@ function runNote(c, area, pass, live){
       ignoreUntil = audio().currentTime + .3;
       if(seqMode){
         list = c.targets.map(t => targetOf(t, c)); i = 0;
-        area.innerHTML = `<p class="say">${esc(c.say)}</p><div class="chips" id="chips">${list.map((t, k) => `<span class="${k === 0 ? "now" : ""}">${esc((SEQ_LABEL[c.show] || [])[k] || NN[t.pc])}</span>`).join("")}</div>
+        area.innerHTML = `<p class="say">${esc(c.say)}</p><div class="chips" id="chips">${list.map((t, k) => `<span class="${k === 0 ? "now" : ""}">${esc((SEQ_LABEL[c.show] || [])[k] || t.label || NN[t.pc])}</span>`).join("")}</div>
           <p class="status" id="st">${need > 1 ? `Round ${round + 1} of ${need}` : ""}</p><div class="meter"><i id="mt"></i></div>`;
         if(SELFTEST) list.forEach((t, k) => setTimeout(() => live() && pluck(t.midi || 52, audio().currentTime, .6, .3, true), 700 + k * 700));
       }else{
@@ -767,7 +867,7 @@ function runChords(c, area, pass, live){
     if(slots.some(s => !s.ch)){ area.innerHTML = `<p class="err">Couldn't load the chords. Check your connection.</p>`; return; }
     const t0 = audio().currentTime + .6, start = t0 + 4 * spb, len = c.beats * spb;
     slots.forEach((s, k) => { s.t = start + k * len; s.m = FMAListen.chordMatch(s.ch, { thr: .15, strays: 0, miss: s.ch.pcs.length >= 3 ? 1 : 0, root: s.ch.root, need: 2 }); });
-    area.innerHTML = `<p class="say">${esc(c.say)}</p><div class="slots" id="sl">${slots.map(s => `<span>${esc(s.ch.label)}</span>`).join("")}</div>
+    area.innerHTML = `<p class="say">${esc(c.say)}</p><div class="slots" id="sl">${slots.map((s, k) => `<span>${esc(c.nolabel ? "Chord " + (k + 1) : s.ch.label)}</span>`).join("")}</div>
       <div class="bigchord" id="bc"></div><div class="chdiag" id="dg"></div><div class="beatbox"><div class="counts" id="cn">${Array.from({ length: Math.min(4, c.beats * 2) }, (_, k) => `<span>${k + 1}</span>`).join("")}</div><div class="barlabel" id="bl">Get ready…</div></div>`;
     for(let k = 0; k < 4; k++) click(t0 + k * spb, k === 0);
     if(SELFTEST) slots.forEach(s => strumAt((window.__wrongChord || {})[s.n] || VOICE[s.n] || VOICE.Em, s.t + .05, len * .9, .3, true));      // __wrongChord: test a wrong shape fails
@@ -788,7 +888,7 @@ function runChords(c, area, pass, live){
       const now = audio().currentTime, idx = Math.floor((now - start) / len), pos = (now - t0) / spb;
       if(now > end){ clearInterval(chordTimer); chordTimer = null; return score(); }
       const showIdx = Math.max(0, Math.min(slots.length - 1, now < start ? 0 : idx));
-      if(showIdx !== shown){ shown = showIdx; const s = slots[showIdx]; $("bc").textContent = s.ch.label;
+      if(showIdx !== shown){ shown = showIdx; const s = slots[showIdx]; $("bc").textContent = c.nolabel ? "" : s.ch.label;
         $("dg").innerHTML = R.SHAPES[s.n] ? "" : (FMAChords.diagram(s.n) || "");
         $("sl").querySelectorAll("span").forEach((x, k) => x.classList.toggle("now", k === showIdx)); }
       $("bl").textContent = now < start ? "Count in: " + (Math.floor(pos) + 1) : `Chord ${idx + 1} of ${slots.length}`;
