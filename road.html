@@ -45,15 +45,33 @@ body{padding-top:0}
 .map{position:relative;min-width:100%;background:radial-gradient(ellipse at 50% 100%,#FFF6DD 0,#F3EEDF 45%,#E6EEF6 100%);overflow:hidden}
 .map svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .map .node,.map .guide{z-index:3}
+/* octagon skills (draft D): an icon in an octagon; the name opens on hover, or the first tap on a touch screen */
+.map .node.oct{width:54px;height:54px;transform:translate(-50%,-50%);display:block;padding:0;border:0;background:none;gap:0}
+.map .node.oct .oc{position:absolute;inset:0;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:var(--c)}
+.map .node.oct .ocin{position:absolute;inset:3px;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:#fff;display:grid;place-items:center;font-size:25px;color:#9C9482}
+.map .node.oct .ocin .fmaic{width:28px;height:28px}
+.map .node.oct.done .ocin{inset:6px}
+.map .node.oct.open{filter:drop-shadow(0 0 0 transparent);animation:octglow 2s ease-in-out infinite}
+@keyframes octglow{0%,100%{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 55%,transparent))}50%{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 80%,transparent))}}
+.map .node.oct.lock .oc{background:#D6CEBC}.oct.lock .ocin{background:#F1ECE0}.oct.lock .ocin .fmaic{opacity:.35}
+.map .node.oct.fog{width:30px;height:30px}.oct.fog .oc{background:#E4DDCC}.oct.fog .ocin{background:#F4F0E6;font-size:14px;color:#BDB4A0}
+.map .node.oct .lk{position:absolute;right:-6px;bottom:-6px;width:20px;height:20px;border-radius:50%;background:#fff;color:#A39B88;display:grid;place-items:center;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.map .node.oct .nm{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:4px 10px;font-family:var(--font-display);font-weight:900;font-size:13px;white-space:nowrap;max-width:none;box-shadow:none;opacity:0;pointer-events:none;transition:opacity .15s;z-index:6}
+.map .node.oct:hover .nm,.map .node.oct.x .nm,.map .node.oct:focus-visible .nm{opacity:1}
+.map .node.oct:hover,.map .node.oct.x{z-index:6}
+.map .node.oct .ss{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);font-size:10px;letter-spacing:-1px;white-space:nowrap}
+.map .node.oct .gm{right:-9px;top:-9px;width:22px;height:22px;font-size:13px}
+.map .node.oct .tries{left:-9px;top:-9px}
+.map .node.oct .pay{right:-14px;bottom:-8px}
+.ringnow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 12px;margin-top:8px}
+.ringnow .rn{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--font-display);font-weight:900;flex:none}
+.ringnow .rt{flex:1;min-width:0}.ringnow .rt b{display:block;font-family:var(--font-display);font-weight:900;font-size:16px;line-height:1.1}.ringnow .rt small{color:var(--muted);font-weight:700}
+.ringnow .rp{width:46px;height:46px;flex:none}.ringnow .rp svg{width:100%;height:100%}
 .node .pay{position:absolute;right:-12px;bottom:-6px;display:flex;align-items:center;gap:1px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 6px 0 3px;font-family:var(--font-display);font-weight:900;font-size:12px;line-height:20px;color:var(--ink)}
 .node .pay .fmaic{width:14px;height:14px}
 .waitboss{position:absolute;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;width:96px}
 .waitboss .wb-art{width:84px;height:84px;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
 .waitboss b{font-family:var(--font-display);font-weight:900;font-size:12px;color:#fff;background:var(--ink);border-radius:8px;padding:1px 7px;margin-top:-4px;white-space:nowrap}
-.ring{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;font-family:var(--font-display);font-weight:900;font-size:11.5px;color:rgba(35,35,31,.45);white-space:nowrap;pointer-events:none;z-index:1}
-.ring.now{color:var(--ink);background:#fff;border-radius:999px;padding:2px 10px 2px 3px;box-shadow:0 1px 4px rgba(0,0,0,.12);transform:translate(-100%,-50%)}
-.ring .rp{display:inline-block;width:30px;height:30px;margin:-6px -4px -6px 4px}.ring .rp svg{width:100%;height:100%}
-.ring b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(35,35,31,.35);color:#fff;font-size:10.5px}
 .mapme{position:absolute;width:80px;height:114px;transform:translate(-50%,-58%);z-index:4;pointer-events:none;transition:left 1.3s ease-in-out,top 1.3s ease-in-out}
 .mapme .art,.mapme svg{width:100%;height:100%;overflow:visible;display:block}
 .mapme .say{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:5px 10px;font-family:var(--font-display);font-weight:900;font-size:14px;white-space:nowrap;animation:bob 1.1s ease-in-out infinite}
@@ -214,6 +232,7 @@ body{padding-top:0}
 <main id="road">
   <div class="hud" id="hud"></div>
   <div class="paths" id="paths"></div>
+  <div class="ringnow" id="ringNow" hidden></div>
   <div class="mapframe" id="mapFrame"><div class="map" id="map"><svg class="edges" id="edges" aria-hidden="true"></svg><div id="nodes"></div></div></div>
 </main>
 
@@ -287,30 +306,31 @@ const TREE = (() => {
   });
   const D = id => depth[id] !== undefined ? depth[id] : (depth[id] = 1 + D(par[id]));
   Object.keys(par).forEach(D);
-  // leaves left to right, then every node's angle is the middle of its leaves
-  const leaves = []; const walk = id => { const k = kids[id] || []; if(!k.length) leaves.push(id); else k.forEach(walk); }; walk("trunk");
-  const ang = {}, A0 = 168, A1 = 12, step = (A0 - A1) / Math.max(1, leaves.length - 1);
-  leaves.forEach((id, k) => ang[id] = A0 - k * step);
-  const fill = id => { const k = kids[id] || []; if(k.length){ k.forEach(fill); ang[id] = k.reduce((a, c) => a + ang[c], 0) / k.length; } }; fill("trunk");
-  const R0 = 150, RS = 78, rad = {};
-  Object.keys(depth).forEach(id => rad[id] = id === "trunk" ? 0 : R0 + (depth[id] - 1) * RS);
-  leaves.forEach((id, k) => rad[id] = Math.max(rad[id], 470 + (k % 3) * 82));      // three staggered rings in the crown
   let n = {}; Object.keys(depth).forEach(id => n[id] = 0); const cnt = id => (n[id] = (kids[id] || []).length ? (kids[id] || []).reduce((a, c) => a + cnt(c), 0) : 1); cnt("trunk");
-  // spots from angle and distance (the top of the trunk is 0,0), then a gentle spread so no two skills overlap: each
-  // pushes away anything closer than a skill's width, and is pulled back toward its spot, so the tree keeps its shape
-  const xy = {}, want = {};
-  Object.keys(depth).forEach(id => { const a = ang[id] * Math.PI / 180; want[id] = { x: rad[id] * Math.cos(a), y: -rad[id] * Math.sin(a) }; xy[id] = { x: want[id].x, y: want[id].y }; });
-  const ids = Object.keys(xy).filter(id => id !== "trunk" && !id.startsWith("limb:")), GX = 96, GY = 88;
-  for(let it = 0; it < 260; it++){
-    for(let a = 0; a < ids.length; a++) for(let b = a + 1; b < ids.length; b++){
-      const p = xy[ids[a]], q = xy[ids[b]], dx = (q.x - p.x) / GX, dy = (q.y - p.y) / GY, d = Math.hypot(dx, dy);
-      if(d < 1){ const f = (1 - d) * .5, ux = d ? dx / d : 1, uy = d ? dy / d : 0; p.x -= ux * f * GX / 2; p.y -= uy * f * GY / 2; q.x += ux * f * GX / 2; q.y += uy * f * GY / 2; }
+  /* the layout (Dave picked draft D, 16 Dec 2026): a tidy tree. Each skill sits centred over the skills it opens, and
+     neighbouring branches slide together until their outlines (row by row) are SEP apart, so it stays compact and
+     nothing overlaps. The trunk is 0,0; each row up is ROWG higher. */
+  const ROWG = 92, SEP = 76;
+  const lay = id => {
+    const ks = kids[id] || [];
+    if(!ks.length) return { rel: { [id]: 0 }, lo: [0], hi: [0] };
+    const subs = ks.map(lay), offs = [0]; const lo = subs[0].lo.slice(), hi = subs[0].hi.slice();
+    for(let k = 1; k < subs.length; k++){
+      const t = subs[k]; let off = -Infinity;
+      for(let r = 0; r < Math.min(hi.length, t.lo.length); r++) off = Math.max(off, hi[r] - t.lo[r] + SEP);
+      offs.push(off);
+      t.lo.forEach((v, r) => { lo[r] = r < lo.length ? Math.min(lo[r], v + off) : v + off; });
+      t.hi.forEach((v, r) => { hi[r] = r < hi.length ? Math.max(hi[r], v + off) : v + off; });
     }
-    ids.forEach(id => { const p = xy[id], w = want[id]; p.x += (w.x - p.x) * .03; p.y += (w.y - p.y) * .03; if(p.y > -70) p.y = -70; });
-  }
-  return { kids, par, depth, ang, rad, size: n, xy };
+    const mid = (offs[0] + offs[offs.length - 1]) / 2, rel = { [id]: 0 };
+    subs.forEach((t, k) => Object.entries(t.rel).forEach(([m, x]) => rel[m] = x + offs[k] - mid));
+    return { rel, lo: [0].concat(lo.map(v => v - mid)), hi: [0].concat(hi.map(v => v - mid)) };
+  };
+  const xy = {}; Object.entries(lay("trunk").rel).forEach(([id, x]) => xy[id] = { x, y: -depth[id] * ROWG });
+  return { kids, par, depth, size: n, xy, ROWG };
 })();
-let fresh = new Set();          // skills that have just unlocked: they pop in on the map
+let fresh = new Set(), lastPointer = "mouse";
+addEventListener("pointerdown", e => lastPointer = e.pointerType || "mouse", true);          // skills that have just unlocked: they pop in on the map
 const stars = n => [1, 2, 3].map(k => `<i class="${k <= n ? "on" : ""}">★</i>`).join("");
 // how far a locked skill is: 1 = everything it needs is open or done
 function awayOf(st){
@@ -334,72 +354,64 @@ function draw(){
   const shown = STEPS.filter(s => A[s.id] <= reach + 1), more = shown.length < STEPS.length, vis = new Set(shown.map(s => s.id));
   // the next two bosses not yet met wait on the tree, even beyond the fog: something to look forward to
   const waiting = Object.keys(PAY.boss).map(id => R.by[id]).filter(x => x && !st.done[x.i]).sort((a, b) => a.i - b.i).slice(0, 2);
-  const PAD = 70, TRUNK = 120, pts = shown.map(x => TREE.xy[x.id]).concat(LANES.map(l => TREE.xy["limb:" + l]), waiting.map(x => { const p = TREE.xy[x.id]; return { x: p.x + (p.x < 0 ? -1 : 1) * 130, y: p.y - 60 }; }));      // sized to what they can see
+  const PAD = 70, TRUNK = 96, out = x => (TREE.xy[x.id].x < 0 ? -1 : 1);
+  const pts = shown.map(x => TREE.xy[x.id]).concat([TREE.xy.trunk], LANES.map(l => TREE.xy["limb:" + l]), waiting.map(x => ({ x: TREE.xy[x.id].x + out(x) * 150, y: TREE.xy[x.id].y - 50 })));
   const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x)), minY = Math.min(...pts.map(p => p.y));
-  const half = Math.max(-minX, maxX) + PAD;
-  const W = Math.max($("mapFrame").clientWidth || 360, 2 * half), H = -minY + PAD + 30 + TRUNK + (more ? 50 : 0);
-  const cx = W / 2, cy = H - TRUNK;               // the top of the trunk
+  const W = Math.max($("mapFrame").clientWidth || 360, maxX - minX + 2 * PAD), ox = (W - (maxX - minX)) / 2 - minX, oy = -minY + PAD + (more ? 60 : 10), H = oy + TRUNK;
+  const cx = ox, cy = oy;               // the top of the trunk
   $("map").style.width = W + "px"; $("map").style.height = H + "px";
-  const at = id => id === "trunk" ? { x: cx, y: cy } : { x: cx + TREE.xy[id].x, y: cy + TREE.xy[id].y };
+  const at = id => ({ x: ox + TREE.xy[id].x, y: oy + TREE.xy[id].y });
   const pos = s => at(s.id);
-  $("nodes").innerHTML = `<div class="startpad" style="left:${cx}px;top:${H - 34}px">Start</div>` + shown.map(s => {
+  const LOCK = '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
+  $("nodes").innerHTML = `<div class="startpad" style="left:${cx}px;top:${H - 30}px">Start</div>` + shown.map(s => {
     const c = R.check(s.id), p = PATH[s.path], P = pos(s), d = st.done[s.i], o = st.open[s.i], a = A[s.id];
     const cls = d ? "done" : o ? "open" : a <= reach ? "lock" : "fog";
-    const name = cls === "fog" ? "" : `<span class="nm">${esc(s.title)}</span>`;
-    const ic = cls === "fog" ? "?" : cls === "lock" ? '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>' : ICON[c.type] || "★";
+    const ic = cls === "fog" ? "?" : ICON[c.type] || "★";
     const tries = o && S.tries[s.id] >= 2 ? `<span class="tries" title="Come back later">${PIC("tent")}</span>` : "";
-    return `<button class="node ${cls} ${fresh.has(s.id) ? "new" : ""}" data-id="${s.id}" style="left:${P.x}px;top:${P.y}px;--c:${p.color}">
-      <span class="st">${ic}${GAME_AT[s.id] && cls !== "fog" ? `<span class="gm">${PIC("controller")}</span>` : ""}${tries}${PAY.songs[s.id] && cls !== "fog" ? `<span class="pay" title="Opens ${PAY.songs[s.id]} Boss Battle songs">${PIC("note")}${PAY.songs[s.id]}</span>` : ""}</span>${name}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
-  }).join("") + (more ? `<div class="fogband">${PIC("cloud")} More skills to discover as you level up</div>` : "")
-    ;
-  // branches: curved, thick near the trunk and thin at the tips. A branch is in its path's colour once the player has
-  // reached the skill at its tip, bark-coloured before that.
-  const BARK = "#B9A88C", reached = id => { const s = R.by[id]; return s ? !!(st.done[s.i] || st.open[s.i]) : true; };
-  const limbLive = l => STEPS.some(s => s.path === l && (st.done[s.i] || st.open[s.i]));
-  const branch = (from, to, w, col) => { const a = at(from), b = at(to);
-    // leave the parent heading away from the trunk, then bend toward the child: smooth, tree-like curves
-    const ox = a.x - cx, oy = a.y - cy, ol = Math.hypot(ox, oy) || 1, len = Math.hypot(b.x - a.x, b.y - a.y) * .5;
-    const c1 = from === "trunk" ? { x: cx, y: cy - len } : { x: a.x + ox / ol * len, y: a.y + oy / ol * len };
-    return `<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"/>`; };
-  let paths = `<path d="M${cx - 26} ${H} C${cx - 18} ${H - 50} ${cx - 14} ${cy + 30} ${cx} ${cy} C${cx + 14} ${cy + 30} ${cx + 18} ${H - 50} ${cx + 26} ${H} Z" fill="${BARK}"/>`;
-  const wOf = id => 3 + 2.2 * Math.sqrt(TREE.size[id]);
-  LANES.forEach(l => { const id = "limb:" + l; paths += branch("trunk", id, wOf(id), limbLive(l) ? PATH[l].color : BARK); });
-  shown.forEach(s => { const p = TREE.par[s.id]; if(p.startsWith("limb:") || vis.has(p)) paths += branch(p, s.id, wOf(s.id), reached(s.id) ? PATH[s.path].color : BARK); });
+    const badges = cls === "fog" ? "" : (GAME_AT[s.id] ? `<span class="gm">${PIC("controller")}</span>` : "") + tries
+      + (PAY.songs[s.id] ? `<span class="pay" title="Opens ${PAY.songs[s.id]} Boss Battle songs">${PIC("note")}${PAY.songs[s.id]}</span>` : "") + (cls === "lock" ? `<span class="lk">${LOCK}</span>` : "");
+    return `<button class="node oct ${cls} ${fresh.has(s.id) ? "new" : ""}" data-id="${s.id}" style="left:${P.x}px;top:${P.y}px;--c:${p.color}" aria-label="${esc(s.title)}">
+      <span class="oc"><span class="ocin">${ic}</span></span>${badges}${cls === "fog" ? "" : `<span class="nm">${esc(s.title)}</span>`}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
+  }).join("") + (more ? `<div class="fogband">${PIC("cloud")} More skills to discover as you level up</div>` : "");
+  // connectors: faint dots out of a skill's top, one step sideways, into the next skill's bottom. Only the trunk and the
+  // four limbs are solid wood. A connector takes its path's colour once the skill at its tip is reached.
+  const BARK = "#B9A88C", AP = 24, reached = id => { const s = R.by[id]; return s ? !!(st.done[s.i] || st.open[s.i]) : true; };
+  let paths = `<path d="M${cx - 24} ${H} C${cx - 16} ${H - 40} ${cx - 9} ${cy + 16} ${cx} ${cy} C${cx + 9} ${cy + 16} ${cx + 16} ${H - 40} ${cx + 24} ${H} Z" fill="${BARK}"/>`;
+  LANES.forEach(l => { const p = at("limb:" + l); paths += `<path d="M${cx} ${cy} C${cx} ${cy - 40} ${p.x} ${p.y + 46} ${p.x} ${p.y}" fill="none" stroke="${BARK}" stroke-width="${(5 + Math.sqrt(TREE.size["limb:" + l]) * 1.3).toFixed(1)}" stroke-linecap="round"/>`; });
+  shown.forEach(s => { const pid = TREE.par[s.id]; if(!pid.startsWith("limb:") && !vis.has(pid)) return;
+    const a = at(pid), b = pos(s), from = pid.startsWith("limb:") ? a.y : a.y - AP, mid = (a.y + b.y) / 2, lit = reached(s.id);
+    paths += `<path d="M${a.x} ${from} V${mid} H${b.x} V${b.y + AP}" fill="none" stroke="${lit ? PATH[s.path].color : "#A69C88"}" stroke-opacity="${lit ? .65 : .4}" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round"/>`; });
   $("edges").setAttribute("viewBox", `0 0 ${W} ${H}`); $("edges").style.width = W + "px"; $("edges").style.height = H + "px";
   $("edges").innerHTML = paths;
-  // bosses waiting beside the skill that brings them (a tap opens that skill)
-  waiting.forEach(x => { const P = pos(x), out = P.x < cx ? -1 : 1, b = PAY.boss[x.id][0];
-    $("nodes").insertAdjacentHTML("beforeend", `<button class="waitboss" data-id="${x.id}" style="left:${P.x + out * 74}px;top:${P.y - 34}px" aria-label="${esc(FMABoss.name(b))} waits here"><span class="wb-art" data-boss="${b}"></span><b>${esc(FMABoss.name(b))}</b></button>`); });
+  // bosses waiting beside the skill that brings them, on its outer side (a tap opens that skill)
+  waiting.forEach(x => { const P = pos(x), b = PAY.boss[x.id][0];
+    $("nodes").insertAdjacentHTML("beforeend", `<button class="waitboss" data-id="${x.id}" style="left:${P.x + out(x) * 84}px;top:${P.y - 20}px" aria-label="${esc(FMABoss.name(b))} waits here"><span class="wb-art" data-boss="${b}"></span><b>${esc(FMABoss.name(b))}</b></button>`); });
   clearInterval(window.__tauntT); const arts = [];
   $("nodes").querySelectorAll(".wb-art").forEach(el => { try{ arts.push(BossArt(el, { kind: el.dataset.boss })); }catch(e){} });
   window.__tauntT = setInterval(() => arts.forEach((a, k) => setTimeout(() => a.taunt(), k * 1300)), 4200);
   $("nodes").querySelectorAll(".waitboss").forEach(b => b.onclick = () => openSheet(b.dataset.id));
-  // tree rings: the ladder's stages, as faint rings round the trunk (each at the middle distance of its skills)
-  // only the ring the player is in carries its name; the rest just their number, so the labels never pile up
-  const nowStage = (st.current >= 0 ? STEPS[st.current] : STEPS.filter(x => st.done[x.i]).sort((a, b) => b.i - a.i)[0] || STEPS[0]).stage;
-  let rings = "", lastR = 60;
-  R.stages.forEach((g, gi) => {
-    const mine = STEPS.filter(x => x.stage === g.id && vis.has(x.id)); if(!mine.length) return;
-    const d = mine.map(x => Math.hypot(TREE.xy[x.id].x, TREE.xy[x.id].y)).sort((a, b) => a - b), r = Math.max(lastR + 46, d[Math.floor(d.length / 2)]); lastR = r;
-    rings += `<path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(35,35,31,.09)" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>`;
-    const a = 166 * Math.PI / 180, lx = cx + r * Math.cos(a), ly = cy - r * Math.sin(a), here = g.id === nowStage;
-    $("nodes").insertAdjacentHTML("beforeend", `<span class="ring ${here ? "now" : ""}" style="left:${lx}px;top:${ly}px"><b>${gi + 1}</b>${here ? esc(g.name || "") : ""}${here && R.ringPrize && R.ringPrize(gi) && !(st.S.rings || {})[gi] ? `<span class="rp" title="Finish this ring to win the ${esc(R.ringPrize(gi).label)}">${prizePic(R.ringPrize(gi))}</span>` : ""}</span>`);
-  });
-  $("edges").innerHTML = rings + $("edges").innerHTML;
+  // the ring you're in (a ladder stage): its name, how many skills to go, and the prize for finishing it
+  { const nowSt = st.current >= 0 ? STEPS[st.current] : STEPS.filter(x => !st.done[x.i]).sort((a, b) => a.i - b.i)[0];
+    if(nowSt){ const gi = R.stages.findIndex(g => g.id === nowSt.stage), g = R.stages[gi], left = STEPS.filter(x => x.stage === g.id && !st.done[x.i]).length, pz = R.ringPrize && R.ringPrize(gi);
+      $("ringNow").innerHTML = `<span class="rn">${gi + 1}</span><span class="rt"><b>${esc(g.name)}</b><small>${left} skill${left === 1 ? "" : "s"} to finish this ring</small></span>${pz && !(st.S.rings || {})[gi] ? `<span class="rp" title="Finish it to win the ${esc(pz.label)}">${prizePic(pz)}</span>` : ""}`;
+      $("ringNow").hidden = false; } else $("ringNow").hidden = true; }
   // you, standing by the skill you're on (or the last one you finished), on the inner side; the arrow goes outside
   // the player stands beside the skill they're on (outward, where there's room), and while they're new it says where to go
   { const here = st.current >= 0 && vis.has(STEPS[st.current].id) ? STEPS[st.current] : STEPS.filter(x => st.done[x.i]).sort((a, b) => b.i - a.i)[0];
     let me = $("mapMe"); if(!me){ me = document.createElement("div"); me.id = "mapMe"; me.className = "mapme"; me.innerHTML = `<div class="art"></div><b class="say" hidden></b>`; $("map").append(me); }
-    if(here){ const P = pos(here), room = sd => Math.min(...shown.filter(x => x !== here).map(x => { const q = pos(x); return Math.hypot(q.x - (P.x + sd * 72), q.y - P.y); }));
+    if(here){ const P = pos(here), room = sd => Math.min(...shown.filter(x => x !== here).map(x => { const q = pos(x); return Math.hypot(q.x - (P.x + sd * 62), q.y - P.y); }));
       const side = room(-1) > room(1) ? -1 : 1;          // whichever side has more space
       const was = me.dataset.at; me.dataset.at = here.id;
       try{ const k = JSON.stringify(cfg); if(me.dataset.cfg !== k){ me.querySelector(".art").innerHTML = PlayerArt.svg(cfg, "full").replace(/viewBox="[^"]*"/, 'viewBox="70 20 260 370"'); me.dataset.cfg = k; } }catch(e){}
       const say = me.querySelector(".say"), talk = guide && here === STEPS[st.current];
       say.hidden = !talk; say.textContent = st.done.some(Boolean) ? "Try this one!" : "Start here!";
-      me.style.left = (P.x + side * 72) + "px"; me.style.top = P.y + "px"; me.hidden = false;
+      me.style.left = (P.x + side * 62) + "px"; me.style.top = P.y + "px"; me.hidden = false;
       if(was && was !== here.id){ me.classList.remove("hop"); void me.offsetWidth; me.classList.add("hop"); }
     } else me.hidden = true; }
-  document.querySelectorAll(".node").forEach(b => b.onclick = () => openSheet(b.dataset.id));
+  document.querySelectorAll(".node").forEach(b => b.onclick = () => {
+    if(lastPointer === "mouse" || b.classList.contains("x") || b.classList.contains("fog")) return openSheet(b.dataset.id);
+    document.querySelectorAll(".node.x").forEach(n => n.classList.remove("x")); b.classList.add("x");
+  });
   if($("certBtn")) $("certBtn").onclick = showCert;
   fresh = new Set();
 }
