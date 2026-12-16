@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill tree drafts</title>
+<link rel="stylesheet" href="../fma-style.css?v=6">
+<style>
+body{margin:0;background:#FBF8EF;font-family:var(--font-body,system-ui)}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-family:var(--font-display);font-weight:900;margin:6px 0 4px}
+.tabs{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.tabs button{min-height:46px;padding:0 18px;border-radius:999px;border:2px solid #E4DDCC;background:#fff;font-family:var(--font-display);font-weight:900;font-size:16px;cursor:pointer}
+.tabs button.on{border-color:#26211F;border-width:3px;box-shadow:0 3px 0 #26211F}
+.draft{display:none}.draft.on{display:block}
+.draft p{margin:0 0 10px;color:#6B645A;max-width:760px}
+.frame{border-radius:24px;border:1px solid #E4DDCC;overflow:hidden;background:#fff}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Skill tree: three drafts</h1>
+  <div class="tabs" id="tabs"></div>
+  <div id="drafts"></div>
+</div>
+<script src="../road-ladder.js?v=2"></script>
+<script>
+/* Dev only (not in the test copy): three layouts of the real skill map, with sample progress, for Dave to pick from. */
+const L = window.ROAD_LADDER;
+const ON = {};
+</script>
+<script>
+// the paths come from fma-road.js; read them without running the rest of it
+fetch("../fma-road.js").then(r => r.text()).then(src => {
+  const on = eval("(" + src.match(/const ON = (\{[\s\S]*?\});/)[1] + ")");
+  const paths = eval("(" + src.match(/const PATHS = (\[[\s\S]*?\]);/)[1] + ")");
+  build(on, paths);
+});
+function build(ONP, PATHS){
+  const PATH_OF = {}; Object.entries(ONP).forEach(([p, ids]) => ids.split(" ").forEach(id => PATH_OF[id] = p));
+  const SI = {}; L.stages.forEach((g, i) => SI[g.id] = i);
+  const S = L.steps.map((s, i) => Object.assign({}, s, { i, path: PATH_OF[s.id] || "smarts", si: SI[s.stage] }));
+  const BY = {}; S.forEach(s => BY[s.id] = s); S.forEach(s => s.needs = (s.needs || []).filter(n => BY[n]));
+  const LANES = ["rhythm", "smarts", "chords", "riffs"], COL = {}, NAME = {}; PATHS.forEach(p => { COL[p.id] = p.color; NAME[p.id] = p.name; });
+  // sample progress: the first 26 skills in teaching order are done, the next few open
+  const done = new Set(S.slice(0, 26).map(s => s.id));
+  const state = s => done.has(s.id) ? "done" : s.needs.every(n => done.has(n)) ? "open" : "lock";
+  // same tree as the live map: a skill hangs from the latest-taught skill it needs on its own path
+  const par = {}, kids = {}; LANES.forEach(l => kids["limb:" + l] = []);
+  S.forEach(s => { const same = s.needs.filter(n => BY[n].path === s.path).sort((a, b) => BY[b].i - BY[a].i); const p = same.length ? same[0] : "limb:" + s.path; par[s.id] = p; (kids[p] = kids[p] || []).push(s.id); kids[s.id] = kids[s.id] || []; });
+  const depth = {}; const D = id => id.startsWith("limb:") ? 0 : depth[id] !== undefined ? depth[id] : (depth[id] = 1 + D(par[id])); S.forEach(s => D(s.id));
+  const leavesOf = root => { const out = []; const w = id => { const k = kids[id] || []; if(!k.length) out.push(id); else k.forEach(w); }; w(root); return out; };
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const node = (s, x, y, r, label, opt = {}) => {
+    const st = state(s), c = COL[s.path];
+    const fill = st === "done" ? c : "#fff", stroke = st === "lock" ? "#D6CEBC" : c, sw = st === "open" ? 4 : 3;
+    const glow = st === "open" ? `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="${c}" opacity=".18"/>` : "";
+    const txt = label ? `<text x="${x}" y="${y + r + 13}" text-anchor="middle" font-size="${opt.fs || 10.5}" fill="${st === "lock" ? "#A39B88" : "#26211F"}">${esc(s.title.length > 18 ? s.title.slice(0, 17) + "…" : s.title)}</text>` : "";
+    return glow + `<circle cx="${x}" cy="${y}" r="${r}" fill="${st === "lock" ? "#F1ECE0" : fill}" stroke="${stroke}" stroke-width="${sw}"/>` + txt;
+  };
+  const drafts = [];
+  // spread: anything closer than a skill's footprint is pushed apart, then pulled back toward its spot
+  const relax = (pos, ids, GX, GY, keep) => { const want = {}; ids.forEach(id => want[id] = { x: pos[id].x, y: pos[id].y });
+    for(let it = 0; it < 300; it++){ for(let a = 0; a < ids.length; a++) for(let b = a + 1; b < ids.length; b++){ const p = pos[ids[a]], q = pos[ids[b]], dx = (q.x - p.x) / GX, dy = (q.y - p.y) / GY, d = Math.hypot(dx, dy);
+        if(d < 1){ const f = (1 - d) * .5, ux = d ? dx / d : 1, uy = d ? dy / d : 0; p.x -= ux * f * GX / 2; p.y -= uy * f * GY / 2; q.x += ux * f * GX / 2; q.y += uy * f * GY / 2; } }
+      ids.forEach(id => { const p = pos[id], w = want[id]; p.x += (w.x - p.x) * .03; p.y += (w.y - p.y) * .03; if(keep) keep(p); }); } };
+  const fit = (pos, pad, extra) => { const v = Object.values(pos).concat(extra || []); const x0 = Math.min(...v.map(p => p.x)) - pad, x1 = Math.max(...v.map(p => p.x)) + pad, y0 = Math.min(...v.map(p => p.y)) - pad, y1 = Math.max(...v.map(p => p.y)) + pad; return { x0, y0, w: x1 - x0, h: y1 - y0 }; };
+
+  /* ---------- A. Calm canopy: one trunk, bark branches, colour only on the skills, each path in its own part of the crown ---------- */
+  (() => {
+    const W = 1100, H = 760, cx = W / 2, cy = H - 110, pos = {};
+    const all = LANES.map(l => leavesOf("limb:" + l)), total = all.reduce((a, x) => a + x.length, 0), GAP = 9, A0 = 172, A1 = 8;
+    const span = (A0 - A1 - GAP * 3) / total; let a = A0; const ang = {};
+    LANES.forEach((l, k) => { all[k].forEach(id => { ang[id] = a - span / 2; a -= span; }); a -= GAP; });
+    const fill = id => { const k = kids[id] || []; if(k.length){ k.forEach(fill); ang[id] = k.reduce((t, c) => t + ang[c], 0) / k.length; } };
+    LANES.forEach(l => fill("limb:" + l));
+    const rad = id => id.startsWith("limb:") ? 110 : 150 + (depth[id] - 1) * 58;
+    Object.keys(ang).forEach(id => { const r = (kids[id] || []).length ? rad(id) : Math.max(rad(id), 330 + (leavesOf(id).length, 0)); const t = ang[id] * Math.PI / 180; pos[id] = { x: cx + r * Math.cos(t), y: cy - r * Math.sin(t) }; });
+    // leaves: alternate two crown rings so neighbours don't touch
+    let k = 0; LANES.forEach((l, li) => all[li].forEach(id => { const r = Math.max(rad(id), 380 + (k++ % 2) * 70), t = ang[id] * Math.PI / 180; pos[id] = { x: cx + r * Math.cos(t), y: cy - r * Math.sin(t) }; }));
+    relax(pos, S.map(s => s.id), 92, 46, p => { if(p.y > cy - 40) p.y = cy - 40; });
+    const F = fit(pos, 70, [{ x: cx, y: H - 30 }]);
+    let g = `<rect x="${F.x0}" y="${F.y0}" width="${F.w}" height="${F.h}" fill="#F7F3E8"/><ellipse cx="${cx}" cy="${H - 40}" rx="420" ry="36" fill="#E9E3D2"/>`;
+    const bark = "#A9967A", br = (a, b, w) => { const mx = (a.x + b.x) / 2, my = Math.max(a.y, b.y) - Math.abs(a.x - b.x) * .15; return `<path d="M${a.x} ${a.y} Q${a.x + (b.x - a.x) * .15} ${my} ${b.x} ${b.y}" fill="none" stroke="${bark}" stroke-width="${w}" stroke-linecap="round"/>`; };
+    g += `<path d="M${cx - 30} ${H - 40} C${cx - 18} ${H - 90} ${cx - 12} ${cy + 20} ${cx} ${cy} C${cx + 12} ${cy + 20} ${cx + 18} ${H - 90} ${cx + 30} ${H - 40} Z" fill="${bark}"/>`;
+    const sz = id => leavesOf(id).length;
+    LANES.forEach(l => { g += br({ x: cx, y: cy }, pos["limb:" + l], 4 + Math.sqrt(sz("limb:" + l)) * 2.4); });
+    S.forEach(s => { g += br(pos[par[s.id]], pos[s.id], 1.6 + Math.sqrt(sz(s.id)) * 1.6); });
+    S.forEach(s => { g += node(s, pos[s.id].x, pos[s.id].y, 11, true, { fs: 9.5 }); });
+    drafts.push({ id: "A", name: "A · Calm canopy", say: "One trunk with plain bark branches. Colour lives only on the skills, and each path keeps to its own part of the crown, so branches never cross. Closest to the current tree, just calmer.", svg: `<svg viewBox="${F.x0} ${F.y0} ${F.w} ${F.h}">${g}</svg>` });
+  })();
+
+  /* ---------- B. The grove: four small trees on one ground line, laid out neatly ---------- */
+  (() => {
+    const SLOT = 56, ROW = 74, GAPT = 60, BASE = 120, pos = {}; let x0 = 60;
+    const trees = LANES.map(l => { const lv = leavesOf("limb:" + l); let i = 0; const X = {};
+      const walk = id => { const k = kids[id] || []; if(!k.length){ X[id] = i++ * SLOT; } else { k.forEach(walk); X[id] = (X[k[0]] + X[k[k.length - 1]]) / 2; } };
+      walk("limb:" + l); return { l, X, w: Math.max(1, lv.length - 1) * SLOT }; });
+    const maxD = Math.max(...S.map(s => depth[s.id])), H = BASE + maxD * ROW + 90, W = trees.reduce((a, t) => a + t.w + GAPT, 0) + 60;
+    let g = `<rect width="${W}" height="${H}" fill="#F7F3E8"/><rect y="${H - BASE + 46}" width="${W}" height="${BASE}" fill="#E9E3D2"/>`;
+    trees.forEach(t => { Object.keys(t.X).forEach(id => pos[id] = { x: x0 + t.X[id], y: H - BASE - (id.startsWith("limb:") ? -30 : depth[id] - 1) * ROW }); t.x0 = x0; x0 += t.w + GAPT; });
+    trees.forEach(t => { const c = COL[t.l], root = pos["limb:" + t.l];
+      g += `<path d="M${root.x - 10} ${H - BASE + 48} L${root.x - 5} ${root.y} L${root.x + 5} ${root.y} L${root.x + 10} ${H - BASE + 48} Z" fill="${c}" opacity=".55"/>`;
+      g += `<text x="${root.x}" y="${H - BASE + 80}" text-anchor="middle" font-size="17" fill="${c}">${esc(NAME[t.l])}</text>`; });
+    S.forEach(s => { const a = pos[par[s.id]], b = pos[s.id], c = COL[s.path], my = a.y - 26;
+      g += `<path d="M${a.x} ${a.y} L${a.x} ${my + 10} Q${a.x} ${my} ${a.x + Math.sign(b.x - a.x) * Math.min(10, Math.abs(b.x - a.x))} ${my} L${b.x - Math.sign(b.x - a.x) * Math.min(10, Math.abs(b.x - a.x))} ${my} Q${b.x} ${my} ${b.x} ${my - 10} L${b.x} ${b.y}" fill="none" stroke="${c}" stroke-opacity="${state(s) === "lock" ? .25 : .55}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; });
+    S.forEach(s => { g += node(s, pos[s.id].x, pos[s.id].y, 12, true, { fs: 9.5 }); });
+    drafts.push({ id: "B", name: "B · The grove", say: "Four small trees side by side, one per path, each growing straight up from the ground. Branches step neatly at right angles, so nothing crosses and each path reads on its own. Most orderly of the three.", svg: `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;max-width:none">${g}</svg>`, scroll: true });
+  })();
+
+  /* ---------- C. Constellation brain: grows out from a centre, stages as rings, each path in its own quarter ---------- */
+  (() => {
+    const W = 1100, H = 1100, cx = W / 2, cy = H / 2, R0 = 120, RS = 40, pos = {};
+    const QUAD = { rhythm: [180, 270], smarts: [90, 180], chords: [0, 90], riffs: [270, 360] };   // degrees, maths style
+    const ang = {};
+    LANES.forEach(l => { const lv = leavesOf("limb:" + l), [a0, a1] = QUAD[l], m = 8; lv.forEach((id, k) => ang[id] = a0 + m + (a1 - a0 - 2 * m) * (lv.length === 1 ? .5 : k / (lv.length - 1)));
+      const fill = id => { const k = kids[id] || []; if(k.length){ k.forEach(fill); ang[id] = k.reduce((t, c) => t + ang[c], 0) / k.length; } }; fill("limb:" + l); });
+    S.forEach(s => { const t = ang[s.id] * Math.PI / 180, r = R0 + s.si * RS + 10; pos[s.id] = { x: cx + r * Math.cos(t), y: cy - r * Math.sin(t) }; });
+    relax(pos, S.map(s => s.id), 34, 34);
+    let g = `<rect width="${W}" height="${H}" fill="#1F2A44"/>`;
+    for(let si = 0; si < L.stages.length; si++) g += `<circle cx="${cx}" cy="${cy}" r="${R0 + si * RS}" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/><text x="${cx + 4}" y="${cy - (R0 + si * RS) - 5}" font-size="11" fill="#fff" fill-opacity=".35">${si + 1}</text>`;
+    // every need is a faint line (the real web); the line along the skill's own path is brighter
+    S.forEach(s => s.needs.forEach(n => { const a = pos[n], b = pos[s.id], same = par[s.id] === n, lit = done.has(n) && done.has(s.id);
+      g += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${same ? COL[s.path] : "#fff"}" stroke-opacity="${same ? (lit ? .8 : .35) : .08}" stroke-width="${same ? 2.4 : 1}"/>`; }));
+    S.forEach(s => { const st = state(s), c = COL[s.path], p = pos[s.id];
+      g += (st !== "lock" ? `<circle cx="${p.x}" cy="${p.y}" r="${st === "done" ? 13 : 16}" fill="${c}" opacity="${st === "done" ? .35 : .25}"/>` : "")
+        + `<circle cx="${p.x}" cy="${p.y}" r="${st === "lock" ? 4 : 7}" fill="${st === "lock" ? "#8D96AD" : st === "done" ? "#fff" : c}" stroke="${c}" stroke-width="${st === "open" ? 3 : 0}"/>`
+        + (st !== "lock" ? `<text x="${p.x}" y="${p.y + 22}" text-anchor="middle" font-size="9.5" fill="#fff" fill-opacity=".75">${esc(s.title.length > 16 ? s.title.slice(0, 15) + "…" : s.title)}</text>` : ""); });
+    g += `<circle cx="${cx}" cy="${cy}" r="30" fill="#FFB805"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="13" fill="#26211F">START</text>`;
+    LANES.forEach(l => { const [a0, a1] = QUAD[l], t = (a0 + a1) / 2 * Math.PI / 180, r = R0 + L.stages.length * RS + 14;
+      g += `<text x="${cx + r * Math.cos(t)}" y="${cy - r * Math.sin(t)}" text-anchor="middle" font-size="18" fill="${COL[l]}">${esc(NAME[l])}</text>`; });
+    drafts.push({ id: "C", name: "C · Constellation brain", say: "Grows outward from a glowing centre like a star chart, or a brain lighting up. Each ring is a stage, each quarter a path. Finished skills shine. The faint lines show the real web between paths. Most different, most 'world map'.", svg: `<svg viewBox="0 0 ${W} ${H}">${g}</svg>` });
+  })();
+
+  document.getElementById("tabs").innerHTML = drafts.map((d, k) => `<button data-k="${k}" class="${k ? "" : "on"}">${d.name}</button>`).join("");
+  document.getElementById("drafts").innerHTML = drafts.map((d, k) => `<div class="draft ${k ? "" : "on"}" id="d${d.id}"><p>${d.say}</p><div class="frame" style="${d.scroll ? "overflow-x:auto" : ""}">${d.svg}</div></div>`).join("");
+  document.getElementById("tabs").onclick = e => { const b = e.target.closest("button"); if(!b) return; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".draft").forEach((x, k) => x.classList.toggle("on", k === +b.dataset.k)); };
+}
+</script>
+</body>
+</html>

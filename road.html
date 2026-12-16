@@ -52,6 +52,7 @@ body{padding-top:0}
 .waitboss b{font-family:var(--font-display);font-weight:900;font-size:12px;color:#fff;background:var(--ink);border-radius:8px;padding:1px 7px;margin-top:-4px;white-space:nowrap}
 .ring{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;font-family:var(--font-display);font-weight:900;font-size:11.5px;color:rgba(35,35,31,.45);white-space:nowrap;pointer-events:none;z-index:1}
 .ring.now{color:var(--ink);background:#fff;border-radius:999px;padding:2px 10px 2px 3px;box-shadow:0 1px 4px rgba(0,0,0,.12);transform:translate(-100%,-50%)}
+.ring .rp{display:inline-block;width:30px;height:30px;margin:-6px -4px -6px 4px}.ring .rp svg{width:100%;height:100%}
 .ring b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(35,35,31,.35);color:#fff;font-size:10.5px}
 .mapme{position:absolute;width:80px;height:114px;transform:translate(-50%,-58%);z-index:4;pointer-events:none;transition:left 1.3s ease-in-out,top 1.3s ease-in-out}
 .mapme .art,.mapme svg{width:100%;height:100%;overflow:visible;display:block}
@@ -235,7 +236,7 @@ body{padding-top:0}
 <script src="boss-art-smoke.js?v=1"></script>
 <script src="fma-boss-songs.js?v=2"></script>
 <script src="road-ladder.js?v=2"></script>
-<script src="fma-road.js?v=4"></script>
+<script src="fma-road.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -382,7 +383,7 @@ function draw(){
     const d = mine.map(x => Math.hypot(TREE.xy[x.id].x, TREE.xy[x.id].y)).sort((a, b) => a - b), r = Math.max(lastR + 46, d[Math.floor(d.length / 2)]); lastR = r;
     rings += `<path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(35,35,31,.09)" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>`;
     const a = 166 * Math.PI / 180, lx = cx + r * Math.cos(a), ly = cy - r * Math.sin(a), here = g.id === nowStage;
-    $("nodes").insertAdjacentHTML("beforeend", `<span class="ring ${here ? "now" : ""}" style="left:${lx}px;top:${ly}px"><b>${gi + 1}</b>${here ? esc(g.name || "") : ""}</span>`);
+    $("nodes").insertAdjacentHTML("beforeend", `<span class="ring ${here ? "now" : ""}" style="left:${lx}px;top:${ly}px"><b>${gi + 1}</b>${here ? esc(g.name || "") : ""}${here && R.ringPrize && R.ringPrize(gi) && !(st.S.rings || {})[gi] ? `<span class="rp" title="Finish this ring to win the ${esc(R.ringPrize(gi).label)}">${prizePic(R.ringPrize(gi))}</span>` : ""}</span>`);
   });
   $("edges").innerHTML = rings + $("edges").innerHTML;
   // you, standing by the skill you're on (or the last one you finished), on the inner side; the arrow goes outside
@@ -504,7 +505,7 @@ function finished(id, how, n){
 function celebrate(id, r){
   cfg = Player.get();
   const s = R.by[id], quiet = r.quiet, n = r.stars || 0, better = n > (r.was || 0);
-  const chests = (r.chests || []).map(x => `<div class="unlock"><span class="ic" style="width:64px;height:64px">${x.prize ? prizePic(x.prize) : PIC("chest")}</span><div><b>Treasure chest!</b><span class="muted">${x.prize ? "You found the " + esc(x.prize.label) + " for your character!" : x.picks + " picks!"}</span></div></div>`).join("");
+  const chests = (r.chests || []).map(x => `<div class="unlock"><span class="ic" style="width:64px;height:64px">${x.prize ? prizePic(x.prize) : PIC("chest")}</span><div><b>${x.ring ? "Ring " + x.ring + " complete!" : "Treasure chest!"}</b><span class="muted">${x.prize ? (x.ring ? "You finished " + esc(x.name) + " and won the " : "You found the ") + esc(x.prize.label) + " for your character!" : x.picks + " picks!"}</span></div></div>`).join("");
   const games = (r.games || []).map(g => `<div class="unlock"><span class="ic">${PIC("controller")}</span><div><b>New game: ${esc(g.name)}</b><span class="muted">It's on your games menu now.</span></div><a class="fma-go small" href="${g.href}" style="flex:none;width:auto">Play</a></div>`).join("");
   const feats = (r.features || []).map(f => `<div class="unlock"><span class="ic">${PIC("sparkle")}</span><div><b>New: ${esc(f.name)}</b><span class="muted">${esc(f.what)}</span></div><a class="fma-go small" href="${f.id === "customise" ? "./#character" : "./"}" style="flex:none;width:auto">${f.id === "customise" ? "Try it" : "See it"}</a></div>`).join("");
   const unl = (r.unlocked || []).length ? `<p class="muted" style="margin-top:4px">New skills unlocked:</p><div class="chips">${r.unlocked.map(x => `<span style="background:${PATH[x.path].color}">${PIC(PATH[x.path].icon)} ${esc(x.title)}</span>`).join("")}</div>` : "";

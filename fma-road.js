@@ -213,11 +213,19 @@
     { part: "acc", value: "hippy" }, { part: "extra", value: "belt" }, { part: "bottom", value: "stage" }, { part: "top", value: "fringe" },
     { part: "extra", value: "cape" }, { part: "gear", value: "flyingv" }
   ];
+  /* ring prizes (16 Dec 2026, Dave): finishing every skill in one of the ladder's stages (a ring on the tree) wins a
+     character item, so every path pays off, not just the chord skills. One per ring, getting flashier as you go. */
+  // none of these is a chest prize, a Song Pack prize or Adventure gear, and each still costs picks in the shop
+  const RINGS = [
+    { part: "top", value: "bolt" }, { part: "neck", value: "peace" }, { part: "shoes", value: "chelsea" }, { part: "top", value: "tiedye" },
+    { part: "acc", value: "horns" }, { part: "top", value: "sequin" }, { part: "extra", value: "wings" }, { part: "top", value: "pepper" },
+    { part: "gear", value: "goldv" }, { part: "acc", value: "diamondcrown" }
+  ];
   const STEP_PICKS = 20, STAR_PICKS = 10, CHEST_PICKS = 150;
   const GUIDE_UNTIL = 4;          // below this level an arrow shows the way and the map ahead stays foggy (hand-holding)
-  const LISTS = { acc: "acc", shoes: "shoes", neck: "neck", top: "tops", extra: "extras", bottom: "bottoms", gear: "gear" };
-  function prize(ci){
-    const p = PRIZES[ci]; if(!p) return null;
+  const LISTS = { acc: "acc", shoes: "shoes", neck: "neck", top: "tops", extra: "extras", bottom: "bottoms", gear: "gear", eyewear: "eyewear" };
+  function prize(ci, from){
+    const p = (from || PRIZES)[ci]; if(!p) return null;
     const list = (window.PlayerArt && PlayerArt.options && PlayerArt.options[LISTS[p.part]]) || [];
     const hit = list.find(o => (Array.isArray(o) ? o[0] : o) === p.value);
     return Object.assign({ label: hit && Array.isArray(hit) ? hit[1] : p.value }, p);
@@ -226,8 +234,8 @@
 
   /* ---------------- this player's map ---------------- */
   const KEY = "fma-road-guitar-v1";
-  const fresh = () => ({ done: {}, chests: {}, tries: {}, seen: {} });
-  const load = () => { const S = Object.assign(fresh(), read(KEY) || {}); S.chests = S.chests || {}; S.tries = S.tries || {}; return S; };
+  const fresh = () => ({ done: {}, chests: {}, tries: {}, seen: {}, rings: {} });
+  const load = () => { const S = Object.assign(fresh(), read(KEY) || {}); S.chests = S.chests || {}; S.tries = S.tries || {}; S.rings = S.rings || {}; return S; };
   const save = S => { try{ localStorage.setItem(k(KEY), JSON.stringify(S)); }catch(e){} };
 
   // done: passed here, ticked by Dave, or shown by a game (which also counts everything that skill needs)
@@ -263,6 +271,15 @@
       if(window.FMAPicks){ if(p) FMAPicks.grant(p.part, p.value, "chest:" + ci, "a treasure chest on your skill map", 300); else FMAPicks.milestone("chest:" + ci, CHEST_PICKS, "a treasure chest on your skill map"); }
       won.push({ ci, prize: p, picks: p ? 0 : CHEST_PICKS });
     });
+    // a finished ring: every skill in that stage done
+    STAGES.forEach((g, gi) => {
+      if(S.rings[gi]) return;
+      const mine = STEPS.filter(s => s.si === gi); if(!mine.length || mine.some(s => !st.done[s.i])) return;
+      S.rings[gi] = Date.now();
+      const p = prize(gi, RINGS);
+      if(window.FMAPicks && p) FMAPicks.grant(p.part, p.value, "ring:" + gi, "finishing ring " + (gi + 1) + " of your skill map", 300);
+      won.push({ ring: gi + 1, name: g.name, prize: p, picks: 0 });
+    });
     return won;
   }
   function complete(id, how, stars){
@@ -293,7 +310,7 @@
   // anything the map has already earned (chests for stars from games a player had already played) is paid on the first look
   function settle(){ const S = load(), st = status(), won = payChests(S, st); if(won.length) save(S); return won; }
 
-  window.FMARoad = { steps: STEPS, stages: STAGES, by: BY, paths: PATHS, anc: ANC, CHECKS, SHAPES, GAMES, FEATURES, PRIZES, CHESTS, LEVELS,
+  window.FMARoad = { steps: STEPS, stages: STAGES, by: BY, paths: PATHS, anc: ANC, CHECKS, SHAPES, GAMES, FEATURES, PRIZES, CHESTS, LEVELS, RINGS, ringPrize: gi => prize(gi, RINGS),
     TEACHER_CODE, STEP_PICKS, GUIDE_UNTIL, status, check: id => CHECKS[id] || { type: "teacher" }, complete, tried, teacher, gameOpen,
     featureOpen, fresh: fresh0, nextGame, prize, settle, load, save, KEY };
 })();
