@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=5">
+<link rel="stylesheet" href="fma-style.css?v=6">
 <style>
 /* Home Note Quiz: one player, one column, phone first. A question appears with four answers, each on a note.
    Play the note of the answer you think is right on your guitar and hold it to lock in. Quicker = more points.
@@ -51,13 +51,13 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 .levels button{flex:1;min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;line-height:1.2;padding:6px}
 .levels button b{display:block;font-family:var(--head);font-weight:900;font-size:18px}
 .levels button small{color:var(--muted);font-weight:600}
-.levels button.on{border-color:var(--fg);background:var(--accent)}
+.levels button.on{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg)}
 h3.pick{margin:14px 0 -4px;font-family:var(--head);font-weight:900;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .cats button{min-height:62px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:var(--head);font-weight:900;font-size:15px;line-height:1.1;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .cats button span{font-size:22px;line-height:1}
 .cats button span .fmaic{width:30px;height:30px}
-.cats button.on{border-color:var(--fg);background:var(--accent)}
+.cats button.on{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg)}
 .levels button.on small{color:var(--fg)}
 .best{color:var(--muted);font-size:14px;text-align:center;margin-top:8px}
 
@@ -113,7 +113,7 @@ h3.pick{margin:14px 0 -4px;font-family:var(--head);font-weight:900;font-size:14p
 .end .newbest{font-size:20px;padding:4px 18px}
 .end .rows{display:flex;justify-content:center;gap:22px;margin:10px 0;color:var(--muted);font-weight:700}
 .end .rows b{display:block;color:var(--fg);font-family:var(--head);font-size:26px}
-.end .newbest{display:inline-block;background:var(--accent);border:2px solid var(--fg);border-radius:999px;padding:2px 14px;font-weight:800;margin:6px 0}
+.end .newbest{display:inline-block;font-family:var(--head);font-weight:900;font-size:22px;margin:6px 0}
 #dbg{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);white-space:pre-wrap}
 .sim{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .sim button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;user-select:none;touch-action:none}

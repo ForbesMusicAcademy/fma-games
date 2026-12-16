@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=5">
+<link rel="stylesheet" href="fma-style.css?v=6">
 <style>
 /* Falling Notes: the piano game. Notes fall down onto a keyboard; play each one as it lands. Phone first, same look as
    the other games. Plays with a real piano through the mic, or a MIDI keyboard. */
@@ -54,10 +54,10 @@ h3.lvl{align-self:flex-start;display:inline-block;margin:10px 0 0;font-family:va
 .row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
 .seg{display:flex;border:2px solid var(--line);border-radius:999px;background:#fff;padding:3px;gap:2px}
 .seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted);min-height:38px}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--fg)}
+.seg button[aria-pressed=true]{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg);color:var(--fg)}
 .seg button:disabled{opacity:.4}
 .opt{border:2px solid var(--line);border-radius:999px;background:#fff;padding:7px 14px;font-weight:700;min-height:44px}
-.opt[aria-pressed=true]{border-color:var(--fg);background:#FFF4D1}
+.opt[aria-pressed=true]{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg);color:var(--fg)}
 #hint{margin:8px 0 0;color:var(--muted);font-size:15px;min-height:1.4em}
 #heard{font-weight:700;color:var(--muted);font-size:15px}
 #lvl{flex:1;min-width:60px;max-width:180px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}

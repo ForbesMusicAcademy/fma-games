@@ -57,4 +57,9 @@ body.fma .fma-go.small{min-height:46px;font-size:17px;padding:0 18px;box-shadow:
 body.fma .ghost{border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--font-body);font-weight:700;cursor:pointer;
   transition:border-color .15s,background .15s}
 body.fma .ghost:hover{border-color:#D6CCB6;background:#FFFCF4}
+/* Go easy on the yellow (16 Dec 2026, practice-games-framework.md): mustard is for the ONE main button on a screen.
+   .fma-alt turns any other .fma-go into a white, ink-outlined button. A picked option (a topic, a speed, a length) is a
+   thick ink outline with a pressed-down shadow, never a yellow fill. */
+body.fma .fma-go.fma-alt{background:#fff!important;border:2px solid var(--ink)!important;box-shadow:0 4px 0 var(--ink),0 10px 18px -12px rgba(0,0,0,.4)}
+body.fma .fma-go.fma-alt:active{box-shadow:0 1px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){body.fma .big,body.fma .fma-go{transition:none}}

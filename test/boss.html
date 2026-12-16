@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=5">
+<link rel="stylesheet" href="fma-style.css?v=6">
 <style>
 /* Home Boss Battle (Wave 2, 13 Oct 2026). Eight bosses guard the songs your chords open in Chord Quest. Pick a song, a
    drum beat plays, play the chord of each bar to hit the boss. Chords in a row build a combo (3 in a row: hits do 3
@@ -36,7 +36,8 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .intro h2{margin:0}
 .intro p{margin:2px 0 0!important}
 .tally{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.tally span{background:var(--pick-bg);border-radius:999px;padding:3px 12px;font-family:var(--head);font-weight:900;font-size:15px}
+.tally{gap:4px 16px}
+.tally span{font-family:var(--head);font-weight:900;font-size:15px;color:var(--muted)}
 .lair{padding:0;overflow:hidden}
 .lair .top{display:flex;align-items:center;gap:12px;padding:12px 16px 10px;background:linear-gradient(180deg,#FFF6DB,#fff)}
 .lair .bimg{width:96px;height:96px;flex:none;margin:-6px 0 -8px -6px}
@@ -61,18 +62,19 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .stars i{font-style:normal;color:#D9D2C2}
 .badges{flex:none;display:flex;gap:4px;align-items:center}
 .bdg{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:#F1EDE4;color:#9A927F;white-space:nowrap}
-.bdg.on{background:#FFF1C2;color:var(--fg)}
+.bdg.on{background:#fff;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
 .bdg .fmaic{width:15px;height:15px;margin-right:1px}.bdg:not(.on) .fmaic,.goals li:not(.done) .s .fmaic{filter:grayscale(1);opacity:.45}
-.newbadge .fmaic{width:26px;height:26px;vertical-align:-7px}
+.newbadge .fmaic{width:44px;height:44px;vertical-align:-13px;margin-right:4px;animation:nbpop .6s .3s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes nbpop{from{transform:scale(0) rotate(-25deg)}}
 .bdg img.dia,.stars img.dia{height:12px;width:auto;vertical-align:-1px;margin-left:1px}
 .bdg i{font-style:normal;font-size:11px;color:#E0A400;letter-spacing:-1px}
-.newbadge{display:inline-block;background:#FFF1C2;border:2px solid #E0A400;border-radius:999px;padding:6px 14px;font-weight:800;margin:4px 0}
+.newbadge{display:inline-block;font-family:var(--head);font-weight:900;font-size:20px;margin:4px 0}
 .srow:disabled{cursor:default}
 .srow:disabled .t b{color:var(--muted)}
 .srow .lk{flex:none;font-size:13px;font-weight:700;color:var(--muted)}
 .srow.lockd .t b{color:var(--muted)}
-.srow.lockd .lk{background:#FFF1C2;border:2px solid var(--ink);border-radius:999px;padding:4px 11px;color:var(--ink);font-weight:800}
-.cqgo{display:inline-flex;align-items:center;margin-top:6px;padding:7px 14px;border-radius:999px;background:var(--mustard);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--ink);text-decoration:none}
+.srow.lockd .lk{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 11px;color:var(--ink);font-weight:800}
+.cqgo{display:inline-flex;align-items:center;margin-top:6px;padding:7px 14px;border-radius:999px;background:#fff;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--ink);text-decoration:none}
 .cqgo:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .more{display:block;width:calc(100% - 16px);margin:0 8px 10px;min-height:38px;border-radius:12px;border:2px dashed var(--line);background:none;color:var(--muted);font-weight:700}
 
@@ -94,7 +96,7 @@ h3{margin:16px 0 6px;font-family:var(--head);font-weight:900;font-size:14px;colo
 .chips button{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;line-height:1.15;padding:4px}
 .chips button b{display:block;font-family:var(--head);font-weight:900;font-size:16px}
 .chips button small{color:var(--muted);font-weight:600;font-size:12px}
-.chips button.on{border-color:var(--fg);background:var(--pick-bg)}
+.chips button.on{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg);color:var(--fg)}
 .tip{background:var(--sky-bg);color:var(--sky-ink)!important;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;margin:14px 0!important}
 .back{display:block;margin:10px auto 0;min-height:44px;padding:0 18px}
 /* the way back to the boss list: top left of the song and result screens, where people look for back (Dave, 15 Dec 2026) */
@@ -644,7 +646,7 @@ function finish(quit){
   const played = G.outcomes.filter(x => x !== undefined).length;
   $("endHits").textContent = G.hits + " / " + played; $("endStreak").textContent = G.bestStreak; $("endDmg").textContent = Math.round(100 * G.hits / Math.max(1, played)) + "%"; $("endDmg").classList.toggle("won", !!win);
   $("endBest").innerHTML = (G.gold && win ? `<p><span class="gold">+${GOLD_PICKS} bonus picks!</span></p>` : "") +
-    (isBest && best ? `<p><span class="gold" style="background:var(--pick-bg)">New best combo: ${G.bestStreak}!</span></p>` : "") +
+    (isBest && best ? `<p><span style="font-family:var(--head);font-weight:900;font-size:20px">New best combo: ${G.bestStreak}!</span></p>` : "") +
     (!win ? `<p class="goalnote">Win at ${Math.round(100 * WIN_RATE[S.speed])}%${S.speed !== "slow" ? " (Slow needs 60%)" : ""}</p>` : "");
   // The nudge up (Dave, 2 Nov 2026): a player who keeps beating a song on the root note (one key on piano) is shown the next
   // step, the whole chord at Slow, instead of replaying the same easy fight. Shown after a root-note win at Fast, or any
