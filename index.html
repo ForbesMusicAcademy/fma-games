@@ -326,7 +326,7 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
 <script src="fma-student.js?v=14"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=36"></script>
+<script src="player-art.js?v=37"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="road-ladder.js?v=2"></script>
 <script src="fma-road.js?v=3"></script>
@@ -612,7 +612,9 @@ function weeklyClimb(lw){
     if(document.querySelector(".instq, .hello")){ setTimeout(go, 1500); return; }      // wait until the welcome screens are done
     try{ localStorage.setItem(CLIMB_KEY, thisMonday); }catch(e){}
     PlayerArt.ascend(Player.get(), { label: "Last week: number " + lw.place, board: { from: lw.place + (lw.up || 0) + 18, to: lw.place },
-      reveal: `<big>#${lw.place}</big><span>Last week</span>${lw.up ? `<span class="up">Up ${lw.up} place${lw.up === 1 ? "" : "s"}</span>` : ""}` });
+      reveal: `<big>#${lw.place}</big>` + (lw.up
+        ? `<div class="climb"><svg viewBox="0 0 64 72"><path d="M32 4 L60 36 H44 V68 H20 V36 H4 Z" fill="#7CC36B" stroke="#26211F" stroke-width="5" stroke-linejoin="round"/><path d="M32 14 L50 34" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg><b>+${lw.up}</b><em>place${lw.up === 1 ? "" : "s"}<br>from last week</em></div>`
+        : `<span>Last week</span>`) });
   };
   setTimeout(go, 700);
 }

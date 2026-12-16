@@ -1345,8 +1345,13 @@
 @keyframes pa-asc-twinkle{0%,100%{transform:scale(.3);opacity:.3}50%{transform:scale(1.2);opacity:1}}
 .pa-asc .rv{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--head,system-ui),system-ui;font-weight:900}
 .pa-asc .rv big{font-size:min(34vmin,200px);line-height:1;color:#FFB805;-webkit-text-stroke:7px #26211F;paint-order:stroke fill;filter:drop-shadow(0 0 26px rgba(255,255,255,.85))}
-.pa-asc .rv span{font-size:clamp(18px,4.5vmin,28px);color:#26211F;background:#fff;border:3px solid #26211F;border-radius:999px;padding:4px 18px;margin-top:10px;white-space:nowrap}
-.pa-asc .rv span.up{background:#FFB805}
+.pa-asc .rv span{font-size:clamp(18px,4.5vmin,28px);color:#fff;-webkit-text-stroke:4px #26211F;paint-order:stroke fill;margin-top:6px;white-space:nowrap}
+/* a place gained, power-ranking style: green arrow, big +N, then the words (16 Dec 2026, Dave: no yellow band) */
+.pa-asc .rv .climb{display:flex;align-items:center;gap:12px;margin-top:10px;animation:pa-asc-climb .6s .5s cubic-bezier(.3,1.7,.5,1) both}
+.pa-asc .rv .climb svg{width:clamp(54px,14vmin,96px);height:auto;flex:none;filter:drop-shadow(0 0 14px rgba(124,195,107,.8))}
+.pa-asc .rv .climb b{font-size:clamp(60px,17vmin,120px);line-height:1;color:#7CC36B;-webkit-text-stroke:5px #26211F;paint-order:stroke fill}
+.pa-asc .rv .climb em{font-style:normal;white-space:nowrap;font-size:clamp(20px,5vmin,32px);line-height:1.1;color:#fff;-webkit-text-stroke:4px #26211F;paint-order:stroke fill;text-align:left}
+@keyframes pa-asc-climb{from{transform:translateY(40px) scale(.6);opacity:0}}
 .pa-asc .cnt{position:absolute;top:7%;left:50%;transform:translateX(-50%);font-family:var(--head,system-ui),system-ui;font-weight:900;font-size:min(18vmin,110px);line-height:1;color:#fff;-webkit-text-stroke:5px #26211F;paint-order:stroke fill;z-index:2}
 .pa-asc.board .me{left:34%;width:min(64vw,72vh)}
 .pa-asc .brd{position:absolute;top:0;bottom:0;right:3%;width:min(34vw,230px);overflow:hidden;z-index:1;
