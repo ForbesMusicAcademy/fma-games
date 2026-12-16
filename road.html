@@ -40,8 +40,16 @@ body{padding-top:0}
 .paths{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 0 4px}
 .paths span{display:flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
 .paths span em{margin-left:auto;font-style:normal;opacity:.85}
-.map{position:relative;width:100%;margin-top:4px;border-radius:26px;background:linear-gradient(#FFF6DD,#F3EEDF 40%,#E9F1E4);border:1px solid var(--line);overflow:hidden}
-.map svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mapframe{margin-top:4px;border-radius:26px;border:1px solid var(--line);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;cursor:grab;scrollbar-width:thin}
+.mapframe.drag{cursor:grabbing}
+.map{position:relative;min-width:100%;background:radial-gradient(ellipse at 50% 100%,#FFF6DD 0,#F3EEDF 45%,#E6EEF6 100%);overflow:hidden}
+.map svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.map .node,.map .guide{z-index:3}
+.floor{position:absolute;left:0;right:0;border-top:2px dashed rgba(35,35,31,.12)}
+.floor.odd{background:rgba(255,255,255,.35)}
+.fl-sign{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);font-weight:900;font-size:13px;color:var(--fg);background:#fff;border-radius:999px;padding:3px 12px 3px 4px;box-shadow:0 1px 4px rgba(0,0,0,.12);z-index:2}
+.fl-sign b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px}
+.startpad{position:absolute;transform:translate(-50%,-50%);font-family:var(--font-display);font-weight:900;font-size:14px;color:#fff;letter-spacing:.1em;text-transform:uppercase;z-index:2}
 .node{position:absolute;transform:translate(-50%,-50%);width:86px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer}
 .node .st{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:#fff;border:4px solid var(--c);box-shadow:0 5px 0 rgba(35,35,31,.18)}
 .node .nm{font-family:var(--font-display);font-weight:900;font-size:12.5px;line-height:1.1;text-align:center;background:#fff;border-radius:8px;padding:2px 6px;box-shadow:0 1px 3px rgba(0,0,0,.12);max-width:92px}
@@ -64,7 +72,7 @@ body{padding-top:0}
 .guide.l i{border-right-color:transparent;border-left-color:var(--ink)}
 @keyframes bob{0%,100%{margin-left:0}50%{margin-left:8px}}
 @keyframes bobl{0%,100%{margin-left:0}50%{margin-left:-8px}}
-.fogband{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#E9F1E4 70%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;color:var(--muted);font-weight:800;font-size:14px}
+.fogband{position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(#EEF3F8 30%,transparent);display:flex;align-items:flex-start;padding-top:16px;justify-content:center;padding-bottom:14px;color:var(--muted);font-weight:800;font-size:14px}
 .sheet .pathchip{align-self:flex-start;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
 .sheet .bigstars{font-size:30px;letter-spacing:2px;color:#D4CBB5}.sheet .bigstars i{font-style:normal}.sheet .bigstars i.on{color:#F5A800}
 .sheet .say{font-size:17px}
@@ -187,7 +195,7 @@ body{padding-top:0}
 <main id="road">
   <div class="hud" id="hud"></div>
   <div class="paths" id="paths"></div>
-  <div class="map" id="map"><svg class="edges" id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
+  <div class="mapframe" id="mapFrame"><div class="map" id="map"><svg class="edges" id="edges" aria-hidden="true"></svg><div id="nodes"></div></div></div>
 </main>
 
 <div class="ov" id="sheetOv" hidden><div class="sheet" id="sheet"></div></div>
@@ -220,14 +228,43 @@ const ICON = { cards: "cards", strum: "guitar", stop: "hand", note: "note", beat
 for (const k in ICON) ICON[k] = FMAIcon(ICON[k]);
 const PIC = n => FMAIcon(n);
 const GAME_AT = {}; R.GAMES.forEach(g => GAME_AT[g.at] = g);
-// rows: a skill sits below everything it needs; two skills never share a spot on the same path
-const ROW = {};
-(function(){ const used = {}, D = {};
-  STEPS.forEach(s => D[s.id] = 1 + Math.max(0, ...s.needs.map(n => D[n])));            // how deep each skill is
-  STEPS.slice().sort((a, b) => D[a.id] - D[b.id] || a.i - b.i).forEach(s => {
-    let r = s.needs.length ? Math.max(...s.needs.map(n => ROW[n])) + 1 : 0; const L = LANES.indexOf(s.path);
-    while(used[L + ":" + r]) r++; used[L + ":" + r] = 1; ROW[s.id] = r; }); })();
-const ROWH = 104, TOP = 92;
+/* the skill tree (16 Dec 2026, Dave: "a sprawling tree or a growing brain", not a mess of leads). A trunk at the bottom,
+   four limbs (the paths, left to right), and each limb forks wherever a skill opens two or more others on the same path.
+   A skill hangs from the latest-taught skill it needs on its own path; skills that need nothing on their path grow
+   straight from the limb. Leaves fan out into a crown. The tree is wider than a phone, so the map frame swipes sideways.
+   Needs that cross between paths aren't drawn (they made the spaghetti): a locked skill's sheet lists what it needs. */
+const TREE = (() => {
+  const kids = { trunk: [] }, par = {}, depth = { trunk: 0 };
+  LANES.forEach(l => { kids["limb:" + l] = []; kids.trunk.push("limb:" + l); par["limb:" + l] = "trunk"; });
+  STEPS.slice().sort((a, b) => a.i - b.i).forEach(s => {
+    const same = s.needs.filter(n => R.by[n] && R.by[n].path === s.path).sort((a, b) => R.by[b].i - R.by[a].i);
+    const p = same.length ? same[0] : "limb:" + s.path; par[s.id] = p; (kids[p] = kids[p] || []).push(s.id); kids[s.id] = kids[s.id] || [];
+  });
+  const D = id => depth[id] !== undefined ? depth[id] : (depth[id] = 1 + D(par[id]));
+  Object.keys(par).forEach(D);
+  // leaves left to right, then every node's angle is the middle of its leaves
+  const leaves = []; const walk = id => { const k = kids[id] || []; if(!k.length) leaves.push(id); else k.forEach(walk); }; walk("trunk");
+  const ang = {}, A0 = 168, A1 = 12, step = (A0 - A1) / Math.max(1, leaves.length - 1);
+  leaves.forEach((id, k) => ang[id] = A0 - k * step);
+  const fill = id => { const k = kids[id] || []; if(k.length){ k.forEach(fill); ang[id] = k.reduce((a, c) => a + ang[c], 0) / k.length; } }; fill("trunk");
+  const R0 = 150, RS = 78, rad = {};
+  Object.keys(depth).forEach(id => rad[id] = id === "trunk" ? 0 : R0 + (depth[id] - 1) * RS);
+  leaves.forEach((id, k) => rad[id] = Math.max(rad[id], 470 + (k % 3) * 82));      // three staggered rings in the crown
+  let n = {}; Object.keys(depth).forEach(id => n[id] = 0); const cnt = id => (n[id] = (kids[id] || []).length ? (kids[id] || []).reduce((a, c) => a + cnt(c), 0) : 1); cnt("trunk");
+  // spots from angle and distance (the top of the trunk is 0,0), then a gentle spread so no two skills overlap: each
+  // pushes away anything closer than a skill's width, and is pulled back toward its spot, so the tree keeps its shape
+  const xy = {}, want = {};
+  Object.keys(depth).forEach(id => { const a = ang[id] * Math.PI / 180; want[id] = { x: rad[id] * Math.cos(a), y: -rad[id] * Math.sin(a) }; xy[id] = { x: want[id].x, y: want[id].y }; });
+  const ids = Object.keys(xy).filter(id => id !== "trunk" && !id.startsWith("limb:")), GX = 96, GY = 88;
+  for(let it = 0; it < 260; it++){
+    for(let a = 0; a < ids.length; a++) for(let b = a + 1; b < ids.length; b++){
+      const p = xy[ids[a]], q = xy[ids[b]], dx = (q.x - p.x) / GX, dy = (q.y - p.y) / GY, d = Math.hypot(dx, dy);
+      if(d < 1){ const f = (1 - d) * .5, ux = d ? dx / d : 1, uy = d ? dy / d : 0; p.x -= ux * f * GX / 2; p.y -= uy * f * GY / 2; q.x += ux * f * GX / 2; q.y += uy * f * GY / 2; }
+    }
+    ids.forEach(id => { const p = xy[id], w = want[id]; p.x += (w.x - p.x) * .03; p.y += (w.y - p.y) * .03; if(p.y > -70) p.y = -70; });
+  }
+  return { kids, par, depth, ang, rad, size: n, xy };
+})();
 let fresh = new Set();          // skills that have just unlocked: they pop in on the map
 const stars = n => [1, 2, 3].map(k => `<i class="${k <= n ? "on" : ""}">★</i>`).join("");
 // how far a locked skill is: 1 = everything it needs is open or done
@@ -248,13 +285,17 @@ function draw(){
   try{ $("hudPic").innerHTML = PlayerArt.svg(cfg, "head"); }catch(e){}
   $("paths").innerHTML = R.paths.map(p => { const on = STEPS.filter(s => s.path === p.id), d = on.filter(s => st.done[s.i]).length;
     return `<span style="background:${p.color}">${PIC(p.icon)} ${esc(p.name)}<em>${d}/${on.length}</em></span>`; }).join("");
-  // the nodes
-  const W = $("map").clientWidth || 360;
-  const shown = STEPS.filter(s => A[s.id] <= reach + 1);
-  const maxRow = Math.max(...shown.map(s => ROW[s.id])), H = TOP + (maxRow + 1) * ROWH + (shown.length < STEPS.length ? 90 : 20);
-  $("map").style.height = H + "px";
-  const pos = s => { const L = LANES.indexOf(s.path), wig = ((ROW[s.id] % 2) ? 1 : -1) * 4; return { x: W * (LANE_X[L] + wig) / 100, y: TOP + ROW[s.id] * ROWH }; };
-  $("nodes").innerHTML = shown.map(s => {
+  // the tree: every spot comes from TREE (angle and distance from the top of the trunk)
+  const shown = STEPS.filter(s => A[s.id] <= reach + 1), more = shown.length < STEPS.length, vis = new Set(shown.map(s => s.id));
+  const PAD = 70, TRUNK = 120, pts = shown.map(x => TREE.xy[x.id]).concat(LANES.map(l => TREE.xy["limb:" + l]));      // sized to what they can see
+  const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x)), minY = Math.min(...pts.map(p => p.y));
+  const half = Math.max(-minX, maxX) + PAD;
+  const W = Math.max($("mapFrame").clientWidth || 360, 2 * half), H = -minY + PAD + 30 + TRUNK + (more ? 50 : 0);
+  const cx = W / 2, cy = H - TRUNK;               // the top of the trunk
+  $("map").style.width = W + "px"; $("map").style.height = H + "px";
+  const at = id => id === "trunk" ? { x: cx, y: cy } : { x: cx + TREE.xy[id].x, y: cy + TREE.xy[id].y };
+  const pos = s => at(s.id);
+  $("nodes").innerHTML = `<div class="startpad" style="left:${cx}px;top:${H - 34}px">Start</div>` + shown.map(s => {
     const c = R.check(s.id), p = PATH[s.path], P = pos(s), d = st.done[s.i], o = st.open[s.i], a = A[s.id];
     const cls = d ? "done" : o ? "open" : a <= reach ? "lock" : "fog";
     const name = cls === "fog" ? "" : `<span class="nm">${esc(s.title)}</span>`;
@@ -262,21 +303,23 @@ function draw(){
     const tries = o && S.tries[s.id] >= 2 ? `<span class="tries" title="Come back later">${PIC("tent")}</span>` : "";
     return `<button class="node ${cls} ${fresh.has(s.id) ? "new" : ""}" data-id="${s.id}" style="left:${P.x}px;top:${P.y}px;--c:${p.color}">
       <span class="st">${ic}${GAME_AT[s.id] && cls !== "fog" ? `<span class="gm">${PIC("controller")}</span>` : ""}${tries}</span>${name}${d ? `<span class="ss">${stars(st.stars[s.i])}</span>` : ""}</button>`;
-  }).join("") + (shown.length < STEPS.length ? `<div class="fogband">${PIC("cloud")} More skills to discover as you level up</div>` : "")
-    + (guide && st.current >= 0 ? (() => { const P = pos(STEPS[st.current]); const right = P.x < W * .6; return `<div class="guide ${right ? "r" : "l"}" style="left:${P.x + (right ? 38 : -38)}px;top:${P.y}px"><i></i><b>${st.done.some(Boolean) ? "Try this one!" : "Start here!"}</b></div>`; })() : "");
-  // paths between skills: each skill hangs from the one it needs that's lowest on the map
-  $("edges").setAttribute("viewBox", `0 0 ${W} ${H}`);
-  $("edges").innerHTML = shown.filter(s => s.needs.length).map(s => {
-    const par = s.needs.map(n => R.by[n]).filter(n => A[n.id] <= reach + 1).sort((a, b) => ROW[b.id] - ROW[a.id] || (b.path === s.path) - (a.path === s.path))[0];
-    if(!par) return "";
-    const a = pos(par), b = pos(s), my = (a.y + b.y) / 2, span = ROW[s.id] - ROW[par.id];
-    // a long path down one lane bows out to the side, so it doesn't run behind the stones in between
-    if(span > 1 && Math.abs(a.x - b.x) < W * .12){ const bow = (LANES.indexOf(s.path) < 2 ? -1 : 1) * Math.min(W * .1, 14 * span), mx = (a.x + b.x) / 2 + bow;
-      const live = st.done[par.i] && (st.done[s.i] || st.open[s.i]);
-      return `<path d="M${a.x} ${a.y} C${mx + bow} ${a.y + 30} ${mx + bow} ${b.y - 30} ${b.x} ${b.y}" fill="none" stroke="${live ? PATH[s.path].color : "#D6CEBC"}" stroke-width="${live ? 6 : 4}" stroke-linecap="round" ${live ? "" : 'stroke-dasharray="2 10"'} opacity="${live ? .55 : .9}"/>`; }
-    const live = st.done[par.i] && (st.done[s.i] || st.open[s.i]);
-    return `<path d="M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}" fill="none" stroke="${live ? PATH[s.path].color : "#D6CEBC"}" stroke-width="${live ? 6 : 4}" stroke-linecap="round" ${live ? "" : 'stroke-dasharray="2 10"'} opacity="${live ? .55 : .9}"/>`;
-  }).join("");
+  }).join("") + (more ? `<div class="fogband">${PIC("cloud")} More skills to discover as you level up</div>` : "")
+    + (guide && st.current >= 0 && vis.has(STEPS[st.current].id) ? (() => { const P = pos(STEPS[st.current]); const right = P.x < cx; return `<div class="guide ${right ? "r" : "l"}" style="left:${P.x + (right ? 38 : -38)}px;top:${P.y}px"><i></i><b>${st.done.some(Boolean) ? "Try this one!" : "Start here!"}</b></div>`; })() : "");
+  // branches: curved, thick near the trunk and thin at the tips. A branch is in its path's colour once the player has
+  // reached the skill at its tip, bark-coloured before that.
+  const BARK = "#B9A88C", reached = id => { const s = R.by[id]; return s ? !!(st.done[s.i] || st.open[s.i]) : true; };
+  const limbLive = l => STEPS.some(s => s.path === l && (st.done[s.i] || st.open[s.i]));
+  const branch = (from, to, w, col) => { const a = at(from), b = at(to);
+    // leave the parent heading away from the trunk, then bend toward the child: smooth, tree-like curves
+    const ox = a.x - cx, oy = a.y - cy, ol = Math.hypot(ox, oy) || 1, len = Math.hypot(b.x - a.x, b.y - a.y) * .5;
+    const c1 = from === "trunk" ? { x: cx, y: cy - len } : { x: a.x + ox / ol * len, y: a.y + oy / ol * len };
+    return `<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"/>`; };
+  let paths = `<path d="M${cx - 26} ${H} C${cx - 18} ${H - 50} ${cx - 14} ${cy + 30} ${cx} ${cy} C${cx + 14} ${cy + 30} ${cx + 18} ${H - 50} ${cx + 26} ${H} Z" fill="${BARK}"/>`;
+  const wOf = id => 3 + 2.2 * Math.sqrt(TREE.size[id]);
+  LANES.forEach(l => { const id = "limb:" + l; paths += branch("trunk", id, wOf(id), limbLive(l) ? PATH[l].color : BARK); });
+  shown.forEach(s => { const p = TREE.par[s.id]; if(p.startsWith("limb:") || vis.has(p)) paths += branch(p, s.id, wOf(s.id), reached(s.id) ? PATH[s.path].color : BARK); });
+  $("edges").setAttribute("viewBox", `0 0 ${W} ${H}`); $("edges").style.width = W + "px"; $("edges").style.height = H + "px";
+  $("edges").innerHTML = paths;
   document.querySelectorAll(".node").forEach(b => b.onclick = () => openSheet(b.dataset.id));
   if($("certBtn")) $("certBtn").onclick = showCert;
   fresh = new Set();
@@ -290,8 +333,18 @@ function prizePic(p){
 }
 function scrollToNow(){
   const st = R.status(), id = st.current >= 0 ? STEPS[st.current].id : null, n = id && document.querySelector(`.node[data-id="${id}"]`);
-  if(n) n.scrollIntoView({ block: "center", behavior: "smooth" });
+  // straight there (no smooth scrolling: it doesn't always run): the suggested skill in the middle, or else the trunk
+  const f = $("mapFrame"), m = $("map"), x = n ? parseFloat(n.style.left) : m.clientWidth / 2, y = n ? parseFloat(n.style.top) : m.clientHeight - 60;
+  f.scrollLeft = Math.max(0, x - f.clientWidth / 2);
+  window.scrollTo(0, Math.max(0, f.getBoundingClientRect().top + scrollY + y - innerHeight / 2));
 }
+// drag the tree sideways with a mouse too (fingers already swipe the frame)
+(() => { const f = $("mapFrame"); let x0 = null, s0 = 0, moved = false;
+  f.addEventListener("pointerdown", e => { if(e.pointerType !== "mouse") return; x0 = e.clientX; s0 = f.scrollLeft; moved = false; });
+  addEventListener("pointermove", e => { if(x0 === null) return; const dx = e.clientX - x0; if(Math.abs(dx) > 4){ moved = true; f.classList.add("drag"); } f.scrollLeft = s0 - dx; });
+  addEventListener("pointerup", () => { x0 = null; f.classList.remove("drag"); });
+  f.addEventListener("click", e => { if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+})();
 function toast(msg){ const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 3200); }
 
 /* ======================= one skill ======================= */
