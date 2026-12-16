@@ -343,9 +343,10 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     // the player's own "My practice" page in the portal (practice token only), or "" when nobody's playing / tracking is off
     practiceUrl(){ const p = prof(); return ON && p && p.pt ? ENDPOINT + "?p=" + encodeURIComponent(p.token) : ""; },
     // the studio's practice challenge this week (minutes so far, the goal, the prize), or null when tracking is off
-    async challenge(){
+    // (and, with a token, this player's place this week and all time; lastWeek: true adds last week's place and climb)
+    async challenge(opts){
       if(!ON) return null;
-      try{ const p = prof(), r = await post({ action: "challenge", token: p ? p.token : "" }); return r.ok ? r : null; }catch(e){ return null; }
+      try{ const p = prof(), r = await post({ action: "challenge", token: p ? p.token : "", lastWeek: !!(opts && opts.lastWeek) }); return r.ok ? r : null; }catch(e){ return null; }
     },
     // Fill el with who's playing and buttons to switch between this device's players. Empty when tracking is off.
     async mount(el){
