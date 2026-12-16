@@ -1311,7 +1311,9 @@
     return ctl;
   }
   /* ---- the diamond cinematic (Dave, 15 Dec 2026) ----
-     PlayerArt.ascend(cfg, { diamond, onDiamond }) -> a Promise that resolves when it's gone.
+     PlayerArt.ascend(cfg, { diamond, onDiamond, reveal, count }) -> a Promise that resolves when it's gone.
+     reveal: html shown in place of the diamond (the weekly climb: last week's place). count: {from, to} ticks a place
+     number down at the top while they fly (16 Dec 2026).
      The player, whole body and big on screen, in a superhero pose (one fist up, one hand on the hip), rushing upward through the sky: clouds and speed lines stream past and the sky darkens
      as they climb. We never see where they're going. They shoot off the top, a flash, then the diamond appears with rays.
      About 4 seconds; a tap skips it. With reduced motion it just shows the diamond. No words, no emojis. */
@@ -1341,16 +1343,21 @@
 @keyframes pa-asc-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .pa-asc .spk{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:pa-asc-twinkle 1.2s ease-in-out infinite}
 @keyframes pa-asc-twinkle{0%,100%{transform:scale(.3);opacity:.3}50%{transform:scale(1.2);opacity:1}}
+.pa-asc .rv{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--head,system-ui),system-ui;font-weight:900}
+.pa-asc .rv big{font-size:min(34vmin,200px);line-height:1;color:#FFB805;-webkit-text-stroke:7px #26211F;paint-order:stroke fill;filter:drop-shadow(0 0 26px rgba(255,255,255,.85))}
+.pa-asc .rv span{font-size:clamp(18px,4.5vmin,28px);color:#26211F;background:#fff;border:3px solid #26211F;border-radius:999px;padding:4px 18px;margin-top:10px;white-space:nowrap}
+.pa-asc .rv span.up{background:#FFB805}
+.pa-asc .cnt{position:absolute;top:7%;left:50%;transform:translateX(-50%);font-family:var(--head,system-ui),system-ui;font-weight:900;font-size:min(18vmin,110px);line-height:1;color:#fff;-webkit-text-stroke:5px #26211F;paint-order:stroke fill;z-index:2}
 .pa-asc.end{background:radial-gradient(circle at 50% 50%,#ffe9a8 0%,#f4a35a 35%,#4a2b7a 100%);animation:none}
 `;
   const CLOUD = w => `<svg viewBox="0 0 120 60" width="${w}" xmlns="${NS}"><path d="M20 52 Q2 52 6 38 Q8 26 24 28 Q28 10 48 12 Q62 2 76 14 Q96 8 100 28 Q118 30 114 44 Q112 54 98 52 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
   PlayerArt.ascend = (cfg, opts) => new Promise(resolve => {
-    opts = Object.assign({ diamond: "diamond.svg", onDiamond: null }, opts || {});
+    opts = Object.assign({ diamond: "diamond.svg", onDiamond: null, reveal: null, count: null, label: "Diamond!" }, opts || {});
     if(!document.getElementById("pa-asc-css")){ const st = document.createElement("style"); st.id = "pa-asc-css"; st.textContent = ASC_CSS; document.head.appendChild(st); }
     const c = norm(Object.assign({}, cfg, { eyes: "happy", mouth: "grin" }));
     if(INSTRUMENTS.includes(c.gear)) c.gear = "none";       // both hands free for the superhero pose
     const me = PlayerArt.svg(c, "full", "fly").replace(/viewBox="[^"]*"/, 'viewBox="20 -10 360 400"');      // the whole player, arms up (Dave: whole body)
-    const o = document.createElement("div"); o.className = "pa-asc"; o.setAttribute("role", "img"); o.setAttribute("aria-label", "Diamond!");
+    const o = document.createElement("div"); o.className = "pa-asc"; o.setAttribute("role", "img"); o.setAttribute("aria-label", opts.label);
     const r = (a, b) => a + Math.random() * (b - a);
     let bits = "";
     if(!RM){
@@ -1358,19 +1365,25 @@
       for(let i = 0; i < 16; i++) bits += `<div class="ln" style="left:${r(2, 98).toFixed(1)}%;height:${r(18, 45).toFixed(0)}vh;animation-duration:${r(.28, .5).toFixed(2)}s;animation-delay:-${r(0, .5).toFixed(2)}s"></div>`;
       bits += `<div class="me">${me}</div>`;
     }
-    o.innerHTML = bits + `<div class="fl"></div><div class="dia"><div class="rays"></div><img src="${opts.diamond}" alt=""></div>`;
+    if(!RM && opts.count) bits += `<div class="cnt">#${opts.count.from}</div>`;
+    o.innerHTML = bits + `<div class="fl"></div><div class="dia"><div class="rays"></div>${opts.reveal ? `<div class="rv">${opts.reveal}</div>` : `<img src="${opts.diamond}" alt="">`}</div>`;
     document.body.appendChild(o);
     let done = false, t = [];
     const at = (ms, fn) => t.push(setTimeout(fn, ms));
     const finish = () => { if(done) return; done = true; t.forEach(clearTimeout); o.classList.add("out"); setTimeout(() => { o.remove(); resolve(); }, 400); };
     const showDiamond = () => {
-      o.querySelectorAll(".cl,.ln,.me").forEach(e => e.remove());
+      o.querySelectorAll(".cl,.ln,.me,.cnt").forEach(e => e.remove());
       o.classList.add("end"); o.querySelector(".fl").classList.add("on"); o.querySelector(".dia").classList.add("on");
       for(let i = 0; i < 10; i++){ const s = document.createElement("i"); s.className = "spk"; s.style.cssText = `left:${r(15, 85)}%;top:${r(15, 85)}%;animation-delay:${r(0, 1.2).toFixed(2)}s`; o.appendChild(s); }
       if(opts.onDiamond) try{ opts.onDiamond(); }catch(e){}
     };
     if(RM){ showDiamond(); at(1800, finish); }
-    else { at(2300, () => { const m = o.querySelector(".me"); if(m) m.classList.add("go"); }); at(2750, showDiamond); at(4700, finish); }
+    else {
+      if(opts.count){      // the place ticks down from where they were to where they are, faster as they go
+        const cnt = o.querySelector(".cnt"), a = opts.count.from, b = opts.count.to, steps = Math.max(1, a - b);
+        for(let i = 1; i <= steps; i++) at(300 + 1900 * Math.sqrt(i / steps), () => { if(cnt) cnt.textContent = "#" + Math.round(a - (a - b) * i / steps); });
+      }
+      at(2300, () => { const m = o.querySelector(".me"); if(m) m.classList.add("go"); }); at(2750, showDiamond); at(4700, finish); }
     o.addEventListener("click", () => { if(o.classList.contains("end")) finish(); else { t.forEach(clearTimeout); t = []; showDiamond(); at(900, finish); } });
   });
   PlayerArt.svg = (cfg, view, pose) => { cfg = norm(cfg); if(INSTRUMENTS.includes(cfg.gear)) cfg.pose = pose && SOLO_POSES.includes(pose) ? "solo" : "hold"; else if(pose && POSES[pose]) cfg.pose = pose; return `<svg viewBox="${viewBox(cfg, view)}" xmlns="${NS}"><g>${build(cfg, false).svg}</g></svg>`; };

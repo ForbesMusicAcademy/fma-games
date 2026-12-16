@@ -286,7 +286,7 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
   <a class="road" id="roadCard" href="road.html" hidden><div class="rpic" id="roadNum"></div><div style="flex:1;min-width:0"><b id="roadTitle">Your Guitar Road</b>
     <span class="rsub" id="roadSub"></span><div class="rbar"><i id="roadBar"></i></div><span class="fma-go small play rgo" id="roadGo">Next step</span></div></a>
   <!-- Your practice (16 Dec 2026, Dave): the student's place in the academy by practice minutes, this week and all time.
-       The portal only sends a place in the top half, never a total or anyone else's minutes; otherwise their own minutes show. -->
+       Everyone who has played counts, so any practice moves them past those on zero. Never a total or anyone else's minutes. -->
   <section class="mine" id="mine" hidden aria-label="Your practice">
     <b>Your practice</b>
     <div class="mrow"><div class="mt" id="mineWeek"></div><div class="mt" id="mineAll"></div></div>
@@ -323,10 +323,10 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
   <small class="foot">Forbes Music Academy</small>
 </main>
 
-<script src="fma-student.js?v=13"></script>
+<script src="fma-student.js?v=14"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=34"></script>
+<script src="player-art.js?v=35"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="road-ladder.js?v=2"></script>
 <script src="fma-road.js?v=3"></script>
@@ -601,9 +601,32 @@ drawInstrument();
 drawTuneFirst();
 BossArt($("menuBoss"), { kind: "amp" });
 /* ---------- the studio challenge (practice-games-framework: a shared team goal, weekly, no names, nothing lost) ---------- */
-if(window.FMAStudent && FMAStudent.challenge) FMAStudent.challenge().then(c => {
+/* the weekly climb (16 Dec 2026, Dave): the first visit of a new week asks for last week's place too, and if they had one
+   their character flies up while the place ticks down (from the week before's, when that was lower), then the place lands.
+   Going down is never mentioned: a place that slipped just shows the place. */
+const thisMonday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
+const CLIMB_KEY = "fma-climb-seen", wantClimb = (() => { try{ return localStorage.getItem(CLIMB_KEY) !== thisMonday; }catch(e){ return false; } })();
+function weeklyClimb(lw){
+  if(!lw || !lw.place || !window.PlayerArt || !PlayerArt.ascend) return;
+  const go = () => {
+    if(document.querySelector(".instq, .hello")){ setTimeout(go, 1500); return; }      // wait until the welcome screens are done
+    try{ localStorage.setItem(CLIMB_KEY, thisMonday); }catch(e){}
+    PlayerArt.ascend(Player.get(), { label: "Last week: number " + lw.place, count: lw.up ? { from: lw.place + lw.up, to: lw.place } : null,
+      reveal: `<big>#${lw.place}</big><span>Last week</span>${lw.up ? `<span class="up">Up ${lw.up} place${lw.up === 1 ? "" : "s"}</span>` : ""}` });
+  };
+  setTimeout(go, 700);
+}
+if(window.FMAStudent && FMAStudent.challenge) FMAStudent.challenge({ lastWeek: wantClimb }).then(c => {
   if(!c || !c.goal) return;
   const n = x => Math.round(x).toLocaleString("en-AU"), pct = Math.min(100, 100 * c.minutes / c.goal), done = c.minutes >= c.goal;
+  // Your practice: their place this week and all time (every place shows; a week with no practice yet shows 0 min)
+  if(c.rankWeek !== undefined){
+    const tile = (place, mins, label) => (place ? `<big>#${place}</big><span>${label}</span><span>${n(mins)} min</span>` : `<big>${n(mins)}<small>min</small></big><span>${label}</span>`);
+    $("mineWeek").innerHTML = tile(c.rankWeek, c.mine, "This week");
+    $("mineAll").innerHTML = tile(c.rankAll, c.mineAll || 0, "All time");
+    $("mine").hidden = false;
+  }
+  if(wantClimb && c.lastWeek){ if(c.lastWeek.place) weeklyClimb(c.lastWeek); else try{ localStorage.setItem(CLIMB_KEY, thisMonday); }catch(e){} }
   if(!menuOpen("challenge")) return;
   $("studio").hidden = false; $("studio").classList.toggle("done", done);
   // the sheet's old default title still says "Studio": show the new name until that row is renamed
@@ -611,15 +634,7 @@ if(window.FMAStudent && FMAStudent.challenge) FMAStudent.challenge().then(c => {
   $("stSub").textContent = done ? "We did it! The whole academy hit the goal this week." : "Everyone's practice this week, added together. Every minute counts.";
   $("stNow").innerHTML = n(c.minutes) + ` <small>of ${n(c.goal)} minutes</small>`; $("stGoal").innerHTML = `<small>${Math.floor(pct)}%</small>`;
   setTimeout(() => { $("stBar").style.width = pct + "%"; }, 200);
-  const ranked = c.rankWeek !== undefined;
-  $("stPrize").textContent = c.prize ? (done ? "Prize: " : "If we make it: ") + c.prize + (/[.!?]$/.test(c.prize) ? "" : ".") + (c.mine && !ranked ? ` You've added ${n(c.mine)} minute${Math.round(c.mine) === 1 ? "" : "s"}.` : "") : "";
-  // Your practice: a place when the portal sent one (top half only), otherwise their own minutes
-  if(ranked){
-    const tile = (place, mins, label) => (place ? `<big>#${place}</big><span>${label}</span><span>${n(mins)} min</span>` : `<big>${n(mins)}<small>min</small></big><span>${label}</span>`);
-    $("mineWeek").innerHTML = tile(c.rankWeek, c.mine, "This week");
-    $("mineAll").innerHTML = tile(c.rankAll, c.mineAll || 0, "All time");
-    $("mine").hidden = false;
-  }
+  $("stPrize").textContent = c.prize ? (done ? "Prize: " : "If we make it: ") + c.prize + (/[.!?]$/.test(c.prize) ? "" : ".") + (c.mine && c.rankWeek === undefined ? ` You've added ${n(c.mine)} minute${Math.round(c.mine) === 1 ? "" : "s"}.` : "") : "";
   // everyone who practised that week gets the picks once the studio makes it
   if(done && c.mine > 0 && c.picks && window.FMAPicks) FMAPicks.milestone("studio:" + c.week, c.picks, "the Academy Challenge");
 });
