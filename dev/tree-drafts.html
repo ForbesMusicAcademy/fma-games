@@ -26,6 +26,7 @@ svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
   <div id="drafts"></div>
 </div>
 <script src="../road-ladder.js?v=2"></script>
+<script src="../fma-icons.js?v=1"></script>
 <script>
 /* Dev only (not in the test copy): three layouts of the real skill map, with sample progress, for Dave to pick from. */
 const L = window.ROAD_LADDER;
@@ -36,9 +37,10 @@ const ON = {};
 fetch("../fma-road.js").then(r => r.text()).then(src => {
   const on = eval("(" + src.match(/const ON = (\{[\s\S]*?\});/)[1] + ")");
   const paths = eval("(" + src.match(/const PATHS = (\[[\s\S]*?\]);/)[1] + ")");
-  build(on, paths);
+  const types = {}; for(const m of src.matchAll(/^\s{4}(\w+):\s*\{ type: "(\w+)"/gm)) types[m[1]] = m[2];
+  build(on, paths, types);
 });
-function build(ONP, PATHS){
+function build(ONP, PATHS, TYPES){
   const PATH_OF = {}; Object.entries(ONP).forEach(([p, ids]) => ids.split(" ").forEach(id => PATH_OF[id] = p));
   const SI = {}; L.stages.forEach((g, i) => SI[g.id] = i);
   const S = L.steps.map((s, i) => Object.assign({}, s, { i, path: PATH_OF[s.id] || "smarts", si: SI[s.stage] }));
@@ -134,8 +136,66 @@ function build(ONP, PATHS){
     drafts.push({ id: "C", name: "C · Constellation brain", say: "Grows outward from a glowing centre like a star chart, or a brain lighting up. Each ring is a stage, each quarter a path. Finished skills shine. The faint lines show the real web between paths. Most different, most 'world map'.", svg: `<svg viewBox="0 0 ${W} ${H}">${g}</svg>` });
   })();
 
+  /* ---------- D. Octagon canopy: the calm canopy on a neat grid. Octagon skills join straight out of a side (up, down,
+     left or right); faint dotted connectors; icons only, a tap (or hover) opens the name. ---------- */
+  (() => {
+    const R = 25, AP = R * Math.cos(Math.PI / 8), ROWG = 86, SEP = 72, pos = {};
+    /* a tidy tree: each skill centred over the skills it opens, and neighbouring branches slid together until their
+       outlines (row by row) are SEP apart, so the tree stays compact without anything overlapping */
+    const K = id => id === "trunk" ? LANES.map(l => "limb:" + l) : (kids[id] || []);
+    const lay = id => {           // -> { rel: {id: x relative to this node}, lo: [min x per row below], hi: [...] }
+      const ks = K(id);
+      if(!ks.length) return { rel: { [id]: 0 }, lo: [0], hi: [0] };
+      const subs = ks.map(lay), offs = [0]; let lo = subs[0].lo.slice(), hi = subs[0].hi.slice();
+      for(let k = 1; k < subs.length; k++){
+        const t = subs[k]; let off = -Infinity;
+        for(let r = 0; r < Math.min(hi.length, t.lo.length); r++) off = Math.max(off, hi[r] - t.lo[r] + SEP);
+        offs.push(off);
+        t.lo.forEach((v, r) => { lo[r] = r < lo.length ? Math.min(lo[r], v + off) : v + off; });
+        t.hi.forEach((v, r) => { hi[r] = r < hi.length ? Math.max(hi[r], v + off) : v + off; });
+      }
+      const mid = (offs[0] + offs[offs.length - 1]) / 2, rel = { [id]: 0 };
+      subs.forEach((t, k) => Object.entries(t.rel).forEach(([n, x]) => rel[n] = x + offs[k] - mid));
+      return { rel, lo: [0].concat(lo.map(v => v - mid)), hi: [0].concat(hi.map(v => v - mid)) };
+    };
+    const T = lay("trunk");
+    Object.entries(T.rel).forEach(([id, x]) => { const d = id === "trunk" ? -1 : id.startsWith("limb:") ? 0 : depth[id]; pos[id] = { x, y: -(d + 1) * ROWG }; });
+    const v = Object.values(pos), x0 = Math.min(...v.map(p => p.x)) - 70, x1 = Math.max(...v.map(p => p.x)) + 70, y0 = Math.min(...v.map(p => p.y)) - 80, y1 = 70;
+    const bark = "#B9A88C", ink = "#26211F";
+    let g = `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#F7F3E8"/><ellipse cx="${pos.trunk.x}" cy="${y1 - 18}" rx="${(x1 - x0) * .3}" ry="22" fill="#ECE6D6"/>`;
+    // a soft trunk and four short limbs, the only solid wood on the map
+    { const t = pos.trunk; g += `<path d="M${t.x - 22} ${y1 - 18} C${t.x - 14} ${y1 - 40} ${t.x - 8} ${t.y + 10} ${t.x} ${t.y} C${t.x + 8} ${t.y + 10} ${t.x + 14} ${y1 - 40} ${t.x + 22} ${y1 - 18} Z" fill="${bark}" opacity=".75"/>`; }
+    LANES.forEach(l => { const p = pos["limb:" + l], t = pos.trunk; g += `<path d="M${t.x} ${t.y} C${t.x} ${t.y - 30} ${p.x} ${p.y + 40} ${p.x} ${p.y}" fill="none" stroke="${bark}" stroke-width="8" stroke-linecap="round" opacity=".6"/>`; });
+    // connectors: out of the side that faces the other skill, one right-angle bend, dotted and faint
+    const conn = (pid, cid, lit, col) => { const p = pos[pid], c = pos[cid], from = pid.startsWith("limb:") ? p.y : p.y - AP, mid = (p.y + c.y) / 2;
+      const d = `M${p.x} ${from} V${mid} H${c.x} V${c.y + AP}`;
+      return `<path d="${d}" fill="none" stroke="${lit ? col : "#A69C88"}" stroke-opacity="${lit ? .6 : .35}" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round" stroke-linejoin="round"/>`; };
+    S.forEach(s => { g += conn(par[s.id], s.id, done.has(s.id) || state(s) === "open", COL[s.path]); });
+    const oct = (x, y, r) => Array.from({ length: 8 }, (_, k) => { const t = (22.5 + 45 * k) * Math.PI / 180; return `${(x + r * Math.cos(t)).toFixed(1)},${(y + r * Math.sin(t)).toFixed(1)}`; }).join(" ");
+    const ICN = { cards: "cards", strum: "guitar", stop: "hand", note: "note", beat: "drum", chords: "chord", game: "controller" };
+    let labels = "";
+    S.forEach(s => { const p = pos[s.id], st = state(s), c = COL[s.path], ic = ICN[TYPES[s.id]] || "star";
+      const fill = st === "done" ? c : st === "open" ? "#fff" : "#EFEAE0", stroke = st === "lock" ? "#D6CEBC" : c;
+      g += `<g class="oc" data-id="${s.id}" style="cursor:pointer">` + (st === "open" ? `<polygon points="${oct(p.x, p.y, R + 8)}" fill="${c}" opacity=".16"/>` : "")
+        + `<polygon points="${oct(p.x, p.y, R)}" fill="${fill}" stroke="${stroke}" stroke-width="${st === "open" ? 3.5 : 2.5}" stroke-linejoin="round"/>`
+        + (st === "done" ? `<polygon points="${oct(p.x, p.y, R - 5)}" fill="#fff" opacity=".9"/>` : "")
+        + `<g opacity="${st === "lock" ? .35 : 1}">${window.FMAIcon && FMAIcon.at ? FMAIcon.at(ic, p.x, p.y, 28) : ""}</g></g>`;
+      const t = esc(s.title), w = t.length * 7 + 22;
+      labels += `<g class="lbl" data-for="${s.id}"><rect x="${p.x - w / 2}" y="${p.y - R - 34}" width="${w}" height="24" rx="12" fill="${ink}"/><text x="${p.x}" y="${p.y - R - 17}" text-anchor="middle" font-size="12.5" fill="#fff">${t}</text></g>`; });
+    g += labels;
+    drafts.push({ id: "D", name: "D · Octagon canopy", say: "One tree, laid out as neatly as the grove: each skill sits centred over the skills it opens, and branches tuck together so it stays compact. Octagon icons join straight up and down with faint dotted connectors; tap or hover a skill for its name. Only the trunk and four limbs are solid wood.", svg: `<svg viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" class="octo">${g}</svg>`, all: true });
+  })();
+  drafts.unshift(drafts.pop());          // the newest draft first
+
   document.getElementById("tabs").innerHTML = drafts.map((d, k) => `<button data-k="${k}" class="${k ? "" : "on"}">${d.name}</button>`).join("");
   document.getElementById("drafts").innerHTML = drafts.map((d, k) => `<div class="draft ${k ? "" : "on"}" id="d${d.id}"><p>${d.say}</p><div class="frame" style="${d.scroll ? "overflow-x:auto" : ""}">${d.svg}</div></div>`).join("");
+  // D: names open on hover or tap; "Show all names" for a quick read
+  document.querySelectorAll(".octo .lbl").forEach(l => l.style.display = "none");
+  const showLbl = (id, on) => { const l = document.querySelector(`.octo .lbl[data-for="${id}"]`); if(l) l.style.display = on ? "" : "none"; };
+  document.querySelectorAll(".octo .oc").forEach(o => { o.onmouseenter = () => showLbl(o.dataset.id, true); o.onmouseleave = () => { if(!o.classList.contains("pin")) showLbl(o.dataset.id, false); };
+    o.onclick = () => { o.classList.toggle("pin"); showLbl(o.dataset.id, o.classList.contains("pin")); }; });
+  const dD = document.getElementById("dD"); if(dD){ const b = document.createElement("button"); b.textContent = "Show all names"; b.style.cssText = "min-height:40px;padding:0 16px;border-radius:999px;border:2px solid #26211F;background:#fff;font-weight:900;margin:0 0 10px;cursor:pointer";
+    let all = false; b.onclick = () => { all = !all; b.textContent = all ? "Hide names" : "Show all names"; document.querySelectorAll(".octo .lbl").forEach(l => l.style.display = all ? "" : "none"); }; dD.insertBefore(b, dD.querySelector(".frame")); }
   document.getElementById("tabs").onclick = e => { const b = e.target.closest("button"); if(!b) return; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".draft").forEach((x, k) => x.classList.toggle("on", k === +b.dataset.k)); };
 }
 </script>
