@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=5">
+<link rel="stylesheet" href="fma-style.css?v=6">
 <style>
 /* Home chord practice: one column, phone first. Listens through the microphone, never records.
    Layout: header, the big chord, its notes lighting up as they are heard, a level meter, a status line. */
@@ -77,7 +77,7 @@ label.set input[type=range]{width:100%}
 .quest .n{font-family:var(--head);font-weight:900;font-size:54px;line-height:1;white-space:nowrap;flex:none}
 .quest .n small{font-size:20px;color:var(--muted)}
 .quest p{margin:2px 0 0}
-.hint{margin-top:12px;padding:10px 12px;border-radius:14px;background:#FFF6DB;border:1px solid #F2DFA6;font-weight:600;font-size:15px}
+.hint{margin-top:12px;padding:0 2px;font-weight:700;font-size:16px}
 .shelf{margin-top:16px}
 .shelf h3{margin:0 0 8px;font-family:var(--head);font-weight:900;font-size:16px;display:flex;justify-content:space-between;gap:8px}
 .shelf h3 span{color:var(--muted);font-weight:800;font-size:14px}
@@ -126,7 +126,7 @@ a.bosslink .go{flex:none;margin-left:auto;color:var(--mustard-dark)}
 a.bosslink > div:nth-child(2){flex:1;min-width:0}
 .tips summary{font-weight:700}
 .tips ul{margin:8px 0 2px;padding-left:20px;color:var(--muted)}
-.newsongs{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#FFF4D1;border:2px solid var(--accent);color:var(--fg);text-decoration:none;font-weight:700;font-size:15px;animation:rise .35s ease-out}
+.newsongs{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid var(--line);color:var(--fg);text-decoration:none;font-weight:700;font-size:15px;animation:rise .35s ease-out}
 .newsongs b{font-family:var(--head);font-weight:900}
 .newsongs .go{margin-left:auto;font-family:var(--head);font-weight:900;white-space:nowrap}
 .pop .songlist{display:block;font-weight:600;color:var(--muted);margin-top:4px;font-size:15px}
@@ -140,7 +140,7 @@ body.piano .tips .gtr{display:none}
 a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;white-space:nowrap}
 .lens{display:flex;gap:8px;margin:4px 0 14px}
 .lens button{flex:1;min-height:46px;border-radius:999px;border:2px solid var(--line);background:#fff;font-family:var(--head);font-weight:900;font-size:17px;color:var(--fg)}
-.lens button[aria-pressed="true"]{border-color:var(--fg);background:#FFF6DB}
+.lens button[aria-pressed="true"]{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg)}
 #left{font-weight:800;color:var(--fg)}
 .set.dbgonly{display:none}body.debug .set.dbgonly{display:flex}
 </style>
