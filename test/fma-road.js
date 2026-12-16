@@ -69,14 +69,16 @@
     beat:       { type: "beat", bpm: 80, bars: 4, hits: [0, 1, 2, 3], say: "Clap or strum on every beat. Count 1 2 3 4 out loud." },
     bars:       { type: "beat", bpm: 80, bars: 4, hits: [0], say: "Count 1 2 3 4 out loud and clap or strum only on beat 1." },
     semibreves: { type: "beat", bpm: 80, bars: 4, hits: [0], say: "Strum on beat 1, then count 2 3 4 before the next strum." },
-    strings:    { type: "cards", qs: "strings", need: 4 },
+    // play-it checks in place of picture quizzes wherever the mic can hear it (16 Dec 2026, Dave: "challenges playable by an
+    // instrument where possible"). What's left as a quiz (holding the guitar, ear and theory ideas) earns at most 1 star.
+    strings:    { type: "note", targets: [40, 45, 50, 55, 59, 64], n: 4, show: "sname", say: "Each string has a name. Play the string you see." },
     pickone:    { type: "note", targets: [40, 45, 50, 55, 59, 64], n: 4, show: "string", say: "Pick just the string you see named. Only that one!" },
     roots:      { type: "note", targets: ["E:Em", "A:Am", "D:D", "G:G", "E:E", "A:A"], n: 4, show: "root", say: "Play the root note of each chord on its open string." },
-    highlow:    { type: "cards", qs: "highlow", need: 3 },
-    alphabet:   { type: "cards", qs: "alphabet", need: 4 },
+    highlow:    { type: "note", targets: [40, 64], seq: true, rounds: 2, octave: true, show: "highlow", say: "Play the lowest-sounding string, then the highest. Twice." },
+    alphabet:   { type: "note", targets: [45, 59, 50, 40, 55], seq: true, rounds: 1, show: "alpha", say: "The musical alphabet goes A B C D E F G. Play the open strings in alphabet order." },
     tune:       { type: "game", href: "tuner.html?road", game: "Tune Up", test: tuned, say: "Tune all six strings in Tune Up." },
     hearchange: { type: "cards", qs: "hearchange", need: 3 },
-    chart:      { type: "cards", qs: "chart", need: 3 },
+    chart:      { type: "note", targets: ["E:Em", "G:G", "A:Am", "D:D"], seq: true, rounds: 2, show: "chart", say: "Read the chart left to right: play each chord's root note on its open string." },
     minims:     { type: "beat", bpm: 80, bars: 4, hits: [0, 2], say: "Play on beats 1 and 3. Count 1 2 3 4." },
     crotchets:  { type: "beat", bpm: 90, bars: 4, hits: [0, 1, 2, 3], say: "Play on every beat: 1 2 3 4. Keep it steady." },
     keepgoing:  { type: "beat", bpm: 80, bars: 6, hits: [0], hide: [2, 3], say: "Play on beat 1. The beat will disappear for two bars: keep counting and come back in on beat 1." },
@@ -86,10 +88,10 @@
     frettedroots: { type: "note", targets: ["G:G", "C:C", "F:F"], n: 4, show: "fretroot", say: "Play the fretted root of each chord: G on the low E (fret 3), C on the A (fret 3), F on the low E (fret 1)." },
     byear:      { type: "note", targets: [40, 41, 43, 45, 47, 48], n: 3, hear: true, show: "ear", say: "Listen, then find the note on your low E string." },
     onestring:  { type: "game", href: "songs.html#first", game: "Song Packs", test: () => packStars("first") >= 3, say: "Get 3 stars in the First Notes song pack." },
-    tab:        { type: "cards", qs: "tab", need: 3 },
+    tab:        { type: "note", targets: [{ s: 40, f: 3 }, { s: 45, f: 2 }, { s: 40, f: 0 }, { s: 45, f: 3 }, { s: 50, f: 2 }, { s: 40, f: 1 }], n: 4, show: "tab", say: "Read the tab: the line is the string, the number is the fret. Play it." },
     fpf:        { type: "note", targets: [46, 47, 48, 49], seq: true, rounds: 2, show: "fpf", say: "On the A string, play frets 1, 2, 3, 4 with fingers 1, 2, 3, 4. Twice." },
     // 3. Two-Finger Chords
-    diagram:    { type: "cards", qs: "diagram", need: 3 },
+    diagram:    { type: "chords", seq: ["Em"], beats: 4, bpm: 60, rounds: 3, nolabel: true, say: "Read the chord diagram: dots are your fingers, numbers say which finger. Play the chord it shows." },
     curved:     { type: "chords", seq: ["D2G"], beats: 4, bpm: 60, rounds: 3, say: "Finger 2 on fret 2 of the D string, curved. Strum the D and the open G together." },
     Em:         { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("Em"), say: "Win a bronze trophy for Em in Chord Quest." },
     EasyG:      { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("G"), say: "Win a bronze trophy for Easy-G in Chord Quest." },
@@ -111,7 +113,7 @@
     copystrum:  { type: "beat", bpm: 70, bars: 2, hits: "copy", hear: true, rounds: 3, say: "Listen to the strum pattern, then play it back." },
     twoperbar:  { type: "chords", seq: ["Em", "G", "Em", "G", "G", "C", "G", "C"], beats: 2, bpm: 60, rounds: 1, say: "Two chords in a bar, two beats each. Change on beat 3." },
     leaveearly: { type: "chords", seq: ["G", "C", "Em", "C"], beats: 4, bpm: 72, rounds: 2, early: true, say: "Let your fingers leave on the last & so the next chord lands right on beat 1." },
-    fhmute:     { type: "cards", qs: "fhmute", need: 2 },
+    fhmute:     { type: "stop", n: 3, say: "Strum, then relax your fretting hand fingers across the strings to stop the sound. Do it 3 times." },
     // 5. D and Am
     D:          { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("D"), say: "Win a bronze trophy for D in Chord Quest." },
     Am:         { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("Am"), say: "Win a bronze trophy for Am in Chord Quest." },
@@ -144,7 +146,7 @@
     // 9. Notes on the Neck
     notesEA:    { type: "note", targets: ["C", "D", "F", "G", "B", "C", "D"], n: 4, show: "name", say: "Find each note on the low E or A string." },
     octaves:    { type: "note", targets: [45, 57], seq: true, rounds: 2, octave: true, show: "octave", say: "Pick the open A string, then fret 12 on the A string: the same note, only higher." },
-    sharps:     { type: "cards", qs: "sharps", need: 4 },
+    sharps:     { type: "note", targets: ["F#", "G#", "A#", "C#", "D#"], n: 4, show: "name", say: "A sharp is one fret higher. Find each one on the low E or A string." },
     // 10. Blues and Beyond
     blues:      { type: "chords", seq: ["A", "A", "A", "A", "D", "D", "A", "A", "E", "D", "A", "E"], beats: 4, bpm: 80, rounds: 1, say: "The 12-bar blues in A, one chord a bar. Count the bars!" },
     sevenths:   { type: "game", href: "chords.html", game: "Chord Quest", test: () => chord("E7") && chord("A7"), say: "Win bronze trophies for E7 and A7 in Chord Quest." },
