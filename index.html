@@ -292,6 +292,8 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
     <b>Your practice</b>
     <div class="mrow"><div class="mt" id="mineWeek"></div><div class="mt" id="mineAll"></div></div>
   </section>
+  <!-- From your drum teacher (23 Dec 2026): shows once a teacher has set something for home (teach.html -> routine.html) -->
+  <a class="game" id="routineCard" href="routine.html" hidden><i data-ic="drum"></i><div><b id="rcT">Your drum practice</b><span id="rcS"></span></div></a>
   <!-- "Tune up first?": a guitar player's first visit each day. Skip costs nothing. -->
   <section class="tunefirst" id="tuneFirst" hidden>
     <img src="characters/fret.png" alt="">
@@ -327,7 +329,7 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
   <small class="foot">Forbes Music Academy</small>
 </main>
 
-<script src="fma-student.js?v=17"></script>
+<script src="fma-student.js?v=18"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=37"></script>
@@ -342,6 +344,12 @@ const onRoad = () => (fmaInstrument.get() || "guitar") === "guitar" && !!window.
 const menuOpen = id => !onRoad() || FMARoad.featureOpen(id);
 // the Band League link only shows once the league is running (tracking on)
 if(window.FMAStudent && FMAStudent.league) FMAStudent.league().then(r => { if(r && r.teams && r.teams.length && menuOpen("league")) document.getElementById("leagueLink").hidden = false; }).catch(() => {});
+// what the drum teacher set for home: the last copy straight away, then the newest
+if(window.FMAStudent && FMAStudent.active()){
+  const CK = fmaKey("routine-cache"), rc = r => { const h = r ? r.items.filter(i => i.h) : []; $("routineCard").hidden = !h.length; if(h.length) $("rcS").textContent = "From " + (r.teacher || "your teacher") + ": " + h.map(i => i.k === "guide" ? "a home task" : i.n).join(", ") + "."; };
+  try{ rc(JSON.parse(localStorage.getItem(CK))); }catch(e){}
+  FMAStudent.routine().then(r => { rc(r); try{ r ? localStorage.setItem(CK, JSON.stringify(r)) : localStorage.removeItem(CK); }catch(e){} }).catch(() => {});
+}
 let cfg = Player.get();
 const O = PlayerArt.options;
 const TOUCHED = fmaKey("fma-player-touched");

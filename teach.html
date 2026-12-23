@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFB805">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fma-style.css?v=6">
+<title>Drum lesson notes</title>
+<style>
+/* Drum lesson notes (23 Dec 2026): after a lesson the drum teacher picks what the student worked on and what to practise at
+   home; the home part shows on the student's games menu (routine.html). Opened with the teacher's own link, teach.html?key=...
+   The key comes off the address straight away and stays on this device. The portal decides which students it opens.
+   One job per screen: student, then Lesson > Worked on > At home > Notes. The long lists sit behind four tiles. */
+:root{--fma-width:640px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.4;min-height:100dvh;display:flex;padding:0 16px}
+#app{width:100%;max-width:640px;flex:1;display:flex;flex-direction:column}
+#view{flex:1;padding-bottom:28px}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h2{margin:0;font-family:var(--font-display);font-weight:900;font-size:28px;line-height:1.12;letter-spacing:-.01em;outline:none!important}
+h3{margin:26px 0 10px;font-family:var(--font-display);font-weight:900;font-size:18px;line-height:1.2}
+.lead{margin:6px 0 18px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--fma-shadow)}
+.link{border:0;background:none;padding:10px 0;text-decoration:underline;font-weight:700}
+input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--ink)}
+textarea{resize:vertical;display:block}
+
+/* where you are */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 22px}
+.steps button{border:0;background:none;padding:0 0 6px;text-align:left;font-weight:700;font-size:14px;color:var(--muted);min-height:44px}
+.steps button::before{content:"";display:block;height:6px;border-radius:9px;background:var(--line);margin-bottom:7px}
+.steps .was::before{background:var(--ink)}
+.steps [aria-current]{color:var(--ink)}
+.steps [aria-current]::before{background:var(--mustard)}
+
+/* each kind of thing has its own mark and tint */
+.mk{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:27px;line-height:1;font-family:var(--font-display);font-weight:900}
+.mk svg{display:block}
+.skill{--t:#DCEFF9}.rudiment{--t:#F9E1F0}.song{--t:#DFF0E1}.other,.guide{--t:#EFE8D8}
+.mk{background:var(--t,#EFE8D8)}
+.rudiment .mk{font-size:17px;letter-spacing:.02em}
+
+/* a list you tick */
+.rows{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--fma-shadow);overflow:hidden}
+.rows>*+*:not(.sp){border-top:1.5px solid var(--line)!important}
+.r{display:flex;align-items:center;gap:13px;width:100%;min-height:64px;padding:10px 14px;border:0;background:#fff;text-align:left}
+.r:hover{background:#FFFCF4}
+.r:focus-visible{outline-offset:-3px}
+.r span.w{flex:1;min-width:0;overflow-wrap:anywhere}
+.r b{display:block;font-weight:700;font-size:17px;line-height:1.25}
+.r small{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:2px}
+.box{flex:none;width:30px;height:30px;border:2.5px solid #CFC5AF;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;line-height:1}
+[aria-checked=true] .box{background:var(--ink);border-color:var(--ink)}
+[aria-checked=true] .box::before{content:"✓"}
+.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--sky-bg);color:var(--sky-ink);display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:18px}
+.go{flex:none;color:var(--muted);font-weight:900;font-size:22px}
+.pill{flex:none;border-radius:999px;padding:3px 11px;font-weight:700;font-size:13px;background:#E3F1E5;color:#2C6239}
+.pill.wait{background:var(--pick-bg);color:var(--ink)}
+.kid{min-height:74px}.kid b{font-family:var(--font-display);font-weight:900;font-size:21px}
+
+/* two choices side by side: which lesson */
+.picks{display:grid;gap:12px}
+.pick{display:flex;align-items:center;gap:15px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--fma-shadow)}
+.pick:hover{border-color:var(--ink)}
+.pick[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pick small{display:block;color:var(--muted);font-size:14px}
+.pick b{display:block;font-family:var(--font-display);font-weight:900;font-size:20px;line-height:1.2}
+.quiet{display:flex;gap:4px 22px;flex-wrap:wrap;margin-top:10px}
+
+.info{background:var(--sky-bg);color:var(--sky-ink);border-radius:16px;padding:14px 16px;margin:0 0 20px}
+.info b{font-weight:700}.info p{margin:4px 0 0}
+
+/* the four ways to add something */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;align-items:center;gap:12px;min-height:72px;border:0;border-radius:16px;background:var(--t);padding:12px 14px;text-align:left;font-weight:700;font-size:16px;line-height:1.2}
+.tile .mk{background:#fff}
+.tile:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* the long lists: groups that open one at a time */
+.grp{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;background:#fff;padding:12px 14px;text-align:left;font-family:var(--font-display);font-weight:900;font-size:18px;line-height:1.2}
+.grp span{flex:1}
+.grp i{font-style:normal;color:var(--muted);transition:transform .15s}
+.grp[aria-expanded=true]{background:var(--t)}.grp[aria-expanded=true] i{transform:rotate(90deg)}
+.find{margin-bottom:14px}
+
+/* at home: a switch, then a speed */
+.sw{flex:none;width:54px;height:32px;border-radius:99px;background:#D9D0BC;position:relative;transition:background .15s}
+.sw::before{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+[aria-checked=true] .sw{background:#3E7D4C}[aria-checked=true] .sw::before{transform:translateX(22px)}
+.sp{display:flex;align-items:center;gap:8px;padding:0 14px 12px 71px;margin-top:-6px;position:relative;background:#fff;font-size:15px;color:var(--muted)}
+.sp input{width:74px;min-height:44px;text-align:center;font-weight:700;color:var(--ink);padding:4px;-moz-appearance:textfield}
+.sp input::-webkit-inner-spin-button,.sp input::-webkit-outer-spin-button{-webkit-appearance:none}
+.sp button.link{width:auto;height:auto;min-height:44px;margin:-10px 0 -8px;border:0;border-radius:0;padding:0;font-size:15px;font-weight:700;color:var(--muted)}
+.sp button{width:44px;height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:900;font-size:20px;color:var(--ink)}
+
+.note{border-radius:18px;padding:16px;margin-bottom:14px;background:var(--sky-bg)}
+.note.mine{background:#EFE8D8}
+.note label{display:block;font-family:var(--font-display);font-weight:900;font-size:19px}
+.note p{margin:2px 0 10px;font-size:14px;color:var(--muted)}.note:not(.mine) p{color:var(--sky-ink)}
+
+/* always in thumb reach */
+#bar{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px max(14px,env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--line)}
+#bar .in{display:flex;gap:10px;align-items:center}
+body.fma #bar .ghost{min-height:58px;padding:0 22px;flex:none}
+body.fma #bar .big{box-shadow:0 4px 0 var(--mustard-dark)}
+.err{background:#FBE6E2;color:#8A2A1B;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:10px}
+.saved{text-align:center;padding:34px 22px}
+.saved .tick{width:72px;height:72px;border-radius:50%;background:#3E7D4C;color:#fff;display:grid;place-items:center;font-size:40px;font-weight:900;margin:0 auto 16px}
+body.fma .saved .ghost{min-height:48px;padding:0 20px}
+@media (max-width:400px){h2{font-size:25px}.tile{flex-direction:column;align-items:flex-start;gap:8px}.steps button{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="fma" data-no-bug>
+<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="teach.html"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Drum lesson notes<span class="fma-sub" id="who"></span></h1></div></div>
+<div id="app"><main id="view"></main><div id="bar" hidden><div class="err" id="err" role="alert" hidden></div><div class="in" id="barIn"></div></div></div>
+<script src="fma-icons.js?v=1"></script>
+<script src="fma-student.js?v=16"></script>
+<script src="rudiments-data.js?v=1"></script>
+<script src="drum-bank.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id), B = DrumBank, R = Rudiments;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const KEY = "drum-teacher-key", DRAFT = "drum-teacher-draft:";
+const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } }, put = (k, v) => { try{ v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }catch(e){} };
+const u = new URL(location.href); let key = (u.searchParams.get("key") || "").trim();
+if(key){ put(KEY, key); u.searchParams.delete("key"); history.replaceState(null, "", u.pathname + u.search); } else key = get(KEY) || "";
+
+let students = [], today = "", me = null, F = null, at = { v: "msg" }, openGrp = "", lastSaved = null;
+const STEPS = ["Lesson", "Worked on", "At home", "Notes"], MAX = 12;
+const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+/* ---------- what can be picked ---------- */
+const skill = s => ({ k: "skill", id: s.id, n: s.title, sub: s.can }), rud = id => ({ k: "rudiment", id: String(id), n: R.RUDS[id].name });
+const song = s => ({ k: "song", id: s.title, n: s.title, sub: s.artist, bpm: s.bpm }), task = n => ({ k: "guide", id: String(n), n: "Home task: " + B.lessons[n - 1].home });
+const GROUPS = {
+  skill: B.stages.map(st => [st.name, B.skills.filter(s => s.stage === st.id).map(skill)]),
+  rudiment: R.STOPS.map(st => [st.idea, st.ids.map(rud)]),
+  song: [["", B.songs.map(song)]]
+};
+const KIND = { skill: "Beats and skills", rudiment: "Rudiments", song: "Songs", other: "Something else" };
+const mark = k => `<span class="mk" aria-hidden="true">${k === "rudiment" ? "RL" : k === "other" ? "+" : FMAIcon(k === "skill" ? "drum" : k === "song" ? "record" : "books")}</span>`;
+const keyOf = x => x.k + ":" + x.id, find = x => F.items.find(i => keyOf(i) === keyOf(x));
+const drop = x => { F.items = F.items.filter(i => keyOf(i) !== keyOf(x)); };
+function add(x, l){
+  if(F.items.length >= MAX){ oops("That's " + MAX + " things, which is plenty for one lesson. Take one off first."); return false; }
+  const i = { k: x.k, id: x.id, n: x.n, l, h: 1 }; if(x.bpm) i.bpm = x.bpm; F.items.push(i); return true;
+}
+// "Worked on" and "just for home" share the lists. A tick means: in the lesson, or (from the At home step) on the home list
+const ticked = (x, home) => { const i = find(x); return !!i && !!(home ? i.h : i.l); };
+function tick(x, home){
+  const i = find(x), f = home ? "h" : "l", o = home ? "l" : "h";
+  if(!i) add(x, home ? 0 : 1); else if(!i[f]) i[f] = 1; else if(home && i[o]) i.h = 0; else drop(x);
+  keep(); draw(true);
+}
+const keep = () => { put(DRAFT + me.id, JSON.stringify(F)); };
+const oops = t => { $("err").textContent = t; $("err").hidden = false; };
+
+/* ---------- moving about: each screen is a step in the browser's history, so the phone's own Back works ---------- */
+function go(to){ at = Object.assign({ sid: me && me.id }, to); history.pushState(at, ""); openGrp = ""; draw(); }
+addEventListener("popstate", e => {
+  const t = e.state || { v: "list" }; if(!students.length) return;
+  if(t.v === "list" || t.v === "saved" || !me || t.sid !== me.id){ at = { v: "list" }; me = null; } else at = t;
+  draw();
+});
+
+/* ---------- drawing ---------- */
+const row = (x, home, plain) => `<button type="button" class="r ${x.k}" role="checkbox" aria-checked="${ticked(x, home)}" data-x="${esc(keyOf(x))}">${plain ? "" : mark(x.k)}<span class="w"><b>${esc(x.n)}</b>${x.sub && (plain || x.k === "song") ? `<small>${esc(x.sub)}</small>` : ""}</span><span class="box" aria-hidden="true"></span></button>`;
+const rows = (list, home, plain) => `<div class="rows">${list.map(x => row(x, home, plain)).join("")}</div>`;
+const tiles = () => `<div class="tiles">${Object.keys(KIND).map(k => `<button type="button" class="tile ${k}" data-pick="${k}">${mark(k)}${KIND[k]}</button>`).join("")}</div>`;
+const uniq = l => { const s = new Set(); return l.filter(x => !s.has(keyOf(x)) && s.add(keyOf(x))); };
+const prev = () => me.lessons.find(l => l.date < F.date);
+function fromLesson(){
+  const L = B.lessons[F.lesson - 1]; if(!L) return [];
+  return L.skills.map(id => skill(B.skills.find(s => s.id === id))).concat(L.rudiments.map(rud), B.songs.filter(s => s.lessons.includes(F.lesson)).slice(0, 4).map(song));
+}
+const bar = (back, next, cls) => { $("bar").hidden = false; $("barIn").innerHTML = (back ? `<button type="button" class="ghost" id="bk">${back}</button>` : "") + (next ? `<button type="button" class="big" id="nx">${esc(next)}</button>` : ""); };
+const VIEW = {
+  msg: () => `<section class="card"><h2>${esc(at.t || "Opening your students…")}</h2><p class="lead" style="margin-bottom:0">${esc(at.p || "")}</p></section>`,
+  list: () => `<h2 tabindex="-1">Who did you just teach?</h2><p class="lead">It takes about a minute.</p><div class="rows">${students.map(s => {
+    const l = s.lessons[0], d = draft(s);
+    return `<button type="button" class="r kid" data-kid="${esc(s.id)}"><span class="w"><b>${esc(s.name)}</b><small>${l ? "Last notes " + esc(day(l.date)) : "No notes yet"}</small></span>${d ? '<span class="pill wait">Not sent yet</span>' : l && l.date === today ? '<span class="pill">Done today</span>' : ""}<span class="go" aria-hidden="true">›</span></button>`; }).join("")}</div>`,
+  step: () => `<nav class="steps" aria-label="Steps">${STEPS.map((n, i) => `<button type="button" data-step="${i}" class="${i < at.n ? "was" : ""}" ${i === at.n ? 'aria-current="step"' : ""}>${n}</button>`).join("")}</nav>` + [stepLesson, stepWorked, stepHome, stepNotes][at.n](),
+  pick: () => pickers(),
+  saved: () => { const r = lastSaved, n = r.items.filter(i => i.h).length, newest = me.lessons[0].date === r.date;
+    return `<section class="card saved"><div class="tick" aria-hidden="true">✓</div><h2 tabindex="-1">Sent!</h2><p class="lead">${esc(!newest ? `Kept for ${day(r.date)}. ${me.name}'s home page still shows the newer lesson.` : n ? `${plural(n, "thing")} ${n === 1 ? "is" : "are"} on ${me.name}'s practice page now.` : `${me.name} has nothing set for home this time.`)}</p>
+      <button type="button" class="big" id="next">Next student</button><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">${n ? `<button type="button" class="ghost" id="see">See what ${esc(me.name)} sees</button>` : ""}<button type="button" class="ghost" id="edit">Change something</button></div></section>`; }
+};
+function stepLesson(){
+  const p = prev(), last = p && p.lesson, opts = [], opt = (n, t) => { if(n >= 1 && n <= B.lessons.length && !opts.some(o => o[0] === n)) opts.push([n, t]); };
+  if(last){ opt(last, "Same as last time"); opt(last + 1, "Next one"); } else opt(1, "Start here");
+  if(F.lesson && !opts.some(o => o[0] === F.lesson)) opts.unshift([F.lesson, "You picked"]);
+  let recap = "";
+  if(p){ const days = me.days.filter(x => x >= p.date && x <= F.date).length;
+    recap = `<div class="info"><b>Since ${esc(day(p.date))}:</b> ${days ? `${esc(me.name)} ticked off practice on ${plural(days, "day")}.` : "no practice ticked off yet."}${p.priv ? `<p><b>Your notes:</b> ${esc(p.priv)}</p>` : ""}</div>`; }
+  bar("Students", F.asked ? "Next" : "");
+  return `<h2 tabindex="-1">Which lesson did ${esc(me.name)} do?</h2><p class="lead">Lessons are from the drum guide.</p>${recap}<div class="picks">${opts.map(([n, t]) => `<button type="button" class="pick" data-lesson="${n}" aria-pressed="${!!F.asked && F.lesson === n}"><span class="num">${n}</span><span><small>${t}</small><b>${esc(B.lessons[n - 1].title)}</b></span></button>`).join("")}</div>
+    <div class="quiet"><button type="button" class="link" data-pick="lesson">Choose another lesson</button><button type="button" class="link" data-lesson="0">${F.asked && !F.lesson ? "✓ " : ""}Not from the guide</button></div>
+    <h3>Lesson date</h3><input type="date" id="date" aria-label="Lesson date" value="${esc(F.date)}" max="${esc(today)}">`;
+}
+function stepWorked(){
+  const a = fromLesson(), p = prev(), b = uniq(p ? p.items.filter(i => i.h && i.k !== "guide") : []).filter(x => !a.some(y => keyOf(y) === keyOf(x)));
+  const rest = F.items.filter(i => i.l && i.k !== "guide" && !a.concat(b).some(y => keyOf(y) === keyOf(i))), n = F.items.filter(i => i.l).length;
+  bar("Back", "Next");
+  return `<h2 tabindex="-1">What did you work on?</h2><p class="lead">${n ? plural(n, "thing") + " ticked." : "Tick what you did today."}</p>`
+    + (a.length ? `<h3>From lesson ${F.lesson}, ${esc(B.lessons[F.lesson - 1].title)}</h3>${rows(a)}` : "") + (b.length ? `<h3>On the home list last time</h3>${rows(b)}` : "")
+    + (rest.length ? `<h3>You added</h3>${rows(rest)}` : "") + `<h3>${a.length || b.length || rest.length ? "Add something else" : "Choose from"}</h3>${tiles()}`;
+}
+function stepHome(){
+  const list = F.items.filter(i => i.k !== "guide"); if(F.lesson) list.push(find(task(F.lesson)) || task(F.lesson));
+  const n = F.items.filter(i => i.h).length; bar("Back", "Next");
+  return `<h2 tabindex="-1">What should ${esc(me.name)} practise at home?</h2><p class="lead">${n ? plural(n, "thing") + " on the home list." : "Nothing on the home list yet."} Turn off anything to leave out.</p>`
+    + (list.length ? `<div class="rows">${list.map(x => { const on = ticked(x, true), g = x.k === "guide";
+      return `<button type="button" class="r ${x.k}" role="switch" aria-checked="${on}" data-x="${esc(keyOf(x))}">${mark(x.k)}<span class="w"><b>${g ? "Home task from the guide" : esc(x.n)}</b>${g ? `<small>${esc(x.n.replace(/^Home task: /, ""))}</small>` : ""}</span><span class="sw" aria-hidden="true"></span></button>`
+        + (on && (x.k === "skill" || x.k === "rudiment" || x.k === "song") ? `<div class="sp" data-sp="${esc(keyOf(x))}">${!x.bpm ? `<button type="button" class="link" data-d="0" aria-label="Set a speed for ${esc(x.n)}">Set a speed</button>` : `<button type="button" data-d="-5" aria-label="Slower">−</button><input type="number" inputmode="numeric" min="30" max="240" value="${x.bpm || ""}" placeholder="Any" aria-label="Speed for ${esc(x.n)}"><button type="button" data-d="5" aria-label="Faster">+</button>bpm`}</div>` : ""); }).join("")}</div>` : "")
+    + `<h3>Add something just for home</h3>${tiles()}`;
+}
+function stepNotes(){
+  const h = F.items.filter(i => i.h); bar("Back", "Send to " + me.name);
+  return `<h2 tabindex="-1">Any notes?</h2><p class="lead">Both are optional.</p>
+    <div class="note"><label for="note">To ${esc(me.name)}</label><p>Shows at the top of their practice page.</p><textarea id="note" rows="3" maxlength="300" placeholder="One thing they did well, one thing to work on">${esc(F.note)}</textarea></div>
+    <div class="note mine"><label for="priv">Just for you</label><p>Only you and Dave see this. It comes up at the next lesson.</p><textarea id="priv" rows="3" maxlength="1000" placeholder="How it went, what to do next lesson">${esc(F.priv)}</textarea></div>
+    <h3>${esc(me.name)}'s home list</h3><p class="lead" style="margin-top:0">${h.length ? esc(h.map(i => i.k === "guide" ? "Home task" : i.n + (i.bpm ? " (" + i.bpm + " bpm)" : "")).join(", ")) + "." : "Nothing set for home."}</p>`;
+}
+let q = "";
+function pickers(){
+  const k = at.k, home = at.n === 2;
+  if(k === "lesson"){ bar("Back", ""); return `<h2 tabindex="-1">Choose a lesson</h2><p class="lead">All 20 from the drum guide.</p><div class="rows">${B.lessons.map((l, i) => `<button type="button" class="r" data-lesson="${i + 1}"><span class="num">${i + 1}</span><span class="w"><b>${esc(l.title)}</b></span></button>`).join("")}</div>`; }
+  if(k === "other"){ const own = F.items.filter(i => i.k === "other"); bar("", "Done");
+    return `<h2 tabindex="-1">Something else</h2><p class="lead">Type anything that isn't in the lists.</p><div style="display:flex;gap:10px"><input id="ownT" maxlength="120" aria-label="Something else" placeholder="e.g. Verse of Zombie, slowly"><button type="button" class="ghost" id="ownGo" style="padding:0 20px">Add</button></div>${own.length ? "<h3>You added</h3>" + rows(own, home, true) : ""}`; }
+  bar("", "Done");
+  return `<h2 tabindex="-1">${KIND[k]}</h2><p class="lead">${home ? "Tick what to practise at home." : "Tick what you worked on."}</p><input class="find" id="find" type="search" placeholder="Search ${KIND[k].toLowerCase()}" aria-label="Search ${KIND[k].toLowerCase()}" value="${esc(q)}"><div id="bank" class="${k}">${bank(k, home)}</div>`;
+}
+function bank(k, home){
+  const t = q.trim().toLowerCase(), hits = GROUPS[k].map(([n, l]) => [n, l.filter(x => !t || (x.n + " " + (x.sub || "") + " " + n).toLowerCase().includes(t))]).filter(g => g[1].length);
+  if(!hits.length) return `<p class="lead">Nothing matches. You can type it in under "Something else".</p>`;
+  if(t || k === "song") return hits.map(([n, l]) => (n ? `<h3>${esc(n)}</h3>` : "") + rows(l, home, true)).join("");
+  return `<div class="rows">${hits.map(([n, l]) => { const on = l.filter(x => ticked(x, home)).length, op = openGrp === n;
+    return `<button type="button" class="grp" data-grp="${esc(n)}" aria-expanded="${op}"><span>${esc(n)}</span>${on ? `<b class="pill">${on} ticked</b>` : ""}<i aria-hidden="true">›</i></button>` + (op ? l.map(x => row(x, home, true)).join("") : ""); }).join("")}</div>`;
+}
+
+function draw(stay){
+  const y = scrollY, f = document.activeElement, sel = f && f.dataset && (f.dataset.x ? `[data-x="${CSS.escape(f.dataset.x)}"]` : f.dataset.grp ? `[data-grp="${CSS.escape(f.dataset.grp)}"]` : "");
+  if(!stay) $("err").hidden = true;
+  $("bar").hidden = true; $("view").innerHTML = VIEW[at.v]();
+  $("who").textContent = me && at.v !== "list" ? me.name + (F ? ", " + day(F.date) : "") : teacher;
+  wire();
+  if(stay){ scrollTo(0, y); const e = sel && $("view").querySelector(sel); if(e) e.focus({ preventScroll: true }); }
+  else { scrollTo(0, 0); const h = $("view").querySelector("h2[tabindex]"); if(h) h.focus({ preventScroll: true }); }
+}
+const all = (s, f) => $("view").querySelectorAll(s).forEach(f);
+function wireRows(){
+  const home = at.n === 2;
+  all("[data-x]", b => { b.onclick = () => { const id = b.dataset.x, x = F.items.concat(fromLesson(), prev() ? prev().items : [], F.lesson ? [task(F.lesson)] : [], ...Object.values(GROUPS).flat().map(g => g[1])).find(i => keyOf(i) === id); $("err").hidden = true; tick(x, home); }; });
+  all("[data-grp]", b => { b.onclick = () => { openGrp = openGrp === b.dataset.grp ? "" : b.dataset.grp; draw(true); const e = $("view").querySelector(`[data-grp="${CSS.escape(b.dataset.grp)}"]`); if(e.getBoundingClientRect().top < 0) e.scrollIntoView(); }; });
+}
+function wire(){
+  all("[data-kid]", b => { b.onclick = () => open(students.find(s => s.id === b.dataset.kid)); });
+  all("[data-step]", b => { b.onclick = () => { if(Number(b.dataset.step) !== at.n) go({ v: "step", n: Number(b.dataset.step) }); }; });
+  all("[data-lesson]", b => { b.onclick = () => {      // choosing a lesson is the whole step, so it moves on by itself
+    F.lesson = Number(b.dataset.lesson); F.asked = 1; F.items = F.items.filter(i => i.k !== "guide" || i.id === String(F.lesson)); keep(); go({ v: "step", n: 1 }); }; });
+  all("[data-pick]", b => { b.onclick = () => { q = ""; const k = b.dataset.pick; go({ v: "pick", k, n: at.n });
+    if(k === "skill" || k === "rudiment"){ const near = fromLesson().find(x => x.k === k), g = near && GROUPS[k].find(([, l]) => l.some(x => x.id === near.id)); if(g){ openGrp = g[0]; draw(); } } }; });
+  wireRows();
+  all("[data-sp]", d => { const i = F.items.find(x => keyOf(x) === d.dataset.sp), inp = d.querySelector("input"), set = v => { if(v >= 30 && v <= 240) i.bpm = v; else delete i.bpm; keep(); };
+    if(!inp){ d.querySelector("button").onclick = () => { set(70); draw(true); }; return; }
+    inp.oninput = () => set(Math.round(Number(inp.value))); inp.onchange = () => { inp.value = i.bpm || ""; if(!i.bpm) draw(true); };
+    d.querySelectorAll("button").forEach(b => { b.onclick = () => { set(i.bpm ? Math.max(30, Math.min(240, i.bpm + Number(b.dataset.d))) : 70); inp.value = i.bpm; }; }); });
+  const on = (id, f) => { if($(id)) $(id).onclick = f; };
+  if($("date")) $("date").onchange = newDate;
+  if($("find")) $("find").oninput = () => { q = $("find").value; $("bank").innerHTML = bank(at.k, at.n === 2); wireRows(); };
+  if($("note")){ $("note").oninput = () => { F.note = $("note").value; keep(); }; $("priv").oninput = () => { F.priv = $("priv").value; keep(); }; }
+  on("ownGo", addOwn); if($("ownT")) $("ownT").onkeydown = e => { if(e.key === "Enter") addOwn(); };
+  on("bk", () => at.v === "pick" ? history.back() : at.n ? go({ v: "step", n: at.n - 1 }) : home());
+  on("nx", () => { if(at.v === "pick"){ if($("ownT")) addOwn(); if($("err").hidden) history.back(); } else if(at.n < 3) go({ v: "step", n: at.n + 1 }); else send(); });
+  on("next", home); on("edit", () => go({ v: "step", n: 1 }));
+  on("see", () => { const r = lastSaved; put("routine-see", JSON.stringify({ name: me.name, routine: { date: r.date, teacher: r.teacher, note: r.note, items: r.items } })); location.href = "routine.html?see"; });
+}
+const home = () => { me = null; go({ v: "list" }); };
+function addOwn(){ const t = $("ownT").value.trim(); if(!t) return; const x = { k: "other", id: t.toLowerCase().slice(0, 60), n: t }; $("err").hidden = true;
+  if(ticked(x, at.n === 2)){ $("ownT").value = ""; return; } tick(x, at.n === 2); if($("ownT")) $("ownT").focus(); }
+
+/* ---------- a student's notes ---------- */
+const blank = date => ({ date, lesson: 0, items: [], note: "", priv: "" });
+const from = l => ({ date: l.date, lesson: l.lesson, asked: 1, items: l.items.map(i => Object.assign({}, i)), note: l.note, priv: l.priv });
+function draft(s){ let d = null; try{ d = JSON.parse(get(DRAFT + s.id)); }catch(e){} return d && Array.isArray(d.items) && (d.items.length || d.note || d.priv) ? d : null; }
+function open(s){
+  me = s; const d = draft(s), same = s.lessons.find(l => l.date === today);      // unfinished notes come back first, even from yesterday
+  F = d || (same ? from(same) : blank(today)); go({ v: "step", n: 0 });
+}
+function newDate(){
+  const d = $("date").value; if(!d || d > today){ $("date").value = F.date; return; }
+  const was = me.lessons.find(l => l.date === d);                      // that day already has notes: open them, never write over them unseen
+  if(was && (F.items.length || F.note || F.priv) && !confirm("There are already notes for " + day(d) + ". Open those instead of what's on screen?")){ $("date").value = F.date; return; }
+  if(was) F = from(was); else F.date = d;
+  keep(); draw(true);
+}
+async function send(){
+  if(!F.items.length && !F.note.trim() && !F.priv.trim()){ oops("Tick at least one thing you worked on, or write a note."); return; }
+  const s = me, sent = F, b = $("nx"); b.disabled = true; b.textContent = "Sending…"; $("err").hidden = true; $("view").inert = true; $("bk").disabled = true;
+  let r = null; try{ r = await FMAStudent.teacher({ action: "teacher-save", key, student: s.id, date: sent.date, lesson: sent.lesson, items: sent.items, note: sent.note, priv: sent.priv }); }catch(e){}
+  $("view").inert = false;
+  if(!r || !r.ok){ if(me === s && at.v === "step") draw(true); oops(r && r.error === "bad-key" ? "Your link has stopped working. Ask Dave for a new one." : "That didn't send. Check the internet and try again. Your notes are still here."); return; }
+  put(DRAFT + s.id, null);
+  s.lessons = [r.lesson].concat(s.lessons.filter(l => l.date !== r.lesson.date)).sort((a, b) => a.date < b.date ? 1 : -1);
+  if(me !== s) return;      // they went back while it was sending
+  F = from(r.lesson); lastSaved = r.lesson; go({ v: "saved" });
+}
+
+let teacher = ""; const say = (t, p) => { at = { v: "msg", t, p }; draw(); };
+(async () => {
+  draw(); let r = null; try{ r = await FMAStudent.teacher({ action: "teacher-load", key }); }catch(e){}
+  if(!r) return say("Couldn't open your students", "Check the internet, then refresh this page.");
+  if(!r.ok) return say(r.error === "bad-key" ? "This page needs your own link" : "Something went wrong", r.error === "bad-key" ? "Open the link Dave sent you. If it has stopped working, ask him for a new one." : "Refresh the page. If it keeps happening, tell Dave.");
+  students = r.students; today = r.today; teacher = r.teacher;
+  if(!students.length) return say("No students yet", "Dave adds your students to your list.");
+  at = { v: "list" }; history.replaceState(at, ""); draw();
+})();
+})();
+</script>
+</body>
+</html>

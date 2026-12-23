@@ -147,7 +147,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
   </div></section>
 </div>
 
-<script src="fma-student.js?v=17"></script>
+<script src="fma-student.js?v=18"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=37"></script>
 <script src="fma-picks.js?v=13"></script>
@@ -169,6 +169,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
    arrow keys (or F and J, or tapping the lanes) play it, everything is open, and nothing is saved or sent. The set-up screen links to it.
    ============================================================ */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+const FROM = window.Rudiments && Rudiments.RUDS[Q.get("r")] ? Number(Q.get("r")) : 0;
 const TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || window.FMA_UNLOCK_ALL;
 const { RUDS, STOPS, stretch, Judge, winOf } = Rudiments;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -478,8 +479,8 @@ function warmDone(res){
 
 /* ---------- the play screen ---------- */
 const nameOf = s => s.kind === "gig" ? STOPS[s.stop].name + " gig" : s.kind === "warm" ? "Warm-up" : s.kind === "solo" ? "My solo" : RUDS[s.id].name + (s.kind === "climb" ? " climb" : s.sp ? ", " + SPEEDS[s.sp].toLowerCase() : "");
-function show(v){ ["mapView", "playView", "setupView", "soloView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "← All games" : "← The tour"; window.scrollTo(0, 0); }
-$("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); testHit = null; waiting = null; drums.learn(null); if(plan) endRound(); drawMap(); };
+function show(v){ ["mapView", "playView", "setupView", "soloView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "← All games" : FROM ? "← My practice" : "← The tour"; window.scrollTo(0, 0); }
+$("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); if(FROM){ location.href = "routine.html"; return; } testHit = null; waiting = null; drums.learn(null); if(plan) endRound(); drawMap(); };
 function openSel(){
   show("playView"); const s = sel, r = s.id ? RUDS[s.id] : null;
   $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>One hit on every click. Right, left, right, left.</small>" : s.kind === "gig" ? `${esc(STOPS[s.stop].name)} gig<small>All five, back to back</small>`
@@ -645,6 +646,8 @@ $("soloBtn").onclick = () => { slot = 0; show("soloView"); drawSolo(); };
 $("soloGo").onclick = () => { save(); sel = { kind: "solo" }; ready(() => { openSel(); begin(); }); };
 
 drawMap();
+// from the home routine (routine.html): ?r=16 opens that rudiment, and Back goes to the routine
+if(FROM){ sel = { kind: "play", id: FROM, sp: Math.min(2, rec(FROM).s) }; openSel(); }
 if(Q.has("debug")) window.__rr = { drums, get plan(){ return plan; }, get J(){ return J; }, get sel(){ return sel; }, set sel(v){ sel = v; }, openSel, begin, get P(){ return P; }, get CAL(){ return CAL; }, lat, heard };
 })();
 </script>
