@@ -592,6 +592,9 @@
     flex: g => [-1, 1].map(sg => { const S = shoulder(g, sg > 0); return [S[0] + sg * 54, S[1] - 38, "fist", { C: [S[0] + sg * 62, S[1] + 12], cls: "pumper", flex: true }]; }),
     rock: g => [-1, 1].map(sg => [...reach(g, sg, 64, 1.06), "rock", { cls: "pumper" }]),
     relax: g => [restHand(g, -1), restHand(g, 1)],
+    // seen from behind with an instrument (Drum Along's gig): the left hand out along the neck, the right one round the front
+    backplay: g => { const [x, y] = guitarPt(g, 92, -2); return [[400 - x, y, "fist", { C: [200 - g.tW / 2 - 26, g.tTop + g.tH * 0.78], nosway: true }], hipHand(g, 1)]; },
+    backsolo: g => { const [x, y] = guitarPt(g, 80, -2, true); return [[400 - x, y, "fist", { C: [200 - g.tW / 2 - 40, g.tTop + g.tH * 0.6], nosway: true }], hipHand(g, 1)]; },
     // superhero flight (Dave, 15 Dec 2026): one fist punched straight up, the other hand on the hip. The diamond cinematic uses it.
     fly: g => [hipHand(g, -1), [...reach(g, 1, 33, 1.85), "fist", { cls: "pumper", front: true }]],
     // Tug of War (5 Nov 2026): both fists out to one side at waist height, gripping a rope that runs off that way
@@ -1440,6 +1443,11 @@
   PlayerArt.back = (cfg, pose) => { cfg = norm(cfg); const g = AGES[cfg.body] || AGES.kid, hold = INSTRUMENTS.includes(cfg.gear);
     const c = Object.assign({}, cfg, { _back: true, _gear: hold ? cfg.gear : null, _gearColor: cfg.gearColor, gear: "none", pose: pose || "relax" });
     return { svg: `<svg viewBox="0 0 400 400" width="400" height="400" xmlns="${NS}"><g>${build(c, false).svg}</g></svg>`, hipY: g.tTop + g.tH - 10, headTop: g.hy - g.hry }; };
+  // playing to the crowd, seen from behind: the instrument is in front of them, so its neck and the edge of its body show past
+  // theirs, and it's the back of the neck you see (no frets or strings)
+  PlayerArt.playing = (cfg, solo) => { cfg = norm(cfg); const g = AGES[cfg.body] || AGES.kid, t = guitarAt(g, solo), k = t.k * (INSTR_SIZE[cfg.gear] || 1), end = cfg.gear === "bass" ? 162 : 128;
+    const neck = `<g transform="translate(${(400 - t.x).toFixed(1)} ${t.y.toFixed(1)}) scale(-1 1) rotate(${t.rot}) scale(${k.toFixed(3)})">${instrumentSvg(cfg.gear, cfg.gearColor)}<rect x="18" y="-9" width="${end - 18}" height="14" rx="4" fill="#c98a4b" ${sw(5)}/></g>`;
+    return PlayerArt.back(Object.assign({}, cfg, { gear: "none" }), solo ? "backsolo" : "backplay").svg.replace("<g>", "<g>" + neck).replace(/(<g class="pa-body"[^>]*>)(?![\s\S]*<g class="pa-body")/, `<path d="M${200 - g.tW * 0.36} ${g.tTop + 5} L${200 + g.tW * 0.44} ${g.tTop + g.tH - 12}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${200 - g.tW * 0.36} ${g.tTop + 5} L${200 + g.tW * 0.44} ${g.tTop + g.tH - 12}" stroke="#a8723c" stroke-width="6" stroke-linecap="round"/>$1`); };
   // the character as a set of parts for a jointed puppet (see the _puppet branch in build). Instruments are slung on the back.
   PlayerArt.puppet = cfg => { cfg = norm(cfg); const hold = INSTRUMENTS.includes(cfg.gear);
     return build(Object.assign({}, cfg, { _puppet: true, _gear: hold ? cfg.gear : null, _gearColor: cfg.gearColor, gear: hold ? "none" : cfg.gear, pose: "relax" }), false).puppet; };
