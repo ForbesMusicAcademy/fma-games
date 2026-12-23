@@ -16,6 +16,7 @@
      d.keys(ctx)           the arrow keys, or F and J
      d.learn(fn)           the next pad hit on any device goes to fn(note, name) instead of onHit; d.learn(null) cancels
      d.pads                { one: 38 } or { L: 38, R: 48 }: which MIDI notes count. Set it and it's remembered on this device
+     d.clock(ctx)          call it as soon as the game makes its AudioContext, or now() runs on the page's clock until a drum is connected
      d.now()               the audio clock in seconds, smooth and to the millisecond (hits use the same clock)
      onHit({ t, vel, hand, note, src })     t on that clock, vel 0 to 1, note = the MIDI note of the pad (cable only)
      create({ all: true, ... })             every pad on the kit, not only the snare */
@@ -64,6 +65,7 @@
     const inputs = () => access ? [...access.inputs.values()].filter(i => i.state !== "disconnected") : [];
     const api = {
       supported: !!navigator.requestMIDIAccess,
+      clock(c){ ctx = c; },                                    // the game's sound clock, before (or without) any drums: now() must run on it
       now, get src(){ return src; }, names: () => inputs().map(i => i.name || "Drum kit"),
       get pads(){ return saved.pads || null; }, set pads(v){ saved.pads = v; store(saved); },
       get last(){ return saved.src || null; },                 // how this device played last time
