@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFB805">
+<meta name="color-scheme" content="light">
+<title>Rudiment Rush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fma-style.css?v=6">
+<style>
+/* Rudiment Rush (23 Dec 2026): all 40 drum rudiments on a two-lane highway, left hand and right hand, played on a real snare.
+   Eight stops on a tour, five rudiments each, one new idea a stop. Three speeds a rudiment (a star each), a gig at the end of
+   every stop, a speed climb with no ceiling, and a solo the student builds from rudiments they know. */
+:root{color-scheme:light;--bg:#FBF8EF;--fma-width:1080px;--card:#fff;--fg:#23231F;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;--left:#8ECAE6;--right:#CD499D;--lane:#3F3737;
+  --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100dvh;display:flex;padding:0 16px max(64px,env(safe-area-inset-bottom))}
+#app{width:100%;max-width:1080px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
+h2{margin:0;font-family:var(--head);font-weight:900;font-size:26px;line-height:1.15}
+p{margin:6px 0;color:var(--muted)}
+button{font:inherit;cursor:pointer;color:var(--fg)}
+[hidden]{display:none!important}
+.big{max-width:420px;margin:0 auto}
+body.fma .ghost{min-height:44px;padding:0 18px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+/* the tour */
+.next{display:flex;align-items:center;gap:18px}
+.next .me{width:120px;height:120px;flex:none}
+.next .t{flex:1;min-width:0}
+.next .big{margin:12px 0 0}
+.wallof{font-family:var(--head);font-weight:900;font-size:18px;color:var(--muted);white-space:nowrap;align-self:flex-start}
+#stops{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.stop{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px -24px rgba(35,35,31,.5)}
+.stop .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 8px}
+.stop .sh b{font-family:var(--head);font-weight:900;font-size:21px;line-height:1.1;display:block}
+.stop .sh small{font-weight:700;color:var(--muted);font-size:14px}
+.stop .sh .got{font-family:var(--head);font-weight:900;color:var(--muted);white-space:nowrap}
+.stop .scene{position:relative;background-size:cover;background-position:center bottom;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:56px 6px 10px}
+.stop .scene button{border:0;background:none;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
+.stop .scene button:disabled{cursor:default}
+.stop .scene svg{width:100%;max-width:66px;height:auto;display:block}
+.stop .scene span{font-family:var(--ui);font-weight:700;font-size:12px;line-height:1.15;background:#fff;border-radius:8px;padding:3px 5px;text-align:center;width:calc(100% - 4px);min-height:34px;display:grid;place-items:center;overflow-wrap:anywhere;hyphens:manual}
+.stop.locked .scene{filter:grayscale(.85);opacity:.6}
+.stop .lock{padding:8px 16px 12px;color:var(--muted);font-weight:700;font-size:15px}
+.here svg{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media (max-width:820px){#stops{grid-template-columns:1fr}}
+@media (max-width:520px){.stop .scene{grid-template-columns:repeat(3,1fr);row-gap:10px}.next .me{width:84px;height:84px}.next{gap:10px}.wallof{display:none}}
+.foot{text-align:center;margin-top:16px}
+.foot button{border:0;background:none;font-weight:700;text-decoration:underline;padding:10px}
+/* playing */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top small{display:block;font-family:var(--ui);font-weight:700;color:var(--muted);font-size:15px}
+.speeds{display:flex;gap:6px}
+.speeds button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:5px 12px 6px;font-weight:700;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.speeds button[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 3px 0 rgba(35,35,31,.12)}
+.speeds button:disabled{color:#8b8474;cursor:default}
+.speeds img{width:18px;height:18px}
+#pattern{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px 3px;margin:12px 0 10px;min-height:46px}
+#pattern i{font-style:normal;position:relative;font-family:var(--head);font-weight:900;font-size:19px;height:34px;min-width:30px;padding:0 6px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:1px;border:2px solid transparent}
+#pattern i.L{background:var(--left)} #pattern i.R{background:var(--right);color:#fff}
+#pattern i small{font-size:15px;font-weight:900;opacity:.85}
+#pattern i.acc{height:42px;font-size:23px}
+#pattern i.acc::before{content:">";position:absolute;top:-17px;left:0;right:0;text-align:center;color:var(--fg);font-size:16px;line-height:1}
+#pattern i.gap{min-width:10px;padding:0}
+#pattern i.on{border-color:var(--fg);transform:translateY(-3px)}
+#stage{position:relative;border-radius:18px;overflow:hidden;background:#241e2b;height:clamp(330px,56vh,600px);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#hw{position:absolute;inset:0;width:100%;height:100%;display:block}
+#buddy{position:absolute;right:4%;bottom:2%;width:min(23%,220px);aspect-ratio:1/1;pointer-events:none}
+#count{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;background:#fff;display:none;place-items:center;font-family:var(--head);font-weight:900;font-size:76px;line-height:1}
+#count.on{display:grid}
+#count.wide{width:auto;height:auto;border-radius:22px;padding:12px 24px;font-size:28px;white-space:nowrap}
+#streak{position:absolute;left:16px;top:12px;color:#fff;font-family:var(--head);font-weight:900;font-size:46px;line-height:1;opacity:0;transition:opacity .2s}
+#streak small{display:block;font-size:14px}
+#streak.on{opacity:1}
+#prog{position:absolute;left:0;right:0;top:0;height:6px;background:rgba(255,255,255,.16)}
+#prog i{display:block;height:100%;width:0;background:#fff}
+#stop{position:absolute;right:12px;top:16px;z-index:2;border:0;border-radius:999px;background:rgba(255,255,255,.92);font-weight:700;padding:0 16px;min-height:44px}
+@media (max-width:640px){#buddy{width:104px;right:0;bottom:auto;top:58px}#streak{font-size:34px}}
+#under{padding-top:16px;text-align:center}
+/* the result */
+.stars{display:flex;justify-content:center;gap:8px}
+.stars img{width:72px;height:72px}
+.stars img.off{opacity:.55}
+.stars img.new{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{0%{transform:scale(.2)}100%{transform:none}}
+.score{font-family:var(--head);font-weight:900;font-size:84px;line-height:1}
+.score.won{color:var(--good)} .score small{font-size:34px}
+.what{font-weight:700;color:var(--muted);margin:0 0 6px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;max-width:640px;margin:14px auto 16px;text-align:left}
+.facts > div{min-width:0}
+.facts b{font-family:var(--head);font-weight:900;display:flex;justify-content:space-between;gap:8px}
+.facts .wide{grid-column:1/-1}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:7px}
+.time{width:100%;height:auto;display:block}
+@media (max-width:520px){.facts{grid-template-columns:1fr}.score{font-size:68px}.stars img{width:58px;height:58px}}
+/* setting up the drum */
+.setup{max-width:560px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.setup .drum{width:min(54vw,230px)}
+.setup .drum.hit{animation:thump .22s ease-out}
+@keyframes thump{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:none}}
+.setup .big{margin-top:8px}
+/* the solo */
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.slots button{min-height:92px;border:2px solid var(--line);background:#fff;border-radius:16px;font-weight:700;padding:8px;line-height:1.2}
+.slots button[aria-pressed=true]{border-color:var(--fg)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bank button{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:44px;padding:0 14px;font-weight:700;font-size:15px}
+@media (max-width:520px){.slots{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="fma">
+<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Rudiment Rush</h1><a class="fma-back" id="back" href="./">&larr; All games</a></div></div>
+<div id="app">
+  <section id="mapView">
+    <div class="card next"><div class="me" id="me"></div><div class="t"><h2 id="nextName"></h2><p id="nextSub" style="margin:2px 0 0"></p><button class="big play" id="playNext">Play</button></div><div class="wallof" id="wallof"></div></div>
+    <div id="stops"></div>
+    <div class="foot"><button id="soloBtn" hidden>Build a solo</button><button id="setBtn">Set up my drum</button><button id="warmBtn">Warm-up</button></div>
+  </section>
+
+  <section id="setupView" hidden><div class="card setup">
+    <div class="drum" id="bigDrum"></div>
+    <h2 id="setTitle"></h2><p id="setText"></p>
+    <button class="big" id="setGo"></button>
+    <div class="row" id="setMore"></div>
+  </div></section>
+
+  <section id="soloView" hidden><div class="card">
+    <h2>Build a solo</h2>
+    <div class="slots" id="slots"></div><div class="bank" id="bank"></div>
+    <button class="big play" id="soloGo" style="margin-top:18px">Play my solo</button>
+  </div></section>
+
+  <section id="playView" hidden><div class="card">
+    <div class="top"><h2 id="title"></h2><div class="speeds" id="speeds"></div></div>
+    <div id="pattern" aria-hidden="true"></div>
+    <div id="stage"><canvas id="hw"></canvas><div id="buddy"></div><div id="streak"></div><div id="count"></div><div id="prog"><i></i></div><button id="stop" hidden>Stop</button></div>
+    <div id="under"></div>
+  </div></section>
+</div>
+
+<script src="fma-student.js?v=15"></script>
+<script src="fma-icons.js?v=1"></script>
+<script src="player-art.js?v=37"></script>
+<script src="fma-picks.js?v=13"></script>
+<script src="fma-drums.js?v=1"></script>
+<script src="rudiments-data.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   How a round runs: everything is on one clock (drums.now(), the audio clock). plan.notes and plan.beats hold absolute times.
+   A note is drawn so that it reaches the strike line when the player hears its beat. Hits come from fma-drums.js; the marking
+   is Rudiments.Judge (rudiments-data.js, tested by tools/check-rudiments.js).
+   Misses: a missed note just fades past. No buzzer, no red, no lost points on screen (Dave's rule for misses). Good hits spark.
+   One pad can't tell which stick hit it, so with one pad only the timing is marked. With two pads set up the hands are too.
+   Stars: 80% or more at Slow, Medium and Fast is one star each. 95% at Fast is the diamond. A stop opens once three
+   rudiments at the stop before have a star; its gig opens once all five do.
+   Saved under fma-rudiments-v1: r[id] = { s stars, b [best % at each speed], c climb bpm, L, R best-round hand %, d diamond, n rounds }.
+   ?teacher opens everything. ?try is for user testing (Dave, 23 Dec 2026): the left and right
+   arrow keys (or F and J, or tapping the lanes) play it, everything is open, and nothing is saved or sent. The set-up screen links to it.
+   ============================================================ */
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+const TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || window.FMA_UNLOCK_ALL;
+const { RUDS, STOPS, stretch, Judge, winOf } = Rudiments;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cl = (v, a, b) => Math.max(a, Math.min(b, v)), RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const SPEEDS = ["Slow", "Medium", "Fast"], PASS = 80, INK = "#26211f";
+
+/* ---------- progress ---------- */
+const KEY = fmaKey("fma-rudiments-v1");
+let P = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } })();
+P.r = P.r || {}; P.g = P.g || {}; P.solo = P.solo || [];
+const save = () => { if(TRY) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch(e){} };
+const CALKEY = "fma-drums-cal-v1";                                 // timing belongs to the device and its speakers, not the player
+let CAL = (() => { try { return JSON.parse(localStorage.getItem(CALKEY)) || {}; } catch(e){ return {}; } })();
+const rec = id => P.r[id] || { s: 0, b: [0, 0, 0] };
+const starsAt = i => STOPS[i].ids.filter(id => rec(id).s > 0).length;
+const stopOpen = i => OPEN || i === 0 || starsAt(i - 1) >= 3;
+const gigOpen = i => OPEN || starsAt(i) === 5;
+const stopOf = id => STOPS.findIndex(s => s.ids.includes(id));
+const learned = () => Object.keys(P.r).filter(id => P.r[id].s > 0).map(Number);
+// what to play next: a first star at the furthest open stop, then its gig, then faster speeds from the start of the tour
+function suggest(){
+  for(let i = 0; i < 8; i++){
+    if(!(i === 0 || starsAt(i - 1) >= 3)) break;
+    const id = STOPS[i].ids.find(x => !rec(x).s); if(id) return { kind: "play", id, sp: 0 };
+    if(!P.g[i]) return { kind: "gig", stop: i };
+  }
+  for(let sp = 1; sp < 3; sp++) for(const s of STOPS) for(const id of s.ids) if(rec(id).s === sp) return { kind: "play", id, sp };
+  return { kind: "play", id: 1, sp: 2 };
+}
+
+/* ---------- pictures ---------- */
+const starPath = "M32 4l8.5 17.3 19 2.8-13.8 13.4 3.3 19L32 47.5 15 56.5l3.3-19L4.5 24.1l19-2.8z";
+function drumSVG(o){                                                // a snare from the front, its stars on the shell
+  o = o || {}; const st = o.stars || 0, shell = o.gig ? "#26211f" : o.d ? "#8ECAE6" : st ? "#CD499D" : "#CFC8BA";
+  let s = `<svg viewBox="0 0 120 104" aria-hidden="true"><path d="M8 34v40c0 14 24 24 52 24s52-10 52-24V34" fill="${shell}" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M24 50v36M96 50v36" stroke="${INK}" stroke-width="4" opacity=".35"/><path d="M8 72c0 14 24 24 52 24s52-10 52-24" fill="none" stroke="${INK}" stroke-width="9"/><path d="M8 72c0 14 24 24 52 24s52-10 52-24" fill="none" stroke="#E9E4DA" stroke-width="4"/>`;
+  s += `<ellipse cx="60" cy="32" rx="52" ry="22" fill="#fff" stroke="${INK}" stroke-width="9"/><ellipse cx="60" cy="32" rx="52" ry="22" fill="#fff" stroke="#E9E4DA" stroke-width="4"/><ellipse cx="60" cy="33" rx="22" ry="8" fill="#F1EDE4"/>`;
+  if(o.gig) s += `<path transform="translate(38 48) scale(.68)" d="${starPath}" fill="${o.won ? "#FFB805" : "#fff"}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  else if(!o.plain) for(let k = 0; k < 3; k++) s += `<path transform="translate(${26 + k * 23} ${k === 1 ? 62 : 58}) scale(.36)" d="${starPath}" fill="${k < st ? "#FFB805" : "#fff"}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  return s + "</svg>";
+}
+// each stop's backdrop, 600 x 260: sky, a row of shapes, the ground
+const LOOK = [
+  { sky: ["#F6D9A8", "#FFF3DA"], far: "#D9A86E", ground: "#8A8378", art: g => `<rect x="70" y="60" width="460" height="200" fill="#C9705A"/><path d="M40 70 300 -20 560 70z" fill="#7A4A3C"/><rect x="130" y="100" width="340" height="160" fill="#EDE6D6"/>${[0, 1, 2, 3].map(i => `<path d="M130 ${130 + i * 32}h340" stroke="#CFC4AE" stroke-width="5"/>`).join("")}` },
+  { sky: ["#BDE5F4", "#EEF8EC"], far: "#9ED38C", ground: "#6CB05A", art: g => `${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => `<path d="M${i * 52} 260V140l22-16 22 16v120z" fill="#D9B98A" stroke="#B08E5C" stroke-width="3"/>`).join("")}<path d="M470 170V60" stroke="#8A6A3F" stroke-width="16"/><circle cx="470" cy="50" r="60" fill="#5FA653"/><circle cx="425" cy="78" r="38" fill="#5FA653"/><circle cx="515" cy="80" r="40" fill="#5FA653"/>` },
+  { sky: ["#8ECAE6", "#CBE7F4"], far: "#5DA9D4", ground: "#A9825A", art: g => `<rect x="40" y="110" width="110" height="150" rx="8" fill="#3F3737"/><circle cx="95" cy="190" r="38" fill="#5A504F"/><rect x="450" y="80" width="110" height="180" rx="8" fill="#3F3737"/><circle cx="505" cy="130" r="26" fill="#5A504F"/><circle cx="505" cy="205" r="38" fill="#5A504F"/><rect x="200" y="40" width="70" height="90" fill="#FBF7EF" stroke="#3F3737" stroke-width="5"/><rect x="310" y="30" width="90" height="70" fill="#CD499D" stroke="#3F3737" stroke-width="5"/>` },
+  { sky: ["#F4C3B0", "#FCEBDD"], far: "#D79A86", ground: "#8C7B6C", art: g => `<rect x="110" y="90" width="380" height="170" fill="#F1E2C6"/><path d="M90 96 300 10l210 86z" fill="#D8C39C"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${140 + i * 74}" y="104" width="24" height="156" fill="#fff" stroke="#CDB88F" stroke-width="3"/>`).join("")}<circle cx="300" cy="62" r="20" fill="#fff" stroke="#8C7B6C" stroke-width="5"/><path d="M300 62V50M300 62h9" stroke="#3F3737" stroke-width="4"/>` },
+  { sky: ["#A9D8EE", "#FDF4DF"], far: "#C7D8DE", ground: "#77706A", art: g => `${["#E58B6B", "#F1E2C6", "#8FB9A8", "#D9A0B9", "#E9C46A"].map((c, i) => `<rect x="${i * 122 - 4}" y="${80 + (i % 2) * 26}" width="118" height="190" fill="${c}"/><rect x="${i * 122 + 14}" y="${120 + (i % 2) * 26}" width="30" height="36" fill="#fff" opacity=".8"/><rect x="${i * 122 + 64}" y="${120 + (i % 2) * 26}" width="30" height="36" fill="#fff" opacity=".8"/>`).join("")}<path d="M0 30Q150 90 300 40T600 40" fill="none" stroke="#3F3737" stroke-width="3"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${14 + i * 43} ${54 + Math.sin(i * .9) * 12}l12 24 12-24z" fill="${["#CD499D", "#8ECAE6", "#fff"][i % 3]}"/>`).join("")}` },
+  { sky: ["#F9B98C", "#FDE9CF"], far: "#C98F72", ground: "#8DA35C", art: g => `<g fill="none" stroke="#3F3737" stroke-width="6"><circle cx="440" cy="120" r="92"/><path d="M440 28v184M348 120h184M375 55l130 130M505 55 375 185"/></g>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${440 + 92 * Math.cos(i * .785)}" cy="${120 + 92 * Math.sin(i * .785)}" r="13" fill="${["#CD499D", "#8ECAE6"][i % 2]}" stroke="#3F3737" stroke-width="4"/>`).join("")}<path d="M40 260V150l100-60 100 60v110z" fill="#fff"/><path d="M90 260V120l50-30 50 30v140z" fill="#CD499D"/>` },
+  { sky: ["#3A2F55", "#7A5688"], far: "#54406E", ground: "#2B2530", art: g => `<path d="M120 0 40 260h120zM300 0l-70 260h140zM480 0l-40 260h130z" fill="#FFF3C4" opacity=".22"/><rect x="0" y="0" width="600" height="26" fill="#26211f"/>${[120, 210, 300, 390, 480].map(x => `<circle cx="${x}" cy="28" r="13" fill="#fff" stroke="#26211f" stroke-width="5"/>`).join("")}<rect x="30" y="120" width="80" height="140" fill="#26211f"/><rect x="490" y="120" width="80" height="140" fill="#26211f"/>` },
+  { sky: ["#1F2A4D", "#B4517F"], far: "#3B2F57", ground: "#261F2E", art: g => `${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 97) % 600}" cy="${(i * 41) % 90 + 6}" r="${i % 4 ? 1.8 : 3}" fill="#fff"/>`).join("")}<path d="M90 260V110Q300 -10 510 110v150h-36V130Q300 34 126 130v130z" fill="#26211f"/><path d="M126 130Q300 34 474 130v130H126z" fill="#CD499D" opacity=".45"/><path d="M200 60 150 260h100zM400 60l-50 200h100z" fill="#FFF3C4" opacity=".28"/>` }
+];
+const scene = i => { const L = LOOK[i]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="1200" height="600" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.sky[0]}"/><stop offset="1" stop-color="${L.sky[1]}"/></linearGradient></defs><rect width="600" height="300" fill="url(#s)"/>${L.art()}<rect y="236" width="600" height="64" fill="${L.ground}"/></svg>`; };
+const sceneURI = STOPS.map((_, i) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(scene(i)));
+const sceneImg = {}; const imgOf = i => { if(!sceneImg[i]){ sceneImg[i] = new Image(); sceneImg[i].src = sceneURI[i]; } return sceneImg[i]; };
+
+/* ---------- sound ---------- */
+let ac = null, out = null, noise = null, bandOn = true;
+function audio(){
+  if(!ac){
+    ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); out = ac.createDynamicsCompressor(); out.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if(ac.state === "suspended") ac.resume().catch(() => {});
+  return ac;
+}
+let voices = [];
+const keep = v => { voices.push(v); if(voices.length > 200) voices = voices.slice(-120); return v; };
+function hush(){ voices.forEach(v => { try { v.stop(); } catch(e){} }); voices = []; }
+function env(t, peak, len, a){ const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + (a || .002)); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(out); return g; }
+function hiss(t, type, f, peak, len, pan){
+  const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = env(t, peak, len); s.buffer = noise; b.type = type; b.frequency.value = f; s.connect(b);
+  if(pan && ac.createStereoPanner){ const p = ac.createStereoPanner(); p.pan.value = pan; b.connect(p); p.connect(g); } else b.connect(g);
+  s.start(t, Math.random() * .5); s.stop(t + len + .02); keep(s);
+}
+function tone(t, type, f0, f1, peak, len, a){ const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if(f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + len); o.connect(env(t, peak, len, a)); o.start(t); o.stop(t + len + .02); keep(o); }
+// the click is all above 6 kHz, out of the microphone's hearing (fma-drums.js)
+const click = (t, strong) => hiss(t, "highpass", 6500, strong ? .5 : .24, strong ? .07 : .045);
+const snare = (t, vel, hand) => { hiss(t, "bandpass", hand === "L" ? 1900 : 2500, .55 * vel, .13, hand === "L" ? -.45 : .45); tone(t, "triangle", hand === "L" ? 185 : 205, 150, .4 * vel, .09); };
+// a small band for company: kick, bass and a soft chord. Only when the drum comes in by cable (a microphone would hear it).
+const PROG = [[40, 43, 38, 45], [43, 43, 48, 50], [45, 41, 48, 43], [38, 43, 45, 43], [48, 45, 41, 43], [40, 48, 43, 38], [45, 45, 41, 40], [40, 43, 45, 48]];
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function bandBeat(b, i){
+  const k = b.i % b.bpb, root = PROG[i][Math.floor(b.i / b.bpb) % 4];
+  if(k === 0 || (b.bpb === 4 && k === 2)) tone(b.t, "sine", 120, 45, .6, .16);
+  tone(b.t, "triangle", hz(root), hz(root), .22, b.d * .55, .008); tone(b.t + b.d / 2, "triangle", hz(root), hz(root), .14, b.d * .35, .008);
+  if(k === 0) [12, 19, 24].forEach(x => tone(b.t, "sine", hz(root + x), hz(root + x), .045, b.d * b.bpb * .9, .03));
+}
+function fanfare(n){ const t = ac.currentTime + .06; [64, 67, 71, 76, 79].slice(0, 2 + n).forEach((m, i) => tone(t + i * .1, "triangle", hz(m), hz(m), .2, .34, .008)); }
+
+/* ---------- the drum ---------- */
+let testHit = null;
+const drums = FMADrums.create({ onHit: h => { if(testHit) testHit(h); else onHit(h); }, onChange: on => { if(on && waiting) waiting(); } });
+let waiting = null;
+const twoPads = () => !!(drums.src === "midi" && drums.pads && drums.pads.L != null) || drums.src === "keys";
+// how long after a beat sounds in the computer the player's hit reaches us: the speaker's delay, plus what the warm-up measured
+const speaker = () => ac ? (ac.outputLatency || ac.baseLatency || 0) : 0;
+const lat = src => CAL[src] != null ? CAL[src] : speaker() + (src === "mic" ? .012 : 0);
+
+// ready(then): the drum is connected and then() runs, by way of the set-up screen the first time
+async function ready(then){
+  audio();
+  if(drums.src) return then();
+  if(TRY){ drums.keys(ac); return then(); }
+  if(drums.last === "midi" && drums.pads){ const r = await drums.midi(ac); if(r === "ok") return then(); return setup(then); }
+  if(drums.last === "mic"){ if(await drums.mic(ac)) return then(); }
+  setup(then);
+}
+function thump(){ const d = $("bigDrum"); d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); }
+function setup(then){
+  show("setupView"); $("bigDrum").innerHTML = drumSVG({ plain: 1, stars: 1 });
+  const go = $("setGo"), more = $("setMore"), say = (a, b) => { $("setTitle").textContent = a; $("setText").textContent = b || ""; };
+  const extra = list => { more.innerHTML = ""; list.forEach(([label, fn]) => { const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; b.onclick = fn; more.append(b); }); };
+  const done = src => { drums.remember(src); testHit = null; waiting = null; drums.learn(null); then(); };
+  const mic = async () => {
+    waiting = null; audio(); drums.learn(null);
+    if(!await drums.mic(ac)){ say("The microphone is blocked", "Allow it for this page in the browser's settings, then try again."); go.hidden = false; go.textContent = "Try again"; go.onclick = mic; return; }
+    go.hidden = true; say("Hit your drum", "Put this device close to it."); extra(drums.supported ? [["Use a cable instead", start]] : []);
+    let n = 0; testHit = () => { thump(); if(++n >= 3) done("mic"); };
+  };
+  const learnOne = () => {
+    go.hidden = true; waiting = null; say("Hit your snare"); extra([["Use the microphone", mic]]);
+    drums.learn(note => { thump(); drums.pads = { one: note };
+      say("Got it!"); go.hidden = false; go.textContent = "Let's play"; go.onclick = () => done("midi"); extra([["Check my hands too", learnTwo]]); });
+  };
+  // two pads: the game can see which stick is which
+  const learnTwo = () => {
+    go.hidden = true; say("Left stick: hit your snare", "Each stick gets its own pad, so the game can check your hands."); extra([["Just the snare", learnOne]]);
+    drums.learn(L => { thump(); say("Right stick: hit another pad"); drums.learn(R => { if(R === L) return; thump(); drums.pads = { L, R }; done("midi"); }); });
+  };
+  const connect = async () => {
+    audio(); const r = await drums.midi(ac);
+    if(r === "ok") return learnOne();
+    if(r === "none"){ waiting = async () => { if(await drums.midi(ac) === "ok") learnOne(); }; say("Can't see your kit yet", "Check it's switched on and the USB cable is in. This moves on by itself."); go.textContent = "Look again"; return; }
+    say("The kit is blocked", "Allow MIDI for this page in the browser's settings, then try again."); go.textContent = "Try again";
+  };
+  const start = () => {
+    testHit = null; go.hidden = false;
+    if(drums.supported){ say("Plug in your drum kit", "Run a USB cable from the kit to this computer."); go.textContent = "Connect my kit"; go.onclick = connect; extra([["Use the microphone", mic], ["Test with arrow keys", () => { location.search = "?try"; }]]); }
+    else { say("Get your drum ready", "A snare, a practice pad or an electronic kit with its speaker on."); go.textContent = "Use the microphone"; go.onclick = mic; extra([]); }
+  };
+  start();
+}
+
+/* ---------- a round ---------- */
+let sel = { kind: "play", id: 1, sp: 0 }, plan = null, J = null, lastRes = null, buddy = null, fails = {};
+let sparks = [], ticks = [], glow = { L: 0, R: 0 }, tier = 0, crowd = 0;
+const secsOf = (st, t0, bpm) => { const s = 60 / bpm;
+  const notes = st.notes.map(n => Object.assign({}, n, { t: t0 + (n.b - st.at) * s, buzz: n.buzz * s }));
+  const beats = Array.from({ length: Math.round(st.len) }, (_, i) => ({ t: t0 + i * s, d: s, i, bpb: st.bpb, bar: i % st.bpb === 0 }));
+  return { id: st.id, t0, t1: t0 + st.len * s, bpm, notes, beats, swap: st.swap != null ? t0 + (st.swap - st.at) * s : null, bpb: st.bpb }; };
+function addPart(p){
+  plan.parts.push(p); const ns = plan.notes, from = ns.length; p.from = from; p.notes.forEach(n => ns.push(n)); p.to = ns.length; plan.beats.push(...p.beats); plan.end = p.t1;
+  for(let i = Math.max(0, from - 1); i < ns.length; i++) ns[i].win = winOf(i ? ns[i].t - ns[i - 1].t : 9, i < ns.length - 1 ? ns[i + 1].t - ns[i].t : 9, sel.kind === "warm" ? .24 : .13);
+}
+const sharedBpm = (ids, sp) => Math.min(...ids.map(id => RUDS[id].bpm[sp]));
+const bpmOf = s => s.kind === "warm" ? 72 : s.kind === "gig" ? sharedBpm(STOPS[s.stop].ids, 0) : s.kind === "solo" ? sharedBpm(P.solo, 0) : s.kind === "climb" ? RUDS[s.id].bpm[0] : Math.round(RUDS[s.id].bpm[s.sp] * (s.easy ? .78 : 1));
+function begin(demo){
+  audio(); hush(); $("under").hidden = true;
+  const bpm = bpmOf(sel), s = 60 / bpm, t0 = drums.now() + .35, first = sel.kind === "gig" ? RUDS[STOPS[sel.stop].ids[0]] : sel.kind === "solo" ? RUDS[P.solo[0]] : RUDS[sel.id || 1], bpb = first.bpb;
+  plan = { demo: !!demo, t0, start: t0 + bpb * s, bpm, bpb, parts: [], notes: [], beats: [], end: 0, sched: 0, dsched: 0, golden: null };
+  for(let i = 0; i < bpb; i++) plan.beats.push({ t: t0 + i * s, d: s, i, bpb, bar: i === 0, count: i + 1 });
+  const T = plan.start;
+  if(demo) addPart(secsOf(stretch(sel.kind === "gig" ? STOPS[sel.stop].ids[0] : sel.id, RUDS[sel.id || 1].len > 8 ? 16 : 8, 0), T, bpm));
+  else if(sel.kind === "warm"){ const st = stretch(20, 16, 0); st.notes.forEach(n => { n.gr = 0; n.acc = false; }); addPart(secsOf(st, T, bpm)); }
+  else if(sel.kind === "gig" || sel.kind === "solo"){ let t = T; (sel.kind === "gig" ? STOPS[sel.stop].ids : P.solo).forEach(id => { const p = secsOf(stretch(id, 8, 0), t, bpm); addPart(p); t = p.t1; }); }
+  else if(sel.kind === "climb"){ addPart(secsOf(stretch(sel.id, 8, 0), T, bpm)); climbOn(); }
+  else addPart(secsOf(stretch(sel.id, sel.sp === 2 ? 44 : 32, 0, "both"), T, bpm));
+  // now and then a golden bar turns up in the second half: play all of it for bonus picks (never promised, nothing lost)
+  if(!demo && !TRY && sel.kind === "play" && learned().length && Math.random() < .28){
+    const reps = [...new Set(plan.notes.slice(Math.floor(plan.notes.length / 2)).map(n => n.rep))]; plan.golden = reps[1 + Math.floor(Math.random() * (reps.length - 1))]; }
+  J = Judge(plan.notes, judged); sparks = []; ticks = []; tier = 0; lastRes = null; curPart = null;
+  $("stop").hidden = false; $("back").hidden = true; $("streak").classList.remove("on"); $("prog").firstChild.style.width = 0; $("speeds").querySelectorAll("button").forEach(b => { b.disabled = true; });
+  if(buddy) buddy.moment("start", 1200);
+  $("stage").scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" });
+}
+// the climb is made as it goes: each stretch 6 bpm quicker than the last
+function climbOn(){ const p = plan.parts[plan.parts.length - 1]; addPart(secsOf(stretch(sel.id, 8, 0), p.t1, p.bpm + 6)); }
+function onHit(h){
+  if(!plan || plan.demo) return;
+  h.t -= lat(h.src);
+  if(h.t < plan.start - .3) return;
+  J.hit(h);
+}
+function judged(what, n){
+  const now = heard();
+  if(what === "touch"){ glow[n.h] = now; return; }
+  if(what === "hit"){
+    sparks.push({ t: now, h: n.h, g: n.g, gold: n.rep === plan.golden }); glow[n.h] = now; ticks.push({ t: now, d: n.d });
+    const want = J.streak >= 50 ? 3 : J.streak >= 25 ? 2 : J.streak >= 10 ? 1 : 0;
+    if(want > tier && buddy){ buddy.pose(PlayerArt.celebrate ? PlayerArt.celebrate() : "flex", 1300); if(buddy.mood) buddy.mood("streak", 1300); }
+    tier = Math.max(tier, want); if(J.streak < 10) tier = 0;
+    drawStreak();
+  } else if(what === "miss"){ tier = 0; if(buddy && buddy.oops) buddy.oops(); drawStreak(); }
+}
+function drawStreak(){ const el = $("streak"); el.classList.toggle("on", J.streak >= 5); if(J.streak >= 5) el.innerHTML = `${J.streak}<small>in a row</small>`; }
+const heard = () => drums.now() - speaker();                          // the moment the player is hearing now
+function endRound(){ hush(); plan = null; $("stop").hidden = true; $("back").hidden = false; $("count").className = ""; $("streak").classList.remove("on"); glow = { L: 0, R: 0 }; }
+$("stop").onclick = () => { endRound(); idle(); };
+
+// the timer: sound a little ahead, marking, the climb, and the end of the round (not tied to the screen's frames)
+setInterval(() => {
+  if(!plan || !ac) return;
+  const n = drums.now();
+  while(plan.sched < plan.beats.length && plan.beats[plan.sched].t < n + .16){ const b = plan.beats[plan.sched++], t = Math.max(b.t, ac.currentTime);
+    click(t, b.bar); if(!b.count && bandOn && !plan.demo && sel.kind !== "warm" && drums.src !== "mic") bandBeat(Object.assign({}, b, { t }), stopNow()); }
+  if(plan.demo) while(plan.dsched < plan.notes.length && plan.notes[plan.dsched].t < n + .16){ const x = plan.notes[plan.dsched++];
+    for(let k = x.gr; k; k--) snare(Math.max(ac.currentTime, x.t - k * .045), .3, x.h === "R" ? "L" : "R");
+    if(x.buzz) for(let q = 0; q < x.buzz; q += .028) snare(x.t + q, .55 * (1 - q / x.buzz) + .05, x.h); else snare(x.t, x.acc ? 1 : .62, x.h); }
+  const h = n - (plan.demo ? speaker() : lat(drums.src));
+  if(plan.demo){ plan.notes.forEach(x => { if(!x.done && heard() >= x.t){ x.done = true; x.g = "perfect"; sparks.push({ t: heard(), h: x.h, g: "great" }); glow[x.h] = heard(); } }); if(h > plan.end){ endRound(); idle(); } return; }
+  J.sweep(h);
+  if(sel.kind === "climb"){
+    const parts = plan.parts, cur = parts.find(p => !p.marked && h > p.t1 - .02 + .13);
+    if(cur){ cur.marked = true; const ns = plan.notes.slice(cur.from, cur.to), hit = ns.filter(x => x.g && x.g !== "miss").length / ns.length; cur.ok = hit >= .8 && J.score(ns) >= 65;
+      if(cur.ok && cur.bpm < 240) { if(parts[parts.length - 1] === parts[parts.indexOf(cur) + 1]) climbOn(); } else return finish(); }
+  } else if(h > plan.end - .02 + (plan.notes.length && plan.end - plan.notes[plan.notes.length - 1].t < .2 ? .2 : 0)) finish();
+}, 8);
+const stopNow = () => sel.kind === "gig" ? sel.stop : sel.kind === "solo" ? 7 : sel.kind === "warm" ? 0 : Math.max(0, stopOf(sel.id));
+
+/* ---------- the result ---------- */
+function handPct(ns, h){ const l = ns.filter(n => n.h === h); return l.length ? Math.round(100 * l.reduce((a, n) => a + n.pts, 0) / l.length) : null; }
+function finish(){
+  const climb = sel.kind === "climb", done = plan.parts.filter(p => p.marked && p.ok), ns = climb ? plan.notes.slice(0, (plan.parts.filter(p => p.marked).pop() || plan.parts[0]).to) : plan.notes;
+  const hitN = ns.filter(n => n.g !== "miss"), src = drums.src, pct = J.score(ns), best = J.best, golden = plan.golden, bpm = plan.bpm, top = done.length ? done[done.length - 1].bpm : 0;
+  const goldWon = golden != null && ns.filter(n => n.rep === golden).every(n => n.g !== "miss");
+  const ds = hitN.map(n => n.d).sort((a, b) => a - b), med = ds.length ? ds[ds.length >> 1] : 0;
+  const res = { ns, hitN, pct, best, L: handPct(ns, "L"), R: handPct(ns, "R"), med, src };
+  endRound();
+  if(sel.kind === "warm") return warmDone(res);
+  let before = 0, after = 0, improved = false, starNow = false, r = null, mode = sel.kind, detail = "", level = "";
+  if(sel.kind === "play"){
+    r = P.r[sel.id] = Object.assign({ s: 0, b: [0, 0, 0], n: 0 }, P.r[sel.id]); before = r.s; r.n++; detail = RUDS[sel.id].name; level = SPEEDS[sel.sp] + " " + bpm; 
+    if(sel.easy){ mode = "easy"; level = "Easy " + bpm; }
+    else {
+      improved = pct > r.b[sel.sp]; if(improved){ r.b[sel.sp] = pct; }
+      if(res.L != null && improved) r.L = res.L; if(res.R != null && improved) r.R = res.R;
+      if(pct >= PASS && r.s < sel.sp + 1){ r.s = sel.sp + 1; starNow = true; }
+      if(sel.sp === 2 && pct >= 95 && !r.d){ r.d = 1; res.dia = true; }
+    }
+    after = r.s; fails[sel.id] = pct >= PASS ? 0 : (fails[sel.id] || 0) + 1;
+  } else if(climb){ r = P.r[sel.id] = Object.assign({ s: 0, b: [0, 0, 0], n: 0 }, P.r[sel.id]); improved = top > (r.c || 0); if(improved) r.c = top; detail = RUDS[sel.id].name; level = top + " bpm"; }
+  else if(sel.kind === "gig"){ detail = STOPS[sel.stop].name; level = bpm + " bpm"; improved = pct > (P.gb && P.gb[sel.stop] || 0); P.gb = P.gb || {}; if(improved) P.gb[sel.stop] = pct; if(pct >= PASS && !P.g[sel.stop]){ P.g[sel.stop] = 1; starNow = true; } }
+  else { detail = P.solo.map(id => RUDS[id].name).join(", ").slice(0, 60); level = bpm + " bpm"; improved = pct > (P.sb || 0); if(improved) P.sb = pct; }
+  save();
+  const heardAny = hitN.length > 0, won = climb ? top > 0 : pct >= PASS;
+  if(won) fanfare(starNow ? 3 : 1);
+  if(buddy){ if(won){ setTimeout(() => { if(!buddy) return; if(starNow && buddy.dance && Math.random() < .2) buddy.dance(); else { buddy.pose(PlayerArt.celebrate ? PlayerArt.celebrate() : "rock", 2600); buddy.cheer(); if(buddy.mood) buddy.mood("win", 2600); } }, 250); } }
+  if(!TRY){
+    if(goldWon && window.FMAPicks && FMAPicks.bonus) FMAPicks.bonus(10, "the golden bar");
+    if(starNow && window.FMAPicks){
+      if(sel.kind === "gig") FMAPicks.milestone("rudiments:gig" + sel.stop, 100, "the gig at " + STOPS[sel.stop].name);
+      if(before === 0 && learned().length === 40) FMAPicks.milestone("rudiments:all40", 500, "learning all 40 rudiments");
+    }
+    FMAStudent.send("rudiments", { detail, level, mode, score: pct, right: hitN.length, total: ns.length, improved: improved && heardAny });
+  }
+  drawResult(res, { won, starNow, before, after, improved, top, r, heardAny, goldWon });
+}
+function timeStrip(res){
+  // every hit on one line: the middle is right on the beat
+  const X = d => 300 + cl(d / .13, -1, 1) * 270; let s = `<svg class="time" viewBox="0 0 600 66" role="img" aria-label="Your timing"><rect x="${X(-.035)}" y="4" width="${X(.035) - X(-.035)}" height="38" rx="8" fill="#CFE9D3"/><path d="M30 23H570" stroke="#E8E1D2" stroke-width="4"/><path d="M300 4v38" stroke="${INK}" stroke-width="3"/>`;
+  res.hitN.slice(-160).forEach((n, i) => { s += `<circle cx="${X(n.d).toFixed(1)}" cy="${23 + ((i * 7) % 5 - 2) * 5}" r="5" fill="${n.h === "L" ? "#8ECAE6" : "#CD499D"}" stroke="${INK}" stroke-width="1.5"/>`; });
+  return s + `<text x="30" y="61" font-family="Work Sans" font-weight="700" font-size="15" fill="#6B6558">Early</text><text x="570" y="61" text-anchor="end" font-family="Work Sans" font-weight="700" font-size="15" fill="#6B6558">Late</text></svg>`;
+}
+function drawResult(res, o){
+  const u = $("under"), kind = sel.kind, now = { ...sel }; let h = "";
+  if(!o.heardAny) h = `<h2>We didn't hear your drum</h2><div class="row"></div>`;
+  else {
+    if(kind === "play" && !sel.easy) h += `<div class="stars">${[1, 2, 3].map(i => `<img src="${i <= o.after ? "star-on.png" : "star-off.png"}" class="${i > o.after ? "off" : i > o.before ? "new" : ""}" alt="${i <= o.after ? "star" : "no star yet"}">`).join("")}${o.r.d ? `<img class="${res.dia ? "new" : ""}" src="diamond.svg" alt="diamond">` : ""}</div>`;
+    if(kind === "gig") h += `<div class="stars"><img class="${o.starNow ? "new" : o.won ? "" : "off"}" src="${o.won ? "star-on.png" : "star-off.png"}" alt=""></div>`;
+    h += kind === "climb" ? `<div class="score ${o.top ? "won" : ""}">${o.top || RUDS[sel.id].bpm[0]}<small> bpm</small></div><p class="what">${!o.top ? "Nearly! Try that speed again" : o.improved ? "Your fastest yet" : "Your best: " + o.r.c + " bpm"}</p>`
+      : `<div class="score ${o.won ? "won" : ""}">${res.pct}%</div>${o.won ? (o.improved && o.before && !o.starNow ? `<p class="what">New best</p>` : "") : `<p class="what">${sel.easy ? "" : kind === "solo" ? "" : "Star at " + PASS + "%"}</p>`}`;
+    const word = Math.abs(res.med) < .015 ? "Right on the beat" : (Math.abs(res.med) < .035 ? "A touch " : "") + (res.med < 0 ? "early" : "late");
+    h += `<div class="facts"><div class="wide"><b><span>Timing</span><span>${word[0].toUpperCase() + word.slice(1)}</span></b>${timeStrip(res)}</div>`;
+    [["L", "Left"], ["R", "Right"]].forEach(([k, n]) => { if(res[k] != null) h += `<div><b><span>${n} hand</span><span>${res[k]}%</span></b><div class="bar"><i style="width:${res[k]}%;background:var(--${k === "L" ? "left" : "right"})"></i></div></div>`; });
+    h += `<div><b><span>Best streak</span><span>${res.best}</span></b></div>`;
+    // two pads: which stick played is known, so say how often it was the right one
+    if(res.hitN.some(n => n.pad) && res.src === "midi") h += `<div><b><span>Correct stick</span><span>${res.hitN.filter(n => !n.wrong).length} of ${res.hitN.length}</span></b></div>`;
+    const gr = res.ns.filter(n => n.gr), acc = res.hitN.filter(n => n.acc), tap = res.hitN.filter(n => !n.acc), avg = l => l.reduce((a, n) => a + n.vel, 0) / l.length;
+    if(gr.length) h += `<div><b><span>${gr.some(n => n.gr === 2) ? "Drags" : "Flams"} heard</span><span>${gr.filter(n => n.heard).length} of ${gr.length}</span></b></div>`;
+    else if(res.src === "midi" && acc.length > 3 && tap.length > 3) h += `<div><b><span>Accents</span><span>${avg(acc) > avg(tap) * 1.2 ? "Nice and loud" : "Hit the > louder"}</span></b></div>`;
+    h += `</div>`;
+  }
+  // one next step, and quieter choices beside it
+  let next = null, label = "", alts = [];
+  const again = () => { sel = now; begin(); }, slower = () => { sel = { kind: "play", id: now.id, sp: now.sp, easy: 1 }; openSel(); ready(() => begin()); };
+  if(!o.heardAny){ next = () => setup(() => { openSel(); }); label = "Check my drum"; alts = [["Try again", again]]; }
+  else if(kind === "play" && now.easy){ if(o.won){ label = "Now at " + SPEEDS[now.sp] + " speed"; next = () => { sel = { kind: "play", id: now.id, sp: now.sp }; openSel(); begin(); }; alts = [["Play it again", again]]; } else { label = "Try again"; next = again; } }
+  else if(kind === "play" && !o.won){ label = "Try again"; next = again; alts = [["Hear it", () => begin(true)]]; if(fails[now.id] >= 2) alts.push(["Slow it right down", slower]); }
+  else if((kind === "gig" || kind === "climb" || kind === "solo") && !(kind === "gig" && o.won)){ label = kind === "climb" ? "Climb again" : "Play it again"; next = again; }
+  else { const s = OPEN && now.kind === "play" && now.sp < 2 ? { kind: "play", id: now.id, sp: now.sp + 1 } : suggest(); label = "Next: " + nameOf(s); next = () => { sel = s; openSel(); };
+    if(kind === "play" && now.sp < 2 && !(s.id === now.id && s.kind === "play")) alts.push([SPEEDS[now.sp + 1] + " speed", () => { sel = { kind: "play", id: now.id, sp: now.sp + 1 }; openSel(); }]);
+    if(kind === "play") alts.push(["Speed climb", () => { sel = { kind: "climb", id: now.id }; openSel(); }]); alts.push(["Play it again", again]); }
+  u.innerHTML = h + `<button class="big play" id="nx">${esc(label)}</button><div class="row" id="alts"></div>`; u.hidden = false;
+  $("nx").onclick = next; alts.forEach(([l, f]) => { const b = document.createElement("button"); b.className = "ghost"; b.textContent = l; b.onclick = f; $("alts").append(b); });
+  drawSpeeds(); u.scrollIntoView({ block: "nearest", behavior: RM ? "auto" : "smooth" });
+}
+// the warm-up: eight bars of nothing but the click, which also measures this device's delay
+function warmDone(res){
+  const ds = res.hitN.map(n => n.d).sort((a, b) => a - b), n = ds.length, spread = n ? ds[Math.floor(n * .8)] - ds[Math.floor(n * .2)] : 1, u = $("under");
+  const ok = n >= 10 && spread < .11, first = !P.w;
+  if(ok){ CAL[res.src] = cl(lat(res.src) + res.med, -.03, .35); if(!TRY) try { localStorage.setItem(CALKEY, JSON.stringify(CAL)); } catch(e){} P.w = 1; save(); fanfare(2); if(buddy){ buddy.pose("thumbs", 2200); buddy.cheer(); } }
+  const s = suggest();
+  u.innerHTML = `<h2>${!n ? "We didn't hear your drum" : ok ? "You're in time!" : "Listen for the click"}</h2>${ok ? "" : `<p>${n ? "Hit once on every click." : ""}</p>`}<div style="height:12px"></div><button class="big play" id="nx">${ok ? "Next: " + esc(nameOf(s)) : n ? "Try again" : "Check my drum"}</button>`;
+  u.hidden = false; $("nx").onclick = ok ? () => { sel = s; openSel(); } : n ? () => begin() : () => setup(() => openSel()); void first;
+}
+
+/* ---------- the play screen ---------- */
+const nameOf = s => s.kind === "gig" ? STOPS[s.stop].name + " gig" : s.kind === "warm" ? "Warm-up" : s.kind === "solo" ? "My solo" : RUDS[s.id].name + (s.kind === "climb" ? " climb" : s.sp ? ", " + SPEEDS[s.sp].toLowerCase() : "");
+function show(v){ ["mapView", "playView", "setupView", "soloView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "← All games" : "← The tour"; window.scrollTo(0, 0); }
+$("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); testHit = null; waiting = null; drums.learn(null); if(plan) endRound(); drawMap(); };
+function openSel(){
+  show("playView"); const s = sel, r = s.id ? RUDS[s.id] : null;
+  $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>One hit on every click. Right, left, right, left.</small>" : s.kind === "gig" ? `${esc(STOPS[s.stop].name)} gig<small>All five, back to back</small>`
+    : s.kind === "solo" ? `My solo<small>${P.solo.length} rudiments, back to back</small>` : `${esc(r.name)}<small>${s.kind === "climb" ? "Speed climb. How fast can you go?" : `${bpmOf(s)} bpm${r.half ? ", right hand leads, then left" : ""}`}</small>`;
+  drawSpeeds(); drawPattern(s.kind === "gig" ? STOPS[s.stop].ids[0] : s.kind === "solo" ? P.solo[0] : s.kind === "warm" ? 0 : s.id, "R");
+  if(!buddy) buddy = PlayerArt($("buddy"), Player.get(), { tap: false });
+  lastRes = null; plan = null; resize(); idle();
+}
+function drawSpeeds(){
+  const el = $("speeds"); if(sel.kind !== "play"){ el.innerHTML = ""; return; }
+  const st = rec(sel.id).s; el.innerHTML = SPEEDS.map((n, i) => `<button data-i="${i}" aria-pressed="${i === sel.sp && !sel.easy}" ${OPEN || i <= st ? "" : "disabled"}>${n}<img src="${i < st ? "star-on.png" : "star-off.png"}" alt=""></button>`).join("");
+  el.querySelectorAll("button").forEach(b => { b.onclick = () => { if(plan) return; sel = { kind: "play", id: sel.id, sp: Number(b.dataset.i) }; openSel(); }; });
+}
+function idle(){
+  const u = $("under"); u.hidden = false; drawSpeeds();
+  u.innerHTML = `<button class="big play" id="go">Play</button><div class="row" id="alts"></div>`;
+  $("go").onclick = () => ready(() => { if($("playView").hidden) openSel(); begin(); });
+  const alt = (l, f) => { const b = document.createElement("button"); b.className = "ghost"; b.textContent = l; b.onclick = f; $("alts").append(b); };
+  if(sel.kind === "play" || sel.kind === "climb") alt("Hear it", () => { audio(); begin(true); });
+  if(sel.kind === "play" && (OPEN || rec(sel.id).s)) alt("Speed climb" + (rec(sel.id).c ? ": best " + rec(sel.id).c : ""), () => { sel = { kind: "climb", id: sel.id }; openSel(); });
+  if(sel.kind !== "warm" && drums.src !== "mic") alt(bandOn ? "Band on" : "Click only", e => { bandOn = !bandOn; idle(); });
+}
+let strip = [], stripKey = "";
+function drawPattern(id, side){
+  const key = id + side; if(stripKey === key && strip.length) return; stripKey = key;
+  const el = $("pattern"); if(!id){ el.innerHTML = '<i class="R">R</i><i class="L">L</i>'; strip = [...el.children]; return; }
+  const c = RUDS[id].cycle[side], len = RUDS[id].len, min = Math.min(...c.map((n, i) => (i < c.length - 1 ? c[i + 1].b : len) - n.b)); let h = "";
+  c.forEach((n, i) => { const g = (n.h === "R" ? "l" : "r").repeat(n.gr), gap = (i < c.length - 1 ? c[i + 1].b : len) - n.b;
+    h += `<i class="${n.h}${n.acc ? " acc" : ""}">${g ? `<small>${g}</small>` : ""}${n.h}${n.buzz ? "<small>z</small>" : ""}</i>`; if(gap > min * 1.6 && i < c.length - 1) h += `<i class="gap"></i>`; });
+  el.innerHTML = h; strip = [...el.querySelectorAll("i:not(.gap)")];
+}
+
+/* ---------- the highway ---------- */
+const cv = $("hw"), g = cv.getContext("2d"); let W = 0, H = 0, D = 1, bg = null, curPart = null;
+function resize(){ const r = cv.getBoundingClientRect(); if(!r.width) return; D = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * D; cv.height = H * D; bg = null; }
+addEventListener("resize", resize);
+const COL = { L: "#8ECAE6", R: "#CD499D" };
+let CX = 0, HW = 0, YH = 0, YS = 0; const K = 1.5;
+function geom(){ const wide = W > 640; CX = wide ? W * .46 : W * .5; HW = Math.min(wide ? W * .2 : W * .36, 200); YH = H * .1; YS = H * .82; }
+// u: 0 at the strike line, 1 at the far end, below 0 past the line. Returns [y, scale]
+function at(u){ const z = 1 + K * Math.max(u, -.35), s = 1 / z, far = 1 / (1 + K); return [YH + (YS - YH) * (s - far) / (1 - far), s]; }
+const laneX = (h, s) => CX + (h === "L" ? -.5 : .5) * HW * s;
+function backdrop(i){
+  const im = imgOf(i); if(!im.complete || !im.naturalWidth) return;
+  bg = document.createElement("canvas"); bg.i = i; bg.width = cv.width; bg.height = cv.height; const b = bg.getContext("2d"); b.scale(D, D);
+  const k = Math.max(W / 600, H * .8 / 300); b.fillStyle = LOOK[i].ground; b.fillRect(0, 0, W, H); b.drawImage(im, W / 2 - 300 * k, H * .8 - 300 * k, 600 * k, 300 * k);
+  b.fillStyle = "rgba(38,33,31,.38)"; b.fillRect(0, 0, W, H);
+  // the road: two lanes
+  const [y1, s1] = at(1), [y0, s0] = at(-.3);
+  b.beginPath(); b.moveTo(CX - HW * s1 * 1.04, y1); b.lineTo(CX + HW * s1 * 1.04, y1); b.lineTo(CX + HW * s0 * 1.04, y0); b.lineTo(CX - HW * s0 * 1.04, y0); b.closePath(); b.fillStyle = "#3F3737"; b.fill(); b.lineWidth = 6; b.strokeStyle = "#fff"; b.lineJoin = "round"; b.stroke();
+  b.beginPath(); b.moveTo(CX, y1); b.lineTo(CX, y0); b.lineWidth = 3; b.strokeStyle = "rgba(255,255,255,.55)"; b.stroke();
+}
+function pad(h, now){                                                // the target at the end of each lane
+  const [y, s] = at(0), x = laneX(h, s), rx = HW * .36, ry = rx * .4, k = cl(1 - (now - glow[h]) / .16, 0, 1);
+  g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = k > 0 ? COL[h] : "rgba(255,255,255,.12)"; g.globalAlpha = k > 0 ? .35 + .65 * k : 1; g.fill(); g.globalAlpha = 1;
+  g.lineWidth = 5; g.strokeStyle = COL[h]; g.stroke(); g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
+}
+function disc(x, y, r, col, letter, o){
+  o = o || {}; const ry = r * .52, th = r * .26; g.globalAlpha = o.a == null ? 1 : o.a;
+  if(o.acc){ g.beginPath(); g.ellipse(x, y, r * 1.22, ry * 1.3, 0, 0, 7); g.fillStyle = "#fff"; g.fill(); }
+  g.beginPath(); g.ellipse(x, y + th * .5, r, ry, 0, 0, 7); g.fillStyle = INK; g.fill();
+  g.beginPath(); g.ellipse(x, y - th * .4, r, ry, 0, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = Math.max(1.5, r * .08); g.strokeStyle = o.gold ? INK : "#fff"; g.stroke();
+  if(letter){ g.fillStyle = col === COL.R ? "#fff" : INK; g.font = `900 ${Math.round(r * .86)}px Nunito, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter, x, y - th * .3); }
+  g.globalAlpha = 1;
+}
+function frame(){
+  requestAnimationFrame(frame); if($("playView").hidden) return;
+  if(!W) resize(); if(!W) return; geom(); const si = stopNow();
+  if(!bg || bg.i !== si) backdrop(si);
+  g.setTransform(1, 0, 0, 1, 0, 0); if(bg) g.drawImage(bg, 0, 0); else g.clearRect(0, 0, cv.width, cv.height); g.setTransform(D, 0, 0, D, 0, 0);
+  const now = plan ? heard() : performance.now() / 1000;
+  crowdDraw(now);
+  if(plan){
+    const span = cl(60 / plan.bpm * 3, 1.5, 2.8), U = t => (t - now) / span;
+    for(const b of plan.beats){ const u = U(b.t); if(u > 1 || u < -.25) continue; const [y, s] = at(u); g.beginPath(); g.moveTo(CX - HW * s, y); g.lineTo(CX + HW * s, y); g.lineWidth = b.bar ? 4 * s : 1.5 * s; g.strokeStyle = b.bar ? "rgba(255,255,255,.6)" : "rgba(255,255,255,.26)"; g.stroke(); }
+    pad("L", now); pad("R", now);
+    const ns = plan.notes; let lo = 0; while(lo < ns.length && U(ns[lo].t) < -.3) lo++;
+    let hi = lo; while(hi < ns.length && U(ns[hi].t) <= 1.05) hi++;
+    for(let i = hi - 1; i >= lo; i--){
+      const n = ns[i], u = U(n.t); if(n.done && n.g !== "miss") continue;
+      const [y, s] = at(u), x = laneX(n.h, s), a = cl((1 - u) * 6, 0, 1) * (u < 0 ? cl(1 + u * 4, 0, 1) : 1), gold = n.rep === plan.golden, col = gold ? "#FFB805" : COL[n.h], r = HW * (n.acc ? .27 : .23) * s;
+      if(n.buzz){ const [y2, s2] = at(Math.min(1, U(n.t + n.buzz * .8))), x2 = laneX(n.h, s2); g.globalAlpha = a * .75; g.beginPath(); for(let q = 0; q <= 12; q++){ const f = q / 12; g.lineTo(x + (x2 - x) * f + (q % 2 ? 1 : -1) * 9 * (s + (s2 - s) * f), y + (y2 - y) * f); } g.lineWidth = 6 * s; g.strokeStyle = col; g.stroke(); g.globalAlpha = 1; }
+      for(let k = n.gr; k; k--){ const o = n.h === "R" ? "L" : "R", [gy, gs] = at(U(n.t - k * .055)), gx = laneX(o, gs) + (o === "L" ? 1 : -1) * HW * .16 * gs; if(k === n.gr){ g.globalAlpha = a; g.beginPath(); g.moveTo(gx, gy); g.lineTo(x, y); g.lineWidth = 3 * s; g.strokeStyle = "#fff"; g.stroke(); g.globalAlpha = 1; } disc(gx, gy, HW * .1 * gs, gold ? "#FFB805" : COL[o], "", { a, gold }); }
+      disc(x, y, r, col, n.h, { a, acc: n.acc, gold });
+    }
+    drawSparks(now);
+    // where the last hits landed: left of the line is early, right is late
+    const by = Math.min(H - 14, at(-.3)[0] - 12), bw = HW * .95; g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(CX - bw, by - 2, bw * 2, 4); g.fillStyle = "#fff"; g.fillRect(CX - 1.5, by - 9, 3, 18);
+    ticks = ticks.filter(q => now - q.t < 2.2); ticks.forEach(q => { g.globalAlpha = cl(1 - (now - q.t) / 2.2, 0, 1); g.beginPath(); g.arc(CX + cl(q.d / .13, -1, 1) * bw, by, 5, 0, 7); g.fill(); }); g.globalAlpha = 1;
+    hud(now);
+  } else { pad("L", 0); pad("R", 0); const c = sel.kind === "warm" ? null : RUDS[sel.kind === "gig" ? STOPS[sel.stop].ids[0] : sel.kind === "solo" ? P.solo[0] : sel.id].cycle.R;
+    // waiting: the first few notes sit on the road
+    (c || [{ b: 0, h: "R", gr: 0 }, { b: 1, h: "L", gr: 0 }, { b: 2, h: "R", gr: 0 }]).slice(0, 12).reverse().forEach(n => { const u = .1 + n.b * .3; if(u > 1) return; const [y, s] = at(u); disc(laneX(n.h, s), y, HW * (n.acc ? .27 : .23) * s, COL[n.h], n.h, { acc: n.acc, a: cl((1 - u) * 5, 0, 1) }); }); }
+}
+function drawSparks(now){
+  sparks = sparks.filter(p => now - p.t < .42);
+  sparks.forEach(p => { const k = cl((now - p.t) / .42, 0, 1), [y, s] = at(0), x = laneX(p.h, s), pf = p.g === "perfect", r = HW * (.34 + (pf ? .5 : .28) * k);
+    g.globalAlpha = 1 - k; g.lineWidth = (pf ? 9 : 5) * (1 - k) + 1; g.strokeStyle = p.gold || pf ? "#FFE08A" : "#fff"; g.beginPath(); g.ellipse(x, y, r, r * .42, 0, 0, 7); g.stroke();
+    if(!RM && (pf || p.g === "great")) for(let i = 0; i < (pf ? 9 : 5); i++){ const a = -Math.PI * (.12 + .76 * i / (pf ? 8 : 4)), d = HW * .75 * k; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d + 60 * k * k, 5 * (1 - k) + 1, 0, 7); g.fillStyle = i % 2 ? COL[p.h] : "#FFE08A"; g.fill(); }
+    g.globalAlpha = 1; });
+}
+// the crowd along the bottom: a longer streak, a livelier crowd
+function crowdDraw(now){
+  crowd += ((plan && !plan.demo ? tier + 1 : 0) - crowd) * .04; const n = Math.round(W / 34), beat = plan ? ((now - plan.t0) * plan.bpm / 60) % 1 : 0, hop = RM ? 0 : Math.max(0, Math.sin(beat * Math.PI)) * 4 * crowd;
+  const [yr, sr] = at(-.3), edge = HW * sr * 1.04 + 16; g.fillStyle = "rgba(24,19,22,.92)";
+  for(let i = 0; i <= n; i++){ const x = i * 34 + 6, r = 13 + (i * 7) % 5, y = H - 14 - (i * 13) % 12 - (i % 2 ? hop : hop * .5); if(Math.abs(x - CX) < edge) continue;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillRect(x - r, y, r * 2, 60);
+    if(crowd > 1.6 && i % 3 === 0){ g.lineWidth = 7; g.lineCap = "round"; g.strokeStyle = g.fillStyle; g.beginPath(); g.moveTo(x - r, y + 8); g.lineTo(x - r - 4, y - 26 - hop); g.moveTo(x + r, y + 8); g.lineTo(x + r + 4, y - 26 - hop); g.stroke(); } }
+  void yr;
+}
+let countKey = "";
+function hud(now){
+  const c = $("count"), s = 60 / plan.bpm; let txt = "", wide = false;
+  if(now < plan.start - .02){ const k = Math.floor((now - plan.t0) / s + .02) + 1; if(k >= 1 && k <= plan.bpb) txt = String(k); }
+  const p = plan.parts.find(q => now < q.t1 - .02) || plan.parts[plan.parts.length - 1];
+  if(p !== curPart){ curPart = p; if(sel.kind !== "warm") drawPattern(p.id, "R"); }
+  const i = plan.parts.indexOf(p);
+  if(p.swap && now > p.swap - .1 && now < p.swap + s * (p.bpb - .3)){ txt = "Now lead with your left"; wide = true; }
+  if(p.swap && now > p.swap) drawPattern(p.id, "L");
+  if((sel.kind === "gig" || sel.kind === "solo") && now > p.t1 - s * 2 && plan.parts[i + 1] && now < p.t1){ txt = "Next: " + RUDS[plan.parts[i + 1].id].name; wide = true; }
+  if(sel.kind === "climb" && i > 0 && now >= p.t0 && now < p.t0 + s * 2){ txt = p.bpm + " bpm"; wide = true; }
+  const key = txt + wide; if(key !== countKey){ countKey = key; c.textContent = txt; c.className = txt ? "on" + (wide ? " wide" : "") : ""; }
+  c.style.top = wide ? "17%" : "";
+  const total = plan.end - plan.start; $("prog").firstChild.style.width = sel.kind === "climb" ? 0 : cl(100 * (now - plan.start) / total, 0, 100) + "%";
+  if(sel.kind === "warm" || !strip.length) return;
+  let cur = null; for(const n of p.notes){ if(n.t <= now + .03) cur = n; else break; }
+  strip.forEach((el, k) => el.classList.toggle("on", !!cur && now >= p.t0 - .03 && cur.cell === k));
+}
+requestAnimationFrame(frame);
+// try-out mode: tap a lane
+$("stage").addEventListener("pointerdown", e => { if(!TRY || !plan || e.target.id === "stop") return; e.preventDefault(); const r = cv.getBoundingClientRect(); drums.tap(e.clientX - r.left < CX ? "L" : "R", e.timeStamp); });
+
+/* ---------- the tour ---------- */
+function drawMap(){
+  show("mapView"); buddy = null; $("buddy").innerHTML = ""; stripKey = "";
+  const s = !P.w && !TRY ? { kind: "warm" } : suggest(), got = learned().length;
+  $("nextName").textContent = nameOf(s); $("nextSub").textContent = s.kind === "warm" ? "Hit your snare on every click" : s.kind === "gig" ? "All five, back to back" : STOPS[stopOf(s.id)].name;
+  $("playNext").onclick = () => { sel = s; ready(() => { openSel(); if(s.kind === "warm") begin(); }); };
+  $("wallof").textContent = got + " of 40"; $("soloBtn").hidden = !(OPEN || got >= 2); $("setBtn").hidden = $("warmBtn").hidden = TRY;
+  PlayerArt($("me"), Player.get());
+  $("stops").innerHTML = STOPS.map((st, i) => { const open = stopOpen(i), n = st.ids.reduce((a, id) => a + rec(id).s, 0);
+    return `<div class="stop ${open ? "" : "locked"}"><div class="sh"><div><b>${st.name}</b><small>${st.idea}</small></div><span class="got">${n} / 15 ★</span></div><div class="scene" style="background-image:url('${sceneURI[i].replace(/'/g, "%27")}')">`
+      + st.ids.map(id => `<button data-id="${id}" class="${s.id === id ? "here" : ""}" ${open ? "" : "disabled"} aria-label="${esc(RUDS[id].name)}, ${rec(id).s} stars${open ? "" : ", locked"}">${drumSVG({ stars: rec(id).s, d: rec(id).d })}<span>${esc(RUDS[id].name).replace("Paradiddle", "Para&shy;diddle")}</span></button>`).join("")
+      + `<button data-gig="${i}" class="${s.kind === "gig" && s.stop === i ? "here" : ""}" ${gigOpen(i) && open ? "" : `disabled style="opacity:.75"`} aria-label="Gig${gigOpen(i) ? "" : ", opens with a star on all five"}">${drumSVG({ gig: 1, won: P.g[i] })}<span>Gig</span></button></div>`
+      + (open ? "" : `<div class="lock">Get a star on ${3 - starsAt(i - 1)} more at ${STOPS[i - 1].name}</div>`) + `</div>`; }).join("");
+  $("stops").querySelectorAll("[data-id]").forEach(b => { b.onclick = () => { const id = Number(b.dataset.id); sel = { kind: "play", id, sp: Math.min(2, rec(id).s) }; openSel(); }; });
+  $("stops").querySelectorAll("[data-gig]").forEach(b => { b.onclick = () => { sel = { kind: "gig", stop: Number(b.dataset.gig) }; openSel(); }; });
+}
+$("setBtn").onclick = () => { audio(); setup(drawMap); };
+$("warmBtn").onclick = () => { sel = { kind: "warm" }; ready(() => openSel()); };
+
+/* ---------- the solo: any four rudiments you've learned, in any order ---------- */
+let slot = 0;
+function drawSolo(){
+  const bank = (OPEN ? STOPS.flatMap(s => s.ids) : learned()).filter(id => RUDS[id]); P.solo = P.solo.filter(id => bank.includes(id)).slice(0, 4);
+  while(P.solo.length < 4) P.solo.push(bank[P.solo.length % bank.length]);
+  $("slots").innerHTML = P.solo.map((id, i) => `<button data-i="${i}" aria-pressed="${i === slot}">${esc(RUDS[id].name)}</button>`).join("");
+  $("bank").innerHTML = bank.map(id => `<button data-id="${id}">${esc(RUDS[id].name)}</button>`).join("");
+  $("slots").querySelectorAll("button").forEach(b => { b.onclick = () => { slot = Number(b.dataset.i); drawSolo(); }; });
+  $("bank").querySelectorAll("button").forEach(b => { b.onclick = () => { P.solo[slot] = Number(b.dataset.id); slot = (slot + 1) % 4; save(); drawSolo(); }; });
+}
+$("soloBtn").onclick = () => { slot = 0; show("soloView"); drawSolo(); };
+$("soloGo").onclick = () => { save(); sel = { kind: "solo" }; ready(() => { openSel(); begin(); }); };
+
+drawMap();
+if(Q.has("debug")) window.__rr = { drums, get plan(){ return plan; }, get J(){ return J; }, get sel(){ return sel; }, set sel(v){ sel = v; }, openSel, begin, get P(){ return P; }, get CAL(){ return CAL; }, lat, heard };
+})();
+</script>
+</body>
+</html>

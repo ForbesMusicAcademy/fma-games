@@ -58,12 +58,12 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     const p = prof(); return base + (p ? p.ns : ":guest");
   };
 
-  // Which instrument this player plays ("guitar", "piano" or "bass"; "" until they've said; bass added 2 Nov 2026). Asked once on the games menu, kept with
+  // Which instrument this player plays ("guitar", "piano", "bass" or "drums"; "" until they've said; bass added 2 Nov 2026, drums 23 Dec 2026). Asked once on the games menu, kept with
   // their progress (so it follows them to any device), and changed from the menu's corner button.
   window.fmaInstrument = {
-    get(){ try{ const v = localStorage.getItem(fmaKey("fma-instrument-v1")); return v === "piano" || v === "guitar" || v === "bass" ? v : ""; }catch(e){ return ""; } },
+    get(){ try{ const v = localStorage.getItem(fmaKey("fma-instrument-v1")); return ["guitar", "piano", "bass", "drums"].includes(v) ? v : ""; }catch(e){ return ""; } },
     set(v){ try{ localStorage.setItem(fmaKey("fma-instrument-v1"), v); }catch(e){} },
-    word(){ const v = this.get(); return v === "piano" || v === "bass" ? v : "guitar"; }
+    word(){ const v = this.get(); return v || "guitar"; }
   };
 
   const post = body => fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(r => r.json());
@@ -173,7 +173,8 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     "fma-tuner-v1": o => num(o.runs),
     "fma-note-quiz-v1": o => Object.keys(o).filter(k => /^best/.test(k)).reduce((a, k) => a + num(o[k]), 0),
     "fma-picks-v1": o => num(o.total) + (o.unlocked || []).length,
-    "fma-road-guitar-v1": o => Object.keys(o.done || {}).length
+    "fma-road-guitar-v1": o => Object.keys(o.done || {}).length,
+    "fma-rudiments-v1": o => Object.values(o.r || {}).reduce((a, r) => a + num(r.s) * 10 + num(r.n) * 0.01, 0)
   };
   const progress = (name, text) => { try{ return PROGRESS[name](JSON.parse(text) || {}); }catch(e){ return 0; } };
   // Song stars merge song by song (best of each), so stars earned on two devices are all kept. Returns the merged text.
@@ -184,6 +185,13 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
       for(const [id, r] of Object.entries(B.done || {})){ const q = done[id]; done[id] = !q ? r : Object.assign({}, q, r, { stars: Math.max(q.stars || 0, r.stars || 0) }); }
       const merged = Object.assign({}, A, B, { done, chests: Object.assign({}, A.chests, B.chests), prizes: Object.assign({}, A.prizes, B.prizes), seen: Object.assign({}, A.seen, B.seen) });
       return JSON.stringify(merged.done) === JSON.stringify(B.done || {}) && Object.keys(merged.chests).length === Object.keys(B.chests || {}).length ? b : JSON.stringify(merged);
+    },
+    // Rudiment Rush: each rudiment keeps its best from either device; a gig won on one stays won
+    "fma-rudiments-v1": (a, b) => {
+      const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, r = Object.assign({}, A.r), max = (x, y) => Math.max(num(x), num(y));
+      for(const [id, q] of Object.entries(B.r || {})){ const p = r[id];
+        r[id] = !p ? q : Object.assign({}, p, q, { s: max(p.s, q.s), b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }, p.c || q.c ? { c: max(p.c, q.c) } : {}, p.d || q.d ? { d: 1 } : {}); }
+      return JSON.stringify(Object.assign({}, A, B, { r, g: Object.assign({}, A.g, B.g) }));
     },
     "fma-home-songs-v1": (a, b) => {
       const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, songs = Object.assign({}, A.songs);
