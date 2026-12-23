@@ -172,6 +172,7 @@ window.FMA_UNLOCK_ALL = false;
     "fma-home-chords-v1": o => num(o.unlocked) * 100 + Object.values(o.cards || {}).reduce((a, c) => a + (c.grad ? 10 : 0) + num(c.streak), 0) + num(o.sess) * 0.01,
     "fma-tuner-v1": o => num(o.runs),
     "fma-note-quiz-v1": o => Object.keys(o).filter(k => /^best/.test(k)).reduce((a, k) => a + num(o[k]), 0),
+    "fma-drum-along-v1": o => Object.values(o.r || {}).reduce((a, r) => a + num(r.s) * 10 + num(r.n) * 0.01, 0),
     "fma-picks-v1": o => num(o.total) + (o.unlocked || []).length,
     "fma-road-guitar-v1": o => Object.keys(o.done || {}).length,
     "fma-rudiments-v1": o => Object.values(o.r || {}).reduce((a, r) => a + num(r.s) * 10 + num(r.n) * 0.01, 0)
@@ -192,6 +193,14 @@ window.FMA_UNLOCK_ALL = false;
       for(const [id, q] of Object.entries(B.r || {})){ const p = r[id];
         r[id] = !p ? q : Object.assign({}, p, q, { s: max(p.s, q.s), b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }, p.c || q.c ? { c: max(p.c, q.c) } : {}, p.d || q.d ? { d: 1 } : {}); }
       return JSON.stringify(Object.assign({}, A, B, { r, g: Object.assign({}, A.g, B.g) }));
+    },
+    // Drum Along: each groove keeps its best from either device, a gig won on one stays won, and the beat they made comes from b unless it's empty
+    "fma-drum-along-v1": (a, b) => {
+      const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, r = Object.assign({}, A.r), gb = Object.assign({}, A.gb), max = (x, y) => Math.max(num(x), num(y));
+      for(const [id, q] of Object.entries(B.r || {})){ const p = r[id];
+        r[id] = !p ? q : Object.assign({}, p, q, { s: max(p.s, q.s), b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }, p.d || q.d ? { d: 1 } : {}); }
+      for(const [i, v] of Object.entries(B.gb || {})) gb[i] = max(gb[i], v);
+      return JSON.stringify(Object.assign({}, A, B, { r, gb, g: Object.assign({}, A.g, B.g), own: (B.own || []).length ? B.own : A.own || [] }));
     },
     "fma-home-songs-v1": (a, b) => {
       const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, songs = Object.assign({}, A.songs);
