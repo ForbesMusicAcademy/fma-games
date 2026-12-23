@@ -130,7 +130,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=37"></script>
 <script src="fma-picks.js?v=13"></script>
-<script src="fma-drums.js?v=1"></script>
+<script src="fma-drums.js?v=2"></script>
 <script src="rudiments-data.js?v=1"></script>
 <script src="lib/three.min.js?v=158"></script>
 <script src="drum-along-data.js?v=1"></script>
@@ -176,7 +176,7 @@ const nameOf = s => s.kind === "gig" ? SETS[s.set].name + " gig" : s.kind === "w
 /* ---------- sound ---------- */
 let ac = null, out = null, nz = null, voices = [], guide = true;
 function audio(){
-  if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); out = ac.createDynamicsCompressor(); out.connect(ac.destination);
+  if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); drums.clock(ac); out = ac.createDynamicsCompressor(); out.connect(ac.destination);
     nz = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nz.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   if(ac.state === "suspended") ac.resume().catch(() => {}); return ac;
 }
