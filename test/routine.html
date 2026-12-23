@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFB805">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fma-style.css?v=6">
+<title>Your drum practice</title>
+<style>
+/* The home routine (23 Dec 2026): what the student's drum teacher picked for them after the lesson (teach.html). Beats open as
+   drum boxes with a play-along; rudiments open in Rudiment Rush; everything can be ticked off once a day. Ticks are saved as
+   "fma-routine-v1" ({ d: { "2027-02-03": [item keys] } }) and follow the student to any device; the teacher sees which days. */
+:root{--fma-width:760px;--good:#3E7D4C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.4;min-height:100dvh;display:flex;padding:0 16px max(64px,env(safe-area-inset-bottom))}
+#app{width:100%;max-width:760px}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--fma-shadow)}
+h2{margin:0;font-family:var(--font-display);font-weight:900;font-size:26px;line-height:1.15}
+p{margin:6px 0 0;color:var(--muted)}
+@media (max-width:480px){body.fma .fma-band h1{font-size:18px;line-height:1.1;white-space:normal;overflow:visible}}
+.top{display:flex;align-items:center;gap:16px}
+.top .me{width:96px;height:96px;flex:none}
+.note{background:var(--sky-bg);color:var(--sky-ink);border-radius:14px;padding:12px 15px;margin-top:14px;white-space:pre-line;overflow-wrap:anywhere}
+#items{display:grid;gap:12px;margin-top:14px}
+.it{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px 16px;min-height:76px}
+.it:hover{border-color:var(--ink)}
+.it b{display:block;font-family:var(--font-display);font-weight:900;font-size:20px;line-height:1.15;overflow-wrap:anywhere}
+.it small{color:var(--muted);font-size:15px}
+.tick{flex:none;width:38px;height:38px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:900;font-size:21px}
+.it.on .tick,.tick.on{background:var(--good);border-color:var(--good)}
+.also{margin-top:16px;text-align:center}
+.boxes{overflow-x:auto;margin:14px 0 4px}
+.bar{display:grid;gap:4px;margin-bottom:14px;min-width:290px}
+.bar span{display:grid;place-items:center;height:30px;border-radius:7px;font-weight:900;font-family:var(--font-display);font-size:16px;min-width:0}
+.bar .n{font-size:14px;color:var(--muted);height:22px}
+.bar .v{justify-content:start;font-size:14px;white-space:nowrap}
+.bar .c{background:#F4EFE2}.bar .c.b{background:#EAE3D1}
+.bar .c.x{background:var(--sky)}.bar .c.o{background:#CD499D;color:#fff}.bar .c.k{background:var(--ink);color:#fff}
+.bar .acc{box-shadow:inset 0 0 0 3px var(--ink)}
+.bar .now{outline:3px solid var(--ink);outline-offset:-1px}
+.bar.tight{gap:3px 2px}.bar.tight span{border-radius:5px;font-size:13px}.bar.tight .n{font-size:12px;letter-spacing:-.04em}.bar.tight .v{font-size:12.5px}
+.times{font-weight:700;color:var(--muted);font-size:15px;margin:0 0 5px}
+.sp{display:flex;align-items:center;gap:12px;margin:12px 0 16px}
+.sp input{flex:1;accent-color:var(--ink);height:44px}
+.sp b{font-family:var(--font-display);font-weight:900;font-size:20px;min-width:86px;text-align:right}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+body.fma .ghost{min-height:46px;padding:0 20px}
+.big{max-width:420px;margin:0 auto}
+#count{font-family:var(--font-display);font-weight:900;font-size:34px;text-align:center;height:46px}
+</style>
+</head>
+<body class="fma">
+<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Drum practice</h1><a class="fma-back" id="back" href="./">&larr; All games</a></div></div>
+<div id="app">
+  <section class="card" id="msg"><h2 id="msgT">Getting your practice…</h2><p id="msgP"></p></section>
+  <section id="list" hidden>
+    <div class="card"><div class="top"><div class="me" id="me"></div><div><h2 id="hT"></h2><p id="hP"></p></div></div><div class="note" id="note" hidden></div></div>
+    <div id="items"></div>
+    <p class="also" id="also" hidden></p>
+  </section>
+  <section class="card" id="one" hidden>
+    <h2 id="oT"></h2><p id="oP"></p>
+    <div id="groove" hidden><div class="boxes" id="boxes"></div><div id="count" aria-hidden="true"></div>
+      <div class="sp"><input type="range" id="bpm" min="40" max="140" aria-label="Speed"><b id="bpmT"></b></div></div>
+    <div id="acts"></div>
+  </section>
+</div>
+<script src="fma-student.js?v=18"></script>
+<script src="player-art.js?v=37"></script>
+<script src="rudiments-data.js?v=1"></script>
+<script src="drum-bank.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id), B = DrumBank;
+// ?see: the teacher checking what they just sent (teach.html). Nothing is saved, and nothing comes from a student's own link
+const SEE = new URLSearchParams(location.search).has("see");
+const SAVE = fmaKey("fma-routine-v1"), CACHE = fmaKey("routine-cache");
+let P = { d: {} }; if(!SEE) try{ const v = JSON.parse(localStorage.getItem(SAVE)); if(v && v.d) P = v; }catch(e){}
+let routine = null, home = [], open = null;
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => iso(new Date()), keyOf = i => i.k + ":" + i.id, isDone = i => (P.d[today()] || []).includes(keyOf(i));
+function tick(i){
+  const t = today(), l = P.d[t] || []; if(!l.includes(keyOf(i))) l.push(keyOf(i)); P.d[t] = l.sort(); if(SEE) return;
+  Object.keys(P.d).sort().slice(0, -60).forEach(k => { delete P.d[k]; });                 // the last 60 practice days are plenty
+  try{ localStorage.setItem(SAVE, JSON.stringify(P)); }catch(e){}
+  FMAStudent.sync.push();
+}
+const show = v => { ["msg", "list", "one"].forEach(x => { $(x).hidden = x !== v; }); $("back").textContent = v === "one" ? "← My practice" : SEE ? "← Lesson notes" : "← All games"; scrollTo(0, 0); };
+$("back").onclick = e => { if($("one").hidden){ if(SEE){ e.preventDefault(); location.href = "teach.html"; } return; } e.preventDefault(); stop(); drawList(); };
+
+const what = i => i.k === "skill" ? "Beat or skill" : i.k === "rudiment" ? "Rudiment" : i.k === "song" ? "Song" : "Practise away from the screen";
+const title = i => i.k === "guide" ? "Home task" : i.n;
+const ofSkill = i => B.skills.find(s => s.id === i.id), ofSong = i => B.songs.find(s => s.title === i.id);
+function sub(i){
+  if(i.k === "guide") return i.n.replace(/^Home task: /, "");
+  const bits = []; if(i.k === "song"){ const s = ofSong(i); if(s) bits.push(s.artist); } else bits.push(what(i));
+  if(i.bpm) bits.push(i.bpm + " bpm"); return bits.join(", ");
+}
+function drawList(){
+  open = null; show("list"); const left = home.filter(i => !isDone(i)).length, mon = new Date(); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
+  const days = Object.keys(P.d).filter(k => k >= iso(mon) && P.d[k].length).length;
+  $("hT").textContent = !home.length ? "Nothing set for home" : left ? left + (left === 1 ? " thing" : " things") + " to practise" : "All done for today!";
+  $("hP").textContent = "From " + (routine.teacher || "your teacher") + ", " + new Date(routine.date + "T12:00:00").toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" }) + "." + (days ? ` You've practised on ${days} day${days === 1 ? "" : "s"} this week.` : "");
+  const pal = PlayerArt($("me"), Player.get()); if(home.length && !left) setTimeout(() => pal.pose("thumbs", 2600), 300);
+  $("note").hidden = !routine.note; $("note").textContent = routine.note || "";
+  const el = $("items"); el.textContent = "";
+  home.forEach(i => {
+    const b = document.createElement("button"), on = isDone(i); b.className = "it" + (on ? " on" : ""); b.type = "button";
+    const t = document.createElement("span"); t.className = "tick"; t.textContent = on ? "✓" : ""; const w = document.createElement("span"), h = document.createElement("b"), s = document.createElement("small");
+    h.textContent = title(i); s.textContent = sub(i); w.append(h, s); b.append(t, w); b.setAttribute("aria-label", title(i) + ". " + sub(i) + (on ? ". Done today" : "")); b.onclick = () => openItem(i); el.append(b);
+  });
+  const also = (routine.items || []).filter(i => i.l && !i.h); $("also").hidden = !also.length; $("also").textContent = "In your lesson you also worked on " + also.map(i => i.n).join(", ") + ".";
+}
+function openItem(i){
+  open = i; show("one"); $("oT").textContent = title(i); const s = i.k === "skill" ? ofSkill(i) : null, sg = i.k === "song" ? ofSong(i) : null;
+  $("oP").textContent = s ? "Goal: " + s.can : i.k === "rudiment" ? "Play it in Rudiment Rush" + (i.bpm ? ". Your teacher's speed is " + i.bpm + " bpm" : "") + "." : i.k === "song" ? (sg ? sg.play + ". " : "") + "Play along with the song" + (i.bpm ? " (" + i.bpm + " bpm)" : "") + "." : i.k === "guide" ? sub(i) : "";
+  G = s && s.groove || null; $("groove").hidden = !G; if(G){ $("bpm").value = i.bpm || (G.beats === 6 ? 130 : G.sub > 2 ? 60 : 70); if(i.bpm > 140) $("bpm").max = i.bpm; $("bpm").value = i.bpm || $("bpm").value; drawBoxes(); drawBpm(); }
+  drawActs();
+}
+function drawActs(){
+  const i = open, el = $("acts"); el.textContent = ""; const row = document.createElement("div"); row.className = "row";
+  const btn = (cls, t, f) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = t; b.onclick = f; return b; };
+  const done = () => { stop(); tick(i); drawList(); }, was = isDone(i);
+  // one big button: play it if the page can, else tick it off
+  if(G){ el.append(btn(on ? "big" : "big play", on ? "Stop" : "Play along", () => on ? stop() : start())); row.append(btn("ghost", drumsOn ? "Drums on" : "Click only", () => { drumsOn = !drumsOn; drawActs(); }));  }
+  else if(i.k === "rudiment"){ el.append(btn("big play", "Play", () => { if(SEE) location.href = "rudiments.html?see&try=1&r=" + encodeURIComponent(i.id); else location.href = "rudiments.html?r=" + encodeURIComponent(i.id); })); }
+  if(G || i.k === "rudiment"){ row.append(was ? note("Done today") : btn("ghost", "I've practised this", done)); el.append(row); }
+  else el.append(was ? note("Done today") : btn("big", "I've practised this", done));
+}
+const note = t => { const p = document.createElement("p"); p.style.cssText = "font-weight:700;color:var(--good);align-self:center;margin:14px 0 0"; p.textContent = "✓ " + t; return p; };
+
+/* ---------- drum boxes and the play-along ---------- */
+const VOICES = [["CR", "Crash"], ["RD", "Ride"], ["HH", "Hi-hat"], ["T1", "High tom"], ["T2", "Mid tom"], ["SN", "Snare"], ["FT", "Floor tom"], ["BD", "Kick"], ["HF", "Hat foot"], ["stick", "Hands"]];
+const METAL = { CR: 1, RD: 1, HH: 1, HF: 1 }, COUNTS = { 1: [""], 2: ["", "+"], 3: ["", "trip", "let"], 4: ["", "e", "+", "a"] };
+let G = null, on = false, drumsOn = true, ac = null, timer = 0, raf = 0, evs = [], cells = [], noise = null;
+function drawBoxes(){
+  const n = G.beats * G.sub, el = $("boxes"); el.textContent = ""; cells = [];
+  G.bars.forEach((bar, bi) => {
+    if(G.bars.length > 1){ const t = document.createElement("div"); t.className = "times"; t.textContent = bar.times > 1 ? "Play " + bar.times + " times" : bi ? "Then" : "First"; el.append(t); }
+    const g = document.createElement("div"); g.className = "bar"; g.style.gridTemplateColumns = `${n > 8 ? 58 : 62}px repeat(${n},minmax(0,1fr))`; if(n > 8) g.classList.add("tight");
+    const col = Array.from({ length: n }, () => []), put = (t, c, k) => { const s = document.createElement("span"); s.textContent = t; s.className = c; g.append(s); if(k != null) col[k].push(s); };
+    put("", "n"); for(let k = 0; k < n; k++) put(k % G.sub ? (G.sub === 3 && innerWidth < 520 ? ["", "t", "l"] : COUNTS[G.sub])[k % G.sub] : String(k / G.sub + 1), "n", k);
+    VOICES.forEach(([v, name]) => { if(!bar[v]) return; put(name, "v");
+      for(let k = 0; k < n; k++){ const h = bar[v][k], hit = h !== "-" && h !== " "; put(hit ? (v === "stick" ? h : METAL[v] ? (h.toLowerCase() === "o" ? "o" : "x") : "●") : "", v === "stick" ? "n" : "c" + (k % G.sub ? "" : " b") + (hit ? (METAL[v] ? " x" : v === "BD" ? " k" : " o") + (/[XO]/.test(h) ? " acc" : "") : ""), k); } });
+    el.append(g); cells.push(col);
+  });
+}
+function drawBpm(){ $("bpmT").textContent = $("bpm").value + " bpm"; }
+$("bpm").oninput = drawBpm; $("bpm").onchange = () => { if(on){ stop(); start(); } };
+function tone(t, f, f2, len, vol){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + len * .6); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len); live.push(o); }
+function hiss(t, hz, len, vol){ const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = "highpass"; f.frequency.value = hz; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t); s.stop(t + len); live.push(s); }
+let live = [];
+function hit(v, h, t){
+  const a = /[XO]/.test(h) ? 1.5 : 1;
+  if(v === "BD") tone(t, 140, 45, .28, .8 * a); else if(v === "SN"){ hiss(t, 1500, .16, .4 * a); tone(t, 210, 150, .1, .3 * a); }
+  else if(v === "HH") hiss(t, 7500, h.toLowerCase() === "o" ? .32 : .05, .2 * a); else if(v === "HF") hiss(t, 6000, .04, .13); else if(v === "RD"){ hiss(t, 8500, .25, .1 * a); tone(t, 3100, 0, .12, .03); }
+  else if(v === "CR") hiss(t, 4000, 1.1, .3 * a); else tone(t, { T1: 210, T2: 160, FT: 105 }[v], { T1: 130, T2: 100, FT: 62 }[v], .3, .6 * a);
+}
+function start(){
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume();
+  if(!noise){ noise = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate); const d = noise.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  on = true; drawActs(); evs = []; live = [];
+  const beat = 60 / Number($("bpm").value), step = beat / G.sub, order = []; G.bars.forEach((b, i) => { for(let k = 0; k < (b.times || 1); k++) order.push(i); });
+  let t = ac.currentTime + .25, n = -G.beats, bar = 0, box = 0;                    // one bar counted in, counting up
+  const tickOn = () => {
+    while(t < ac.currentTime + .2){
+      if(n < 0){ tone(t, n === -G.beats ? 1500 : 1100, 0, .05, .35); evs.push({ t, count: n + G.beats + 1 }); n++; t += beat; continue; }
+      const bi = order[bar % order.length], B1 = G.bars[bi];
+      if(box % G.sub === 0) tone(t, box ? 1100 : 1500, 0, .04, drumsOn ? .1 : .35);
+      if(drumsOn) VOICES.forEach(([v]) => { const h = v !== "stick" && B1[v] && B1[v][box]; if(h && h !== "-") hit(v, h, t); });
+      evs.push({ t, bi, box }); t += step; if(++box >= G.beats * G.sub){ box = 0; bar++; }
+    }
+    if(live.length > 200) live.splice(0, live.length - 100);
+  };
+  tickOn(); timer = setInterval(tickOn, 40);
+  let was = []; const draw = () => {
+    if(!on) return; const now = ac.currentTime - (ac.outputLatency || ac.baseLatency || 0); let e = null; while(evs.length && evs[0].t <= now) e = evs.shift();
+    if(e){ was.forEach(c => c.classList.remove("now")); was = e.count ? [] : cells[e.bi][e.box].filter(c => !c.classList.contains("n")); was.forEach(c => c.classList.add("now")); $("count").textContent = e.count || ""; }
+    raf = requestAnimationFrame(draw);
+  }; draw();
+}
+function stop(){
+  if(!on) return; on = false; clearInterval(timer); cancelAnimationFrame(raf); live.forEach(x => { try{ x.stop(); }catch(e){} }); live = [];
+  document.querySelectorAll(".now").forEach(c => c.classList.remove("now")); $("count").textContent = ""; if(open) drawActs();
+}
+document.addEventListener("visibilitychange", () => { if(document.hidden) stop(); });
+
+/* ---------- start: the last copy straight away, then the newest from the portal ---------- */
+function use(r){
+  routine = r; home = r ? r.items.filter(i => i.h) : []; if(open) return;
+  if(r) drawList(); else { $("msgT").textContent = "No practice list yet"; $("msgP").textContent = "After your next drum lesson, your teacher can set one here."; show("msg"); }
+}
+(async () => {
+  if(SEE){ let v = null; try{ v = JSON.parse(localStorage.getItem("routine-see")); }catch(e){}
+    if(!v || !v.routine){ location.replace("teach.html"); return; }
+    document.querySelector(".fma-band h1").textContent = v.name + "'s view"; use(v.routine); return; }
+  if(!FMAStudent.active()){ $("msgT").textContent = "Open your own games link"; $("msgP").textContent = "It's the one from your family portal, so we know whose practice to show."; return; }
+  let had = null; try{ had = JSON.parse(localStorage.getItem(CACHE)); }catch(e){} if(had) use(had);
+  try{ const r = await FMAStudent.routine(); try{ r ? localStorage.setItem(CACHE, JSON.stringify(r)) : localStorage.removeItem(CACHE); }catch(e){} use(r); }
+  catch(e){ if(!had){ $("msgT").textContent = "Couldn't get your practice"; $("msgP").textContent = "Check the internet, then refresh this page."; } }
+})();
+})();
+</script>
+</body>
+</html>

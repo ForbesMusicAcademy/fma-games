@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="fma-style.css?v=6">
 <style>
 /* Drum Along (23 Dec 2026): real drum notation scrolls along while two sticks play the kit from your own seat, and you play with them.
-   Six sets of five grooves in the order of the Drum Skills Ladder, three speeds each (a star each), a gig to end every set, and your own beat. */
+   Six sets of five grooves in the order of the Drum Skills Ladder, three speeds each (a badge each), a gig to end every set, and your own beat. */
 @font-face{font-family:Bravura;src:url(lib/font/Bravura.woff2) format("woff2")}
 :root{color-scheme:light;--bg:#FBF8EF;--fma-width:1180px;--card:#fff;--fg:#23231F;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;
   --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
@@ -44,7 +44,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .g{background:#fff;border:2px solid var(--line);border-radius:18px;padding:0 0 10px;text-align:left;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .g canvas{display:block;width:100%;height:84px;border-bottom:1px solid var(--line)}
 .g .n{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px 0;font-family:var(--head);font-weight:900;font-size:17px;line-height:1.15}
-.g .n span{white-space:nowrap;flex:none}.g img{width:19px;height:19px;vertical-align:-3px}
+.g .n span{white-space:nowrap;flex:none}.g .n em{font-style:normal;font-family:var(--ui);font-weight:700;font-size:12px;background:var(--fg);color:#fff;border-radius:99px;padding:2px 8px;margin-right:6px}.g img{width:19px;height:19px;vertical-align:-3px}
 .g.here{border-color:var(--fg)}
 .g.gig{justify-content:center;align-items:center;text-align:center;padding:12px;background:#F3D9E8;border-color:#F3D9E8}
 .g.gig img{width:52px;height:52px}.g.gig .n{padding-top:4px}
@@ -60,7 +60,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .speeds{display:flex;gap:6px}
 .speeds button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:5px 12px 6px;font-weight:700;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
 .speeds button[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 3px 0 rgba(35,35,31,.12)}
-.speeds button:disabled{color:#8b8474;cursor:default}.speeds img{width:18px;height:18px}
+.speeds button:disabled{color:#8b8474;cursor:default}.speeds .ss{display:flex;gap:1px}.speeds img{width:16px;height:16px}
 #stage{position:relative;border-radius:16px;overflow:hidden;background:#FDF3DC;height:clamp(430px,72vh,760px);touch-action:manipulation;user-select:none;-webkit-user-select:none;border:3px solid #2b2626}
 #staff{position:absolute;left:0;top:0;width:100%;height:38%;background:#fff;border-bottom:3px solid #2b2626;display:block}
 #kit{position:absolute;left:0;bottom:0;width:100%;height:62%;display:block}
@@ -80,7 +80,9 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .stars img{width:72px;height:72px}.stars img.off{opacity:.55}.stars img.new{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:none}}
 .score{font-family:var(--head);font-weight:900;font-size:84px;line-height:1}.score.won{color:var(--good)}
+.stars .dia{width:104px;height:104px}
 .what{font-weight:700;color:var(--muted);margin:0 0 6px}
+.what.badge{font-family:var(--head);font-weight:900;font-size:22px;color:var(--fg)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;max-width:660px;margin:14px auto 18px;text-align:left}
 .facts>div{min-width:0}.facts b{font-family:var(--head);font-weight:900;display:flex;justify-content:space-between;gap:8px}.facts .wide{grid-column:1/-1}
 .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:7px;background:#8ECAE6}
@@ -126,7 +128,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
   </div></section>
 </div>
 
-<script src="fma-student.js?v=17"></script>
+<script src="fma-student.js?v=18"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=37"></script>
 <script src="fma-picks.js?v=13"></script>
@@ -148,16 +150,19 @@ body.fma .ghost{min-height:44px;padding:0 18px}
    sticking is shown but never marked. A missed note just fades past: no buzzer, no red (Dave's rule for misses).
    A kit has to come in by cable: a microphone can't tell one drum from another. Without one (every iPhone and iPad) the round
    runs as "watch and play along", with no marking and no stars.
-   Stars: 80% at Slow, Medium and Fast is one each; 95% at Fast is the diamond. A set opens with a star on three grooves of the set
-   before; its gig opens once all five have one.
-   Saved under fma-drum-along-v1: r[id] = { s stars, b [best % at each speed], n rounds, d diamond }, g[set] = gig won, gb[set] = gig
+   Stars (the site's one rule, Dave, 15 Dec 2026): how well this round went. 50% is 1 star, 70% 2, 85% 3, 100% the diamond, at any
+   speed. Slow, Medium and Fast are badges: 2 stars wins one, and each speed keeps its own best. A set opens with a badge on three
+   grooves of the set before; its gig opens once all five have one.
+   Saved under fma-drum-along-v1: r[id] = { s badges won (0-3), b [best % at each speed], n rounds }, g[set] = gig won, gb[set] = gig
    best, own = the student's beat.
    ?teacher opens everything. ?try is for testing without a kit: keys or taps on the drums, all open, nothing saved or sent.
    ============================================================ */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || window.FMA_UNLOCK_ALL;
 const { SETS, G, DRUMS, PADS, compile, repeat, KitJudge, ownBar } = DrumAlong;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), cl = (v, a, b) => Math.max(a, Math.min(b, v)), RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const SPEEDS = ["Slow", "Medium", "Fast"], RATE = [.62, .8, 1], PASS = 80;
+const SPEEDS = ["Slow", "Medium", "Fast"], RATE = [.62, .8, 1], PASS = 70;
+const starsOf = pct => pct >= 100 ? 4 : pct >= 85 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;      // 4 is the diamond
+const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3].map(k => `<img src="${k <= n ? "star-on.png" : "star-off.png"}" alt="">`).join("");
 
 /* ---------- progress ---------- */
 const KEY = fmaKey("fma-drum-along-v1"), read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
@@ -293,14 +298,19 @@ function finish(){
   const heardAny = hitN.length > 0, won = pct >= PASS, was = sel.kind === "play" ? rec(sel.id).s : 0; let after = was, star = false, better = false, dia = false, r = null;
   if(sel.kind === "play"){
     r = P.r[sel.id] = Object.assign({}, rec(sel.id), { b: rec(sel.id).b.slice() }); r.n++;
-    if(!sel.easy && !sel.only){ better = pct > r.b[sel.sp]; if(better) r.b[sel.sp] = pct; if(won && r.s < sel.sp + 1){ after = r.s = sel.sp + 1; star = true; } if(sel.sp === 2 && pct >= 95 && !r.d) r.d = dia = 1; fails[sel.id] = won ? 0 : (fails[sel.id] || 0) + 1; }
+    if(!sel.easy && !sel.only){ better = pct > r.b[sel.sp]; dia = pct === 100 && r.b[sel.sp] < 100;
+      // this round counts for its speed and the slower ones below it, but a diamond only for the speed played
+      for(let i = 0; i <= sel.sp; i++) r.b[i] = Math.max(r.b[i], i === sel.sp ? pct : Math.min(pct, 99));
+      if(won && r.s < sel.sp + 1){ after = r.s = sel.sp + 1; star = true; } fails[sel.id] = won ? 0 : (fails[sel.id] || 0) + 1; }
   } else if(sel.kind === "gig"){ better = pct > (P.gb[sel.set] || 0); if(better) P.gb[sel.set] = pct; if(won && !P.g[sel.set]){ P.g[sel.set] = 1; star = true; } }
-  save(); if(won) fanfare(star ? 3 : 1);
+  save(); if(star && !dia) fanfare(3);      // one sound, for a milestone only
   if(!TRY && heardAny){
     if(star && window.FMAPicks){ if(sel.kind === "gig") FMAPicks.milestone("drum-along:gig" + sel.set, 100, "the " + SETS[sel.set].name + " gig"); if(!was && learned() === 30) FMAPicks.milestone("drum-along:all30", 500, "learning all 30 grooves"); }
     FMAStudent.send("drum-along", { detail: nameOf({ kind: sel.kind, id: sel.id, set: sel.set, sp: 0 }).slice(0, 60), level: (sel.kind === "play" ? (sel.easy ? "Easy" : SPEEDS[sel.sp]) + " " : "") + res.bpm + (sel.kind === "play" ? "" : " bpm"), mode: sel.only ? "one drum" : sel.easy ? "easy" : sel.kind, score: pct, right: hitN.length, total: ns.length, improved: better });
   }
   result(res, { heardAny, won, was, after, star, better, dia, r });
+  // the first diamond at a speed: the player flies up through the sky, then the stars row pops in again (Boss Battle's ending)
+  if(dia && PlayerArt.ascend) setTimeout(() => PlayerArt.ascend(Player.get(), { onDiamond: () => fanfare(3) }).then(() => { const e = $("under").querySelector(".stars"); if(e) e.innerHTML = e.innerHTML; }), 250);
 }
 function timeStrip(l){                                             // every hit on one line: the middle is right on the beat
   const X = d => 300 + cl(d / .13, -1, 1) * 270; return `<svg class="time" viewBox="0 0 600 66" role="img" aria-label="Your timing"><rect x="${X(-.05)}" y="4" width="${X(.05) - X(-.05)}" height="38" rx="8" fill="#CFE9D3"/><path d="M30 23H570" stroke="#E8E1D2" stroke-width="4"/><path d="M300 4v38" stroke="#26211f" stroke-width="3"/>`
@@ -310,9 +320,9 @@ function result(res, o){
   const now = Object.assign({}, sel), k = sel.kind; let h = "";
   if(!o.heardAny) h = "<h2>We didn't hear your kit</h2>";
   else {
-    if(k === "play" && !sel.easy && !sel.only) h += `<div class="stars">${[1, 2, 3].map(i => `<img src="${i <= o.after ? "star-on.png" : "star-off.png"}" class="${i > o.after ? "off" : i > o.was ? "new" : ""}" alt="${i <= o.after ? "star" : "no star yet"}">`).join("")}${o.r.d ? `<img class="${o.dia ? "new" : ""}" src="diamond.svg" alt="diamond">` : ""}</div>`;
-    if(k === "gig") h += `<div class="stars"><img class="${o.star ? "new" : o.won ? "" : "off"}" src="${o.won ? "star-on.png" : "star-off.png"}" alt=""></div>`;
-    h += `<div class="score ${o.won ? "won" : ""}">${res.pct}%</div>${o.won ? (o.better && o.was && !o.star ? '<p class="what">New best</p>' : "") : k === "own" || sel.easy || sel.only ? "" : `<p class="what">Star at ${PASS}%</p>`}`;
+    const st = starsOf(res.pct), full = k === "gig" || (k === "play" && !sel.easy && !sel.only);      // slowed down or one drum: practice, so just the %
+    if(full) h += `<div class="stars">${st > 3 ? '<img class="new dia" src="diamond.svg" alt="Diamond">' : [1, 2, 3].map(i => `<img src="${i <= st ? "star-on.png" : "star-off.png"}" class="${i <= st ? "new" : "off"}" style="animation-delay:${(i - 1) * .2}s" alt="${i <= st ? "star" : "no star yet"}">`).join("")}</div>`;
+    h += `<div class="score ${o.won ? "won" : ""}">${res.pct}%</div>${o.star ? `<p class="what badge">${k === "gig" ? "Gig won" : SPEEDS[sel.sp] + " badge"}</p>` : o.won ? (o.better && o.was ? '<p class="what">New best</p>' : "") : !full || o.was > sel.sp ? "" : `<p class="what">2 stars wins the ${k === "gig" ? "gig" : SPEEDS[sel.sp] + " badge"}</p>`}`;
     const w = Math.abs(res.med) < .015 ? "Right on the beat" : Math.abs(res.med) < .035 ? "A touch " + (res.med < 0 ? "early" : "late") : res.med < 0 ? "Early" : "Late";
     h += `<div class="facts"><div class="wide"><b><span>Timing</span><span>${w}</span></b>${timeStrip(res.hitN)}</div>` + res.by.map(([d, p]) => `<div><b><span>${DRUMS[d]}</span><span>${p}%</span></b><div class="bar"><i style="width:${p}%"></i></div></div>`).join("") + `<div><b><span>Best streak</span><span>${res.best}</span></b></div>`;
     // a kit says how hard each hit was: worth a word, never a mark (pads vary too much)
@@ -346,7 +356,7 @@ function openSel(){
 }
 function speeds(){
   const el = $("speeds"); if(sel.kind !== "play"){ el.innerHTML = ""; return; } const st = rec(sel.id).s;
-  el.innerHTML = SPEEDS.map((n, i) => `<button data-i="${i}" aria-pressed="${i === sel.sp && !sel.easy}" ${OPEN || i <= st ? "" : "disabled"}>${n}<img src="${i < st ? "star-on.png" : "star-off.png"}" alt=""></button>`).join("");
+  el.innerHTML = SPEEDS.map((n, i) => `<button data-i="${i}" aria-pressed="${i === sel.sp && !sel.easy}" ${OPEN || i <= st ? "" : "disabled"}>${n}<span class="ss">${starRow(starsOf(rec(sel.id).b[i]))}</span></button>`).join("");
   el.querySelectorAll("button").forEach(b => { b.onclick = () => { if(!plan){ sel = { kind: "play", id: sel.id, sp: +b.dataset.i }; openSel(); } }; });
 }
 function idle(){
@@ -358,10 +368,10 @@ const STILL = { still: 1, ink: "#23231F", faint: "#c9c2b4", line: "#a8a294", goo
 function map(){
   show("mapView"); const s = suggest(); $("nextName").textContent = nameOf(s); $("nextSub").textContent = s.kind === "gig" ? "All five, back to back" : SETS[G[s.id].set].name; $("of").textContent = learned() + " of 30";
   $("playNext").onclick = () => { sel = s; ready(openSel); }; PlayerArt($("me"), Player.get()); $("setBtn").hidden = $("warmBtn").hidden = TRY; $("ownBtn").hidden = !(OPEN || rec("rock").s);
-  const star = (n, d) => [0, 1, 2].map(i => `<img src="${i < n ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (d ? '<img src="diamond.svg" alt="diamond">' : "");
-  $("sets").innerHTML = SETS.map((st, i) => { const open = setOpen(i), need = i ? 3 - stars1(i - 1) : 0; return `<div class="set ${open ? "" : "locked"}"><div class="sh"><div><b>${st.name}</b><small>${st.idea}</small></div><span>${ids(i).reduce((a, id) => a + rec(id).s, 0)} / 15 ★</span></div><div class="gs">`
-    + st.grooves.map(g => `<button class="g ${s.id === g.id ? "here" : ""}" data-id="${g.id}" ${open ? "" : "disabled"} aria-label="${esc(g.name)}, ${rec(g.id).s} stars"><canvas></canvas><div class="n">${esc(g.name)}<span>${star(rec(g.id).s, rec(g.id).d)}</span></div></button>`).join("")
-    + `<button class="g gig ${s.kind === "gig" && s.set === i ? "here" : ""}" data-gig="${i}" ${open && gigOpen(i) ? "" : "disabled"}><img src="${P.g[i] ? "star-on.png" : "star-off.png"}" alt=""><div class="n">Gig</div></button></div>${open ? (gigOpen(i) ? "" : `<div class="lock">Get a star on all five to play the gig</div>`) : `<div class="lock">Get a star on ${need} more in ${SETS[i - 1].name}</div>`}</div>`; }).join("");
+  const top = id => Math.max(...rec(id).b.map(starsOf));
+  $("sets").innerHTML = SETS.map((st, i) => { const open = setOpen(i), need = i ? 3 - stars1(i - 1) : 0; return `<div class="set ${open ? "" : "locked"}"><div class="sh"><div><b>${st.name}</b><small>${st.idea}</small></div><span>${stars1(i)} / 5</span></div><div class="gs">`
+    + st.grooves.map(g => `<button class="g ${s.id === g.id ? "here" : ""}" data-id="${g.id}" ${open ? "" : "disabled"} aria-label="${esc(g.name)}, ${top(g.id) > 3 ? "diamond" : top(g.id) + (top(g.id) === 1 ? " star" : " stars")}${rec(g.id).s ? ", " + SPEEDS[rec(g.id).s - 1] + " badge" : ""}"><canvas></canvas><div class="n">${esc(g.name)}<span>${rec(g.id).s ? `<em>${SPEEDS[rec(g.id).s - 1]}</em>` : ""}${starRow(top(g.id))}</span></div></button>`).join("")
+    + `<button class="g gig ${s.kind === "gig" && s.set === i ? "here" : ""}" data-gig="${i}" ${open && gigOpen(i) ? "" : "disabled"}><img src="${P.g[i] ? "star-on.png" : "star-off.png"}" alt=""><div class="n">Gig</div></button></div>${open ? (gigOpen(i) ? "" : `<div class="lock">Win a badge on all five to play the gig</div>`) : `<div class="lock">Win a badge on ${need} more in ${SETS[i - 1].name}</div>`}</div>`; }).join("");
   document.querySelectorAll(".g[data-id]").forEach(b => { const id = b.dataset.id, sf = new Notation.Staff(b.querySelector("canvas")), cv = b.querySelector("canvas"); b.onclick = () => { sel = { kind: "play", id, sp: Math.min(2, rec(id).s) }; ready(openSel); };
     sf.load(compile(repeat(G[id], 2), 60)); sf.size(cv.clientWidth, cv.clientHeight); sf.draw(0, STILL); });
   document.querySelectorAll("[data-gig]").forEach(b => { b.onclick = () => { sel = { kind: "gig", set: +b.dataset.gig }; ready(openSel); }; });

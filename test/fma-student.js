@@ -175,6 +175,7 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     "fma-drum-along-v1": o => Object.values(o.r || {}).reduce((a, r) => a + num(r.s) * 10 + num(r.n) * 0.01, 0),
     "fma-picks-v1": o => num(o.total) + (o.unlocked || []).length,
     "fma-road-guitar-v1": o => Object.keys(o.done || {}).length,
+    "fma-routine-v1": o => Object.keys(o.d || {}).length,
     "fma-rudiments-v1": o => Object.values(o.r || {}).reduce((a, r) => a + num(r.s) * 10 + num(r.n) * 0.01, 0)
   };
   const progress = (name, text) => { try{ return PROGRESS[name](JSON.parse(text) || {}); }catch(e){ return 0; } };
@@ -186,6 +187,12 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
       for(const [id, r] of Object.entries(B.done || {})){ const q = done[id]; done[id] = !q ? r : Object.assign({}, q, r, { stars: Math.max(q.stars || 0, r.stars || 0) }); }
       const merged = Object.assign({}, A, B, { done, chests: Object.assign({}, A.chests, B.chests), prizes: Object.assign({}, A.prizes, B.prizes), seen: Object.assign({}, A.seen, B.seen) });
       return JSON.stringify(merged.done) === JSON.stringify(B.done || {}) && Object.keys(merged.chests).length === Object.keys(B.chests || {}).length ? b : JSON.stringify(merged);
+    },
+    // the home routine from a drum teacher (routine.html): something ticked off on either device stays ticked
+    "fma-routine-v1": (a, b) => {
+      const A = (JSON.parse(a) || {}).d || {}, B = (JSON.parse(b) || {}).d || {}, d = {};
+      for(const day of [...new Set([...Object.keys(A), ...Object.keys(B)])].sort()) d[day] = [...new Set([...(A[day] || []), ...(B[day] || [])])].sort();
+      return JSON.stringify({ d });
     },
     // Rudiment Rush: each rudiment keeps its best from either device; a gig won on one stays won
     "fma-rudiments-v1": (a, b) => {
@@ -337,7 +344,7 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     try{ fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, keepalive: !!closing }).catch(() => {}); }catch(e){}
   }
   function event(name, extra){
-    if(!ON || !prof()) return;
+    if(!ON || !prof() || PAGE === "teach") return;             // the drum teachers' page isn't practice
     evq.push(Object.assign({ e: name, page: PAGE, at: Date.now() }, extra || {}));
     clearTimeout(evTimer); evTimer = setTimeout(flushEvents, 1500);
   }
@@ -391,6 +398,13 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
           d.textContent = t.name + ": " + (t.tied ? "equal " : "") + ord(t.rank) + " of " + t.of + " this week · " + t.practised + " of " + t.members + " have practised"; el.append(d); });
       }catch(e){}
     },
+    // what this player's drum teacher set for home (routine.html), or null
+    async routine(){
+      const p = prof(); if(!ON || !p) return null;
+      const r = await post({ action: "routine", token: p.token }); if(!r || !r.ok) throw new Error("routine"); return r.routine;
+    },
+    // the drum teachers' lesson notes page (teach.html): their own key, never a student's
+    teacher: body => post(body),
     // the weekly team league (team names and counts only), for the classroom screen; null when tracking is off
     async league(){
       if(!ON) return null;
