@@ -72,6 +72,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 #live{right:16px}
 #prog{position:absolute;left:0;right:0;top:calc(38% - 3px);height:5px}
 #prog i{display:block;height:100%;width:0;background:#CD499D}
+#stage.gig #streak,#stage.gig #live{background:#fff;border:3px solid #2b2626;border-radius:14px;padding:5px 12px;font-size:30px}#stage.gig #live:empty{display:none}#stage.gig #count.wide{left:12px;bottom:12px;transform:none;font-size:20px;padding:6px 14px}
 #stop{position:absolute;right:12px;bottom:12px;z-index:2;border:2px solid #2b2626;border-radius:999px;background:#fff;font-weight:700;padding:0 16px;min-height:44px}
 #under{padding-top:16px;text-align:center}
 @media (max-width:640px){#stage{height:clamp(420px,66vh,600px)}#staff{height:32%}#kit{height:68%}#streak,#live{top:calc(32% + 10px);font-size:32px}#prog{top:calc(32% - 3px)}}
@@ -130,7 +131,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 
 <script src="fma-student.js?v=18"></script>
 <script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=37"></script>
+<script src="player-art.js?v=38"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="fma-drums.js?v=2"></script>
 <script src="rudiments-data.js?v=1"></script>
@@ -138,7 +139,9 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 <script src="drum-along-data.js?v=1"></script>
 <script src="drum-motion.js?v=1"></script>
 <script src="drum-notation.js?v=1"></script>
-<script src="drum-kit3d.js?v=1"></script>
+<script src="drum-kit3d.js?v=2"></script>
+<script src="drum-stage.js?v=1"></script>
+<script src="drum-gig.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -204,6 +207,9 @@ function drum(e, t, m){                                            // one hit: e
 }
 const click = (t, one) => tone(t, one ? .3 : .16, .05, one ? 1900 : 1350, one ? 1900 : 1350, "square"), hz = m => 440 * Math.pow(2, (m - 69) / 12);
 // the band: a bass locked to the kick (that's the bass player's job) and a soft chord each bar
+// a gig with its own song: the whole band plays it (drum-gig.js). Gigs without one yet keep the bass and chords below
+const CHEER = 2.8;                                                 // seconds of crowd before the result
+let band = null; const songOf = () => sel.kind === "gig" ? DrumGig.SONGS[sel.set] : null;
 const PROG = [[40, 43, 45, 38], [45, 41, 48, 43], [43, 48, 50, 48], [38, 41, 43, 45], [48, 45, 41, 43], [40, 48, 43, 38]];
 function bass(t, bar, d){ const r = PROG[plan.key][bar % 4]; tone(t, .34, Math.min(.5, d), hz(r), hz(r), "triangle", .006); }
 function chord(t, bar, d){ const r = PROG[plan.key][bar % 4]; [12, 19, 24].forEach(x => tone(t, .045, d, hz(r + x), hz(r + x), "sine", .03)); }
@@ -262,7 +268,7 @@ function load(){                                                   // the piece 
 }
 function begin(demo){
   audio(); hush(); load(); const lead = 4 * piece.spb, t0 = drums.now() + .25 + lead, watch = demo || src === "watch";
-  plan = { t0, end: t0 + piece.end, watch, demo, key: sel.kind === "gig" ? sel.set : sel.id ? G[sel.id].set : 2, beat: -4, i: 0 };
+  plan = { t0, end: t0 + piece.end, watch, demo, key: sel.kind === "gig" ? sel.set : sel.id ? G[sel.id].set : 2, beat: -4, i: 0, song: songOf() }; if(plan.song && !band) band = DrumGig.make(ac, out, keep);
   piece.notes.forEach(n => { n.at0 = n.t; n.t += t0; }); J = watch ? null : KitJudge(piece.notes.filter(n => !n.off), judged, Rudiments);
   $("under").hidden = true; $("stop").hidden = false; $("back").hidden = true; $("live").textContent = ""; tier = 0; streak(); $("prog").firstChild.style.width = 0; $("speeds").querySelectorAll("button").forEach(b => { b.disabled = true; });
   $("stage").scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" });
@@ -279,13 +285,13 @@ $("stop").onclick = () => { endRound(); load(); idle(); };
 // the timer: sound a little ahead, the marking, and the end (not tied to the screen's frames)
 setInterval(() => {
   if(!plan || !ac) return; const n = drums.now(), to = n + .16, at = t => Math.max(t, ac.currentTime), spb = piece.spb;
-  while(plan.beat < piece.beats && plan.t0 + plan.beat * spb < to){ const b = plan.beat++, t = at(plan.t0 + b * spb); if(b < 0 || !plan.demo) click(t, b % 4 === 0); if(b >= 0 && b % 4 === 0 && sel.kind !== "warm") chord(t, b >> 2, spb * 3.8); }
+  while(plan.beat < piece.beats && plan.t0 + plan.beat * spb < to){ const b = plan.beat++, t = at(plan.t0 + b * spb); if(b < 0 || !plan.demo) click(t, b % 4 === 0); if(plan.song){ if(b === -4) band.cheer(t, spb * 3, .05); band.beat(plan.song, t, b, spb); } else if(b >= 0 && b % 4 === 0 && sel.kind !== "warm") chord(t, b >> 2, spb * 3.8); }
   while(plan.i < piece.hits.length && plan.t0 + hitT(piece.hits[plan.i]) < to){ const e = piece.hits[plan.i++], t = at(plan.t0 + hitT(e));
     if(sel.kind === "warm" && !plan.demo) continue;
     if(plan.watch || e.off) drum(e, t, .8); else if(guide && src === "midi") drum(e, t, .4);
-    if(e.dr === "k") bass(t, e.bar, spb * .9); }
+    if(e.dr === "k" && !plan.song) bass(t, e.bar, spb * .9); }
   if(J){ J.sweep(n - lat()); const s = J.score(); if(n > plan.t0 + spb * 2 && sel.kind !== "warm") $("live").textContent = s + "%"; }
-  if(n - (J ? lat() : speaker()) > plan.end + .16) finish();
+  if(n - (J ? lat() : speaker()) > plan.end + .16 + (plan.song ? CHEER : 0)) finish();
 }, 8);
 const hitT = e => e.at0 !== undefined ? e.at0 : e.t;                 // notes carry clock time during a round; grace notes stay in song time
 
@@ -351,8 +357,8 @@ function warmDone(ds, med){
 function show(v){ ["mapView", "playView", "setupView", "ownView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "← All games" : "← All grooves"; window.scrollTo(0, 0); }
 $("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); onPad = null; waiting = null; if(plan) endRound(); map(); };
 function openSel(){
-  show("playView"); const s = sel; $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>Hit your snare on every click</small>" : s.kind === "gig" ? `${esc(nameOf(s))}<small>All five, back to back</small>` : s.kind === "own" ? "My beat" : `${esc(G[s.id].name)}<small>${s.only ? "Just the " + DRUMS[s.only].toLowerCase() + ". We'll play the rest" : bpmOf(s) + " bpm"}</small>`;
-  kitUp(); load(); size(); idle();
+  show("playView"); const s = sel; $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>Hit your snare on every click</small>" : s.kind === "gig" ? `${esc(nameOf(s))}<small>${songOf() ? esc(songOf().name) : "All five, back to back"}</small>` : s.kind === "own" ? "My beat" : `${esc(G[s.id].name)}<small>${s.only ? "Just the " + DRUMS[s.only].toLowerCase() + ". We'll play the rest" : bpmOf(s) + " bpm"}</small>`;
+  kitUp(); venue(); load(); size(); idle();
 }
 function speeds(){
   const el = $("speeds"); if(sel.kind !== "play"){ el.innerHTML = ""; return; } const st = rec(sel.id).s;
@@ -391,13 +397,20 @@ $("ownGo").onclick = () => { sel = { kind: "own" }; ready(openSel); }; $("ownCle
 const staff = new Notation.Staff($("staff")), INKS = { ink: "#23231F", faint: "#c9c2b4", line: "#8d877b", play: "#23231F", band: "rgba(142,202,230,.35)", label: "#1C3A4A", good: "#3E7D4C", early: "#1f6f96", late: "#a34f00", bg: "#fff", bg0: "rgba(255,255,255,0)" };
 let gl = null, kit = null, countKey = "";
 function kitUp(){ if(kit || gl === false) return; try { gl = new THREE.WebGLRenderer({ canvas: $("kit"), antialias: true }); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); gl.setClearColor(0xFDF3DC, 1); const p = Player.get(); kit = DrumKit3D.make({ skin: p.skin, top: p.color, shoe: p.accent }); } catch(e){ gl = false; } }   // no 3D on this device: the notation still plays
+// the band and the crowd, for a gig only
+let stage = null, stageOf = -1, ended = null;
+function venue(){ if(!kit) return; const on = sel.kind === "gig"; if(on && stageOf !== sel.set){ if(stage) stage.free(); stage = DrumStage.make(kit.scene, sel.set); stageOf = sel.set; } if(stage) stage.show(on); $("stage").classList.toggle("gig", on); kit.gig(on); ended = null; }
+function gigUpdate(t){
+  if(!plan) ended = null; else if(t >= piece.end - .1 && !ended){ ended = performance.now(); if(plan.song) band.cheer(ac.currentTime + .02, CHEER, .2); }
+  stage.update({ beat: t / piece.spb, on: !!plan, hype: plan ? (J ? cl(J.streak / 40, 0, 1) : .6) : 0, clap: ended ? (performance.now() - ended) / 1000 : null, calm: RM });
+}
 function size(){ if($("playView").hidden) return; const s = $("staff"), k = $("kit"); staff.size(s.clientWidth, s.clientHeight); if(kit){ gl.setSize(k.clientWidth, k.clientHeight, false); kit.size(k.clientWidth, k.clientHeight); } }
 new ResizeObserver(size).observe($("stage"));
 function draw(t){
   const T = t < 0 ? piece.len + t : Math.min(t, piece.len - .01), now = plan ? heard() : 0, glow = {}, ring = {};
   if(plan) for(const e of piece.hits){ const age = t - hitT(e); if(age < 0) { if(age < -.2) break; continue; } if(age < 2.5) glow[e.dr] = { age, v: e.dr === "k" ? 1 : Math.min(1, .42 + e.h * 2.4) }; }
   for(const d in you) ring[d] = { ok: you[d].ok, age: now - you[d].at };
-  staff.draw(t, INKS); if(kit){ kit.update(R.pose(T), L.pose(T), F.back(T), glow, plan ? ring : {}, H.open(T)); gl.render(kit.scene, kit.cam); }
+  staff.draw(t, INKS); if(kit && stage && sel.kind === "gig") gigUpdate(t); if(kit){ kit.update(R.pose(T), L.pose(T), F.back(T), glow, plan ? ring : {}, H.open(T)); gl.render(kit.scene, kit.cam); }
 }
 function hud(t){
   let txt = "", wide = false; if(t < -.02){ const k = Math.floor(t / piece.spb + 4 + .02) + 1; if(k >= 1 && k <= 4) txt = k; }

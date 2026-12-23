@@ -95,9 +95,10 @@ function make(look){
   /* ---------- light, rug and the view ---------- */
   S.add(new T.HemisphereLight(0xffffff, 0xe8dcc6, 1.5)); const sun = new T.DirectionalLight(0xffffff, 2.1); sun.position.set(-1.2, 3, 1.4); S.add(sun);
   const disc = (g, c, y) => { const m = new T.Mesh(g, flat(c)); m.rotation.x = -Math.PI / 2; m.position.set(.05, y, -.62); S.add(m); }; disc(new T.CircleGeometry(1.35, 64), 0xf3d9e8, -.004); disc(new T.RingGeometry(1.22, 1.26, 72), 0xffffff, -.002);
-  const cam = new T.PerspectiveCamera(58, 1, .05, 20), ray = new T.Raycaster(), GOOD = new T.Color(0x3e7d4c), PLAIN = new T.Color(0x3f3737);
+  let gig = false; const cam = new T.PerspectiveCamera(58, 1, .05, 40), ray = new T.Raycaster(), GOOD = new T.Color(0x3e7d4c), PLAIN = new T.Color(0x3f3737);
   return { scene: S, cam,
-    size(w, h){ cam.aspect = w / h; cam.fov = 2 * Math.atan(Math.tan(29 * Math.PI / 180) * Math.max(1, 1.52 / cam.aspect)) * 180 / Math.PI; cam.position.set(.03, 1.52, .20); cam.lookAt(.05, .70, -.64); cam.updateProjectionMatrix(); },
+    gig(on){ gig = on; for(const h in hands) hands[h].sh = [h === "R" ? .62 : -.62, .72, on ? .95 : .5]; },      // at a gig the view lifts to take in the band and the crowd: call size() after
+    size(w, h){ cam.aspect = w / h; cam.fov = 2 * Math.atan(Math.tan(29 * Math.PI / 180) * Math.max(1, 1.52 / cam.aspect)) * 180 / Math.PI; if(gig){ cam.position.set(.03, 1.62, .62); cam.lookAt(.05, .97, -1.0); } else { cam.position.set(.03, 1.52, .20); cam.lookAt(.05, .70, -.64); } cam.updateProjectionMatrix(); },
     pick(x, y){ ray.setFromCamera(new T.Vector2(x, y), cam); const hit = ray.intersectObjects(Object.values(parts).flatMap(p => p.shell ? [p.head, p.shell] : [p.head]), false)[0]; return hit ? hit.object.userData.drum : null; },
     update(R, L, back, glow, you, hat){
       setHand(hands.R, R); setHand(hands.L, L); board.rotation.x = .10 + back * .20; beater.rotation.x = .12 + back * .75; hatBoard.rotation.x = .06 + (hat || 0) * .16; parts.hh.g.position.y = KIT.hh.c[1] + .004 + (hat || 0) * .024;
