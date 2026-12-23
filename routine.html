@@ -133,7 +133,7 @@ function drawActs(){
   const done = () => { stop(); tick(i); drawList(); }, was = isDone(i);
   // one big button: play it if the page can, else tick it off
   if(G){ el.append(btn(on ? "big" : "big play", on ? "Stop" : "Play along", () => on ? stop() : start())); row.append(btn("ghost", drumsOn ? "Drums on" : "Click only", () => { drumsOn = !drumsOn; drawActs(); }));  }
-  else if(i.k === "rudiment"){ el.append(btn("big play", "Rudiment Rush", () => { if(SEE) window.open("rudiments.html?try&r=" + encodeURIComponent(i.id), "_blank"); else location.href = "rudiments.html?r=" + encodeURIComponent(i.id); })); }
+  else if(i.k === "rudiment"){ el.append(btn("big play", "Play", () => { if(SEE) location.href = "rudiments.html?see&try=1&r=" + encodeURIComponent(i.id); else location.href = "rudiments.html?r=" + encodeURIComponent(i.id); })); }
   if(G || i.k === "rudiment"){ row.append(was ? note("Done today") : btn("ghost", "I've practised this", done)); el.append(row); }
   else el.append(was ? note("Done today") : btn("big", "I've practised this", done));
 }

@@ -41,6 +41,6 @@ const bz = play(4, 0, n => [0, .05, .1, .15].map(d => ({ t: n.t + d }))); assert
 for(const gap of [.05, .07, .09, .12]) for(const i of [1, 16, 7, 22, 38]){
   const spb = 60 / RUDS[i].bpm[0], end = stretch(i, 32, 0, "both").len * spb; let done = false;
   const m = play(i, 0, () => { if(done) return []; done = true; const h = []; for(let t = 0; t < end; t += gap) h.push({ t }); return h; }).pct;
-  assert(m < 80, `mashing every ${gap}s on ${RUDS[i].name} gets ${m}`);
+  assert(m < 70, `mashing every ${gap}s on ${RUDS[i].name} gets ${m}`);
 }
 console.log("all 40 rudiments match the published stickings; marking checks pass");

@@ -36,22 +36,24 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .next .big{margin:12px 0 0}
 .wallof{font-family:var(--head);font-weight:900;font-size:18px;color:var(--muted);white-space:nowrap;align-self:flex-start}
 #stops{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+#stops:has(> :only-child){grid-template-columns:1fr}
 .stop{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px -24px rgba(35,35,31,.5)}
 .stop .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 8px}
 .stop .sh b{font-family:var(--head);font-weight:900;font-size:21px;line-height:1.1;display:block}
 .stop .sh small{font-weight:700;color:var(--muted);font-size:14px}
 .stop .sh .got{font-family:var(--head);font-weight:900;color:var(--muted);white-space:nowrap}
-.stop .scene{position:relative;background-size:cover;background-position:center bottom;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:56px 6px 10px}
-.stop .scene button{border:0;background:none;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
+.stop .scene{position:relative;background-size:cover;background-position:center bottom;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px;min-height:190px;align-content:flex-end;padding:56px 8px 12px}
+.stop .scene button,.stop .scene .soon{border:0;background:none;padding:0;width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
 .stop .scene button:disabled{cursor:default}
 .stop .scene svg{width:100%;max-width:66px;height:auto;display:block}
 .stop .scene span{font-family:var(--ui);font-weight:700;font-size:12px;line-height:1.15;background:#fff;border-radius:8px;padding:3px 5px;text-align:center;width:calc(100% - 4px);min-height:34px;display:grid;place-items:center;overflow-wrap:anywhere;hyphens:manual}
-.stop.locked .scene{filter:grayscale(.85);opacity:.6}
-.stop .lock{padding:8px 16px 12px;color:var(--muted);font-weight:700;font-size:15px}
+.stop .scene .soon svg{filter:grayscale(1);opacity:.5}
+.stop .scene em{font-style:normal;font-weight:700;font-size:12px;background:var(--fg);color:#fff;border-radius:99px;padding:2px 9px}
+.stop .scene .fresh svg{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both,bob 1.6s .6s ease-in-out infinite}
 .here svg{animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @media (max-width:820px){#stops{grid-template-columns:1fr}}
-@media (max-width:520px){.stop .scene{grid-template-columns:repeat(3,1fr);row-gap:10px}.next .me{width:84px;height:84px}.next{gap:10px}.wallof{display:none}}
+@media (max-width:520px){.next .me{width:84px;height:84px}.next{gap:10px}.wallof{display:none}}
 .foot{text-align:center;margin-top:16px}
 .foot button{border:0;background:none;font-weight:700;text-decoration:underline;padding:10px}
 /* playing */
@@ -61,7 +63,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .speeds button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:5px 12px 6px;font-weight:700;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
 .speeds button[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 3px 0 rgba(35,35,31,.12)}
 .speeds button:disabled{color:#8b8474;cursor:default}
-.speeds img{width:18px;height:18px}
+.speeds .ss{display:flex;gap:1px}.speeds img{width:16px;height:16px}
 #pattern{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px 3px;margin:12px 0 10px;min-height:46px}
 #pattern i{font-style:normal;position:relative;font-family:var(--head);font-weight:900;font-size:19px;height:34px;min-width:30px;padding:0 6px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:1px;border:2px solid transparent}
 #pattern i.L{background:var(--left)} #pattern i.R{background:var(--right);color:#fff}
@@ -92,7 +94,9 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:none}}
 .score{font-family:var(--head);font-weight:900;font-size:84px;line-height:1}
 .score.won{color:var(--good)} .score small{font-size:34px}
+.stars .dia{width:104px;height:104px}
 .what{font-weight:700;color:var(--muted);margin:0 0 6px}
+.what.badge{font-family:var(--head);font-weight:900;font-size:22px;color:var(--fg)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;max-width:640px;margin:14px auto 16px;text-align:left}
 .facts > div{min-width:0}
 .facts b{font-family:var(--head);font-weight:900;display:flex;justify-content:space-between;gap:8px}
@@ -162,37 +166,42 @@ body.fma .ghost{min-height:44px;padding:0 18px}
    is Rudiments.Judge (rudiments-data.js, tested by tools/check-rudiments.js).
    Misses: a missed note just fades past. No buzzer, no red, no lost points on screen (Dave's rule for misses). Good hits spark.
    One pad can't tell which stick hit it, so with one pad only the timing is marked. With two pads set up the hands are too.
-   Stars: 80% or more at Slow, Medium and Fast is one star each. 95% at Fast is the diamond. A stop opens once three
-   rudiments at the stop before have a star; its gig opens once all five do.
-   Saved under fma-rudiments-v1: r[id] = { s stars, b [best % at each speed], c climb bpm, L, R best-round hand %, d diamond, n rounds }.
-   ?teacher opens everything. ?try is for user testing (Dave, 23 Dec 2026): the left and right
-   arrow keys (or F and J, or tapping the lanes) play it, everything is open, and nothing is saved or sent. The set-up screen links to it.
+   Stars (the site's one rule, Dave, 15 Dec 2026): how well this round went. 50% is 1 star, 70% 2, 85% 3, 100% the diamond,
+   at any speed. Slow, Medium and Fast are badges: 2 stars wins one. Each speed keeps its own best.
+   Opening up (Dave, 23 Dec 2026): one rudiment at a time. The Slow badge on one opens the next, and the map only shows what's
+   open plus the one after. A rudiment the teacher set for home (?r=9, from routine.html) opens by itself, on its own.
+   Saved under fma-rudiments-v1: r[id] = { s badges won (0-3), b [best % at each speed], c climb bpm, L, R best-round hand %, n rounds }.
+   ?teacher opens everything. ?try is for user testing (Dave, 23 Dec 2026): the left and right arrow keys (or F and J, or tapping
+   the lanes) play it. It opens up as it does for a student, but only remembers until the tab closes, and nothing is sent.
    ============================================================ */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
 const FROM = window.Rudiments && Rudiments.RUDS[Q.get("r")] ? Number(Q.get("r")) : 0;
-const TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || window.FMA_UNLOCK_ALL;
+const TRY = Q.has("try"), OPEN = Q.has("teacher");      // not FMA_UNLOCK_ALL: the test copy should show how it opens up
+const HOME = Q.has("see") ? "routine.html?see" : "routine.html", goHome = () => { location.href = HOME; };
 const { RUDS, STOPS, stretch, Judge, winOf } = Rudiments;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const SPEEDS = ["Slow", "Medium", "Fast"], PASS = 80, INK = "#26211f";
+const SPEEDS = ["Slow", "Medium", "Fast"], PASS = 70, INK = "#26211f";
 
 /* ---------- progress ---------- */
 const KEY = fmaKey("fma-rudiments-v1");
-let P = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } })();
+let P = (() => { try { return JSON.parse(TRY && sessionStorage.getItem(KEY) || localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } })();
 P.r = P.r || {}; P.g = P.g || {}; P.solo = P.solo || [];
-const save = () => { if(TRY) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch(e){} };
+const save = () => { try { (TRY ? sessionStorage : localStorage).setItem(KEY, JSON.stringify(P)); } catch(e){} };
 const CALKEY = "fma-drums-cal-v1";                                 // timing belongs to the device and its speakers, not the player
 let CAL = (() => { try { return JSON.parse(localStorage.getItem(CALKEY)) || {}; } catch(e){ return {}; } })();
 const rec = id => P.r[id] || { s: 0, b: [0, 0, 0] };
-const starsAt = i => STOPS[i].ids.filter(id => rec(id).s > 0).length;
-const stopOpen = i => OPEN || i === 0 || starsAt(i - 1) >= 3;
-const gigOpen = i => OPEN || starsAt(i) === 5;
+const starsOf = pct => pct >= 100 ? 4 : pct >= 85 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;      // 4 is the diamond
+const bestStars = id => Math.max(...rec(id).b.map(starsOf));
+const ORDER = STOPS.flatMap(s => s.ids), newest = () => ORDER.find(id => !rec(id).s);
+const isOpen = id => OPEN || id === newest() || rec(id).s > 0 || rec(id).n > 0;
+const gotAt = i => STOPS[i].ids.filter(id => rec(id).s > 0).length;
+const gigOpen = i => OPEN || gotAt(i) === 5;
 const stopOf = id => STOPS.findIndex(s => s.ids.includes(id));
 const learned = () => Object.keys(P.r).filter(id => P.r[id].s > 0).map(Number);
-// what to play next: a first star at the furthest open stop, then its gig, then faster speeds from the start of the tour
+// what to play next: the newest rudiment (a finished stop's gig comes first), then faster speeds from the start of the tour
 function suggest(){
   for(let i = 0; i < 8; i++){
-    if(!(i === 0 || starsAt(i - 1) >= 3)) break;
     const id = STOPS[i].ids.find(x => !rec(x).s); if(id) return { kind: "play", id, sp: 0 };
     if(!P.g[i]) return { kind: "gig", stop: i };
   }
@@ -203,11 +212,12 @@ function suggest(){
 /* ---------- pictures ---------- */
 const starPath = "M32 4l8.5 17.3 19 2.8-13.8 13.4 3.3 19L32 47.5 15 56.5l3.3-19L4.5 24.1l19-2.8z";
 function drumSVG(o){                                                // a snare from the front, its stars on the shell
-  o = o || {}; const st = o.stars || 0, shell = o.gig ? "#26211f" : o.d ? "#8ECAE6" : st ? "#CD499D" : "#CFC8BA";
+  o = o || {}; const st = o.stars || 0, shell = o.gig ? "#26211f" : st > 3 ? "#8ECAE6" : o.got ? "#CD499D" : "#CFC8BA";
   let s = `<svg viewBox="0 0 120 104" aria-hidden="true"><path d="M8 34v40c0 14 24 24 52 24s52-10 52-24V34" fill="${shell}" stroke="${INK}" stroke-width="5"/>`;
   s += `<path d="M24 50v36M96 50v36" stroke="${INK}" stroke-width="4" opacity=".35"/><path d="M8 72c0 14 24 24 52 24s52-10 52-24" fill="none" stroke="${INK}" stroke-width="9"/><path d="M8 72c0 14 24 24 52 24s52-10 52-24" fill="none" stroke="#E9E4DA" stroke-width="4"/>`;
   s += `<ellipse cx="60" cy="32" rx="52" ry="22" fill="#fff" stroke="${INK}" stroke-width="9"/><ellipse cx="60" cy="32" rx="52" ry="22" fill="#fff" stroke="#E9E4DA" stroke-width="4"/><ellipse cx="60" cy="33" rx="22" ry="8" fill="#F1EDE4"/>`;
   if(o.gig) s += `<path transform="translate(38 48) scale(.68)" d="${starPath}" fill="${o.won ? "#FFB805" : "#fff"}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  else if(st > 3) s += `<image href="diamond.svg" x="42" y="52" width="36" height="36"/>`;
   else if(!o.plain) for(let k = 0; k < 3; k++) s += `<path transform="translate(${26 + k * 23} ${k === 1 ? 62 : 58}) scale(.36)" d="${starPath}" fill="${k < st ? "#FFB805" : "#fff"}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
   return s + "</svg>";
 }
@@ -280,7 +290,7 @@ async function ready(then){
 }
 function thump(){ const d = $("bigDrum"); d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); }
 function setup(then){
-  show("setupView"); $("bigDrum").innerHTML = drumSVG({ plain: 1, stars: 1 });
+  show("setupView"); $("bigDrum").innerHTML = drumSVG({ plain: 1, got: 1 });
   const go = $("setGo"), more = $("setMore"), say = (a, b) => { $("setTitle").textContent = a; $("setText").textContent = b || ""; };
   const extra = list => { more.innerHTML = ""; list.forEach(([label, fn]) => { const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; b.onclick = fn; more.append(b); }); };
   const done = src => { drums.remember(src); testHit = null; waiting = null; drums.learn(null); then(); };
@@ -308,7 +318,7 @@ function setup(then){
   };
   const start = () => {
     testHit = null; go.hidden = false;
-    if(drums.supported){ say("Plug in your drum kit", "Run a USB cable from the kit to this computer."); go.textContent = "Connect my kit"; go.onclick = connect; extra([["Use the microphone", mic], ["Test with arrow keys", () => { location.search = "?try"; }]]); }
+    if(drums.supported){ say("Plug in your drum kit", "Run a USB cable from the kit to this computer."); go.textContent = "Connect my kit"; go.onclick = connect; extra([["Use the microphone", mic], ["Test with arrow keys", () => { Q.set("try", "1"); location.search = Q; }]]); }
     else { say("Get your drum ready", "A snare, a practice pad or an electronic kit with its speaker on."); go.textContent = "Use the microphone"; go.onclick = mic; extra([]); }
   };
   start();
@@ -397,7 +407,7 @@ function finish(){
   const hitN = ns.filter(n => n.g !== "miss"), src = drums.src, pct = J.score(ns), best = J.best, golden = plan.golden, bpm = plan.bpm, top = done.length ? done[done.length - 1].bpm : 0;
   const goldWon = golden != null && ns.filter(n => n.rep === golden).every(n => n.g !== "miss");
   const ds = hitN.map(n => n.d).sort((a, b) => a - b), med = ds.length ? ds[ds.length >> 1] : 0;
-  const res = { ns, hitN, pct, best, L: handPct(ns, "L"), R: handPct(ns, "R"), med, src };
+  const res = { ns, hitN, pct, stars: starsOf(pct), best, L: handPct(ns, "L"), R: handPct(ns, "R"), med, src };
   endRound();
   if(sel.kind === "warm") return warmDone(res);
   let before = 0, after = 0, improved = false, starNow = false, r = null, mode = sel.kind, detail = "", level = "";
@@ -405,10 +415,11 @@ function finish(){
     r = P.r[sel.id] = Object.assign({ s: 0, b: [0, 0, 0], n: 0 }, P.r[sel.id]); before = r.s; r.n++; detail = RUDS[sel.id].name; level = SPEEDS[sel.sp] + " " + bpm; 
     if(sel.easy){ mode = "easy"; level = "Easy " + bpm; }
     else {
-      improved = pct > r.b[sel.sp]; if(improved){ r.b[sel.sp] = pct; }
+      improved = pct > r.b[sel.sp]; res.dia = pct === 100 && r.b[sel.sp] < 100;
+      // this round counts for its speed and the slower ones below it, but a diamond only for the speed played
+      for(let i = 0; i <= sel.sp; i++) r.b[i] = Math.max(r.b[i], i === sel.sp ? pct : Math.min(pct, 99));
       if(res.L != null && improved) r.L = res.L; if(res.R != null && improved) r.R = res.R;
       if(pct >= PASS && r.s < sel.sp + 1){ r.s = sel.sp + 1; starNow = true; }
-      if(sel.sp === 2 && pct >= 95 && !r.d){ r.d = 1; res.dia = true; }
     }
     after = r.s; fails[sel.id] = pct >= PASS ? 0 : (fails[sel.id] || 0) + 1;
   } else if(climb){ r = P.r[sel.id] = Object.assign({ s: 0, b: [0, 0, 0], n: 0 }, P.r[sel.id]); improved = top > (r.c || 0); if(improved) r.c = top; detail = RUDS[sel.id].name; level = top + " bpm"; }
@@ -416,7 +427,7 @@ function finish(){
   else { detail = P.solo.map(id => RUDS[id].name).join(", ").slice(0, 60); level = bpm + " bpm"; improved = pct > (P.sb || 0); if(improved) P.sb = pct; }
   save();
   const heardAny = hitN.length > 0, won = climb ? top > 0 : pct >= PASS;
-  if(won) fanfare(starNow ? 3 : 1);
+  if(starNow && !res.dia) fanfare(3);      // one sound, for a milestone only
   if(buddy){ if(won){ setTimeout(() => { if(!buddy) return; if(starNow && buddy.dance && Math.random() < .2) buddy.dance(); else { buddy.pose(PlayerArt.celebrate ? PlayerArt.celebrate() : "rock", 2600); buddy.cheer(); if(buddy.mood) buddy.mood("win", 2600); } }, 250); } }
   if(!TRY){
     if(goldWon && window.FMAPicks && FMAPicks.bonus) FMAPicks.bonus(10, "the golden bar");
@@ -427,6 +438,8 @@ function finish(){
     FMAStudent.send("rudiments", { detail, level, mode, score: pct, right: hitN.length, total: ns.length, improved: improved && heardAny });
   }
   drawResult(res, { won, starNow, before, after, improved, top, r, heardAny, goldWon });
+  // the first diamond at a speed: the player flies up through the sky, then the stars row pops in again (Boss Battle's ending)
+  if(res.dia && PlayerArt.ascend) setTimeout(() => PlayerArt.ascend(Player.get(), { onDiamond: () => fanfare(3) }).then(() => { const e = $("under").querySelector(".stars"); if(e) e.innerHTML = e.innerHTML; }), 250);
 }
 function timeStrip(res){
   // every hit on one line: the middle is right on the beat
@@ -438,10 +451,9 @@ function drawResult(res, o){
   const u = $("under"), kind = sel.kind, now = { ...sel }; let h = "";
   if(!o.heardAny) h = `<h2>We didn't hear your drum</h2><div class="row"></div>`;
   else {
-    if(kind === "play" && !sel.easy) h += `<div class="stars">${[1, 2, 3].map(i => `<img src="${i <= o.after ? "star-on.png" : "star-off.png"}" class="${i > o.after ? "off" : i > o.before ? "new" : ""}" alt="${i <= o.after ? "star" : "no star yet"}">`).join("")}${o.r.d ? `<img class="${res.dia ? "new" : ""}" src="diamond.svg" alt="diamond">` : ""}</div>`;
-    if(kind === "gig") h += `<div class="stars"><img class="${o.starNow ? "new" : o.won ? "" : "off"}" src="${o.won ? "star-on.png" : "star-off.png"}" alt=""></div>`;
+    if(kind !== "climb") h += `<div class="stars">${res.stars > 3 ? `<img class="new dia" src="diamond.svg" alt="Diamond">` : [1, 2, 3].map(i => `<img src="${i <= res.stars ? "star-on.png" : "star-off.png"}" class="${i <= res.stars ? "new" : "off"}" style="animation-delay:${(i - 1) * .2}s" alt="${i <= res.stars ? "star" : "no star yet"}">`).join("")}</div>`;
     h += kind === "climb" ? `<div class="score ${o.top ? "won" : ""}">${o.top || RUDS[sel.id].bpm[0]}<small> bpm</small></div><p class="what">${!o.top ? "Nearly! Try that speed again" : o.improved ? "Your fastest yet" : "Your best: " + o.r.c + " bpm"}</p>`
-      : `<div class="score ${o.won ? "won" : ""}">${res.pct}%</div>${o.won ? (o.improved && o.before && !o.starNow ? `<p class="what">New best</p>` : "") : `<p class="what">${sel.easy ? "" : kind === "solo" ? "" : "Star at " + PASS + "%"}</p>`}`;
+      : `<div class="score ${o.won ? "won" : ""}">${res.pct}%</div>${o.starNow ? `<p class="what badge">${kind === "gig" ? "Gig won" : SPEEDS[sel.sp] + " badge"}</p>` : o.won ? (o.improved && o.before ? `<p class="what">New best</p>` : "") : sel.easy || kind === "solo" || o.before > sel.sp ? "" : `<p class="what">${kind === "play" && !sel.sp && !FROM && newest() === sel.id ? "2 stars opens the next rudiment" : kind === "gig" ? "2 stars wins the gig" : "2 stars wins the " + SPEEDS[sel.sp] + " badge"}</p>`}`;
     const word = Math.abs(res.med) < .015 ? "Right on the beat" : (Math.abs(res.med) < .035 ? "A touch " : "") + (res.med < 0 ? "early" : "late");
     h += `<div class="facts"><div class="wide"><b><span>Timing</span><span>${word[0].toUpperCase() + word.slice(1)}</span></b>${timeStrip(res)}</div>`;
     [["L", "Left"], ["R", "Right"]].forEach(([k, n]) => { if(res[k] != null) h += `<div><b><span>${n} hand</span><span>${res[k]}%</span></b><div class="bar"><i style="width:${res[k]}%;background:var(--${k === "L" ? "left" : "right"})"></i></div></div>`; });
@@ -460,6 +472,9 @@ function drawResult(res, o){
   else if(kind === "play" && now.easy){ if(o.won){ label = "Now at " + SPEEDS[now.sp] + " speed"; next = () => { sel = { kind: "play", id: now.id, sp: now.sp }; openSel(); begin(); }; alts = [["Play it again", again]]; } else { label = "Try again"; next = again; } }
   else if(kind === "play" && !o.won){ label = "Try again"; next = again; alts = [["Hear it", () => begin(true)]]; if(fails[now.id] >= 2) alts.push(["Slow it right down", slower]); }
   else if((kind === "gig" || kind === "climb" || kind === "solo") && !(kind === "gig" && o.won)){ label = kind === "climb" ? "Climb again" : "Play it again"; next = again; }
+  else if(FROM && kind === "play"){      // set by the teacher: stay on this rudiment, then back to the practice list
+    if(now.sp < 2){ label = SPEEDS[now.sp + 1] + " speed"; next = () => { sel = { kind: "play", id: now.id, sp: now.sp + 1 }; openSel(); }; alts.push(["My practice", goHome]); } else { label = "My practice"; next = goHome; }
+    alts.push(["Speed climb", () => { sel = { kind: "climb", id: now.id }; openSel(); }], ["Play it again", again]); }
   else { const s = OPEN && now.kind === "play" && now.sp < 2 ? { kind: "play", id: now.id, sp: now.sp + 1 } : suggest(); label = "Next: " + nameOf(s); next = () => { sel = s; openSel(); };
     if(kind === "play" && now.sp < 2 && !(s.id === now.id && s.kind === "play")) alts.push([SPEEDS[now.sp + 1] + " speed", () => { sel = { kind: "play", id: now.id, sp: now.sp + 1 }; openSel(); }]);
     if(kind === "play") alts.push(["Speed climb", () => { sel = { kind: "climb", id: now.id }; openSel(); }]); alts.push(["Play it again", again]); }
@@ -472,7 +487,7 @@ function warmDone(res){
   const ds = res.hitN.map(n => n.d).sort((a, b) => a - b), n = ds.length, spread = n ? ds[Math.floor(n * .8)] - ds[Math.floor(n * .2)] : 1, u = $("under");
   const ok = n >= 10 && spread < .11, first = !P.w;
   if(ok){ CAL[res.src] = cl(lat(res.src) + res.med, -.03, .35); if(!TRY) try { localStorage.setItem(CALKEY, JSON.stringify(CAL)); } catch(e){} P.w = 1; save(); fanfare(2); if(buddy){ buddy.pose("thumbs", 2200); buddy.cheer(); } }
-  const s = suggest();
+  const s = FROM ? { kind: "play", id: FROM, sp: Math.min(2, rec(FROM).s) } : suggest();
   u.innerHTML = `<h2>${!n ? "We didn't hear your drum" : ok ? "You're in time!" : "Listen for the click"}</h2>${ok ? "" : `<p>${n ? "Hit once on every click." : ""}</p>`}<div style="height:12px"></div><button class="big play" id="nx">${ok ? "Next: " + esc(nameOf(s)) : n ? "Try again" : "Check my drum"}</button>`;
   u.hidden = false; $("nx").onclick = ok ? () => { sel = s; openSel(); } : n ? () => begin() : () => setup(() => openSel()); void first;
 }
@@ -480,7 +495,7 @@ function warmDone(res){
 /* ---------- the play screen ---------- */
 const nameOf = s => s.kind === "gig" ? STOPS[s.stop].name + " gig" : s.kind === "warm" ? "Warm-up" : s.kind === "solo" ? "My solo" : RUDS[s.id].name + (s.kind === "climb" ? " climb" : s.sp ? ", " + SPEEDS[s.sp].toLowerCase() : "");
 function show(v){ ["mapView", "playView", "setupView", "soloView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "← All games" : FROM ? "← My practice" : "← The tour"; window.scrollTo(0, 0); }
-$("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); if(FROM){ location.href = "routine.html"; return; } testHit = null; waiting = null; drums.learn(null); if(plan) endRound(); drawMap(); };
+$("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); if(FROM){ goHome(); return; } testHit = null; waiting = null; drums.learn(null); if(plan) endRound(); drawMap(); };
 function openSel(){
   show("playView"); const s = sel, r = s.id ? RUDS[s.id] : null;
   $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>One hit on every click. Right, left, right, left.</small>" : s.kind === "gig" ? `${esc(STOPS[s.stop].name)} gig<small>All five, back to back</small>`
@@ -489,9 +504,10 @@ function openSel(){
   if(!buddy) buddy = PlayerArt($("buddy"), Player.get(), { tap: false });
   lastRes = null; plan = null; resize(); idle();
 }
+const starRow = n => n > 3 ? `<img src="diamond.svg" alt="diamond">` : [1, 2, 3].map(k => `<img src="${k <= n ? "star-on.png" : "star-off.png"}" alt="">`).join("");
 function drawSpeeds(){
   const el = $("speeds"); if(sel.kind !== "play"){ el.innerHTML = ""; return; }
-  const st = rec(sel.id).s; el.innerHTML = SPEEDS.map((n, i) => `<button data-i="${i}" aria-pressed="${i === sel.sp && !sel.easy}" ${OPEN || i <= st ? "" : "disabled"}>${n}<img src="${i < st ? "star-on.png" : "star-off.png"}" alt=""></button>`).join("");
+  const st = rec(sel.id).s; el.innerHTML = SPEEDS.map((n, i) => `<button data-i="${i}" aria-pressed="${i === sel.sp && !sel.easy}" ${OPEN || i <= st ? "" : "disabled"}>${n}<span class="ss">${starRow(starsOf(rec(sel.id).b[i]))}</span></button>`).join("");
   el.querySelectorAll("button").forEach(b => { b.onclick = () => { if(plan) return; sel = { kind: "play", id: sel.id, sp: Number(b.dataset.i) }; openSel(); }; });
 }
 function idle(){
@@ -619,13 +635,15 @@ function drawMap(){
   const s = !P.w && !TRY ? { kind: "warm" } : suggest(), got = learned().length;
   $("nextName").textContent = nameOf(s); $("nextSub").textContent = s.kind === "warm" ? "Hit your snare on every click" : s.kind === "gig" ? "All five, back to back" : STOPS[stopOf(s.id)].name;
   $("playNext").onclick = () => { sel = s; ready(() => { openSel(); if(s.kind === "warm") begin(); }); };
-  $("wallof").textContent = got + " of 40"; $("soloBtn").hidden = !(OPEN || got >= 2); $("setBtn").hidden = $("warmBtn").hidden = TRY;
+  $("wallof").textContent = got ? got + (got === 1 ? " rudiment" : " rudiments") : ""; $("soloBtn").hidden = !(OPEN || got >= 2); $("setBtn").hidden = $("warmBtn").hidden = TRY;
   PlayerArt($("me"), Player.get());
-  $("stops").innerHTML = STOPS.map((st, i) => { const open = stopOpen(i), n = st.ids.reduce((a, id) => a + rec(id).s, 0);
-    return `<div class="stop ${open ? "" : "locked"}"><div class="sh"><div><b>${st.name}</b><small>${st.idea}</small></div><span class="got">${n} / 15 ★</span></div><div class="scene" style="background-image:url('${sceneURI[i].replace(/'/g, "%27")}')">`
-      + st.ids.map(id => `<button data-id="${id}" class="${s.id === id ? "here" : ""}" ${open ? "" : "disabled"} aria-label="${esc(RUDS[id].name)}, ${rec(id).s} stars${open ? "" : ", locked"}">${drumSVG({ stars: rec(id).s, d: rec(id).d })}<span>${esc(RUDS[id].name).replace("Paradiddle", "Para&shy;diddle")}</span></button>`).join("")
-      + `<button data-gig="${i}" class="${s.kind === "gig" && s.stop === i ? "here" : ""}" ${gigOpen(i) && open ? "" : `disabled style="opacity:.75"`} aria-label="Gig${gigOpen(i) ? "" : ", opens with a star on all five"}">${drumSVG({ gig: 1, won: P.g[i] })}<span>Gig</span></button></div>`
-      + (open ? "" : `<div class="lock">Get a star on ${3 - starsAt(i - 1)} more at ${STOPS[i - 1].name}</div>`) + `</div>`; }).join("");
+  // only what's open, the newest stop first, and a grey drum for the one after
+  const nw = newest(), at = ORDER.indexOf(nw);
+  $("stops").innerHTML = STOPS.map((st, i) => { const ids = st.ids.filter(isOpen); if(!ids.length) return "";
+    const more = !OPEN && nw && st.ids.includes(nw);
+    return `<div class="stop"><div class="sh"><div><b>${st.name}</b><small>${st.idea}</small></div><span class="got">${gotAt(i)} / 5</span></div><div class="scene" style="background-image:url('${sceneURI[i].replace(/'/g, "%27")}')">`
+      + ids.map(id => { const r = rec(id), n = bestStars(id); return `<button data-id="${id}" class="${s.id === id ? "here" : ""} ${id === nw && at && !r.n ? "fresh" : ""}" aria-label="${esc(RUDS[id].name)}, ${n > 3 ? "diamond" : n + (n === 1 ? " star" : " stars")}${r.s ? ", " + SPEEDS[r.s - 1] + " badge" : ""}">${drumSVG({ stars: n, got: r.s })}<span>${esc(RUDS[id].name).replace("Paradiddle", "Para&shy;diddle")}</span>${r.s ? `<em>${SPEEDS[r.s - 1]}</em>` : ""}</button>`; }).join("")
+      + (gigOpen(i) ? `<button data-gig="${i}" class="${s.kind === "gig" && s.stop === i ? "here" : ""}" aria-label="Gig">${drumSVG({ gig: 1, won: P.g[i] })}<span>Gig</span></button>` : more ? `<div class="soon">${drumSVG({ plain: 1 })}<span>Next</span></div>` : "") + `</div></div>`; }).reverse().join("");
   $("stops").querySelectorAll("[data-id]").forEach(b => { b.onclick = () => { const id = Number(b.dataset.id); sel = { kind: "play", id, sp: Math.min(2, rec(id).s) }; openSel(); }; });
   $("stops").querySelectorAll("[data-gig]").forEach(b => { b.onclick = () => { sel = { kind: "gig", stop: Number(b.dataset.gig) }; openSel(); }; });
 }
@@ -646,7 +664,7 @@ $("soloBtn").onclick = () => { slot = 0; show("soloView"); drawSolo(); };
 $("soloGo").onclick = () => { save(); sel = { kind: "solo" }; ready(() => { openSel(); begin(); }); };
 
 drawMap();
-// from the home routine (routine.html): ?r=16 opens that rudiment, and Back goes to the routine
+// set by the teacher (routine.html): ?r=16 opens that rudiment and nothing else, and Back goes to the practice list
 if(FROM){ sel = { kind: "play", id: FROM, sp: Math.min(2, rec(FROM).s) }; openSel(); }
 if(Q.has("debug")) window.__rr = { drums, get plan(){ return plan; }, get J(){ return J; }, get sel(){ return sel; }, set sel(v){ sel = v; }, openSel, begin, get P(){ return P; }, get CAL(){ return CAL; }, lat, heard };
 })();
