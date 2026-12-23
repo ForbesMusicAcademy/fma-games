@@ -15,7 +15,7 @@ for(const id in G) for(const rate of [.62, .8, 1]){
   // the right rhythm on the wrong drums scores nothing
   const swap = { sn: "k", k: "sn", rd: "hi", hh: "rd", cr: "fl", hi: "rd", mi: "cr", fl: "mi" }; const wr = play(c, n => c.notes.some(m => m.dr === swap[n.dr] && Math.abs(m.t - n.t) < .14) ? [] : [{ t: n.t, dr: swap[n.dr] }]).pct; assert(wr <= 10, N + " wrong drums " + wr);   // left out where the other drum is written there too: that hit would be right
   // mashing every drum doesn't earn a star
-  let once = 0; const m = play(c, () => once++ ? [] : Object.keys(DRUMS).flatMap(dr => Array.from({ length: Math.floor(c.end / .1) }, (_, i) => ({ t: i * .1, dr })))).pct; assert(m < 80, N + " mashing gets " + m);
+  let once = 0; const m = play(c, () => once++ ? [] : Object.keys(DRUMS).flatMap(dr => Array.from({ length: Math.floor(c.end / .1) }, (_, i) => ({ t: i * .1, dr })))).pct; assert(m < 50, N + " mashing gets " + m);
   // the sticks: the tip (or shoulder, or butt) meets the head to 3 mm in height and 2 cm across at every hit, no faster than a real arm, and never jumps
   for(const h of ["R", "L"]){ const H = new M.Hand(c.hits, c.len, h); let last = null, top = 0;
     c.hits.filter(e => e.hand === h && e.tech !== "cross").forEach(e => { const d = M.V.sub(H.pose(e.t + 1e-6).contact, M.aim(e).p), across = Math.hypot(d[0], d[2]); assert(Math.abs(d[1]) < .003, `${N} ${h} is ${(d[1] * 1000).toFixed(1)} mm off the head`); assert(across < .02, `${N} ${h} lands ${(across * 1000).toFixed()} mm across`); });
