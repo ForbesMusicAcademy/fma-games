@@ -4,12 +4,15 @@
                                     hero = the character busy in the place (bass-hero.js, for the menu), instead of holding a bass beside the amp
      BassWorld.icon(id)             a small picture of what a line is called
      BassWorld.gig(n, won)          the gig's stage: a light for each part learned, the curtain opens at five, the band's on it once it's won
-     BassWorld.TINT[set] */
+     BassWorld.TINT[set]
+   Drum Along uses the same places. With window.ALONG = "drums" the student is the drummer: a bass player joins the band in the drummer's spot, the
+   practice room leaves the student out (they're behind the 3D kit), and drum-icons.js puts in the pictures for the grooves. */
 (function(){
 "use strict";
 const INK = "#26211f", PINK = "#CD499D", SKY = "#8ECAE6", GOLD = "#F5B83D", CREAM = "#FBF7EF", o = (w = 4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const P = (d, f, w = 4) => `<path d="${d}" fill="${f || "none"}" ${w ? o(w) : ""}/>`, R = (x, y, w, h, f, r = 3, s = 4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${s ? o(s) : ""}/>`, C = (x, y, r, f, s = 4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${s ? o(s) : ""}/>`;
 const T = (x, y, s, z, f = INK, more = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${z}" fill="${f}" ${more}>${s}</text>`, each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const DRUMS = window.ALONG === "drums";
 let uid = 0; const grad = (id, l) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${l.map(([p, c]) => `<stop offset="${p}" stop-color="${c}"/>`).join("")}</linearGradient>`, halo = (id, c) => `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
 const F = 232;                                                      // where the floor starts, in a 1200 x 300 picture
 
@@ -40,19 +43,26 @@ const PLACES = [
 /* ---------- the band ---------- */
 const who = x => Object.assign({ gear: "none", body: "kid", acc: "none", eyewear: "none", beard: "none", mark: "none", extra: "none", eyes: "round", mouth: "grin", hairColor: "#2b211d", bottom: "jeans", pants: "#4d6fe0", accent: "#e8433f" }, x);
 const BAND = { drums: who({ skin: "#6d4730", hair: "afro", top: "tee", color: "#ffc42b" }), guitar: who({ skin: "#f3c9a5", hair: "short", hairColor: "#b5561f", top: "hoodie", color: "#7cc36b", gear: "guitar" }), keys: who({ skin: "#e5ab7f", hair: "bob", hairColor: "#ff6fa3", top: "jacket", color: "#4aa8ff" }), sing: who({ skin: "#8d5a3a", hair: "long", top: "tee", color: "#cd499d" }) };
-const at = (svg, x, y, w) => svg.replace("<svg", `<svg x="${x - w / 2}" y="${y - w}" width="${w}" height="${w}"`), me = () => Object.assign({}, Player.get(), { gear: "bass" });
+if(DRUMS) BAND.drums = who({ body: "teen", skin: "#6d4730", hair: "ponytail", top: "stripes", color: "#ffc42b", pants: "#3a3a3d", gear: "bass", gearColor: "#8ecae6" });       // first to join a drummer: the bass player from the gig stage
+const at = (svg, x, y, w) => svg.replace("<svg", `<svg x="${x - w / 2}" y="${y - w}" width="${w}" height="${w}"`), me = () => Object.assign({}, Player.get(), { gear: DRUMS ? "none" : "bass" });
 function band(y, k, n, cheer){                                      // from the back forward: each has their own small bob
   const g = (i, s) => n >= i ? `<g class="bm" style="--i:${i}" data-i="${i}">${s}</g>` : "", W = 190 * k, X = d => 600 + d * k;
-  return g(1, at(PlayerArt.svg(BAND.drums, "full", cheer ? "cheer" : undefined), X(20), y - 14 * k, W * .94) ) + (n >= 1 ? FMAWorld.kit(X(20), y, .62 * k) : "")
+  return g(1, at(PlayerArt.svg(BAND.drums, "full", cheer ? "cheer" : undefined), X(20), y - 14 * k, W * .94) ) + (n >= 1 && !DRUMS ? FMAWorld.kit(X(20), y, .62 * k) : "")
     + g(3, at(PlayerArt.svg(BAND.keys, "full", cheer ? "cheer" : undefined), X(232), y - 6 * k, W * .94)) + (n >= 3 ? `<g transform="translate(${X(232)} ${y}) scale(${k})">${P("M-44-46L30 4M44-46L-30 4", "", 6)}${R(-66, -62, 132, 20, "#3F3737", 5)}${each(9, i => `<rect x="${-58 + i * 13}" y="-59" width="10" height="9" fill="#fff"/>`)}</g>` : "")
     + g(2, at(PlayerArt.svg(BAND.guitar, "full"), X(-230), y + 6 * k, W)) + (n >= 4 ? g(4, at(PlayerArt.svg(BAND.sing, "full", "cheer"), X(128), y + 18 * k, W)) + `<g transform="translate(${X(88)} ${y + 16 * k}) scale(${k})">${P("M0 0V-84M-16 0H16", "", 5)}${C(0, -90, 9, "#8d877b")}</g>` : ""); }
 const bassist = (x, y, w) => `<g class="bm" style="--i:0">${at(PlayerArt.svg(me(), "full"), x, y, w)}</g>`;
+// Drum Along's gig picture: the same band, with the student at the kit and the bass player where the student stands in Bass Along
+const drumBand = () => { const b = BAND.drums; BAND.drums = me(); const s = band(344, 1, 4).replace('<g class="bm" style="--i:3"', FMAWorld.kit(620, 344, .62) + '<g class="bm" style="--i:3"'); BAND.drums = b; return s + at(PlayerArt.svg(b, "full"), 490, 356, 200); };
+// Drum Along's practice room is seen over the top of the kit, so the players stand either side of it, two and two, the first to join nearest
+const beside = n => { const g = (i, x, y, c, w, pose) => n >= i ? `<g class="bm" style="--i:${i}" data-i="${i}">${at(PlayerArt.svg(c, "full", pose), x, y, w)}</g>` : "", X = [0, 296, 150, 904, 1056];
+  return g(3, X[3], 278, BAND.keys, 178) + (n >= 3 ? `<g transform="translate(${X[3]} 284)">${P("M-44-46L30 4M44-46L-30 4", "", 6)}${R(-66, -62, 132, 20, "#3F3737", 5)}${each(9, i => `<rect x="${-58 + i * 13}" y="-59" width="10" height="9" fill="#fff"/>`)}</g>` : "")
+    + g(2, X[2], 284, BAND.guitar, 190) + g(1, X[1], 280, BAND.drums, 190) + g(4, X[4], 288, BAND.sing, 190, "cheer") + (n >= 4 ? `<g transform="translate(${X[4] - 40} 288)">${P("M0 0V-84M-16 0H16", "", 5)}${C(0, -90, 9, "#8d877b")}</g>` : ""); };
 const css = `.bw{position:absolute;overflow:hidden}.bw>svg{position:absolute;inset:0;width:100%;height:100%;display:block}.bw .bm{transform-box:fill-box;transform-origin:50% 100%}.bw.go .bm{animation:bwb calc(var(--spb)*1s) ease-in-out infinite alternate}@keyframes bwb{from{transform:none}to{transform:scaleY(.965) translateY(2px)}}.bw .up{animation:bwin .6s cubic-bezier(.3,1.4,.5,1) both}@keyframes bwin{from{transform:translateY(-60px);opacity:0}}@media (prefers-reduced-motion:reduce){.bw *{animation:none!important}}`;
 let styled = false;
 function room(el, set, n, hero){
   if(!styled){ styled = true; const s = document.createElement("style"); s.textContent = css; document.head.append(s); } const u = "bw" + ++uid; el.classList.add("bw"); el.classList.remove("go");
   const lights = n >= 5 ? `<g>${P("M0 10Q300 70 600 26T1200 10", "", 3)}${each(25, i => { const x = 12 + i * 49, y = 40 + 15 * Math.sin(i / 12.5 * 6.283 - 1.2); return `<circle cx="${x}" cy="${y}" r="17" fill="#FFE9A8" opacity=".4"/>` + C(x, y, 8, ["#FFF3C4", "#F7A8D3", "#A9DDF3"][i % 3], 3); })}</g>` : "";
-  el.innerHTML = `<svg viewBox="${n < 0 ? "0 74 1200 130" : "0 0 1200 300"}" preserveAspectRatio="xMidY${n < 0 ? "Mid" : "Max"} slice" aria-hidden="true">${PLACES[set].art(u)}${n < 0 ? "" : lights + (hero ? `<g transform="translate(367 0)">${band(280, .78, n)}</g>${hero}` : FMAWorld.amp(412, 168, 84, 84) + band(276, 1, n) + bassist(490, 288, 200))}</svg>`;
+  el.innerHTML = `<svg viewBox="${n < 0 ? "0 74 1200 130" : "0 0 1200 300"}" preserveAspectRatio="xMidY${n < 0 ? "Mid" : "Max"} slice" aria-hidden="true">${PLACES[set].art(u)}${n < 0 ? "" : lights + (hero ? `<g transform="translate(367 0)">${band(280, .78, n)}</g>${hero}` : DRUMS ? beside(n) : FMAWorld.amp(412, 168, 84, 84) + band(276, 1, n) + bassist(490, 288, 200))}</svg>`;
   return { go(spb){ el.style.setProperty("--spb", spb); el.classList.add("go"); }, rest(){ el.classList.remove("go"); } };
 }
 
@@ -62,7 +72,7 @@ function gig(n, won){
   return `<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${grad(u + "s", won ? [[0, "#3A2470"], [1, "#B0468F"]] : [[0, "#1B1B3C"], [1, "#3D2C5E"]])}</defs><rect width="360" height="200" fill="url(#${u}s)"/>`
     + (open ? "" : each(8, i => P(`M${26 + i * 38.5} 26h38.5V152h-38.5z`, i % 2 ? "#8E2140" : "#A62B4C", 3)))
     + each(5, i => i < n || won ? `<path d="M${50 + i * 65} 22L${22 + i * 65 + (i - 2) * -8} 152h60z" fill="${cols[i]}" opacity="${won ? .5 : .6}"/>` : "")
-    + `<path d="M0 152H360V200H0z" fill="#2A2233"/><path d="M0 152H360" ${o(4)}/>` + (won ? `<svg x="20" y="14" width="320" height="160" viewBox="290 80 620 310" preserveAspectRatio="xMidYMax meet">${band(344, 1, 4)}${bassist(490, 356, 200)}</svg>` : open ? `<g transform="translate(180 154)">${P("M0 0V-74M-18 0H18", "", 5)}${C(0, -80, 9, "#B9B2A5")}</g>${FMAWorld.amp(92, 100, 54, 54)}` : "")
+    + `<path d="M0 152H360V200H0z" fill="#2A2233"/><path d="M0 152H360" ${o(4)}/>` + (won ? `<svg x="20" y="14" width="320" height="160" viewBox="290 80 620 310" preserveAspectRatio="xMidYMax meet">${DRUMS ? drumBand() : band(344, 1, 4) + bassist(490, 356, 200)}</svg>` : open ? `<g transform="translate(180 154)">${P("M0 0V-74M-18 0H18", "", 5)}${C(0, -80, 9, "#B9B2A5")}</g>${FMAWorld.amp(92, 100, 54, 54)}` : "")
     + (open ? [0, 1].map(q => `<g transform="translate(${q ? 360 : 0} 0) scale(${q ? -1 : 1} 1)">${P("M-6 18H52Q48 84 14 112Q22 130 18 154H-6z", "#A62B4C", 4)}</g>`).join("") : "")
     + R(-6, 6, 372, 20, "#26211f", 0, 0) + each(5, i => (i < n || won ? `<circle cx="${50 + i * 65}" cy="22" r="17" fill="${cols[i]}" opacity=".45"/>` : "") + C(50 + i * 65, 22, 9, i < n || won ? "#FFF6D0" : "#5B5367", 3))
     + (won ? each(26, i => `<rect x="${(i * 83) % 356}" y="${(i * 47) % 120 + 26}" width="7" height="4" fill="${cols[i % 5]}" transform="rotate(${i * 40} ${(i * 83) % 356} ${(i * 47) % 120 + 26})"/>`) : "")
@@ -104,5 +114,5 @@ const ICONS = {
   final: each(9, i => `<path d="M60 34L${60 + 44 * Math.cos(i * .698)} ${34 + 30 * Math.sin(i * .698)}" stroke="${[PINK, "#E8623E", "#3E8FB0"][i % 3]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 8"/>`) + C(60, 34, 10, GOLD, 3) + each(4, i => C([12, 106, 24, 98][i], [14, 12, 60, 62][i], 4, GOLD, 2))
 };
 const icon = id => `<svg viewBox="0 0 120 72" aria-hidden="true">${ICONS[id] || ""}</svg>`;
-window.BassWorld = { BAND, at, room, gig, icon, ICONS, PLACES, TINT: PLACES.map(p => p.tint) };
+window.BassWorld = { DRUMS, art: { P, R, C, T, each, o, INK, PINK, SKY, GOLD, CREAM, note }, BAND, at, room, gig, icon, ICONS, PLACES, TINT: PLACES.map(p => p.tint) };
 })();

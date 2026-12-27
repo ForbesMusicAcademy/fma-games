@@ -54,7 +54,7 @@ const SETS = [
     { id: "loop", name: "Every Root", idea: "Every beat, with a new root every two", drums: kit([0, 2]), bars: ["A3:q A3:q E3:q E3:q", "A0:q A0:q E0:q E0:q", "E1:q E1:q A3:q A3:q", "E1:q E1:q E3:q E3:q"] },
     { id: "garage", name: "Garage Door", idea: "Roots in quavers", drums: kit([0, 1, 2, 3]), bars: [x4("A3:e") + " " + x4("E3:e"), x4("A0:e") + " " + x4("E0:e"), x4("E1:e") + " " + x4("A3:e"), x4("E1:e") + " " + x4("E3:e")] },
     { id: "up2", name: "Two Frets Up", idea: "The same shape, moved up two", drums: kit([0, 2]), bars: ["A5:h E5:h", "A2:h E2:h", "E3:h E5:h", "A5:w"] } ] },
-  { name: "Bass lines", idea: "Octaves, fifths and leading notes", song: { name: "Korobeiniki", bpm: 112, up: 0, lead: bars20("A4:8 r C5 r E5:4 C5 | A4:4 r r:2 | G#4:8 r B4 r E5:4 B4 | G#4:4 r r:2", KORO, KORO.replace(/C5:4 A4 A4:2$/, "A4:1")),
+  { name: "Bass lines", idea: "Octaves, fifths and leading notes", song: { name: "Korobeiniki", gig: 72, bpm: 112, up: 0, lead: bars20("A4:8 r C5 r E5:4 C5 | A4:4 r r:2 | G#4:8 r B4 r E5:4 B4 | G#4:4 r r:2", KORO, KORO.replace(/C5:4 A4 A4:2$/, "A4:1")),
       answer: bars20("r:1 | r:4 E5:8 D5 C5 B4 A4:4 | r:1 | r:4 E5:8 D5 B4 G#4 E4:4", "r:1 | r | r | r:2 r:8 E5:8 D5 C5", "r:1 | r | r | r:2 r:8 A4:8 G#4 A4", "r:1 | r | r | r:2 r:8 E5:8 D5 C5", "r:1 | r | r | r"),
       chords: "Am | Am | E | E | E | Am | E | Am | Dm | C | E | Am | E | Am | E | Am | Dm | C | E | Am" }, lines: [
     { id: "octave", name: "Octave Bounce", idea: "Two strings over, two frets up", drums: kit([0, 1, 2, 3]), bars: ["A0:q G2:q A0:q G2:q", "A0:q G2:q A0:q G2:q", "E0:q D2:q E0:q D2:q", "E0:q D2:q E0:q D2:q"] },
@@ -195,5 +195,8 @@ function allow(v, guess, before){
    there's no second count to go stale: 70% at any speed is learned. Stars are only a picture of a score. */
 const PASS = 70, DIAMOND = 97, stars = p => p >= DIAMOND ? 4 : p >= 85 ? 3 : p >= PASS ? 2 : p >= 50 ? 1 : 0;       // 4 is the diamond
 const fastest = r => { const b = (r && r.b) || []; return b[2] >= PASS ? 3 : b[1] >= PASS ? 2 : b[0] >= PASS ? 1 : 0; };        // how many speeds are beaten
-root.BassAlong = { SETS, L, LIST, PARTS, STR, OPENS, NAMES, nameOf, pc, line, gig, compile, Judge, PASS, DIAMOND, stars, fastest, ear, LATE, allow };
+/* How fast each gig goes: the same in Bass Along and Drum Along, so a bass player and a drummer can practise it apart and play it together
+   (Dave, 27 Dec 2026). Korobeiniki has its own slower speed, because the drummer's part is paradiddles and drags. */
+const gigBpm = i => SETS[i].song.gig || Math.round(SETS[i].song.bpm * .8);
+root.BassAlong = { SETS, gigBpm, L, LIST, PARTS, STR, OPENS, NAMES, nameOf, pc, line, gig, compile, Judge, PASS, DIAMOND, stars, fastest, ear, LATE, allow };
 })(typeof window !== "undefined" ? window : globalThis);

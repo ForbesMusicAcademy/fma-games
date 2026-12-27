@@ -1,0 +1,131 @@
+/* What Bass Along and Drum Along share, so the two can't drift apart (Dave, 27 Dec 2026: "the exact same", not close enough):
+   the menu, the speeds, the progress rules, the result screen and the next step. The look is along.css; the places, pictures and characters are
+   bass-world.js, bass-hero.js and bass-diamond.js. Change something here and both games change. Checked by: node tools/check-along-match.js
+
+   window.ALONG = "drums" before the scripts load gives the art its drum version (a drumstick for the rod, a bass player in the band).
+
+   Along.make(h) -> A.   h is the game:
+     name, key      "bass-along", and where progress is kept
+     sets           [{ name, idea, song: { name }, items: [{ id, name, idea }] }]: five items a set, one for each part of the song
+     noun, all30, unheard, warm      words: "line", "bass lines", "We didn't hear your bass", the line under Warm-up
+     sel, plan, src                  what's chosen, the round being played, and what's listening ("watch" = nothing is marked)
+     bpmOf(s), isPart(s), partText(s), hard(s, res)     hard -> [label, selection]: the easier piece to offer when it's too hard, or null
+     begin(demo), open(keep), load(), size(), ready(then), show(view), fanfare(), check()
+     ownAlt         the quieter choice after a piece the student wrote themself (kind "own")
+     hint, home     a line above Play when testing; home = where "next" goes when a teacher set this one
+   Kept: r[id] = { b: best % at each speed, n: rounds, w: 1 played along with no score }, sp = the last speed picked, gb[set] = best % at the gig,
+   gw[set] = 1 gig played along with no score, gt = the taste of the gig has been offered, o = every set up to this one stays open whatever the
+   rules say. Learned, and which speeds are beaten, are always worked out from b, never stored. */
+(function(){
+"use strict";
+const PARTS = ["Intro", "Verse", "Lift", "Chorus", "Ending"], SPEEDS = ["Slow", "Medium", "Fast"], RATE = [.62, .8, 1];
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3].map(k => `<img src="${k <= n ? "star-on.png" : "star-off.png"}" alt="">`).join("");
+const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const word = med => Math.abs(med) < .015 ? "Right on the beat" : Math.abs(med) < .035 ? "A touch " + (med < 0 ? "early" : "late") : med < 0 ? "Early" : "Late";
+const bar = (n, p) => `<div><b><span>${n}</span><span>${p}%</span></b><div class="bar"><i style="width:${p}%"></i></div></div>`;
+function timeStrip(l){                                             // every note on one line: the middle is right on the beat
+  const X = d => 300 + cl(d / .13, -1, 1) * 270, T = (x, a, s) => `<text x="${x}" y="61" ${a} font-family="Work Sans" font-weight="700" font-size="15" fill="#6B6558">${s}</text>`; return `<svg class="time" viewBox="0 0 600 66" role="img" aria-label="Your timing"><rect x="${X(-.05)}" y="4" width="${X(.05) - X(-.05)}" height="38" rx="8" fill="#CFE9D3"/><path d="M30 23H570" stroke="#E8E1D2" stroke-width="4"/><path d="M300 4v38" stroke="#26211f" stroke-width="3"/>`
+    + l.slice(-200).map((n, i) => `<circle cx="${X(n.d).toFixed(1)}" cy="${23 + ((i * 7) % 5 - 2) * 5}" r="5" fill="#8ECAE6" stroke="#26211f" stroke-width="1.5"/>`).join("") + T(30, "", "Early") + T(570, 'text-anchor="end"', "Late") + "</svg>";
+}
+function make(h){
+  const { PASS, DIAMOND, stars: starsOf, fastest } = BassAlong, Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || !!window.FMA_UNLOCK_ALL, SETS = h.sets;
+  const L = {}, LIST = []; SETS.forEach((s, i) => s.items.forEach((l, k) => { L[l.id] = { id: l.id, name: l.name, idea: l.idea, part: PARTS[k], set: i }; LIST.push(l.id); }));
+
+  /* ---------- progress ---------- */
+  const KEY = fmaKey(h.key), P = Object.assign({ r: {}, gb: {}, gw: {} }, TRY ? {} : read(KEY)), save = () => { if(!TRY) write(KEY, P); }, fails = {};
+  const rec = id => Object.assign({ b: [0, 0, 0], n: 0 }, P.r[id]), beaten = id => fastest(P.r[id]), learned = id => beaten(id) > 0, did = id => learned(id) || !!rec(id).w;
+  const ids = i => SETS[i].items.map(l => l.id), won = i => (P.gb[i] || 0) >= PASS, gigDone = i => won(i) || !!P.gw[i];
+  const lineOpen = id => { const k = LIST.indexOf(id); return OPEN || k === 0 || did(id) || did(LIST[k - 1]) || P.o >= L[id].set; }, setOpen = i => lineOpen(ids(i)[0]), gigOpen = i => OPEN || ids(i).every(did);
+  const count = () => LIST.filter(did).length, pick = (id, sp) => ({ kind: "line", id, sp: sp != null ? sp : P.sp || 0 });
+  // the one next thing: the next new one, then the gig the five make, then any speed not beaten yet
+  function suggest(){
+    for(let i = 0; i < SETS.length; i++){ const id = ids(i).find(x => !did(x)); if(id) return pick(id); if(!gigDone(i)) return { kind: "gig", set: i }; }
+    const id = LIST.find(x => beaten(x) < 3) || LIST[LIST.length - 1]; return pick(id, Math.max(0, SPEEDS.findIndex((_, i) => rec(id).b[i] < PASS)));
+  }
+  const setOf = s => s.kind === "gig" ? s.set : s.id ? L[s.id].set : 0, songOf = s => SETS[setOf(s)].song;
+  const nameOf = s => s.taste ? "A taste of the gig" : s.kind === "gig" ? SETS[s.set].name + " gig" : s.kind === "warm" ? "Warm-up" : s.kind === "own" ? "My beat" : L[s.id].name;
+  const goTo = s => { h.sel = s; h.open(); }, start = s => { goTo(s); h.begin(); }, forward = s => h.home ? ["My practice", h.home] : ["Next: " + nameOf(s), () => goTo(s)];
+
+  /* ---------- the menu ---------- */
+  function html(s){
+    const top = id => Math.max(...rec(id).b.map(starsOf));
+    return SETS.map((st, i) => { const n = ids(i).filter(did).length, open = setOpen(i), pct = P.gb[i] || 0, wonIt = gigDone(i), can = gigOpen(i);
+      return `<div class="set ${open ? "" : "shut"}" style="--tint:${BassWorld.TINT[i]}"><div class="place" data-room="${i}"></div><div class="sh"><div><b>${st.name}</b><i>${st.idea}</i></div>${open ? `<span class="${n === 5 ? "full" : ""}">${n === 5 ? "\u2713 " : ""}${n} / 5</span>` : ""}</div>` + (open ? `<div class="gs">`
+      + ids(i).map(id => { const l = L[id], on = lineOpen(id), d = did(id); return `<button class="g ${s.id === id ? "here" : ""} ${d ? "done" : ""}" data-id="${id}" ${on ? "" : "disabled"} aria-label="${esc(l.name)}, the ${l.part}. ${d ? "Learned" : on ? "Not learned yet" : "Opens after the " + h.noun + " before it"}"><div class="pic">${BassWorld.icon(id)}</div><div class="n"><div>${esc(l.name)}<small>${l.part}</small></div><span>${top(id) || !rec(id).w ? starRow(top(id)) : "<em>Played</em>"}</span></div></button>`; }).join("")
+      + `<button class="g gig ${s.kind === "gig" && s.set === i ? "here" : ""} ${wonIt ? "won" : can ? "can" : ""}" data-gig="${i}" ${can ? "" : "disabled"} aria-label="The gig, ${esc(st.song.name)}. ${won(i) ? "Won, best " + pct + "%" : wonIt ? "Played" : can ? "Ready to play" : n + " of 5 parts learned"}"><div class="pic">${BassWorld.gig(n, wonIt)}${won(i) ? `<strong>${pct}%</strong>` : ""}</div><div class="n"><div>${won(i) ? "\u2713 Gig won" : wonIt ? "\u2713 Gig played" : can ? "Play the gig" : "The gig"}<small>${esc(st.song.name)}</small></div><span>${won(i) ? starRow(starsOf(pct)) : wonIt || can ? "" : `<u>${n} / 5</u>`}</span></div></button></div>` : "") + "</div>"; }).join("");
+  }
+  function map(){
+    h.show("mapView"); const s = suggest(); $("nextName").textContent = nameOf(s); $("nextSub").textContent = s.kind === "gig" ? songOf(s).name : `${L[s.id].part} of ${songOf(s).name}`; $("of").textContent = count() + " of 30";
+    $("playNext").onclick = () => { h.sel = s; h.ready(h.open); }; PlayerArt($("me"), Player.get()); $("sets").innerHTML = html(s);
+    document.querySelectorAll("[data-room]").forEach(e => { const i = +e.dataset.room; BassHero.banner(e, i, setOpen(i) ? ids(i).filter(did).length : -1); });
+    document.querySelectorAll(".g[data-id]").forEach(b => { b.onclick = () => { h.sel = pick(b.dataset.id); h.ready(h.open); }; });
+    document.querySelectorAll("[data-gig]").forEach(b => { b.onclick = () => { h.sel = { kind: "gig", set: +b.dataset.gig }; h.ready(h.open); }; });
+  }
+
+  /* ---------- before and after a round ---------- */
+  const face = st => { $("playView").dataset.st = st; };
+  function title(){
+    const s = h.sel, st = $("playView").dataset.st, playing = st === "play" || st === "ready"; $("title").innerHTML = s.kind === "warm" ? `Warm-up<small>${h.warm}</small>` : s.kind === "own" ? "My beat" : s.kind === "gig" ? `${esc(nameOf(s))}<small>${esc(songOf(s).name)}</small>`
+      : `${esc(L[s.id].name)}<small>${h.isPart(s) ? h.partText(s) : st === "ready" && !s.bpm ? esc(L[s.id].idea) : playing ? (s.easy ? "Extra slow" : s.bpm ? "Your teacher's speed" : SPEEDS[s.sp]) + ", " + h.bpmOf(s) + " bpm" : `${L[s.id].part} of ${esc(songOf(s).name)}`}</small>`;
+  }
+  // Slow, Medium or Fast, with the stars each one has. Picking one gets it ready; Play starts it
+  const speeds = () => `<div class="spd" role="group" aria-label="Speed">${SPEEDS.map((n, i) => { const p = rec(h.sel.id).b[i]; return `<button data-sp="${i}" aria-pressed="${i === h.sel.sp}" aria-label="${n}. ${p ? "Best " + p + "%" : "Not played yet"}">${n}<span>${h.src === "watch" ? "" : starRow(starsOf(p))}</span></button>`; }).join("")}</div>`;
+  function under(top, label, next, alt, more, st){
+    const u = $("under"), mark = h.sel.kind === "line" && !h.sel.bpm ? speeds() : ""; face(st || "done"); title();
+    u.innerHTML = `<div class="res">${top}</div><div class="act">${mark}<button class="big play" id="nx">${esc(label)}</button><div class="row" id="alts"></div></div><div class="more">${more || ""}</div>`; u.hidden = false; $("nx").onclick = next;
+    if(alt){ const b = document.createElement("button"); b.className = "ghost"; b.textContent = alt[0]; b.onclick = alt[1]; $("alts").append(b); } else $("alts").remove();
+    u.querySelectorAll(".spd button").forEach(b => { b.onclick = () => { if(h.plan) return; const sp = +b.dataset.sp; P.sp = sp; save(); h.sel = pick(h.sel.id, sp); if($("playView").dataset.st === "ready"){ h.load(); idle(); $("under").querySelector(`[data-sp="${sp}"]`).focus({ preventScroll: true }); } else h.open(); }; }); window.scrollTo(0, 0);
+  }
+  // before a round: pick a speed, then one Play
+  function idle(){
+    const hear = h.sel.kind === "warm" || h.src === "watch" ? null : ["Hear it", () => h.begin(true)];
+    under(h.src === "keys" ? `<p style="margin:0 0 8px;font-size:15px">${h.hint}</p>` : "", "Play", () => h.ready(() => { if($("playView").hidden) h.open(true); h.begin(); }), hear, "", "ready"); h.size();
+  }
+  const songBar = i => `<div class="song" role="img" aria-label="${ids(i).filter(did).length} of 5 parts learned">${ids(i).map(id => `<i class="${did(id) ? "on" : ""}"></i>`).join("")}</div>`;
+  // a short go on the stage, offered once, after the first one is learned. Nothing counts
+  function taste(s){ if(P.gt || TRY || h.home || s.kind !== "line" || count() > 1) return null; P.gt = 1; save(); return ["Taste the gig", () => start({ kind: "gig", set: L[s.id].set, taste: s.id })]; }
+  function tasted(){ const set = h.sel.set, now = Object.assign({}, h.sel), f = forward(suggest()); under(`<h2 style="margin-bottom:4px">That's the first part!</h2><p style="margin:0 0 12px">Learn all five to play the whole song</p>${songBar(set)}<div style="height:14px"></div>`, f[0], f[1], ["Play it again", () => { h.sel = now; h.begin(); }]); }
+  // played right through with nothing listening: no marks, but it's done and the next one opens
+  function watched(){
+    const s = h.sel; if(s.taste) return tasted(); const now = Object.assign({}, s); if(s.kind === "line" && !h.isPart(s)){ const r = P.r[s.id] = rec(s.id); r.n++; if(!s.easy || s.bpm) r.w = 1; } else if(s.kind === "gig") P.gw[s.set] = 1; else return idle();
+    save(); const f = forward(suggest()), t = taste(now);
+    under(`<h2 style="margin-bottom:12px">${s.kind === "gig" ? "You played the whole gig" : "You played it right through"}</h2>`, f[0], f[1], t || ["Play it again", () => { h.sel = now; h.begin(); }]);
+  }
+  /* A round is over. res = { ns, hits, pct, med, bpm, heard, better?: facts, tip }: facts and tip are the game's own lines for the result */
+  function finished(res){
+    const sel = h.sel, k = sel.kind, pct = res.pct, pass = pct >= PASS, was = k === "gig" ? P.gb[sel.set] || 0 : 0, wasLearned = k === "line" && learned(sel.id), wasFast = k === "line" ? beaten(sel.id) : 0; let first = false, better = false, dia = false;
+    if(k === "line"){ const r = P.r[sel.id] = rec(sel.id); r.b = r.b.slice(); r.n++;
+      if(!sel.easy && !h.isPart(sel)){ better = pct > r.b[sel.sp]; dia = pct >= DIAMOND && r.b[sel.sp] < DIAMOND; r.b[sel.sp] = Math.max(r.b[sel.sp], pct); first = beaten(sel.id) > wasFast; fails[sel.id] = pass ? 0 : (fails[sel.id] || 0) + 1; } }
+    else if(k === "gig"){ better = pct > was; dia = pct >= DIAMOND && was < DIAMOND; first = pass && was < PASS; if(better) P.gb[sel.set] = pct; }
+    save(); if(first && !dia) h.fanfare();                          // one sound, for a milestone only
+    if(!TRY && res.heard){
+      if(first && window.FMAPicks){ if(k === "gig") FMAPicks.milestone(h.name + ":gig" + sel.set, 100, "the " + SETS[sel.set].name + " gig"); if(k === "line" && !wasLearned && LIST.every(learned)) FMAPicks.milestone(h.name + ":all30", 500, "learning all 30 " + h.all30); }
+      FMAStudent.send(h.name, { detail: nameOf(sel).slice(0, 60), level: (k === "line" ? (sel.easy ? "Easy" : SPEEDS[sel.sp]) + " " : "") + res.bpm + " bpm", mode: h.modeOf(sel), score: pct, right: res.hits.length, total: res.ns.length, improved: better }); }
+    result(res, { pass, was, wasLearned, first, better });
+    if(dia) setTimeout(() => BassDiamond.play(k === "gig" ? sel.set : L[sel.id].set, () => h.fanfare()).then(() => { const e = $("under").querySelector(".stars"); if(e) e.innerHTML = e.innerHTML; }), 250);
+  }
+  function result(res, o){
+    const now = Object.assign({}, h.sel), k = now.kind, part = h.isPart(now), practice = !!(now.easy || part || k === "own"); let top = "", facts = "";
+    if(!res.heard) top = `<h2 style='margin-bottom:12px'>${h.unheard}</h2>`;
+    else {
+      const st = starsOf(res.pct);
+      if(!practice) top += `<div class="stars">${st > 3 ? '<img class="new dia" src="diamond.svg" alt="Diamond">' : [1, 2, 3].map(i => `<img src="${i <= st ? "star-on.png" : "star-off.png"}" class="${i <= st ? "new" : "off"}" style="animation-delay:${(i - 1) * .2}s" alt="${i <= st ? "star" : "no star yet"}">`).join("")}</div>`;
+      top += `<div class="score ${o.pass ? "won" : ""}">${res.pct}%</div>${o.first ? `<p class="what badge">${k === "gig" ? "Gig won" : o.wasLearned ? SPEEDS[now.sp] + " beaten" : "You've learned it!"}</p>` : o.pass ? (o.better && (o.was || o.wasLearned) ? '<p class="what">New best</p>' : "") : practice ? "" : `<p class="what">${PASS}% ${k === "gig" ? "wins the gig" : "and you've learned it"}</p>`}`;
+      facts = (res.tip || "") + `<div class="facts"><div class="wide"><b><span>Timing</span><span>${word(res.med)}</span></b>${timeStrip(res.hits)}</div>${res.facts}<div><b><span>Best streak</span><span>${res.best}</span></b></div></div>` + (res.after || "");
+    }
+    // one next step, and at most one quieter choice beside it
+    const again = () => { h.sel = now; h.begin(); }, at = sp => ["Try " + SPEEDS[sp], () => start(pick(now.id, sp))], full = h.full(now), next = forward(suggest()), more = ["Play it again", again], hard = res.heard ? h.hard(now, res) : null, slow = ["Slow it down", () => start(Object.assign({}, now, { easy: 1 }))]; let big, alt = null;
+    const go = l => [l[0], () => start(l[1])];
+    if(!res.heard) big = h.check ? [h.checkText, h.check] : ["Try again", again], alt = h.check ? ["Try again", again] : null;
+    else if(k === "own") big = more, alt = h.ownAlt;
+    else if(practice && now.easy !== 2) big = o.pass ? [part ? "Now the whole " + h.noun : "Now a bit faster", () => start(full)] : ["Try again", again], alt = o.pass ? more : part ? ["The whole " + h.noun, () => start(full)] : hard && go(hard);
+    else if(k === "gig") big = o.pass ? next : ["Try again", again], alt = o.pass ? more : null;
+    else if(!o.pass) big = ["Try again", again], alt = (fails[now.id] || 0) > 1 && hard ? go(hard) : now.sp && !now.bpm ? at(now.sp - 1) : slow;
+    else big = next, alt = (o.first && taste(now)) || (now.sp < 2 && !now.bpm ? at(now.sp + 1) : more);
+    under(top, big[0], big[1], alt, facts);
+  }
+  return { P, L, LIST, OPEN, TRY, save, rec, beaten, learned, did, ids, setOpen, gigOpen, lineOpen, gigDone, count, pick, suggest, setOf, songOf, nameOf, html, map, face, title, under, idle, tasted, watched, finished, bar };
+}
+window.Along = { make, PARTS, SPEEDS, RATE, esc, cl, read, write, bar };
+})();
