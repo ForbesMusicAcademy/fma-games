@@ -1,0 +1,174 @@
+/* Bass Along (27 Dec 2026): the bass lines, the songs they make, and the marking.
+   Checked by: node tools/check-bass-along.js
+
+   The idea (Dave, 27 Dec 2026): a series of bass lines and grooves that come together for the gig. So every set is ONE song of 20 bars,
+   and its five lines are the song's five parts in order: Intro, Verse, Lift, Chorus, Ending, four bars each. A line is always practised
+   over its own four bars of the song, and the gig is all five parts joined up, with nothing new in it.
+   Order and ideas follow the Beginner Bass guide (curriculum/beginner-bass-curriculum.pdf): one new idea a line.
+
+   A line's bars are tab, one note per token: "<string><fret>:<length>", or r:<length> for a rest.
+     strings G D A E (thinnest to thickest)    lengths w=4 h=2 dq=1.5 q=1 e=.5 s=.25, and for a shuffle l=2/3 t=1/3
+   drums = one bar in beats: k kick, s snare, h hi-hat. The kick is written to sit with the bass: it's drawn under the tab.
+   Tunes come from FMA's royalty-free song bank (curriculum/royalty-free-song-bank/source/songs.js), all out of copyright, in our own
+   arrangements; "Twelve-Bar Walk" and "Rubber Band" are FMA originals. The lines are the ones real players use: rock eighth-note chugs,
+   country root-five, disco octaves, a walking 12-bar blues with its turnaround, and syncopated funk with a pentatonic fill (Dave, 27 Dec 2026). lead = 20 bars in the bank's notation, up = semitones to move it. */
+(function(root){
+"use strict";
+const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], OPENS = { G: 43, D: 38, A: 33, E: 28 }, STR = ["G", "D", "A", "E"];
+const LEN = { w: 4, h: 2, dq: 1.5, q: 1, e: .5, s: .25, l: 2 / 3, t: 1 / 3 }, PARTS = ["Intro", "Verse", "Lift", "Chorus", "Ending"];
+const H8 = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5], H4 = [0, 1, 2, 3], x4 = s => Array(4).fill(s).join(" "), x8 = s => Array(8).fill(s).join(" ");
+const kit = (k, h, s) => ({ k, s: s || [1, 3], h: h || H8 });
+// the walk every blues player knows: root, 3rd, 5th, 6th, flat 7 and back
+const SHUF = { k: [0, 2], s: [1, 3], h: [0, 2 / 3, 1, 5 / 3, 2, 8 / 3, 3, 11 / 3] }, WALK_A = "A0:q A4:q D2:q D4:q", DOWN_A = "D5:q D4:q D2:q A4:q", WALK_D = "D0:q D4:q G2:q G4:q", DOWN_D = "G5:q G4:q G2:q D4:q", WALK_E = "E0:q E4:q A2:q A4:q";
+const R4 = "r:1 | r | r | r", CANON = "E5:2 D5 | C5 B4 | A4 G4 | A4 B4";
+const SAINTS = "r:4 C4 E4 F4 | G4:1 | r:4 C4 E4 F4 | G4:1 | r:4 C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:1 | r:4 E4 E4 D4 | C4:2. C4:4 | E4:2 G4:2 | G4:4 F4:2. | r:2 E4:4 F4:4 | G4:2 E4:2 | C4:2 D4:2 | C4:1";
+const SAILOR = "A4:4 A4:8 A4 A4:4 A4:8 A4 | A4:4 D4 F4 A4 | G4:4 G4:8 G4 G4:4 G4:8 G4 | G4:4 C4 E4 G4 | A4:4 A4:8 A4 A4:4 A4:8 A4 | A4:4 B4 C5 D5 | C5:4 A4 G4 E4 | D4:2 D4:2 | A4:2 A4:2 | A4:4 D4 F4 A4 | G4:2 G4:2 | G4:4 C4 E4 G4 | A4:2 A4:2 | A4:4 B4 C5 D5 | C5:4 A4 G4 E4 | D4:1";
+const KORO = "E5:4 B4:8 C5 D5:4 C5:8 B4 | A4:4 A4:8 C5 E5:4 D5:8 C5 | B4:4. C5:8 D5:4 E5 | C5:4 A4 A4:2 | r:8 D5:4 F5:8 A5:4 G5:8 F5 | E5:4. C5:8 E5:4 D5:8 C5 | B4:4 B4:8 C5 D5:4 E5 | C5:4 A4 A4:2";
+const FUNK = "r:2 r:8 B4 D5 E5 | r:1 | r:2 r:8 B4 D5 B4 | r:1";
+
+// line: id, name, idea (the one new thing), bars, drums
+const SETS = [
+  { name: "Root notes", idea: "Open strings", song: { name: "When the Saints Go Marching In", bpm: 120, up: 2, lead: R4 + " | " + SAINTS,
+      chords: "D | A | D | A | D | D | D | D | D | D | D | E | A | D | D7 | G | G | D | A | D" }, lines: [
+    { id: "ring", name: "Let It Ring", idea: "One note, four beats", drums: kit([0], H4), bars: ["D0:w", "A0:w", "D0:w", "A0:w"] },
+    { id: "beat", name: "Every Beat", idea: "A note on every beat", drums: kit([0, 2], H4), bars: [x4("D0:q"), x4("D0:q"), x4("D0:q"), x4("D0:q")] },
+    { id: "change", name: "One Big Change", idea: "Change strings without stopping", drums: kit([0, 2]), bars: [x4("D0:q"), x4("D0:q"), x4("D0:q"), x4("E0:q")] },
+    { id: "strings", name: "Three Strings", idea: "Change on beat 1, bar after bar", drums: kit([0, 2]), bars: [x4("A0:q"), x4("D0:q"), x4("D0:q"), x4("G0:q")] },
+    { id: "home", name: "Bring It Home", idea: "End together, and hold it", drums: kit([0, 2]), bars: [x4("G0:q"), x4("D0:q"), x4("A0:q"), "D0:w"] } ] },
+  { name: "Lock with the kick", idea: "You and the drummer are a team", song: { name: "Drunken Sailor", bpm: 116, up: 2, lead: R4 + " | " + SAILOR,
+      chords: "Em | Em | D | D | Em | Em | D | D | Em | Em | D | Em | Em | Em | D | D | Em | Em | D | Em" }, lines: [
+    { id: "kick", name: "On the Kick", idea: "Play when the kick plays: 1 and 3", drums: kit([0, 2]), bars: ["E0:h E0:h", "E0:h E0:h", "D0:h D0:h", "D0:h D0:h"] },
+    { id: "engine", name: "Engine Room", idea: "Two notes a beat", drums: kit([0, 1, 2, 3]), bars: [x8("E0:e"), x8("E0:e"), x8("D0:e"), x8("D0:e")] },
+    { id: "gap", name: "Mind the Gap", idea: "Leave beat 3 empty", drums: kit([0, 1, 3]), bars: ["E0:q E0:q r:q E0:q", "E0:q E0:q r:q E0:q", "D0:q D0:q r:q D0:q", "E0:q E0:q r:q E0:q"] },
+    { id: "boom", name: "Boom, Boom-Boom", idea: "Copy the kick: 1, 3 and", drums: kit([0, 2, 2.5]), bars: ["E0:h E0:e E0:e r:q", "E0:h E0:e E0:e r:q", "D0:h D0:e D0:e r:q", "D0:h D0:e D0:e r:q"] },
+    { id: "early", name: "Early Kick", idea: "Play on the and of 2", drums: kit([0, 1.5, 2]), bars: ["E0:dq E0:e E0:h", "E0:dq E0:e E0:h", "D0:dq D0:e D0:h", "E0:w"] } ] },
+  { name: "Fretted roots", idea: "Find any root", song: { name: "Pachelbel's Canon", bpm: 88, up: 0, lead: R4 + " | " + CANON + " | C5:2 B4 | A4 G4 | F4 E4 | F4 D4 | C4:4 E4 G4 F4 | E4 C4 E4 D4 | C4 A3 C4 G4 | F4 A4 G4 F4 | F#5:2 E5 | D5 C#5 | B4 C#5 | D5:1",
+      chords: "G | G | C | C | C G | Am Em | F C | F G | C G | Am Em | F C | F G | C G | Am Em | F C | F G | D A | Bm F#m | G A | D" }, lines: [
+    { id: "three", name: "Fret 3, Fret 3", idea: "Press a clean G and C", drums: kit([0, 2], H4), bars: ["E3:h E3:h", "E3:h E3:h", "A3:h A3:h", "A3:h A3:h"] },
+    { id: "f", name: "Here Comes F", idea: "F is fret 1", drums: kit([0, 2], H4), bars: ["A3:h E3:h", "A0:h E0:h", "E1:h A3:h", "E1:h E3:h"] },
+    { id: "loop", name: "Every Root", idea: "Every beat, with a new root every two", drums: kit([0, 2]), bars: ["A3:q A3:q E3:q E3:q", "A0:q A0:q E0:q E0:q", "E1:q E1:q A3:q A3:q", "E1:q E1:q E3:q E3:q"] },
+    { id: "garage", name: "Garage Door", idea: "Roots in quavers", drums: kit([0, 1, 2, 3]), bars: [x4("A3:e") + " " + x4("E3:e"), x4("A0:e") + " " + x4("E0:e"), x4("E1:e") + " " + x4("A3:e"), x4("E1:e") + " " + x4("E3:e")] },
+    { id: "up2", name: "Two Frets Up", idea: "The same shape, moved up two", drums: kit([0, 2]), bars: ["A5:h E5:h", "A2:h E2:h", "E3:h E5:h", "A5:w"] } ] },
+  { name: "Bass lines", idea: "Octaves, fifths and leading notes", song: { name: "Korobeiniki", bpm: 112, up: 0, lead: R4 + " | " + KORO + " | " + KORO.replace(/C5:4 A4 A4:2$/, "A4:1"),
+      chords: "Am | Am | E | E | Am | Am | E | Am | Dm | C | E | Am | Am | Am | E | Am | Dm | C | E | Am" }, lines: [
+    { id: "octave", name: "Octave Bounce", idea: "Two strings over, two frets up", drums: kit([0, 1, 2, 3]), bars: ["A0:q G2:q A0:q G2:q", "A0:q G2:q A0:q G2:q", "E0:q D2:q E0:q D2:q", "E0:q D2:q E0:q D2:q"] },
+    { id: "five", name: "Root and Five", idea: "One string over, two frets up", drums: kit([0, 2]), bars: ["A0:q D2:q A0:q D2:q", "A0:q D2:q A0:q D2:q", "E0:q A2:q E0:q A2:q", "A0:q D2:q A0:q D2:q"] },
+    { id: "shape", name: "Root, Five, Octave", idea: "Put the two shapes together", drums: kit([0, 2]), bars: ["A5:q D7:q G7:q D7:q", "A3:q D5:q G5:q D5:q", "E0:q A2:q D2:q A2:q", "A0:q D2:q G2:q D2:q"] },
+    { id: "sneaky", name: "Sneaky Step", idea: "Step into the next root", drums: kit([0, 2, 3]), bars: [x4("A0:q"), "A0:q A0:q A0:q E1:q", "E0:q E0:q E0:q E4:q", "A0:q A0:q A0:q A4:q"] },
+    { id: "mirror", name: "Mirror Ball", idea: "Octaves in quavers", drums: kit([0, 1, 2, 3]), bars: [x4("A5:e G7:e"), x4("A3:e G5:e"), x4("E0:e D2:e"), "A0:w"] } ] },
+  { name: "Walking blues", idea: "Walk through the 12-bar", song: { name: "Twelve-Bar Walk", bpm: 108, up: 0, swing: 1, lead: [R4, "r:4 A4 C5 D5 | E5:2 D5:4 C5 | A4:1 | r:1", "r:4 A4 C5 D5 | F5:2 D5:4 C5 | A4:1 | r:1", "r:4 B4 D5 E5 | F#5:2 D5 | C5:4 A4 G4:2 | E4:1", "r:4 B4 D5 E5 | F#5:2 D5 | C5:4 A4 G4:2 | B4:2 A4"].join(" | "),
+      chords: "A7 | A7 | A7 | A7 | A7 | A7 | A7 | A7 | D7 | D7 | A7 | A7 | E7 | D7 | A7 | E7 | E7 | D7 | A7 | E7 A7" }, lines: [
+    { id: "shuffle", name: "Shuffle", idea: "Long, short, long, short", drums: SHUF, bars: Array(4).fill(x4("A0:l A0:t")) },
+    { id: "walk", name: "Up the Chord", idea: "Walk up the chord and back down", drums: SHUF, bars: [WALK_A, DOWN_A, WALK_A, DOWN_A] },
+    { id: "four", name: "Move to the Four", idea: "The same walk, one string over", drums: SHUF, bars: [WALK_D, DOWN_D, WALK_A, DOWN_A] },
+    { id: "turn", name: "The Turnaround", idea: "Creep up D, D sharp, E to go round again", drums: SHUF, bars: [WALK_E, "D0:q D4:q D0:q E4:q", "A0:q A4:q D0:q D1:q", "D2:q A2:q E0:q E4:q"] },
+    { id: "last", name: "Last Time Round", idea: "End it like the records do", drums: SHUF, bars: [WALK_E, "D0:q D4:q D0:q E4:q", "A0:q A4:q D0:q D1:q", "D2:q E0:q A0:h"] } ] },
+  { name: "Fills and funk", idea: "Groove, then say something", song: { name: "Rubber Band", bpm: 88, up: 0, lead: [R4, FUNK, FUNK, FUNK, "E5:4 r r:2 | r:1 | r:1 | E5:1"].join(" | "),
+      chords: "Em | Em | Em | Em | Em | Em | Em | Em | Am | Am | Am | Em | Em | Em | Em | Em | Em | Em | Em | Em" }, lines: [
+    { id: "pocket", name: "Deep Pocket", idea: "One big note, a gap, a pick-up", drums: kit([0, 2.5]), bars: Array(4).fill("E0:q r:q r:e E0:e E3:e A0:e") },
+    { id: "rubber", name: "Between the Beats", idea: "Play off the beat, then pop the octave", drums: kit([0, 1.5, 2.5]), bars: Array(4).fill("E0:q r:e E0:e r:e D0:e D2:q") },
+    { id: "fill", name: "First Fill", idea: "Three bars of groove, one bar of fill", drums: kit([0, 2.5]), bars: ["A0:q r:q r:e A0:e D0:e A0:e", "A0:q r:q r:e A0:e D0:e A0:e", "A0:q r:q r:e A0:e D0:e A0:e", "E0:q D2:e D0:e A2:e A0:e E3:q"] },
+    { id: "quick", name: "Quick Feet", idea: "Four notes in a beat", drums: kit([0, .5, 2]), bars: Array(4).fill("E0:s E0:s E0:e E0:q E0:e E3:e A0:q") },
+    { id: "final", name: "Final Groove", idea: "Groove, fill, finish", drums: kit([0, 1.5, 2.5]), bars: ["E0:q r:e E0:e r:e D0:e D2:q", "E0:s E0:s E0:e E0:q E0:e E3:e A0:q", "E0:q D2:e D0:e A2:e A0:e E3:q", "E0:w"] } ] } ];
+
+/* ---------- reading it ---------- */
+const pc = m => ((m % 12) + 12) % 12, nameOf = m => NAMES[pc(m)];
+function chord(c){ const m = /^([A-G]#?)(m|7)?$/.exec(c); if(!m) throw new Error("what chord is " + c); return { name: c, root: NAMES.indexOf(m[1]), kind: m[2] || "" }; }
+// the bank's notation: a length carries on until the next one. Gives [beat, length, MIDI] for one bar
+let carry = 1; function tune(bar, up){
+  let t = 0; const out = []; for(const k of bar.trim().split(/\s+/)){ const [a, d] = k.split(":"); if(d) carry = 4 / parseInt(d) * (d.endsWith(".") ? 1.5 : 1);
+    if(a !== "r"){ const m = /^([A-G]#?)(\d)$/.exec(a); out.push([t, carry, NAMES.indexOf(m[1]) + 12 * (+m[2] + 1) + up]); } t += carry; }
+  if(Math.abs(t - 4) > 1e-6) throw new Error("tune bar is " + t + " beats: " + bar); return out;
+}
+const L = {}, LIST = [];
+SETS.forEach((s, si) => { const S = s.song; carry = 1;
+  S.bars = S.chords.split("|").map(b => { const l = b.trim().split(/\s+/).map(chord); return l.map((c, i) => Object.assign(c, { beat: i * 4 / l.length, len: 4 / l.length })); }); S.tune = S.lead.split("|").map(b => tune(b, S.up));
+  s.lines.forEach((l, i) => { l.set = si; l.i = i; l.part = PARTS[i]; L[l.id] = l; LIST.push(l.id);
+    l.song = l.bars.map((b, k) => ({ tab: b, chords: S.bars[i * 4 + k], tune: S.tune[i * 4 + k], drums: l.drums, line: l.id, first: k === 0 })); }); });
+const line = (id, bars) => Array.from({ length: Math.max(1, Math.round(bars / 4)) }, () => L[id].song).flat();
+// the gig: the five parts in order, once through, each with its name on its first bar
+const gig = i => SETS[i].lines.flatMap(l => l.song.map((b, k) => k ? b : Object.assign({ head: l.part }, b)));
+
+/* bars at a speed, starting at 0 seconds. notes = what's written and marked; kicks, snares, hats = the drummer, in seconds */
+function compile(bars, bpm){
+  const spb = 60 / bpm, notes = [], drums = [];
+  bars.forEach((bar, bi) => { let b = 0; const from = notes.length;
+    for(const k of bar.tab.trim().split(/\s+/)){ const [a, d] = k.split(":"), len = LEN[d]; if(!len) throw new Error("what length is " + k);
+      if(a !== "r"){ const s = a[0], f = +a.slice(1); if(!(s in OPENS) || !(f >= 0 && f <= 12)) throw new Error("what is " + k);
+        const at = bi * 4 + b, ch = bar.chords.filter(c => c.beat <= b + 1e-6).pop(), m = OPENS[s] + f; notes.push({ spb, beat: at, t: at * spb, len, bar: bi, s: STR.indexOf(s), f, m, kick: bar.drums.k.some(x => Math.abs(x - b) < .01), chord: ch.name, root: pc(m) === ch.root, first: !notes.slice(from).some(n => n.beat - bi * 4 >= ch.beat) }); }
+      b += len; }
+    if(Math.abs(b - 4) > 1e-6) throw new Error(bar.line + " bar " + (bi + 1) + " is " + b + " beats");
+    // a finger for each fret: the hand sits at fret 1 until the bar goes past fret 4
+    const mine = notes.slice(from).filter(n => n.f), hi = Math.max(0, ...mine.map(n => n.f)), pos = hi > 4 ? Math.min(...mine.map(n => n.f)) : 1; notes.slice(from).forEach(n => { n.finger = n.f ? n.f - pos + 1 : 0; });
+    ["k", "s", "h"].forEach(d => bar.drums[d].forEach(x => drums.push({ d, beat: bi * 4 + x, t: (bi * 4 + x) * spb }))); if(bar.first) drums.push({ d: "c", beat: bi * 4, t: bi * 4 * spb }); });
+  drums.sort((a, b) => a.t - b.t); return { bars, bpm, spb, notes, drums, beats: bars.length * 4, end: bars.length * 4 * spb };
+}
+
+/* Marking. A note counts when the right letter (any octave: a microphone can mistake it) starts close enough to its beat. Credit for how close
+   comes from the drum games (Rudiments.BANDS), so the three games feel the same. A note played at the right time on the wrong fret counts as that note, missed.
+   on(what, note or hit): "hit", "miss", "wrong", "extra" */
+const NEAR = .2, RING = .65;
+function Judge(notes, on, Rud){
+  const J = { streak: 0, best: 0, extras: 0 }; let next = 0;
+  /* A long note is still ringing after its beat has gone, so a late one counts while there's plenty of it left (Dave, 27 Dec 2026): up to a beat
+     late on a note of two beats or more, up to half a beat on a crotchet. Such a note is worth RING, just short of a pass, so a line played late
+     all the way through isn't learned yet, but a few late ones don't sink it. Long notes also get a wider "close enough", early and late (NEAR). */
+  notes.forEach((n, i) => { const gap = i ? n.t - notes[i - 1].t : 9; n.win = n.early = Rud.winOf(gap, i < notes.length - 1 ? notes[i + 1].t - n.t : 9);
+    if(n.len >= 1){ const b = n.spb || .6; n.early = Math.max(n.win, Math.min(NEAR, gap * .4)); n.win = Math.max(n.win, b * (n.len >= 2 ? 1.1 : .5)); } });
+  const band = (d, n) => Rud.BANDS.slice(0, n.len >= 1 ? 3 : 4).find(b => Math.abs(d) <= b[0]) || (n.len < 1 ? Rud.BANDS[Rud.BANDS.length - 1] : Math.abs(d) <= NEAR ? [NEAR, "near", .8] : [n.win, "ring", RING]);
+  J.sweep = t => { while(next < notes.length){ const n = notes[next]; if(!n.done){ if(t <= n.t + n.win) break; n.done = true; n.g = "miss"; n.pts = 0; J.streak = 0; on("miss", n); } next++; } };
+  J.hit = h => {
+    J.sweep(h.t); let best = null, near = null; const off = n => Math.abs(h.t - n.t);
+    for(let i = next; i < notes.length && notes[i].t - notes[i].early <= h.t; i++){ const n = notes[i]; if(n.done || off(n) > (h.t < n.t ? n.early : n.win)) continue; if(pc(n.m) === pc(h.m)){ if(!best || off(n) < off(best)) best = n; } else if(!near || off(n) < off(near)) near = n; }
+    if(best){ best.d = h.t - best.t; const b = band(best.d, best); best.g = b[1]; best.pts = b[2]; best.done = true; J.streak++; J.best = Math.max(J.best, J.streak); on("hit", best); }
+    else if(near && !near.wrong){ near.wrong = h.m; on("wrong", near); }                     // still open: the right note can follow it
+    else { J.extras++; on("extra", h); } };
+  const done = () => notes.filter(n => n.done), pct = (a, b) => b ? Math.max(0, Math.min(100, Math.round(100 * a / b))) : 0, sum = l => l.reduce((a, n) => a + n.pts, 0);
+  J.score = () => { const l = done(); return pct(sum(l) - Math.max(0, J.extras - Math.ceil(l.length * .06)) * .5, l.length); };
+  J.right = () => { const l = done(); return pct(l.filter(n => n.g !== "miss").length, l.length); };
+  J.kick = () => { const l = done().filter(n => n.kick); return l.length ? pct(sum(l), l.length) : null; };
+  return J;
+}
+
+/* The ear: the games' shared note listener, plus one more rule for a bass. A beginner lets notes run into each other, so a new note may have no
+   clear pluck. A clean change of pitch counts too, unless a pluck for the same note turns up around it. Call step() about every 12 ms;
+   note({ m, t }) comes up to LATE seconds after the note was played, so the marking waits that long. */
+const LATE = .34;
+/* A string left ringing (Dave, 27 Dec 2026): with a loud open A still going, the listener hears the A and misses the low E just plucked. Muting
+   comes later than playing the right string in time, so the note counts, and the game can give a tip about the ringing afterwards. How: the game
+   knows which note is due, so it looks at that note's own overtones, leaving out any it shares with the string that's ringing. If they've
+   just jumped up, and stand clear of the semitones either side, it was played. It's only asked when the listener heard nothing new, or heard a
+   note that was ringing already. A different wrong note is still wrong.
+   want(when) gives the notes that are due: [{ m }]. rung = the MIDI note that was ringing over a note counted this way. */
+function ear(det, listen, note, onLevel, want){
+  const now = () => det.ctx ? det.ctx.currentTime : 0, N = 8192, D = 8, hz = m => 440 * Math.pow(2, (m - 69) / 12), hist = [], buf = new Float32Array(16384), win = Float32Array.from({ length: N / D }, (_, i) => .5 - .5 * Math.cos(6.28318 * (i + .5) / (N / D))), x = new Float32Array(N / D);
+  let slid = [], out = [], tick = 0, sent = []; const used = new WeakSet(), open = t => want(t).filter(n => !used.has(n));
+  const level = f => { const w = 6.28318 * f * D / det.ctx.sampleRate, c = 2 * Math.cos(w); let a = 0, b = 0; for(let i = 0; i < x.length; i++){ const y = x[i] + c * a - b; b = a; a = y; } return Math.sqrt(Math.max(0, a * a + b * b - c * a * b)) / x.length * 4; };
+  const send = (m, t, rung) => { sent = sent.filter(q => t - q.t < 2.5); sent.push({ m, t, over: rung != null }); if(want){ const n = open(t).find(n => pc(n.m) === pc(m)); if(n) used.add(n); } note(rung != null ? { m, t, rung } : { m, t }); };
+  const ringing = (m, t) => sent.filter(q => t - q.t > .1 && pc(q.m) === pc(m)).length > 0;
+  function look(){                                                 // the overtones of every note that's due soon, and of the semitones beside it
+    const due = want(now()); if(!due.length || !det.an || !det.an.getFloatTimeDomainData) return; det.an.getFloatTimeDomainData(buf); const L = buf.length - N; for(let i = 0; i < x.length; i++) x[i] = buf[L + i * D] * win[i];
+    const f = {}, of = m => f[m] || (f[m] = [1, 2, 3, 4, 5, 6].map(k => level(hz(m) * k))); due.forEach(n => { of(n.m); of(n.m - 1); of(n.m + 1); }); sent.slice(-3).forEach(q => of(q.m)); hist.push({ t: now(), f }); while(hist[0].t < now() - .9) hist.shift(); }
+  // how far note m has jumped up since `since`. over = the note ringing over it
+  function jump(m, over, since, h){
+    const own = [1, 2, 3, 4, 5, 6].filter(k => ![1, 2, 3, 4, 5, 6, 7, 8].some(j => Math.abs(hz(m) * k - hz(over) * j) < 9)), sum = l => own.reduce((a, k) => a + l[k - 1], 0), was = hist.filter(q => q.t <= since && q.t > since - .3 && q.f[m]); if(!was.length || !h.f[m] || own.length < 2) return 0;
+    const before = Math.min(...was.map(q => sum(q.f[m]))), at = sum(h.f[m]), old = was[was.length - 1].f[m], up = own.filter(k => h.f[m][k - 1] > old[k - 1] * 1.15 && h.f[m][k - 1] > at * .08).length, high = own.filter(k => k * hz(m) > 75), side = q => high.reduce((a, k) => a + h.f[q][k - 1], 0);
+    if(up < 2 || at < .0015 || !h.f[m - 1] || !h.f[m + 1] || side(m) < 1.15 * Math.max(side(m - 1), side(m + 1)) || (h.f[over] && at < .08 * Math.max(...h.f[over]))) return 0; return at / (before + 1e-6); }
+  function rescue(){                                               // nothing new was heard: did a note that's due start anyway?
+    const h = hist[hist.length - 1]; if(!h || !sent.length) return;
+    for(const n of open(h.t - .12)){ const again = sent[sent.length - 1].m === n.m, over = [...sent].reverse().find(q => q.m !== n.m); if(!over || sent.some(q => pc(q.m) === pc(n.m) && h.t - q.t < .36) || slid.some(q => pc(q.m) === pc(n.m)) || out.some(q => q.m === n.m)) continue;
+      if(jump(n.m, over.m, h.t - .2, h) > (again ? 1.3 : 1.7)){ const l = hist.filter(q => q.t > h.t - .3 && q.f[n.m]).map(q => [q.t, q.f[n.m].reduce((a, b) => a + b, 0)]), lo = Math.min(...l.map(q => q[1])), half = (lo + l[l.length - 1][1]) / 2; const t = l.find(q => q[1] >= half)[0] - .085; if(open(t).includes(n)) out.push({ m: n.m, t, over: over.m, at: h.t }); } } }
+  const T = listen.notes(det, { onLevel, legato: () => true, onNote(m, t, legato){ if(legato) return void slid.push({ m, t }); slid = slid.filter(q => Math.abs(q.t - t) > .2 || pc(q.m) !== pc(m)); out = out.filter(q => pc(q.m) !== pc(m));
+    if(want && sent.some(q => q.over && pc(q.m) === pc(m) && Math.abs(q.t - t) < .2)) return;
+    if(want && ringing(m, t) && sent.some(q => pc(q.m) !== pc(m) && Math.abs(q.t - t) < .2)) return;      // the same pluck, already counted as the note that was due
+    if(want && ringing(m, t) && hist.length){ const due = open(t).filter(n => pc(n.m) !== pc(m)), same = open(t).some(n => pc(n.m) === pc(m)); if(due.length && !same) for(const n of due) if(jump(n.m, m, t - .01, hist[hist.length - 1]) > 1.25){ out = out.filter(q => q.m !== n.m); return send(n.m, t, m); } }
+    send(m, t); } });
+  return { step(){ if(want && det.ready && tick++ % 2 === 0) look(); T.step(); const n = now(); slid = slid.filter(q => n < q.t + .2 || void (want && ringing(q.m, q.t) && !open(q.t).some(y => pc(y.m) === pc(q.m)) || send(q.m, q.t - .03))); if(want){ rescue(); out = out.filter(q => n < Math.max(q.at + .06, q.t + .27) || void (sent.some(y => pc(y.m) === pc(q.m) && Math.abs(y.t - q.t) < .25) || send(q.m, q.t, q.over))); } } };
+}
+
+/* Progress. One number for each speed, the best score there: r[id].b = [Slow, Medium, Fast]. Everything else is worked out from it, so
+   there's no second count to go stale: 70% at any speed is learned. Stars are only a picture of a score. */
+const PASS = 70, stars = p => p >= 100 ? 4 : p >= 85 ? 3 : p >= PASS ? 2 : p >= 50 ? 1 : 0;       // 4 is the diamond
+const fastest = r => { const b = (r && r.b) || []; return b[2] >= PASS ? 3 : b[1] >= PASS ? 2 : b[0] >= PASS ? 1 : 0; };        // how many speeds are beaten
+root.BassAlong = { SETS, L, LIST, PARTS, STR, OPENS, NAMES, nameOf, pc, line, gig, compile, Judge, PASS, stars, fastest, ear, LATE };
+})(typeof window !== "undefined" ? window : globalThis);

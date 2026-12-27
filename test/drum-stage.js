@@ -1,6 +1,6 @@
 /* The gig, from the drummer's seat (Drum Along, 23 Dec 2026): a festival at night. The band is in front of the kit with their backs
    to you, playing to a big crowd past the security pit. Everybody is a games character (player-art.js).
-     const s = DrumStage.make(kit.scene, set)   set 0 to 5: each gig has a bigger crowd than the last
+     const s = DrumStage.make(kit.scene, set, without)   set 0 to 5: each gig has a bigger crowd than the last. without = sing, gtr, bass or keys: leave them out
      s.show(on), s.free()
      s.update({ beat, on, hype, clap, calm })   beat = song position in beats, on = a round is playing, hype 0 to 1 (how well it's
                                                 going: more hands go up; nobody ever boos), clap = seconds since the song ended, or
@@ -73,7 +73,7 @@ const DOT_F = `varying vec3 vC; varying float vA; uniform float uSoft; void main
   #include <colorspace_fragment>
 }`;
 
-function make(scene, set){
+function make(scene, set, without){
   const S = new T.Group(); scene.add(S); S.visible = false; let live = true; const rnd = pickr(977 + set), bin = [];
   const flat = (c, o) => new T.MeshBasicMaterial(Object.assign({ color: c }, o)), put = (g, m, x, y, z, p) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); (p || S).add(q); return q; };
   const own = t => { bin.push(t); return t; }, ink = flat(0x17131c), ADD = { transparent: true, depthWrite: false, blending: T.AdditiveBlending };
@@ -129,6 +129,7 @@ function make(scene, set){
     gtr: person({ rest: PlayerArt.playing(B.gtr), up: PlayerArt.playing(B.gtr, true) }, 1.6, -2.05, FLOOR, -2.75, 0xffffff, 512),
     bass: person({ rest: PlayerArt.playing(B.bass), up: PlayerArt.playing(B.bass, true) }, 1.45, 1.95, FLOOR, -2.85, 0xffffff, 512),
     keys: person({ rest: PlayerArt.back(B.keys, "hips").svg, up: PlayerArt.back(B.keys, "cheer").svg }, 1.55, 3.45, FLOOR, -2.6, 0xffffff, 512) };
+  if(without) P[without].g.visible = false;                                  // Bass Along: the player is the bass player, so that spot is empty
   put(new T.CylinderGeometry(.012, .012, 1.1, 8), flat(0x8f8aa5), .1, FLOOR + .55, -3.3); put(new T.SphereGeometry(.05, 12, 10), flat(0xb5b0c8), .1, FLOOR + 1.12, -3.28);
   { const kb = box(1.25, .1, .34, 0xcd499d, 3.45, FLOOR + .74, -2.95, 0, 0x17131c); const keys = new T.Mesh(new T.PlaneGeometry(1.2, .2), flat(0xffffff, { map: own(tex(canvas(256, 32, (x, w, h) => { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = "#17131c"; for(let i = 0; i < 21; i++){ x.fillRect(i * 12.2, 0, 1.5, h); if(![2, 6].includes(i % 7)) x.fillRect(i * 12.2 + 9, 0, 6, h * .6); } }))) })); keys.rotation.x = -Math.PI / 2; keys.position.set(0, .068, .05); kb.add(keys);
     [-.45, .45].forEach(x => { const l = new T.Mesh(new T.BoxGeometry(.04, .74, .04), ink); l.position.set(x, -.4, 0); kb.add(l); }); }

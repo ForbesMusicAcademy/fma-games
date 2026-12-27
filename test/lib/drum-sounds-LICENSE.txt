@@ -1,0 +1,10 @@
+drum-sounds-data.js: all 98 recordings (kick, snare, rimshot, cross-stick, closed hi-hat, open hi-hat, hi-hat pedal, ride, ride bell,
+crash, high tom, mid tom, floor tom) are from one library:
+
+  Big Rusty Drums, by Karoryfer Samples
+  https://github.com/sfzinstruments/karoryfer.big-rusty-drums (commit f07ce00df34a46b6b08375be56fe116cf15782bc)
+  Licence: CC0 1.0 Universal (public domain). Free for any use, commercial included, no credit needed.
+  Checked at the source on 27 December 2026: the LICENSE file in that repository.
+
+They were mixed, trimmed, levelled and packed as MP3 by tools/make-drum-sounds.py.
+The room reverb in drum-sounds.js is computed, not a recording.

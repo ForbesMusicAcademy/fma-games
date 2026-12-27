@@ -1,0 +1,22 @@
+band-sounds-data.js holds recordings from three libraries, trimmed and packed as MP3 by tools/make-band-sounds.mjs.
+
+Electric bass: "Fashionbass" by Karoryfer Samples. CC0 1.0 (public domain, any use, no credit needed).
+
+Electric guitar: FreePats "FSBS Electric Guitar Direct" (2022-09-11). CC0 1.0.
+  https://github.com/freepats/electric-guitar-FSBS-direct
+
+Tenor sax and organ: FluidR3 GM, copyright (c) 2000-2002, 2008 Frank Wen. MIT licence:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR
+  ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH
+  THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The drums are the Drum Along kit: see drum-sounds-LICENSE.txt. The amp and the room are worked out in band-sounds.js, not recorded.
