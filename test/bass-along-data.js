@@ -142,7 +142,7 @@ function Judge(notes, on, Rud){
 /* The ear: the games' shared note listener, plus one more rule for a bass. A beginner lets notes run into each other, so a new note may have no
    clear pluck. A clean change of pitch counts too, unless a pluck for the same note turns up around it. Call step() about every 12 ms;
    note({ m, t }) comes up to LATE seconds after the note was played, so the marking waits that long. */
-const LATE = .34;
+const LATE = .34, SLOW = .018;                                      // SLOW: how far behind a pluck the listener usually is
 /* A string left ringing (Dave, 27 Dec 2026): with a loud open A still going, the listener hears the A and misses the low E just plucked. Muting
    comes later than playing the right string in time, so the note counts, and the game can give a tip about the ringing afterwards. How: the game
    knows which note is due, so it looks at that note's own overtones, leaving out any it shares with the string that's ringing. If they've
@@ -167,7 +167,15 @@ function ear(det, listen, note, onLevel, want){
     const h = hist[hist.length - 1]; if(!h || !sent.length) return;
     for(const n of open(h.t - .12)){ const again = sent[sent.length - 1].m === n.m, over = [...sent].reverse().find(q => q.m !== n.m); if(!over || sent.some(q => pc(q.m) === pc(n.m) && h.t - q.t < .36) || slid.some(q => pc(q.m) === pc(n.m)) || out.some(q => q.m === n.m)) continue;
       if(jump(n.m, over.m, h.t - .2, h) > (again ? 1.3 : 1.7)){ const l = hist.filter(q => q.t > h.t - .3 && q.f[n.m]).map(q => [q.t, q.f[n.m].reduce((a, b) => a + b, 0)]), lo = Math.min(...l.map(q => q[1])), half = (lo + l[l.length - 1][1]) / 2; const t = l.find(q => q[1] >= half)[0] - .085; if(open(t).includes(n)) out.push({ m: n.m, t, over: over.m, at: h.t }); } } }
-  const T = listen.notes(det, { onLevel, legato: () => true, onNote(m, t, legato){ if(legato) return void slid.push({ m, t }); slid = slid.filter(q => Math.abs(q.t - t) > .2 || pc(q.m) !== pc(m)); out = out.filter(q => pc(q.m) !== pc(m));
+  /* When was it really plucked? The listener notices a note once it has got loud, about 20 ms after the pluck and later for a soft finger, which
+     marked steady players late (Dave, 27 Dec 2026). So look back through the sound for the moment the string's brightness jumps. */
+  function pluckedAt(t){
+    if(!det.an || !det.an.getFloatTimeDomainData) return t - SLOW; const sr = det.ctx.sampleRate, end = now(); det.an.getFloatTimeDomainData(buf); const H = Math.round(sr / 1000), from = Math.round(buf.length - (end - t + .1) * sr), n = 135; if(from < 1) return t - SLOW;
+    const e = []; for(let k = 0; k < n; k++){ let q = 0; for(let i = from + k * H; i < from + (k + 1) * H && i < buf.length; i++){ const d = buf[i] - buf[i - 1]; q += d * d; } e.push(q / H); }
+    const mean = (i, j) => { let q = 0; for(let k = i; k < j; k++) q += e[k]; return q / (j - i); }, top = Math.max(...e) * .002 + 1e-12; let best = 0, at = -1;
+    for(let k = 26; k < 104; k++){ const r = mean(k, k + 12) / (mean(k - 24, k) + top); if(r > best){ best = r; at = k; } }
+    return best > 1.6 ? t - .1 + at / 1000 : t - SLOW; }
+  const T = listen.notes(det, { onLevel, legato: () => true, onNote(m, t, legato){ if(!legato) t = pluckedAt(t); if(legato) return void slid.push({ m, t }); slid = slid.filter(q => Math.abs(q.t - t) > .2 || pc(q.m) !== pc(m)); out = out.filter(q => pc(q.m) !== pc(m));
     if(want && sent.some(q => q.over && pc(q.m) === pc(m) && Math.abs(q.t - t) < .2)) return;
     if(want && ringing(m, t) && sent.some(q => pc(q.m) !== pc(m) && Math.abs(q.t - t) < .2)) return;      // the same pluck, already counted as the note that was due
     if(want && ringing(m, t) && hist.length){ const due = open(t).filter(n => pc(n.m) !== pc(m)), same = open(t).some(n => pc(n.m) === pc(m)); if(due.length && !same) for(const n of due) if(jump(n.m, m, t - .01, hist[hist.length - 1]) > 1.25){ out = out.filter(q => q.m !== n.m); return send(n.m, t, m); } }

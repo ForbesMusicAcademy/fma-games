@@ -171,7 +171,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 <script src="lib/three.min.js?v=158"></script>
 <script src="drum-stage.js?v=3"></script>
 <script src="fma-world.js?v=1"></script>
-<script src="bass-along-data.js?v=5"></script>
+<script src="bass-along-data.js?v=6"></script>
 <script src="drum-sounds.js?v=1"></script>
 <script src="band-sounds.js?v=4"></script>
 <script src="bass-band.js?v=4"></script>
@@ -202,7 +202,7 @@ const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3]
 /* ---------- progress ---------- */
 const KEY = fmaKey("fma-bass-along-v1"), read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 const P = Object.assign({ r: {}, gb: {}, gw: {} }, TRY ? {} : read(KEY)), save = () => { if(!TRY) write(KEY, P); };
-const DEVKEY = "fma-bass-dev-v1", DEV = read(DEVKEY);                 // belongs to the device: loud 1 or 0, lat = its delay in seconds
+const DEVKEY = "fma-bass-dev-v1", DEV = read(DEVKEY); if(DEV.ear !== 2) delete DEV.lat;                 // belongs to the device: loud 1 or 0, lat = its delay in seconds, ear = 2: measured since the listener began timing the pluck itself (27 Dec 2026), so older ones are measured again
 const rec = id => Object.assign({ b: [0, 0, 0], n: 0 }, P.r[id]), beaten = id => fastest(P.r[id]), learned = id => beaten(id) > 0, did = id => learned(id) || !!rec(id).w;
 const ids = i => SETS[i].lines.map(l => l.id), won = i => (P.gb[i] || 0) >= PASS, gigDone = i => won(i) || !!P.gw[i];
 const lineOpen = id => { const k = LIST.indexOf(id); return OPEN || k === 0 || did(id) || did(LIST[k - 1]); }, setOpen = i => lineOpen(ids(i)[0]), gigOpen = i => OPEN || ids(i).every(did);
@@ -221,7 +221,7 @@ let ac = null, band = null, voices = [];
 function audio(){ if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); band = BassBand.make(ac, v => { voices.push(v); if(voices.length > 700) voices = voices.slice(-450); }); } if(ac.state === "suspended") ac.resume().catch(() => {}); return ac; }
 const hush = () => { voices.forEach(v => { try { v.stop(); } catch(e){} }); voices = []; if(band) band.hush(); };
 var src = null;                                                    // mic, midi, keys (testing) or watch (no microphone: nothing is marked)
-const speaker = () => ac ? (ac.outputLatency || ac.baseLatency || 0) : 0, lat = () => src === "mic" ? (DEV.lat != null ? DEV.lat : speaker() + .03) : speaker(), late = () => src === "mic" ? LATE + .02 : .01;
+const speaker = () => ac ? (ac.outputLatency || ac.baseLatency || 0) : 0, lat = () => src === "mic" ? (DEV.lat != null ? DEV.lat : speaker() + .015) : speaker(), late = () => src === "mic" ? LATE + .02 : .01;
 const det = FMAListen.create(), hearing = ear(det, FMAListen, h => onHit(h.t, h.m, h.rung), null, at => { if(!plan || !J || sel.kind === "warm") return []; const t = at - lat() - plan.t0; return piece.notes.filter(n => !n.off && !n.done && t > n.t - .2 && t < n.t + Math.max(.3, n.win)); });
 const LOUD = () => src === "mic" && !!DEV.loud;
 if(window.FMAMidi) FMAMidi.onNote(e => { if(e.on && ac && src === "midi" && FMAMidi.active()) onHit(ac.currentTime, e.note); });
@@ -242,7 +242,7 @@ addEventListener("keydown", e => { if(src !== "keys" || !plan || !J || e.repeat 
 /* ---------- a round ---------- */
 let rings = {}, sel = suggest(), plan = null, J = null, piece = null, fails = {}, lift = 0; const CHEER = 2.8;
 const meter = FMAStreak($("streak"), { steps: [8, 16, 24], under: true, onMult: (m, base) => { lift = base - 1; } });
-const WARM = { tab: "A0:q A0:q A0:q A0:q", chords: [{ name: "A", root: 9, kind: "", beat: 0, len: 4 }], tune: [], drums: { k: [], s: [], h: [] }, line: "warm" };
+const WARM = { tab: "A0:q A0:q A0:q A0:q", chords: [{ name: "A", root: 9, kind: "", beat: 0, len: 4 }], tune: [], drums: { k: [0, 2], s: [1, 3], h: [0, .5, 1, 1.5, 2, 2.5, 3, 3.5] }, line: "warm" };
 const bpmOf = s => s.kind === "warm" ? 72 : Math.round(songOf(s).bpm * (s.kind === "gig" ? (s.taste ? RATE[0] : GIG_RATE) : RATE[s.sp] * (s.easy ? .78 : 1)));
 // about 35 seconds of the line
 const barsOf = (s, bpm) => s.kind === "warm" ? Array(5).fill(WARM) : s.taste ? line(s.taste, 4) : s.kind === "gig" ? gig(s.set) : line(s.id, Math.max(8, bpm * 35 / 240));
@@ -269,7 +269,7 @@ let heardAt = 0;
 setInterval(() => {
   if(!plan || !ac) return; const n = ac.currentTime, to = n + .16, at = t => Math.max(t, n), spb = piece.spb;
   if(J && src === "mic" && det.ready && n - heardAt > .011){ heardAt = n; hearing.step(); if(!plan) return; }
-  while(plan.beat < piece.beats && plan.t0 + plan.beat * spb < to){ const b = plan.beat++; if(b < 0 || sel.kind === "warm") band.click(at(plan.t0 + b * spb), b % 4 === 0); }
+  while(plan.beat < piece.beats && plan.t0 + plan.beat * spb < to){ const b = plan.beat++; if(b < 0) band.click(at(plan.t0 + b * spb), b % 4 === 0); }
   while(plan.i < plan.ev.length && plan.t0 + plan.ev[plan.i].t < to){ const e = plan.ev[plan.i++]; e.go(at(plan.t0 + e.t)); }
   if(J){ J.sweep(n - plan.t0 - lat() - late()); if(n > plan.t0 + spb * 2 && sel.kind !== "warm") $("live").textContent = J.score() + "%"; }
   if(n - plan.t0 - (J ? lat() + late() : speaker()) > plan.end + .16 + (sel.kind === "gig" ? CHEER : 0)) finish();
@@ -319,6 +319,7 @@ function result(res, o){
     const w = Math.abs(res.med) < .015 ? "Right on the beat" : Math.abs(res.med) < .035 ? "A touch " + (res.med < 0 ? "early" : "late") : res.med < 0 ? "Early" : "Late", bar = (n, p) => `<div><b><span>${n}</span><span>${p}%</span></b><div class="bar"><i style="width:${p}%"></i></div></div>`;
     facts = `<div class="facts"><div class="wide"><b><span>Timing</span><span>${w}</span></b>${timeStrip(res.hits)}</div>${bar("Right notes", res.right)}${res.kick == null ? "" : bar("With the kick", res.kick)}<div><b><span>Best streak</span><span>${res.best}</span></b></div></div>`;
   }
+  if(Q.has("teacher") && res.heard) facts += `<p class="tip">Teacher: usually ${Math.abs(Math.round(res.med * 1000))} ms ${res.med < 0 ? "early" : "late"}. Delay allowed for: ${Math.round(lat() * 1000)} ms${src === "mic" ? DEV.lat != null ? " (from the warm-up)" : " (a guess, no warm-up yet)" : ""}.</p>`;
   const loud = Object.entries(rings).sort((a, b) => b[1] - a[1])[0]; if(res.heard && loud && loud[1] >= 3) facts = `<p class="tip"><b>Tip</b> Rest a finger on the ${ringer(+loud[0])} string to stop it ringing.</p>` + facts;
   // one next step, and at most one quieter choice beside it
   const go = s => { sel = s; openSel(); }, start = s => { go(s); begin(); }, again = () => { sel = now; begin(); }, at = sp => ["Try " + SPEEDS[sp], () => start(pick(now.id, sp))], full = Object.assign({}, now, { easy: 0, roots: 0 }), on = suggest(), forward = ["Next: " + nameOf(on), () => go(on)], more = ["Play it again", again]; let big, alt = null;
@@ -337,18 +338,19 @@ function under(h, label, next, alt, more, st){
   if(alt){ const b = document.createElement("button"); b.className = "ghost"; b.textContent = alt[0]; b.onclick = alt[1]; $("alts").append(b); } else $("alts").remove();
   u.querySelectorAll(".spd button").forEach(b => { b.onclick = () => { if(plan) return; const sp = +b.dataset.sp; P.sp = sp; save(); sel = pick(sel.id, sp); if($("playView").dataset.st === "ready"){ load(); idle(); $("under").querySelector(`[data-sp="${sp}"]`).focus({ preventScroll: true }); } else openSel(); }; }); window.scrollTo(0, 0);
 }
-// the warm-up: an open A on every click, which also measures this device's delay
+// the warm-up: an open A on every beat, which also measures this device's delay. It's played with drums, not a bare click: most players land a
+// little ahead of a click on its own, and that made everything after it look late (Dave, 27 Dec 2026)
 function warmDone(ds, med){
   const n = ds.length, spread = n ? ds[Math.floor(n * .8)] - ds[Math.floor(n * .2)] : 1, ok = n >= 10 && spread < .11, s = suggest();
-  if(ok){ if(src === "mic"){ DEV.lat = cl(lat() + med, -.03, .4); write(DEVKEY, DEV); } band.fanfare(); }
-  under(`<h2>${!n ? "We didn't hear your bass" : ok ? "You're in time!" : "Listen for the click"}</h2><div style="height:12px"></div>`, ok ? "Next: " + nameOf(s) : "Try again", ok ? () => { sel = s; openSel(); } : () => begin());
+  if(ok){ if(src === "mic"){ DEV.lat = cl(lat() + med, -.03, .4); DEV.ear = 2; write(DEVKEY, DEV); } band.fanfare(); }
+  under(`<h2>${!n ? "We didn't hear your bass" : ok ? "You're in time!" : "Listen for the drums"}</h2><div style="height:12px"></div>`, ok ? "Next: " + nameOf(s) : "Try again", ok ? () => { sel = s; openSel(); } : () => begin());
 }
 
 /* ---------- screens ---------- */
 function show(v){ ["mapView", "playView", "setupView", "optView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
 $("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); halt(); map(); };
 function title(){
-  const s = sel, st = $("playView").dataset.st, playing = st === "play" || st === "ready"; $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>Pluck your open A on every click</small>" : s.kind === "gig" ? `${esc(nameOf(s))}<small>${esc(songOf(s).name)}</small>`
+  const s = sel, st = $("playView").dataset.st, playing = st === "play" || st === "ready"; $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>Pluck your open A on every beat</small>" : s.kind === "gig" ? `${esc(nameOf(s))}<small>${esc(songOf(s).name)}</small>`
     : `${esc(L[s.id].name)}<small>${s.roots ? "Just the root notes" : st === "ready" ? esc(L[s.id].idea) : playing ? (s.easy ? "Extra slow" : SPEEDS[s.sp]) + ", " + bpmOf(s) + " bpm" : `${L[s.id].part} of ${esc(songOf(s).name)}`}</small>`;
 }
 function openSel(keepOne){ show("playView"); face("ready"); venue(); load(); size(); if(!keepOne) idle(); }
