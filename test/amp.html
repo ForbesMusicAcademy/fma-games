@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Guitar amp</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<!-- A small guitar amp for Chrome on a computer with an audio interface. Runs on the player's own machine; nothing is recorded or sent.
+     Safety rules (Dave, 27 Dec 2026), do not loosen without asking:
+       1. No approved interface, no sound: laptop mics, webcams, headsets and unknown devices are refused.
+       2. Sound only goes back out through that same interface, never the laptop speakers.
+       3. Always starts muted, at half volume or less, and fades in.
+       4. The limiter is last and can't be passed.
+       5. A loud note that doesn't fade is a squeal: the audio thread mutes itself.
+     The amp is built-in Web Audio filters plus three small processors with no look-ahead, so it adds almost no delay. -->
+<style>
+:root{--orange:#fead00;--orange-dark:#e0a400;--cream:#fbf7ef;--charcoal:#3f3737;--white:#fff;--warm-grey:#6b6558;--sand-line:#e8e1d2;--pale-sky:#eaf4fa;--pale-orange:#fff3d6;--go-green:#3e7d4c;--stop-red:#c0392b;--stop-red-bg:#fbeaea;--owing-ink:#7a2e2e;--error-line:#e3a6a6;--band-sub:#4a3d0a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--cream);color:var(--charcoal);font:400 16px/1.5 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif}
+:focus-visible{outline:2.5px solid var(--charcoal);outline-offset:2px}
+header{background:var(--orange);padding:14px 16px}
+header div,main{max-width:640px;margin:0 auto}
+h1{margin:0;font-size:22px;font-weight:900;line-height:1.1}
+h2{margin:0 0 6px;font-size:24px;font-weight:900;line-height:1.2}
+header span{font-size:13px;font-weight:700;color:var(--band-sub)}
+main{padding:20px 16px 60px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--white);border:1px solid var(--sand-line);border-radius:16px;padding:18px}
+.warn{border-radius:12px;padding:12px 14px;background:var(--stop-red-bg);color:var(--owing-ink);border:1px solid var(--error-line);font-weight:700}
+p{margin:0 0 10px} ol{margin:0;padding-left:22px} li{margin:4px 0}
+button{font-family:inherit;color:var(--charcoal);cursor:pointer}
+.go{width:100%;min-height:58px;border:0;border-radius:999px;background:var(--orange);font-weight:900;font-size:20px;box-shadow:0 5px 0 var(--orange-dark)}
+.go.live{background:var(--charcoal);color:var(--white);box-shadow:none}
+.go:disabled{opacity:.5;cursor:default}
+.ghost{min-height:44px;border:2px solid var(--sand-line);border-radius:10px;background:var(--white);font-weight:800;font-size:15px;padding:8px 14px}
+.ghost:hover,.tone:hover{background:var(--pale-orange)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.tones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tone{min-height:56px;border:2px solid var(--sand-line);border-radius:12px;background:var(--white);font-weight:900;font-size:16px;padding:4px}
+.tone[aria-pressed=true]{border-color:var(--charcoal);background:var(--pale-sky)}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin-top:16px}
+.knobs label{font-weight:800;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap}
+.knobs output{font-variant-numeric:tabular-nums;color:var(--warm-grey)}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--charcoal)}
+.meter{height:14px;border-radius:9px;background:var(--sand-line);overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--go-green)}
+.meter b.low{background:var(--warm-grey)} .meter b.hot{background:var(--stop-red)}
+.said{font-weight:800;font-size:14px;margin-top:6px;min-height:21px}
+#note{font-size:72px;font-weight:900;line-height:1;text-align:center;min-height:72px}
+#rail{position:relative;height:28px;border-radius:9px;background:var(--sand-line);margin-top:12px}
+#rail i{position:absolute;left:46%;width:8%;top:0;bottom:0;background:#cfe3d3}
+#rail b{position:absolute;left:50%;top:-4px;bottom:-4px;width:6px;margin-left:-3px;border-radius:4px;background:var(--charcoal)}
+#cents{text-align:center;font-weight:800;margin-top:8px;min-height:24px}
+@media(max-width:480px){.tones{grid-template-columns:repeat(3,1fr)}.knobs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>Guitar amp</h1><span>Plays on your own computer. Nothing is recorded or sent.</span></div></header>
+<main>
+  <div class="warn" id="msg" role="alert" hidden></div>
+
+  <section class="card" id="s1">
+    <h2>Plug in</h2>
+    <ol><li>Guitar into <b>input 1</b> of your audio interface.</li><li><b>Wired headphones</b> into the interface. No speakers.</li><li><b>Direct monitoring off</b>, or you'll hear the guitar twice.</li><li>Play some music and set the headphone knob so it's comfy. Then leave it there.</li></ol>
+  </section>
+
+  <section class="card" id="s2" hidden>
+    <h2>Play your hardest</h2>
+    <p>Strum all the strings as hard as you ever would, for a few seconds. You won't hear anything yet.</p>
+    <div class="meter"><b id="lvl"></b></div><div class="said" id="lvlSaid"></div>
+  </section>
+
+  <button class="go" id="main">Start</button>
+
+  <section class="card" id="s3" hidden>
+    <div class="tones" id="tones"></div>
+    <div class="knobs" id="knobs"></div>
+    <div class="meter" style="margin-top:14px"><b id="lvl3"></b></div><div class="said" id="said3"></div>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="tuneBtn" aria-expanded="false">Tuner</button><button class="ghost" id="again">Set level again</button><button class="ghost" id="reset">Reset this tone</button></div>
+    <div id="tuner" hidden style="margin-top:16px"><div id="note">–</div><div id="rail"><i></i><b id="pin"></b></div><div id="cents">Play one string</div></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---- which devices are allowed ---- */
+const OK_GEAR = /umc ?\d+|\bum2\b|u-phoria|scarlett|focusrite|clarett|audiobox|studio ?(24|26|68|18)c?\b|m-track|fast ?track|\bur ?(12|22|24|44|28)|\bid(4|14|22|24|44)\b|audient|\bevo ?(4|8|16)\b|\bssl ?2|minifuse|audiofuse|komplete audio|\bvolt ?\d|apollo|rubix|quad-capture|duo-capture|\bmotu\b|\bm[246]\b|babyface|fireface|us-\d+x\d+|irig (hd|stream|solo)|onyx/i;
+const NOT_GEAR = /aggregate|virtual|blackhole|loopback|soundflower|multi-output|webcam|camera|headset|airpods|bluetooth|built-in/i;
+const allowed = d => !!d.label && OK_GEAR.test(d.label) && !NOT_GEAR.test(d.label);
+function outputFor(inp, outs){          // the same box's own output, or nothing
+  const real = outs.filter(d => !["default", "communications", ""].includes(d.deviceId) && allowed(d));
+  return real.find(d => d.groupId && d.groupId === inp.groupId) || real.find(d => d.label.match(OK_GEAR)[0].toLowerCase() === inp.label.match(OK_GEAR)[0].toLowerCase()) || null;
+}
+
+/* ---- the tones. cut: lows out before the valve. pre: how hard it's driven. fuzz: square-ish instead of valve. top: where the speaker rolls off. ---- */
+const TONES = {
+  Clean:  {cut:70,  pre:.7,  thr:.14, ratio:2.2, body:-2, bite:[3000,2],  top:5600, gate:.0012, knobs:{Gain:4,Bass:5,Mid:5,Treble:5,Reverb:3}},
+  Soul:   {cut:85,  pre:1.8, thr:.10, ratio:2.6, body:1,  bite:[2600,-4], top:3500, gate:.0012, knobs:{Gain:5,Bass:5,Mid:5,Treble:5,Reverb:5}},
+  Country:{cut:115, pre:1.1, thr:.06, ratio:3.5, body:-2, bite:[2600,4],  top:5800, gate:.0012, knobs:{Gain:4,Bass:4,Mid:5,Treble:6,Reverb:3}},
+  Crunch: {cut:130, pre:9,   thr:.5,  ratio:1,   body:2,  bite:[1800,3],  top:4500, gate:.003,  knobs:{Gain:5,Bass:5,Mid:6,Treble:5,Reverb:2}},
+  Fuzz:   {cut:120, pre:60,  thr:.5,  ratio:1,   body:3,  bite:[1200,2],  top:3200, gate:.005,  fuzz:1, knobs:{Gain:5,Bass:6,Mid:5,Treble:5,Reverb:2}}
+};
+const KNOBS = ["Gain", "Bass", "Mid", "Treble", "Reverb", "Volume"];
+const LEVELS = {Clean:1.096, Soul:1.205, Country:1.324, Crunch:.678, Fuzz:.443};   // measured on real guitar notes so every tone is equally loud: see README
+
+/* ---- audio thread ---- */
+const WORKLET = `
+const lp=(fc,q,sr)=>{const w=2*Math.PI*fc/sr,c=Math.cos(w),a=Math.sin(w)/(2*q),n=1+a;return{b0:(1-c)/2/n,b1:(1-c)/n,a1:-2*c/n,a2:(1-a)/n,x1:0,x2:0,y1:0,y2:0}};
+const run=(f,x)=>{const y=f.b0*(x+f.x2)+f.b1*f.x1-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;return y};
+registerProcessor("guard",class extends AudioWorkletProcessor{       // picks the socket, sets the level, watches for squeals
+  constructor(){super();this.ch=0;this.trim=1;this.off=false;this.pk=[];this.s=0;this.n=0;this.r=[];
+    this.port.onmessage=e=>{const d=e.data;if(d.ch!=null)this.ch=d.ch;if(d.trim)this.trim=d.trim;if(d.reset){this.off=false;this.r=[]}}}
+  process(inp,out){const I=inp[0],o=out[0][0],N=o.length,x=I[this.ch];
+    for(let c=0;c<I.length;c++){let p=this.pk[c]||0;for(let i=0;i<N;i++){const a=Math.abs(I[c][i]);if(a>p)p=a}this.pk[c]=p}
+    if(x)for(let i=0;i<N;i++){this.s+=x[i]*x[i];o[i]=this.off?0:x[i]*this.trim}
+    this.n+=N;
+    if(this.n>=1024){const rms=Math.sqrt(this.s/this.n);this.port.postMessage({peak:this.pk});this.pk=[];this.s=0;this.n=0;
+      const r=this.r;r.push(rms*this.trim);if(r.length>20)r.shift();
+      if(r.length===20&&!this.off){const mn=Math.min(...r),mx=Math.max(...r),a=r.slice(0,10).reduce((p,q)=>p+q),b=r.slice(10).reduce((p,q)=>p+q);
+        if((mn>.13&&mx/mn<1.1&&b>=a*.99)||(mn>.2&&mx/mn<1.35&&b>=a*.97)){this.off=true;this.port.postMessage({howl:true})}}}
+    return true}});
+registerProcessor("valve",class extends AudioWorkletProcessor{       // noise gate > compressor > drive, worked out at 4x speed so distortion stays smooth
+  constructor(){super();this.p={pre:1,thr:.5,ratio:1,gate:.001,fuzz:0};this.pre=1;this.e=0;this.g=0;this.c=0;this.last=0;this.f=[lp(15000,.54,sampleRate*4),lp(15000,1.31,sampleRate*4)];this.dc=0;
+    this.k=t=>1-Math.exp(-1/(sampleRate*t));this.A=this.k(.001);this.R=this.k(.09);this.G=this.k(.0015);this.H=this.k(.05);this.CA=this.k(.004);this.CR=this.k(.13);
+    this.port.onmessage=e=>Object.assign(this.p,e.data)}
+  shape(x){if(this.p.fuzz){const y=x+.12;return y>=0?1-Math.exp(-y):-.82*(1-Math.exp(y/.82))}return x>=0?Math.tanh(x):Math.tanh(x*.82)/.9}
+  process(inp,out){const x=inp[0][0],o=out[0][0];if(!x)return true;const p=this.p;
+    const ref=.12,mk=ref/Math.max(1e-4,Math.abs(this.shape(p.pre*ref)-this.shape(0)));
+    for(let i=0;i<o.length;i++){let v=x[i];const a=Math.abs(v);
+      this.e+=(a-this.e)*(a>this.e?this.A:this.R);const want=this.e>p.gate?1:(this.e/p.gate)**2;this.g+=(want-this.g)*(want>this.g?this.G:this.H);v*=this.g;
+      this.c+=(a-this.c)*(a>this.c?this.CA:this.CR);if(this.c>p.thr&&p.ratio>1)v*=Math.pow(p.thr/this.c,1-1/p.ratio);
+      this.pre+=(p.pre-this.pre)*.002;v*=this.pre;let y=0;
+      for(let k=1;k<=4;k++)y=run(this.f[1],run(this.f[0],this.shape(this.last+(v-this.last)*k/4)));
+      this.last=v;this.dc+=(y-this.dc)*.0008;o[i]=(y-this.dc)*mk}
+    return true}});
+registerProcessor("limit",class extends AudioWorkletProcessor{       // last in the chain: nothing gets past .7
+  constructor(){super();this.g=1;this.h=0;this.up=1-Math.exp(-1/(sampleRate*.25))}
+  process(inp,out){const I=inp[0],O=out[0];if(!I[0])return true;const M=.7;
+    for(let i=0;i<O[0].length;i++){let a=0;for(const c of I)a=Math.max(a,Math.abs(c[i]));if(!(a<1e6))a=1e6;const w=a>M?M/a:1;
+      if(w<=this.g){this.g=w;this.h=sampleRate*.04}else if(this.h>0)this.h--;else this.g+=(w-this.g)*this.up;
+      if(a*this.g>M)this.g=w;for(let c=0;c<O.length;c++){const v=(I[c]||I[0])[i];O[c][i]=v===v?v*this.g:0}}
+    return true}});`;
+
+function spring(ctx){                    // a spring reverb tank, from the Practice Oracle's guitar.js
+  const sr = ctx.sampleRate, len = Math.floor(sr*1.7), ir = ctx.createBuffer(2, len, sr); let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647*2-1;
+  for(let c = 0; c < 2; c++){ const d = ir.getChannelData(c), gap = c ? .041 : .037;
+    for(let e = 1; e < 34; e++){ const t0 = e*gap, dur = .008+e*.0035, a = Math.pow(.83, e)*(e%2 ? 1 : -1)*.5/Math.sqrt(1+e*.4); let ph = rnd()*3; const i0 = Math.floor(t0*sr), n = Math.floor(dur*sr);
+      for(let i = 0; i < n && i0+i < len; i++){ const x = i/n; ph += 2*Math.PI*(250+3300*x*x)/sr; d[i0+i] += a*Math.sin(ph)*Math.sin(Math.PI*x); } }
+    let lp = 0; for(let i = Math.floor(.03*sr); i < len; i++){ lp += .28*(rnd()-lp); d[i] += lp*.1*Math.exp(-i/sr*3.6); } }
+  return ir;
+}
+
+/* the amp: in > lows cut > gate, compressor, valve > tone > speaker > spring > volume > limiter. Always through a speaker filter. */
+function buildAmp(ctx, dest){
+  const bq = (type, f, Q = .71) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = Q; return b; };
+  const mono = {channelCount: 1, channelCountMode: "explicit", outputChannelCount: [1]};
+  const input = ctx.createGain(), cut = bq("highpass", 80), valve = new AudioWorkletNode(ctx, "valve", mono), body = bq("peaking", 420, .8), bite = bq("peaking", 2600, .8),
+    bass = bq("lowshelf", 160), mid = bq("peaking", 650, .7), treble = bq("highshelf", 2200), sp = [bq("highpass", 70), bq("peaking", 125, 1), bq("peaking", 2300, 1.2), bq("lowpass", 5000, .8), bq("lowpass", 5600, .6)],
+    level = ctx.createGain(), tank = ctx.createConvolver(), wet = ctx.createGain(), vol = ctx.createGain(), limit = new AudioWorkletNode(ctx, "limit", {channelCount: 2, channelCountMode: "explicit", outputChannelCount: [2]});
+  sp[1].gain.value = 2.5; sp[2].gain.value = 3; tank.buffer = spring(ctx); vol.gain.value = 0;
+  [input, cut, valve, body, bite, bass, mid, treble, ...sp, level, vol, limit, dest].reduce((a, b) => (a.connect(b), b)); level.connect(tank).connect(wet).connect(vol);
+  const to = (p, v) => p.setTargetAtTime(v, ctx.currentTime, .015);
+  return {input, vol, set(name, k){ const T = TONES[name];
+    valve.port.postMessage({pre: T.pre*Math.pow(10, (k.Gain-5)*.12), thr: T.thr, ratio: T.ratio, gate: T.gate, fuzz: T.fuzz || 0});
+    to(cut.frequency, T.cut); to(body.gain, T.body); to(bite.frequency, T.bite[0]); to(bite.gain, T.bite[1]); to(sp[3].frequency, T.top); to(sp[4].frequency, T.top*1.12);
+    to(bass.gain, (k.Bass-5)*2.4); to(mid.gain, (k.Mid-5)*2.2); to(treble.gain, (k.Treble-5)*2.2); to(level.gain, LEVELS[name]); to(wet.gain, Math.pow(k.Reverb/10, 1.4)*1.1); }};
+}
+const volGain = v => Math.pow(v/5, 1.7);
+
+/* ---- what we remember on this computer ---- */
+const KEY = "fma-guitar-amp"; let mem = {tone: "Clean", vol: 4, knobs: {}, gear: {}};
+try{ mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || "{}")); }catch(e){}
+if(!TONES[mem.tone]) mem.tone = "Clean"; mem.vol = Math.min(5, +mem.vol || 4);          // never opens louder than halfway
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} };
+const knobs = () => Object.assign({}, TONES[mem.tone].knobs, mem.knobs[mem.tone]);
+
+/* ---- running it ---- */
+let ctx, stream, guard, amp, look, inp, out, live = false, stage = 1, busy = false, hard = [], chan = 0, trim = 1;
+const say = t => { $("msg").hidden = !t; $("msg").textContent = t || ""; };
+function view(n){ stage = n; $("s1").hidden = n !== 1; $("s2").hidden = n !== 2; $("s3").hidden = n !== 3; $("main").disabled = n === 2; $("main").textContent = n === 1 ? "Start" : n === 2 ? "Listening…" : live ? "Mute" : "Unmute and play"; $("main").classList.toggle("live", n === 3 && live); }
+
+function setLive(on){
+  live = on && !!ctx && stage === 3;
+  if(amp){ const g = amp.vol.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(live ? volGain(mem.vol) : 0, t+(live ? 1.2 : .02)); if(live) guard.port.postMessage({reset: true}); }
+  view(stage);
+}
+async function shut(why){
+  live = false; const s = stream, c = ctx; stream = ctx = guard = amp = look = null;
+  if(s) s.getTracks().forEach(t => { t.onended = null; t.stop(); }); if(c) await c.close().catch(() => {});
+  view(1); if(why) say(why);
+}
+const raw = id => ({audio: {deviceId: id ? {exact: id} : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 2}, latency: {ideal: 0}}});
+
+async function start(){
+  if(busy) return; busy = true; say(""); $("main").disabled = true;
+  try{
+    if(!navigator.mediaDevices || !window.AudioContext || !("setSinkId" in AudioContext.prototype)) throw {say: "This needs Chrome on a Mac or Windows computer. It won't work on an iPad, a phone or Safari."};
+    // Chrome only names devices after permission, so ask once, connect it to nothing, and let it go.
+    const ask = await navigator.mediaDevices.getUserMedia(raw()); ask.getTracks().forEach(t => t.stop());
+    const devs = await navigator.mediaDevices.enumerateDevices(), ins = devs.filter(d => d.kind === "audioinput" && !["default", "communications", ""].includes(d.deviceId)), good = ins.filter(allowed);
+    if(!good.length) throw {say: "No guitar interface found, so the sound stays off. Plug the interface in and press Start again." + (ins.length ? " (Found: " + ins.map(d => d.label).join(", ") + ")" : "")};
+    inp = good.find(d => mem.gear[d.label]) || good[0]; out = outputFor(inp, devs.filter(d => d.kind === "audiooutput"));
+    if(!out) throw {say: "I found " + inp.label + " but not its headphone output, so the sound stays off."};
+    stream = await navigator.mediaDevices.getUserMedia(raw(inp.deviceId));
+    const track = stream.getAudioTracks()[0], set = track.getSettings();
+    if(set.deviceId !== inp.deviceId) throw {say: "Chrome opened a different device, so the sound stays off. Unplug the interface, plug it in and try again."};
+    ctx = new AudioContext(Object.assign({latencyHint: 0, sinkId: out.deviceId}, set.sampleRate ? {sampleRate: set.sampleRate} : {}));
+    await ctx.audioWorklet.addModule("data:text/javascript;base64," + btoa(WORKLET)); await ctx.resume();
+    if(ctx.sinkId !== out.deviceId) throw {say: "The sound wasn't going to the interface, so I stopped it."};
+    guard = new AudioWorkletNode(ctx, "guard", {outputChannelCount: [1]}); guard.port.onmessage = heard;
+    amp = buildAmp(ctx, ctx.destination); look = ctx.createAnalyser(); look.fftSize = 4096;
+    ctx.createMediaStreamSource(stream).connect(guard); guard.connect(amp.input); guard.connect(look);       // guard's output is the CLEAN guitar: the games' note detection should listen here
+    track.onended = () => shut("The interface was unplugged, so the sound is off. Plug it back in and press Start.");
+    ctx.onstatechange = () => { if(ctx && ctx.state !== "running") setLive(false); };
+    amp.set(mem.tone, knobs());
+    const g = mem.gear[inp.label];
+    if(g){ useLevel(g.chan, g.trim); view(3); } else { hard = []; level.t = 0; view(2); }
+  }catch(e){
+    await shut(e.say || (e.name === "NotAllowedError" ? "Chrome wasn't allowed to hear the interface. Click the icon left of the web address, allow the microphone, and press Start again." : e.name === "NotFoundError" ? "No guitar interface found, so the sound stays off. Plug it in and press Start again." : "Couldn't start: " + (e.message || e)));
+  }
+  busy = false; if(stage !== 2) $("main").disabled = false;
+}
+// if either half of the interface disappears, stop
+if(navigator.mediaDevices) navigator.mediaDevices.addEventListener("devicechange", async () => { if(!ctx) return; const d = await navigator.mediaDevices.enumerateDevices(); if(ctx && !busy && !(d.some(x => x.deviceId === inp.deviceId) && d.some(x => x.deviceId === out.deviceId))) shut("The interface was unplugged, so the sound is off. Plug it back in and press Start."); });
+
+function useLevel(c, t){ chan = c; trim = t; guard.port.postMessage({ch: c, trim: t}); }
+let holdPk = 0;
+function bar(el, p){ el.style.width = Math.max(0, Math.min(100, 100+20*Math.log10(p+1e-6)*100/50))+"%"; }
+function heard(e){
+  if(e.data.howl){ setLive(false); say("That was a squeal, so I muted it. Use headphones, not speakers, and keep microphones out of the interface."); return; }
+  const pk = e.data.peak;
+  if(stage === 2) level(pk);
+  if(stage === 3){ const p = pk[chan] || 0; holdPk = Math.max(p, holdPk*.97); bar($("lvl3"), p*trim); const hot = holdPk > .97, low = holdPk*trim < .02;
+    $("lvl3").className = hot ? "hot" : low ? "low" : ""; $("said3").textContent = hot ? "Clipping: turn the input knob on the interface down" : low ? "Quiet" : "Good level"; }
+}
+function level(pk){                      // four seconds of hard playing, then set the level so the hardest hit sits at half scale
+  pk.forEach((p, i) => hard[i] = Math.max(hard[i] || 0, p)); const top = Math.max(...hard, 0), now = Math.max(...pk);
+  bar($("lvl"), now); $("lvl").className = now > .97 ? "hot" : now < .02 ? "low" : "";
+  if(top > .97){ hard = []; level.t = 0; $("lvlSaid").textContent = "Too hot: turn the input knob on the interface down a little, then keep playing."; return; }
+  if(top < .02){ $("lvlSaid").textContent = "Waiting for the guitar. Check the cable, and turn the input knob up."; return; }
+  level.t = level.t || performance.now(); const left = 4-(performance.now()-level.t)/1000; $("lvlSaid").textContent = "Got you. Keep going: " + Math.max(1, Math.ceil(left));
+  if(left <= 0){ const c = hard.indexOf(top), t = Math.max(.5, Math.min(12, .5/top)); mem.gear[inp.label] = {chan: c, trim: t}; save(); useLevel(c, t); view(3); say(""); }
+}
+
+/* ---- screen three ---- */
+function draw(){
+  $("tones").replaceChildren(...Object.keys(TONES).map(n => { const b = document.createElement("button"); b.className = "tone"; b.textContent = n; b.setAttribute("aria-pressed", n === mem.tone); b.onclick = () => { mem.tone = n; save(); if(amp) amp.set(n, knobs()); draw(); }; return b; }));
+  const k = knobs(); k.Volume = mem.vol;
+  $("knobs").replaceChildren(...KNOBS.map(n => { const l = document.createElement("label"), o = document.createElement("output"), r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 10; r.step = .5; r.value = k[n]; r.id = "k" + n; o.textContent = k[n]; l.append(n, o, r);
+    r.oninput = () => { o.textContent = r.value; if(n === "Volume"){ mem.vol = +r.value; if(live) amp.vol.gain.setTargetAtTime(volGain(mem.vol), ctx.currentTime, .05); } else { (mem.knobs[mem.tone] = mem.knobs[mem.tone] || {})[n] = +r.value; if(amp) amp.set(mem.tone, knobs()); } save(); }; return l; }));
+}
+$("reset").onclick = () => { delete mem.knobs[mem.tone]; save(); if(amp) amp.set(mem.tone, knobs()); draw(); };
+$("again").onclick = () => { setLive(false); hard = []; level.t = 0; view(2); };
+$("main").onclick = async () => { if(stage === 1) return start(); if(stage === 3){ if(ctx.state !== "running") await ctx.resume(); say(""); setLive(!live); } };
+
+/* ---- tuner: reads the clean guitar, never the amped sound ---- */
+const NAMES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"], tb = new Float32Array(4096);
+function pitch(b, sr){                   // YIN
+  const W = 2048, max = Math.min(b.length-W, Math.floor(sr/35)), d = new Float32Array(max); let e = 0; for(let i = 0; i < W; i++) e += b[i]*b[i]; if(Math.sqrt(e/W) < .004) return 0;
+  let sum = 0; d[0] = 1; for(let t = 1; t < max; t++){ let s = 0; for(let i = 0; i < W; i++){ const x = b[i]-b[i+t]; s += x*x; } sum += s; d[t] = s*t/(sum || 1); }
+  for(let t = Math.floor(sr/1000); t < max-1; t++) if(d[t] < .12){ while(t+1 < max-1 && d[t+1] < d[t]) t++; const a = d[t-1], c = d[t+1], q = a+c-2*d[t]; return sr/(t+(q ? (a-c)/(2*q) : 0)); }
+  return 0;
+}
+let tuneTimer, seen = 0;
+$("tuneBtn").onclick = () => { const on = $("tuner").hidden; $("tuner").hidden = !on; $("tuneBtn").setAttribute("aria-expanded", on); clearInterval(tuneTimer); if(on) tuneTimer = setInterval(tune, 90); };
+function tune(){
+  if(!look) return; look.getFloatTimeDomainData(tb); const f = pitch(tb, ctx.sampleRate);
+  if(!f){ if(performance.now()-seen > 1500){ $("note").textContent = "–"; $("cents").textContent = "Play one string"; $("pin").style.left = "50%"; } return; }
+  seen = performance.now(); const m = 69+12*Math.log2(f/440), n = Math.round(m), c = Math.round((m-n)*100);
+  $("note").textContent = NAMES[(n+1200)%12]; $("pin").style.left = (50+c)+"%"; $("cents").textContent = Math.abs(c) <= 4 ? "In tune" : c < 0 ? "Too low: tighten" : "Too high: loosen"; $("cents").style.color = Math.abs(c) <= 4 ? "var(--go-green)" : "";
+}
+draw();
+</script>
+</body>
+</html>
