@@ -75,7 +75,7 @@ function compile(bars, bpm){
   }));
   notes.sort((a, b) => a.t - b.t || (a.hand < b.hand ? 1 : -1));
   notes.forEach(e => { for(let k = e.gr; k; k--) extra.push({ t: e.t - (e.gr === 1 ? .034 : k * .056), dr: e.dr, hand: e.hand === "R" ? "L" : "R", tech: "grace", grace: 1, h: .038, bar: e.bar }); });
-  const hats = notes.filter(e => e.dr === "hh"); hats.forEach((e, i) => { if(e.tech === "open") e.close = Math.min(e.t + spb / 2, i < hats.length - 1 ? hats[i + 1].t : Infinity); });
+  const hats = notes.filter(e => e.dr === "hh"); hats.forEach((e, i) => { if(e.tech === "open") e.close = Math.min(e.t + spb / 2, i < hats.length - 1 ? hats[i + 1].t : Infinity); e.foot = !hats.some(q => Math.abs(q.t - e.close) < .01); });      // foot: it shuts with no hat note there, so the pedal itself is heard
   const hits = notes.concat(extra).sort((a, b) => a.t - b.t);
   // full, down, tap or up: where the stick starts, and where it has to be for the next one
   ["R", "L"].forEach(h => { const l = hits.filter(e => e.hand === h), hi = x => x.h > .15; l.forEach((e, i) => { const n = l[(i + 1) % l.length]; e.stroke = hi(e) ? (hi(n) ? "F" : "D") : hi(n) ? "U" : "T"; }); });

@@ -33,7 +33,7 @@ class Staff {
   /* t = seconds into the piece (below 0 in the count-in). o: ink, faint, line, play, band, label, good, early, late, and bg / bg0 (the
      background, and the same colour clear). o.still draws the opening as a picture: no play line, no clef */
   draw(t, o){
-    const {x,c,w,h}=this, sp=o.still?h/12.5:Math.min(h/16, w/26), beatW=sp*Math.max(9.2, 5.6+c.dense*1.1), px=beatW/c.TICKS, top=h*.5-sp*(o.still?1.2:1.6), play=o.still?sp*1.8:Math.max(sp*8, w*.24);
+    const {x,c,w,h}=this, sp=o.still?h/12.5:Math.min(h/16, w/(w<600?29:24)), beatW=sp*Math.max(9.2, 5.6+c.dense*1.1), px=beatW/c.TICKS, top=o.still?h*.5-sp*1.2:h*.5-sp*1.4, play=o.still?sp*1.8:Math.max(sp*8, w*.24);
     x.setTransform(this.d,0,0,this.d,0,0); x.clearRect(0,0,w,h);
     const fs=sp*4, f=`${fs}px Bravura`, now=t/c.spb*c.TICKS;
     const Y=p=>top+p*sp/2, gl=(g,X,y,s=1,al="left")=>{ x.font=s===1?f:`${fs*s}px Bravura`; x.textAlign=al; x.fillText(g,X,y); };

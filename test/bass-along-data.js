@@ -11,7 +11,9 @@
    drums = one bar in beats: k kick, s snare, h hi-hat. The kick is written to sit with the bass: it's drawn under the tab.
    Tunes come from FMA's royalty-free song bank (curriculum/royalty-free-song-bank/source/songs.js), all out of copyright, in our own
    arrangements; "Twelve-Bar Walk" and "Rubber Band" are FMA originals. The lines are the ones real players use: rock eighth-note chugs,
-   country root-five, disco octaves, a walking 12-bar blues with its turnaround, and syncopated funk with a pentatonic fill (Dave, 27 Dec 2026). lead = 20 bars in the bank's notation, up = semitones to move it. */
+   country root-five, disco octaves, a walking 12-bar blues with its turnaround, and syncopated funk with a pentatonic fill (Dave, 27 Dec 2026). lead = 20 bars in the bank's notation, up = semitones to move it.
+   answer = 20 bars for a second player, who fills the gaps the tune leaves (reference/game-composition-guide.md: write the singer first, then
+   the player who answers). Neither may crowd a bar where the student has a fill. A swung song is written in even quavers and swung by the band. */
 (function(root){
 "use strict";
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], OPENS = { G: 43, D: 38, A: 33, E: 28 }, STR = ["G", "D", "A", "E"];
@@ -20,55 +22,61 @@ const H8 = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5], H4 = [0, 1, 2, 3], x4 = s => Array(4
 const kit = (k, h, s) => ({ k, s: s || [1, 3], h: h || H8 });
 // the walk every blues player knows: root, 3rd, 5th, 6th, flat 7 and back
 const SHUF = { k: [0, 2], s: [1, 3], h: [0, 2 / 3, 1, 5 / 3, 2, 8 / 3, 3, 11 / 3] }, WALK_A = "A0:q A4:q D2:q D4:q", DOWN_A = "D5:q D4:q D2:q A4:q", WALK_D = "D0:q D4:q G2:q G4:q", DOWN_D = "G5:q G4:q G2:q D4:q", WALK_E = "E0:q E4:q A2:q A4:q";
-const R4 = "r:1 | r | r | r", CANON = "E5:2 D5 | C5 B4 | A4 G4 | A4 B4";
+const CANON = "E5:2 D5 | C5 B4 | A4 G4 | A4 B4";
 const SAINTS = "r:4 C4 E4 F4 | G4:1 | r:4 C4 E4 F4 | G4:1 | r:4 C4 E4 F4 | G4:2 E4:2 | C4:2 E4:2 | D4:1 | r:4 E4 E4 D4 | C4:2. C4:4 | E4:2 G4:2 | G4:4 F4:2. | r:2 E4:4 F4:4 | G4:2 E4:2 | C4:2 D4:2 | C4:1";
 const SAILOR = "A4:4 A4:8 A4 A4:4 A4:8 A4 | A4:4 D4 F4 A4 | G4:4 G4:8 G4 G4:4 G4:8 G4 | G4:4 C4 E4 G4 | A4:4 A4:8 A4 A4:4 A4:8 A4 | A4:4 B4 C5 D5 | C5:4 A4 G4 E4 | D4:2 D4:2 | A4:2 A4:2 | A4:4 D4 F4 A4 | G4:2 G4:2 | G4:4 C4 E4 G4 | A4:2 A4:2 | A4:4 B4 C5 D5 | C5:4 A4 G4 E4 | D4:1";
 const KORO = "E5:4 B4:8 C5 D5:4 C5:8 B4 | A4:4 A4:8 C5 E5:4 D5:8 C5 | B4:4. C5:8 D5:4 E5 | C5:4 A4 A4:2 | r:8 D5:4 F5:8 A5:4 G5:8 F5 | E5:4. C5:8 E5:4 D5:8 C5 | B4:4 B4:8 C5 D5:4 E5 | C5:4 A4 A4:2";
-const FUNK = "r:2 r:8 B4 D5 E5 | r:1 | r:2 r:8 B4 D5 B4 | r:1";
+const bars20 = (...l) => l.join(" | ");
 
 // line: id, name, idea (the one new thing), bars, drums
 const SETS = [
-  { name: "Root notes", idea: "Open strings", song: { name: "When the Saints Go Marching In", bpm: 120, up: 2, lead: R4 + " | " + SAINTS,
+  { name: "Root notes", idea: "Open strings", song: { name: "When the Saints Go Marching In", bpm: 120, up: 2, lead: bars20("G4:4 E4 C4 E4 | D4:2 r:2 | G4:4 E4 C4 E4 | D4:4 r r:2", SAINTS),
+      answer: bars20("r:1 | r:2 G4:8 A4 B4:4 | r:1 | r:2 G4:8 A4 B4 D5", "r:1 | r:4 C5:8 B4 A4:4 G4 | r:1 | r:4 E4:8 F4 G4:4 E4", "r:1 | r | r | r:4 D5:8 C5 A4:4 F#4", "r:1 | r:4 E4:8 F4 G4:4 r | r:1 | r:2 r:8 A4:8 C5 A4", "r:1 | r | r | r"),
       chords: "D | A | D | A | D | D | D | D | D | D | D | E | A | D | D7 | G | G | D | A | D" }, lines: [
     { id: "ring", name: "Let It Ring", idea: "One note, four beats", drums: kit([0], H4), bars: ["D0:w", "A0:w", "D0:w", "A0:w"] },
     { id: "beat", name: "Every Beat", idea: "A note on every beat", drums: kit([0, 2], H4), bars: [x4("D0:q"), x4("D0:q"), x4("D0:q"), x4("D0:q")] },
     { id: "change", name: "One Big Change", idea: "Change strings without stopping", drums: kit([0, 2]), bars: [x4("D0:q"), x4("D0:q"), x4("D0:q"), x4("E0:q")] },
     { id: "strings", name: "Three Strings", idea: "Change on beat 1, bar after bar", drums: kit([0, 2]), bars: [x4("A0:q"), x4("D0:q"), x4("D0:q"), x4("G0:q")] },
     { id: "home", name: "Bring It Home", idea: "End together, and hold it", drums: kit([0, 2]), bars: [x4("G0:q"), x4("D0:q"), x4("A0:q"), "D0:w"] } ] },
-  { name: "Lock with the kick", idea: "You and the drummer are a team", song: { name: "Drunken Sailor", bpm: 116, up: 2, lead: R4 + " | " + SAILOR,
+  { name: "Lock with the kick", idea: "You and the drummer are a team", song: { name: "Drunken Sailor", bpm: 116, up: 2, lead: bars20("D4:4. D4:8 F4:4 D4 | A4:2 r:2 | C4:4. C4:8 E4:4 C4 | G4:2 r:2", SAILOR),
+      answer: bars20("r:1 | r:2 A4:8 C5 D5:4 | r:1 | r:2 G4:8 A4 C5:4", "r:1 | r | r | r", "r:1 | r | r | r:2 r:4 A4:8 C5", "r:4 F5:8 E5 r:2 | r:1 | r:4 E5:8 D5 r:2 | r:1", "r:4 F5:8 E5 r:2 | r:1 | r | r"),
       chords: "Em | Em | D | D | Em | Em | D | D | Em | Em | D | Em | Em | Em | D | D | Em | Em | D | Em" }, lines: [
     { id: "kick", name: "On the Kick", idea: "Play when the kick plays: 1 and 3", drums: kit([0, 2]), bars: ["E0:h E0:h", "E0:h E0:h", "D0:h D0:h", "D0:h D0:h"] },
     { id: "engine", name: "Engine Room", idea: "Two notes a beat", drums: kit([0, 1, 2, 3]), bars: [x8("E0:e"), x8("E0:e"), x8("D0:e"), x8("D0:e")] },
     { id: "gap", name: "Mind the Gap", idea: "Leave beat 3 empty", drums: kit([0, 1, 3]), bars: ["E0:q E0:q r:q E0:q", "E0:q E0:q r:q E0:q", "D0:q D0:q r:q D0:q", "E0:q E0:q r:q E0:q"] },
     { id: "boom", name: "Boom, Boom-Boom", idea: "Copy the kick: 1, 3 and", drums: kit([0, 2, 2.5]), bars: ["E0:h E0:e E0:e r:q", "E0:h E0:e E0:e r:q", "D0:h D0:e D0:e r:q", "D0:h D0:e D0:e r:q"] },
     { id: "early", name: "Early Kick", idea: "Play on the and of 2", drums: kit([0, 1.5, 2]), bars: ["E0:dq E0:e E0:h", "E0:dq E0:e E0:h", "D0:dq D0:e D0:h", "E0:w"] } ] },
-  { name: "Fretted roots", idea: "Find any root", song: { name: "Pachelbel's Canon", bpm: 88, up: 0, lead: R4 + " | " + CANON + " | C5:2 B4 | A4 G4 | F4 E4 | F4 D4 | C4:4 E4 G4 F4 | E4 C4 E4 D4 | C4 A3 C4 G4 | F4 A4 G4 F4 | F#5:2 E5 | D5 C#5 | B4 C#5 | D5:1",
+  { name: "Fretted roots", idea: "Find any root", song: { name: "Pachelbel's Canon", bpm: 88, up: 0, lead: bars20("D5:2 B4 | G4:2. r:4 | E5:2 C5 | G4:2. r:4", CANON, "E4:4. G4:8 D5:4 B4 | C5:4. B4:8 G4:2 | A4:4. C5:8 G4:4 E4 | F4:4 A4 B4:2", "C4:4 E4 G4 F4 | E4 C4 E4 D4 | C4 A3 C4 G4 | F4 A4 G4 F4", "F#5:2 E5 | D5 C#5 | B4 C#5 | D5:1"),
+      answer: bars20("r:1 | r:4 B4 D5 G5 | r:1 | r:4 C5 E5 G5", "r:1 | r | r | r:4 A4:8 C5 r:4 D5:8 B4", "r:1 | r:2 r:4 B4:4 | r:1 | r:2 r:8 G4:8 A4 B4", "r:1 | r | r | r", "r:4 A4 r C#5 | r:4 F#4 r A4 | r:4 D5 r E5 | r:1"),
       chords: "G | G | C | C | C G | Am Em | F C | F G | C G | Am Em | F C | F G | C G | Am Em | F C | F G | D A | Bm F#m | G A | D" }, lines: [
     { id: "three", name: "Fret 3, Fret 3", idea: "Press a clean G and C", drums: kit([0, 2], H4), bars: ["E3:h E3:h", "E3:h E3:h", "A3:h A3:h", "A3:h A3:h"] },
     { id: "f", name: "Here Comes F", idea: "F is fret 1", drums: kit([0, 2], H4), bars: ["A3:h E3:h", "A0:h E0:h", "E1:h A3:h", "E1:h E3:h"] },
     { id: "loop", name: "Every Root", idea: "Every beat, with a new root every two", drums: kit([0, 2]), bars: ["A3:q A3:q E3:q E3:q", "A0:q A0:q E0:q E0:q", "E1:q E1:q A3:q A3:q", "E1:q E1:q E3:q E3:q"] },
     { id: "garage", name: "Garage Door", idea: "Roots in quavers", drums: kit([0, 1, 2, 3]), bars: [x4("A3:e") + " " + x4("E3:e"), x4("A0:e") + " " + x4("E0:e"), x4("E1:e") + " " + x4("A3:e"), x4("E1:e") + " " + x4("E3:e")] },
     { id: "up2", name: "Two Frets Up", idea: "The same shape, moved up two", drums: kit([0, 2]), bars: ["A5:h E5:h", "A2:h E2:h", "E3:h E5:h", "A5:w"] } ] },
-  { name: "Bass lines", idea: "Octaves, fifths and leading notes", song: { name: "Korobeiniki", bpm: 112, up: 0, lead: R4 + " | " + KORO + " | " + KORO.replace(/C5:4 A4 A4:2$/, "A4:1"),
-      chords: "Am | Am | E | E | Am | Am | E | Am | Dm | C | E | Am | Am | Am | E | Am | Dm | C | E | Am" }, lines: [
+  { name: "Bass lines", idea: "Octaves, fifths and leading notes", song: { name: "Korobeiniki", bpm: 112, up: 0, lead: bars20("A4:8 r C5 r E5:4 C5 | A4:4 r r:2 | G#4:8 r B4 r E5:4 B4 | G#4:4 r r:2", KORO, KORO.replace(/C5:4 A4 A4:2$/, "A4:1")),
+      answer: bars20("r:1 | r:4 E5:8 D5 C5 B4 A4:4 | r:1 | r:4 E5:8 D5 B4 G#4 E4:4", "r:1 | r | r | r:2 r:8 E5:8 D5 C5", "r:1 | r | r | r:2 r:8 A4:8 G#4 A4", "r:1 | r | r | r:2 r:8 E5:8 D5 C5", "r:1 | r | r | r"),
+      chords: "Am | Am | E | E | E | Am | E | Am | Dm | C | E | Am | E | Am | E | Am | Dm | C | E | Am" }, lines: [
     { id: "octave", name: "Octave Bounce", idea: "Two strings over, two frets up", drums: kit([0, 1, 2, 3]), bars: ["A0:q G2:q A0:q G2:q", "A0:q G2:q A0:q G2:q", "E0:q D2:q E0:q D2:q", "E0:q D2:q E0:q D2:q"] },
-    { id: "five", name: "Root and Five", idea: "One string over, two frets up", drums: kit([0, 2]), bars: ["A0:q D2:q A0:q D2:q", "A0:q D2:q A0:q D2:q", "E0:q A2:q E0:q A2:q", "A0:q D2:q A0:q D2:q"] },
+    { id: "five", name: "Root and Five", idea: "One string over, two frets up", drums: kit([0, 2]), bars: ["E0:q A2:q E0:q A2:q", "A0:q D2:q A0:q D2:q", "E0:q A2:q E0:q A2:q", "A0:q D2:q A0:q D2:q"] },
     { id: "shape", name: "Root, Five, Octave", idea: "Put the two shapes together", drums: kit([0, 2]), bars: ["A5:q D7:q G7:q D7:q", "A3:q D5:q G5:q D5:q", "E0:q A2:q D2:q A2:q", "A0:q D2:q G2:q D2:q"] },
-    { id: "sneaky", name: "Sneaky Step", idea: "Step into the next root", drums: kit([0, 2, 3]), bars: [x4("A0:q"), "A0:q A0:q A0:q E1:q", "E0:q E0:q E0:q E4:q", "A0:q A0:q A0:q A4:q"] },
+    { id: "sneaky", name: "Sneaky Step", idea: "Step into the next root", drums: kit([0, 2, 3]), bars: ["E0:q E0:q E0:q E4:q", "A0:q A0:q A0:q E1:q", "E0:q E0:q E0:q E4:q", "A0:q A0:q A0:q A4:q"] },
     { id: "mirror", name: "Mirror Ball", idea: "Octaves in quavers", drums: kit([0, 1, 2, 3]), bars: [x4("A5:e G7:e"), x4("A3:e G5:e"), x4("E0:e D2:e"), "A0:w"] } ] },
-  { name: "Walking blues", idea: "Walk through the 12-bar", song: { name: "Twelve-Bar Walk", bpm: 108, up: 0, swing: 1, lead: [R4, "r:4 A4 C5 D5 | E5:2 D5:4 C5 | A4:1 | r:1", "r:4 A4 C5 D5 | F5:2 D5:4 C5 | A4:1 | r:1", "r:4 B4 D5 E5 | F#5:2 D5 | C5:4 A4 G4:2 | E4:1", "r:4 B4 D5 E5 | F#5:2 D5 | C5:4 A4 G4:2 | B4:2 A4"].join(" | "),
+  { name: "Walking blues", idea: "Walk through the 12-bar", song: { name: "Twelve-Bar Walk", bpm: 108, up: 0, swing: 1, lead: bars20("A4:8 C5 r:4 r:2 | r:1 | A4:8 C5 r:4 E4:4 G4 | A4:2 r:2", "r:8 E4 G4:4 A4 C5:8 A4 | A4:2 r:2 | r:1 | r:2 r:8 E4:8 G4 A4", "C5:4. A4:8 C5:4 D5 | A4:2 r:2 | r:1 | r:2 r:4 D5", "E5:4 D5:8 B4 r:4 D5 | C5:4 A4:8 F#4 r:2 | r:4 C5:8 A4 G4:4 E4 | E4:2 r:2", "r:8 B4 D5:4 E5 D5:8 B4 | C5:4. A4:8 A4:2 | r:4 A4:8 C5 E5:4 C5 | B4:4 G#4 A4:2"),
+      answer: bars20("r:1 | r:4 E4:8 G4 A4:4 G4 | r:1 | r:2 r:8 E4:8 G4 E4", "r:1 | r:2 r:4 A4:8 C5 | E5:4 C5:8 A4 G4:4 A4 | r:1", "r:1 | r:2 r:8 D4:8 F#4 A4 | C5:4 A4:8 G4 E4:2 | r:1", "r:1 | r:2 r:8 F#4:8 A4 C5 | r:1 | r:2 E4:8 G#4 B4 D5", "r:1 | r | r | r"),
       chords: "A7 | A7 | A7 | A7 | A7 | A7 | A7 | A7 | D7 | D7 | A7 | A7 | E7 | D7 | A7 | E7 | E7 | D7 | A7 | E7 A7" }, lines: [
     { id: "shuffle", name: "Shuffle", idea: "Long, short, long, short", drums: SHUF, bars: Array(4).fill(x4("A0:l A0:t")) },
     { id: "walk", name: "Up the Chord", idea: "Walk up the chord and back down", drums: SHUF, bars: [WALK_A, DOWN_A, WALK_A, DOWN_A] },
     { id: "four", name: "Move to the Four", idea: "The same walk, one string over", drums: SHUF, bars: [WALK_D, DOWN_D, WALK_A, DOWN_A] },
     { id: "turn", name: "The Turnaround", idea: "Creep up D, D sharp, E to go round again", drums: SHUF, bars: [WALK_E, "D0:q D4:q D0:q E4:q", "A0:q A4:q D0:q D1:q", "D2:q A2:q E0:q E4:q"] },
     { id: "last", name: "Last Time Round", idea: "End it like the records do", drums: SHUF, bars: [WALK_E, "D0:q D4:q D0:q E4:q", "A0:q A4:q D0:q D1:q", "D2:q E0:q A0:h"] } ] },
-  { name: "Fills and funk", idea: "Groove, then say something", song: { name: "Rubber Band", bpm: 88, up: 0, lead: [R4, FUNK, FUNK, FUNK, "E5:4 r r:2 | r:1 | r:1 | E5:1"].join(" | "),
+  { name: "Fills and funk", idea: "Groove, then say something", song: { name: "Rubber Band", bpm: 88, up: 0, lead: bars20("r:1 | r:2 r:8 D5:8 E5:4 | r:1 | r:4 B4:8 D5 r:8 D5:8 E5:4", "r:4 E4:8 G4 r A4 G4 E4 | D4:4 E4 r:2 | r:4 E4:8 G4 r A4 B4 D5 | B4:2 r:2", "C5:2. B4:8 A4 | E5:2 r:2 | r:4 D5 C5 A4 | B4:4 r r:2", "E5:8 r E5 D5 r B4 r:4 | r:1 | E5:8 r E5 D5 r B4 D5 E5 | G5:4. E5:8 D5:4 B4", "r:4 E4:8 G4 r A4 G4 E4 | E5:8 r E5 D5 r B4 r:4 | r:1 | E5:1"),
+      answer: bars20("r:1 | r | r | r", "r:1 | r:2 r:8 B4:8 D5 B4 | r:1 | r:2 B4:8 A4 G4 E4", "r:1 | r:2 E4:8 A4 C5 A4 | r:1 | r", "r:1 | r:4 G4:8 A4 B4:4 D5 | r:1 | r", "r:1 | r | r | r"),
       chords: "Em | Em | Em | Em | Em | Em | Em | Em | Am | Am | Am | Em | Em | Em | Em | Em | Em | Em | Em | Em" }, lines: [
-    { id: "pocket", name: "Deep Pocket", idea: "One big note, a gap, a pick-up", drums: kit([0, 2.5]), bars: Array(4).fill("E0:q r:q r:e E0:e E3:e A0:e") },
-    { id: "rubber", name: "Between the Beats", idea: "Play off the beat, then pop the octave", drums: kit([0, 1.5, 2.5]), bars: Array(4).fill("E0:q r:e E0:e r:e D0:e D2:q") },
-    { id: "fill", name: "First Fill", idea: "Three bars of groove, one bar of fill", drums: kit([0, 2.5]), bars: ["A0:q r:q r:e A0:e D0:e A0:e", "A0:q r:q r:e A0:e D0:e A0:e", "A0:q r:q r:e A0:e D0:e A0:e", "E0:q D2:e D0:e A2:e A0:e E3:q"] },
-    { id: "quick", name: "Quick Feet", idea: "Four notes in a beat", drums: kit([0, .5, 2]), bars: Array(4).fill("E0:s E0:s E0:e E0:q E0:e E3:e A0:q") },
+    { id: "pocket", name: "Deep Pocket", idea: "One big note, a gap, a pick-up", drums: kit([0, 2.5]), bars: ["E0:q r:q r:e E0:e E3:e A0:e", "E0:q r:q r:q D0:e D2:e", "E0:q r:q r:e E0:e E3:e A0:e", "E0:q r:q r:q D0:e D2:e"] },
+    { id: "rubber", name: "Between the Beats", idea: "Play off the beat, then pop the octave", drums: kit([0, 1.5, 2.5]), bars: ["E0:q r:e E0:e r:e D0:e D2:q", "E0:q r:e E0:e r:e D2:e D0:e A2:e", "E0:q r:e E0:e r:e D0:e D2:q", "E0:q r:e E0:e r:e D2:e D0:e A2:e"] },
+    { id: "fill", name: "First Fill", idea: "Three bars of groove, one bar of fill", drums: kit([0, 1.5, 2.5]), bars: ["A0:q r:e A0:e r:e G0:e G2:q", "A0:q r:e A0:e r:e G2:e G0:e D2:e", "A0:q r:e A0:e r:e G0:e G2:q", "E0:q D2:e D0:e A2:e A0:e E3:q"] },
+    { id: "quick", name: "Quick Feet", idea: "Four notes in a beat", drums: kit([0, .5, 2]), bars: ["E0:s E0:s E0:e E0:q E0:e E3:e A0:q", "E0:s E0:s E0:e E0:q r:q D0:e D2:e", "E0:s E0:s E0:e E0:q E0:e E3:e A0:q", "E0:s E0:s E0:e E0:q r:q D0:e D2:e"] },
     { id: "final", name: "Final Groove", idea: "Groove, fill, finish", drums: kit([0, 1.5, 2.5]), bars: ["E0:q r:e E0:e r:e D0:e D2:q", "E0:s E0:s E0:e E0:q E0:e E3:e A0:q", "E0:q D2:e D0:e A2:e A0:e E3:q", "E0:w"] } ] } ];
 
 /* ---------- reading it ---------- */
@@ -82,25 +90,26 @@ let carry = 1; function tune(bar, up){
 }
 const L = {}, LIST = [];
 SETS.forEach((s, si) => { const S = s.song; carry = 1;
-  S.bars = S.chords.split("|").map(b => { const l = b.trim().split(/\s+/).map(chord); return l.map((c, i) => Object.assign(c, { beat: i * 4 / l.length, len: 4 / l.length })); }); S.tune = S.lead.split("|").map(b => tune(b, S.up));
+  S.bars = S.chords.split("|").map(b => { const l = b.trim().split(/\s+/).map(chord); return l.map((c, i) => Object.assign(c, { beat: i * 4 / l.length, len: 4 / l.length })); }); S.tune = S.lead.split("|").map(b => tune(b, S.up)); carry = 1; S.reply = S.answer.split("|").map(b => tune(b, S.up));
   s.lines.forEach((l, i) => { l.set = si; l.i = i; l.part = PARTS[i]; L[l.id] = l; LIST.push(l.id);
-    l.song = l.bars.map((b, k) => ({ tab: b, chords: S.bars[i * 4 + k], tune: S.tune[i * 4 + k], drums: l.drums, line: l.id, first: k === 0 })); }); });
-const line = (id, bars) => Array.from({ length: Math.max(1, Math.round(bars / 4)) }, () => L[id].song).flat();
+    l.song = l.bars.map((b, k) => ({ tab: b, chords: S.bars[i * 4 + k], tune: S.tune[i * 4 + k], reply: S.reply[i * 4 + k], drums: l.drums, line: l.id, first: k === 0, set: si, part: i, k, swing: S.swing })); }); });
+const line = (id, bars) => Array.from({ length: Math.max(1, Math.round(bars / 4)) }, (_, go) => L[id].song.map(b => Object.assign({ go }, b))).flat();      // go = which time round
 // the gig: the five parts in order, once through, each with its name on its first bar
 const gig = i => SETS[i].lines.flatMap(l => l.song.map((b, k) => k ? b : Object.assign({ head: l.part }, b)));
 
 /* bars at a speed, starting at 0 seconds. notes = what's written and marked; kicks, snares, hats = the drummer, in seconds */
 function compile(bars, bpm){
   const spb = 60 / bpm, notes = [], drums = [];
-  bars.forEach((bar, bi) => { let b = 0; const from = notes.length;
+  bars.forEach((bar, bi) => { let b = 0; const from = notes.length, stop = bi === bars.length - 1 && bar.part === 4, D = stop ? { k: [], s: [], h: [] } : bar.drums; let hits = [];
     for(const k of bar.tab.trim().split(/\s+/)){ const [a, d] = k.split(":"), len = LEN[d]; if(!len) throw new Error("what length is " + k);
       if(a !== "r"){ const s = a[0], f = +a.slice(1); if(!(s in OPENS) || !(f >= 0 && f <= 12)) throw new Error("what is " + k);
-        const at = bi * 4 + b, ch = bar.chords.filter(c => c.beat <= b + 1e-6).pop(), m = OPENS[s] + f; notes.push({ spb, beat: at, t: at * spb, len, bar: bi, s: STR.indexOf(s), f, m, kick: bar.drums.k.some(x => Math.abs(x - b) < .01), chord: ch.name, root: pc(m) === ch.root, first: !notes.slice(from).some(n => n.beat - bi * 4 >= ch.beat) }); }
+        const at = bi * 4 + b, ch = bar.chords.filter(c => c.beat <= b + 1e-6).pop(), m = OPENS[s] + f; notes.push({ spb, beat: at, t: at * spb, len, bar: bi, s: STR.indexOf(s), f, m, kick: stop || bar.drums.k.some(x => Math.abs(x - b) < .01), chord: ch.name, root: pc(m) === ch.root, first: !notes.slice(from).some(n => n.beat - bi * 4 >= ch.beat) }); hits.push(b); }
       b += len; }
+    if(stop){ D.k = hits; drums.push({ d: "c", beat: bi * 4 + hits[hits.length - 1], t: (bi * 4 + hits[hits.length - 1]) * spb }); }
     if(Math.abs(b - 4) > 1e-6) throw new Error(bar.line + " bar " + (bi + 1) + " is " + b + " beats");
     // a finger for each fret: the hand sits at fret 1 until the bar goes past fret 4
     const mine = notes.slice(from).filter(n => n.f), hi = Math.max(0, ...mine.map(n => n.f)), pos = hi > 4 ? Math.min(...mine.map(n => n.f)) : 1; notes.slice(from).forEach(n => { n.finger = n.f ? n.f - pos + 1 : 0; });
-    ["k", "s", "h"].forEach(d => bar.drums[d].forEach(x => drums.push({ d, beat: bi * 4 + x, t: (bi * 4 + x) * spb }))); if(bar.first) drums.push({ d: "c", beat: bi * 4, t: bi * 4 * spb }); });
+    ["k", "s", "h"].forEach(d => D[d].forEach(x => drums.push({ d, beat: bi * 4 + x, t: (bi * 4 + x) * spb }))); if(bar.first) drums.push({ d: "c", beat: bi * 4, t: bi * 4 * spb }); });
   drums.sort((a, b) => a.t - b.t); return { bars, bpm, spb, notes, drums, beats: bars.length * 4, end: bars.length * 4 * spb };
 }
 

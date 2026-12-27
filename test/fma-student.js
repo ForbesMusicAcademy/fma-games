@@ -199,8 +199,13 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     "fma-rudiments-v1": (a, b) => {
       const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, r = Object.assign({}, A.r), max = (x, y) => Math.max(num(x), num(y));
       for(const [id, q] of Object.entries(B.r || {})){ const p = r[id];
-        r[id] = !p ? q : Object.assign({}, p, q, { s: max(p.s, q.s), b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }, p.c || q.c ? { c: max(p.c, q.c) } : {}, p.d || q.d ? { d: 1 } : {}); }
-      return JSON.stringify(Object.assign({}, A, B, { r, g: Object.assign({}, A.g, B.g) }));
+        r[id] = !p ? q : Object.assign({}, p, q, { s: max(p.s, q.s), b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }, p.c || q.c ? { c: max(p.c, q.c) } : {}, p.ch || q.ch ? { ch: max(p.ch, q.ch) } : {}, p.d || q.d ? { d: 1 } : {}); }
+      for(const id of Object.keys(r)){ const p = (A.r || {})[id] || {}, q = (B.r || {})[id] || {};
+        if(p.hs || q.hs) r[id] = Object.assign({}, r[id], { hs: [0, 1, 2].map(i => max((p.hs || [])[i], (q.hs || [])[i])) }); }
+      const gb = Object.assign({}, A.gb), wa = A.was, wb = B.was;
+      for(const [i, v] of Object.entries(B.gb || {})) gb[i] = max(gb[i], v);
+      const was = wa || wb ? { was: { o: [...new Set([...((wa || {}).o || []), ...((wb || {}).o || [])])], k: max((wa || {}).k, (wb || {}).k) } } : {};
+      return JSON.stringify(Object.assign({}, A, B, { r, gb, e: max(A.e, B.e), g: Object.assign({}, A.g, B.g) }, was));
     },
     // Drum Along: each groove keeps its best from either device, a gig won on one stays won, and the beat they made comes from b unless it's empty
     "fma-drum-along-v1": (a, b) => {

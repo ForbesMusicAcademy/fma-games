@@ -47,9 +47,6 @@ class Neck extends Pic {
     F(x, small ? 13 : 15, 800); x.textAlign = "center"; x.fillStyle = o.stage && !o.room ? "#fff" : INK; if(!o.stage || h - (y0 + nh) > 14) for(let f = 1; f <= frets; f++) x.fillText(f, mid(f), y0 + nh + 14);
     const R = Math.min(sp * .52, 24), dot = (n, full, grow) => { const a = mid(n.f), b = Y(n.s), got = n.g && n.g !== "miss"; if(grow){ x.strokeStyle = o.stage ? "#fff" : INK; x.globalAlpha = .55; x.lineWidth = 3; x.beginPath(); x.arc(a, b, R + grow * 26, 0, 7); x.stroke(); x.globalAlpha = 1; }
       x.beginPath(); x.arc(a, b, R, 0, 7); x.fillStyle = full ? (got ? GOOD : PINK) : "#FBF7EF"; x.fill(); x.strokeStyle = full ? INK : PINK; x.lineWidth = full ? 3 : 4; x.stroke(); F(x, R * 1.1); x.textAlign = "center"; x.fillStyle = full ? "#fff" : INK; x.fillText(n.f ? n.finger : "0", a, b + 1); };
-    const same = now && next && now.s === next.s && now.f === next.f, wait = next ? (next.t - t) / c.spb : 9; if(next && !same) dot(next, !now, wait < 1 ? Math.max(0, wait) : 0); if(now) dot(now, true, same && wait < .5 ? wait : 0);
-    // its name, always with the fret: "G, fret 3"
-    const n = now || next; if(n){ const s = A.nameOf(n.m).replace("#", "\u266f"), f = n.f ? "fret " + n.f : "open", z = Math.min(small ? 30 : 44, (o.stage ? h * .1 : y0 * .62)), yy = o.stage ? y0 - z * .72 : small ? y0 - z * .8 : y0 * .52; F(x, z); const a = x.measureText(s).width; F(x, z * .5, 800); const b = x.measureText(f).width, tot2 = a + 10 + b, x0 = w / 2 - tot2 / 2;
-      if(o.stage){ x.fillStyle = "#FBF7EF"; x.strokeStyle = INK; x.lineWidth = 3; pill(x, x0 - 16, yy - z * .62, tot2 + 32, z * 1.2, 14); x.fill(); x.stroke(); } x.textAlign = "left"; F(x, z); x.fillStyle = INK; x.fillText(s, x0, yy + 1); F(x, z * .5, 800); x.fillStyle = MUTED; x.fillText(f, x0 + a + 10, yy + z * .14); } } }
+    const same = now && next && now.s === next.s && now.f === next.f, wait = next ? (next.t - t) / c.spb : 9; if(next && !same) dot(next, !now, wait < 1 ? Math.max(0, wait) : 0); if(now) dot(now, true, same && wait < .5 ? wait : 0); } }
 window.BassDraw = { Tab, Neck };
 })();

@@ -1,17 +1,23 @@
-/* The band for Bass Along (27 Dec 2026), played live by the page so it stays locked to the tab at any speed.
+/* The band for Bass Along and Drum Along (27 Dec 2026), played live by the page so it stays locked to the student's part at any speed.
      const b = BassBand.make(ac, keep)          keep(node) = the page's list of sounds it can stop
      b.events(piece, { loud, bass, set })       -> [{ t, go(at) }] in song seconds, sorted: what the band plays for a piece (BassAlong.compile)
                                                 bass = which notes the band's own bass plays: (note) => true
+     make(ac, keep, vol, dest): vol = how loud the whole band is, dest = where it goes, if not straight to the speakers
      b.click(at, one)  b.bass(at, midi, seconds, level)  b.fanfare()  b.cheer(at, seconds)
    loud = the sound comes out of a speaker and a microphone is listening for the student's bass. The band then keeps out of the bass's way: no
    bass, no chords, the tune an octave up, and the kick becomes a high tick (the listener cuts everything above 600 Hz).
-   The band is real recordings: BandSounds (bass, guitar, sax, organ) and DrumSounds (the kit). Each song has its own feel, in FEEL. If the
-   recordings can't be fetched, the computer-made sounds below play the same parts, so a round is never silent. */
+   The band is real recordings: BandSounds (bass, guitar, organ) and DrumSounds (the kit). Each song has its own feel, in FEEL. If the
+   recordings can't be fetched, the computer-made sounds below play the same parts, so a round is never silent.
+
+   The arrangement (ARR) follows reference/game-composition-guide.md. A song grows: every part has its own job for each player, one player has
+   the tune, and another answers in the gaps it leaves. When a line goes round again in practice, the two swap over. The drummer adds quiet extra
+   snare notes and a fill into the next part, and never moves the kick or the beat the student is marked on.
+   drumPiece() makes the same thing for a drummer: the band without drums, its bass locked to the kick in the groove. */
 (function(){
 "use strict";
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-function make(ac, keep){
-  const desk = ac.createDynamicsCompressor(), out = ac.createGain(); out.gain.value = .85; out.connect(desk); desk.connect(ac.destination);
+function make(ac, keep, vol, dest){
+  const desk = ac.createDynamicsCompressor(), out = ac.createGain(); out.gain.value = vol || .85; out.connect(desk); desk.connect(dest || ac.destination);
   const nz = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nz.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const env = (t, v, len, a) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v), t + (a || .001)); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(out); return g; };
   const hold = (t, v, len, a, rel) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, Math.max(t + a, t + len - rel)); g.gain.linearRampToValueAtTime(.0001, t + len); g.connect(out); return g; };
@@ -31,12 +37,17 @@ function make(ac, keep){
     return real[k] = { p: BandSounds.players(ac, to), d: DrumSounds.kit(ac, to) };
   }
   const swingy = f => f === "blues" || f === "trad";
+  const late = (ms, spread) => (ms + (Math.random() * 2 - 1) * (spread || 0)) / 1000;      // people aren't machines, but only by a few thousandths
   function beatOf(B, x, at, loud, f){                                // one written drum note, played the way that song's drummer would
-    const b = x.beat % 4, on = Math.abs(b - Math.round(b)) < .01, H = (n, v, m) => B.d.hit(n, at, v, m);
+    const b = x.beat % 4, on = Math.abs(b - Math.round(b)) < .01, H = (n, v, m, l) => B.d.hit(n, at + (l || 0), v, m), v = (Math.random() - .5) * .1;
     if(x.d === "k") loud ? drum("k", at, true) : H("kick", b === 0 ? .8 : .62, .9);
-    else if(x.d === "s") f === "canon" ? H("stick", .7, .8) : H("snare", f === "funk" ? .82 : f === "blues" ? .6 : .7, .72);
-    else if(x.d === "c") H("crash", .55, .42); else if(swingy(f)) H("ride", on ? (b % 2 ? .62 : .45) : .25, .4); else H("hat", on ? .6 : .3, .5);
+    else if(x.d === "s") f === "canon" ? H("stick", .7, .8, late(6)) : H("snare", (f === "funk" ? .82 : f === "blues" ? .6 : .7) + v / 2, .72, late(7, 2));
+    else if(x.d === "c") H("crash", .4, .28); else if(swingy(f)) H("ride", (on ? (b % 2 ? .5 : .36) : .2) + v, .3, late(2, 2)); else H("hat", (on ? .48 : .24) + v, .34, late(2, 2));
   }
+  // what a drummer adds that isn't written: ghost notes, and a fill in the last bar of a part. [beat, drum, how hard, level]
+  const GHOST = { rock: [[2.25, "snare", .1, .5]], disco: [[3.75, "snare", .1, .5]], funk: [[1.75, "snare", .1, .6], [2.25, "snare", .12, .6], [3.75, "snare", .1, .55]], trad: [[2.5, "snare", .1, .4]], blues: [[5 / 3, "snare", .1, .4]] };
+  const FILLS = { trad: [[2.5, "snare", .3, .6], [3, "snare", .5, .65], [3.25, "snare", .35, .6], [3.5, "snare", .6, .7]], rock: [[3, "snare", .7, .7], [3.25, "snare", .5, .6], [3.5, "hi", .7, .7], [3.75, "fl", .75, .75]],
+    canon: [[3, "fl", .3, .5], [3.5, "fl", .45, .6]], disco: [[2.5, "open", .4, .26], [3.5, "open", .45, .28], [3.75, "snare", .5, .6]], blues: [[8 / 3, "snare", .35, .55], [3, "snare", .5, .65], [10 / 3, "snare", .4, .6], [11 / 3, "hi", .6, .7]], funk: [[2.75, "snare", .3, .55], [3.25, "snare", .55, .65], [3.5, "hi", .6, .65], [3.75, "fl", .65, .7]] };
   const strings = {};
   function string(m){                                               // two and a half seconds of one plucked note
     if(strings[m]) return strings[m]; const R = ac.sampleRate, n = Math.round(R * 2.6), b = ac.createBuffer(1, n, R), x = b.getChannelData(0), P = R / hz(m) - .5, N = Math.floor(P), fr = P - N, L = N + 1, w = new Float32Array(L);
@@ -47,24 +58,58 @@ function make(ac, keep){
   }
   function bass(t, m, len, v){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = string(m); len = Math.min(len, 2.5); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + Math.max(.02, len - .04)); g.gain.linearRampToValueAtTime(.0001, t + len); s.connect(g); g.connect(out); s.start(t); s.stop(t + len + .02); keep(s); }
   const soft = ac.createBiquadFilter(); soft.type = "lowpass"; soft.frequency.value = 2400; soft.connect(out);
-  function lead(t, m, len, loud){ const g = ac.createGain(), v = loud ? .028 : .05; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, Math.max(t + .015, t + len - .08)); g.gain.linearRampToValueAtTime(.0001, t + len); g.connect(soft); if(loud) m += 12; osc(t, len, hz(m), "sawtooth", g, -5); osc(t, len, hz(m), "square", g, 5); }
+  function lead(t, m, len, loud){ const g = ac.createGain(), v = loud ? .028 : .05; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, Math.max(t + .015, t + len - .08)); g.gain.linearRampToValueAtTime(.0001, t + len); g.connect(soft); if(loud) m += 12; osc(t, len, hz(m), "triangle", g, -3); osc(t, len, hz(m), "triangle", g, 3); }
   const notesOf = c => [0, c.kind === "m" ? 3 : 4, 7].concat(c.kind === "7" ? 10 : []).map(k => { let m = c.root + k + 48; while(m < 55) m += 12; while(m > 67) m -= 12; return m; });
   const pad = (t, c, len) => notesOf(c).forEach((m, i) => { const g = hold(t, .02, len, .03, .08); osc(t, len, hz(m), "sine", g, i * 2); osc(t, len, hz(m) * 2, "sine", g); });
-  const stab = (t, c) => notesOf(c).forEach((m, i) => { const g = env(t + i * .006, .05, .16, .003); osc(t + i * .006, .16, hz(m + 12), "triangle", g); osc(t + i * .006, .16, hz(m + 12), "sawtooth", env(t + i * .006, .012, .1, .003)); });
+  const stab = (t, c) => notesOf(c).forEach((m, i) => { const g = env(t + i * .006, .05, .16, .003); osc(t + i * .006, .16, hz(m + 12), "triangle", g);  });
   const STAB = { 3: [.5, 1.5, 2.5, 3.5], 4: [1, 3], 5: [1.5, 3.5] };        // what the guitar does: disco off-beats, a blues backbeat, funk
-  const FEEL = ["trad", "rock", "canon", "disco", "blues", "funk"], SAX = { trad: 1, funk: 1 }, TONE = { trad: "bright", rock: "crunch", canon: "clean", disco: "clean", blues: "warm", funk: "bright" };
+  const FEEL = ["trad", "rock", "canon", "disco", "blues", "funk"], TONE = { trad: "bright", rock: "crunch", canon: "clean", disco: "clean", blues: "warm", funk: "bright" };
   // a chord as a guitarist would hold it: four strings, close together, above the bass
   const shape = c => { const n = notesOf(c).sort((a, b) => a - b); return n.concat(n.map(m => m + 12)).slice(0, 4); }, power = c => { let r = c.root + 36; while(r < 45) r += 12; return [r, r + 7, r + 12]; };
-  // what the guitar and the organ do under one chord: [beat, go(at)] inside the bar
-  function comp(P, f, c, s){
-    const ev = [], G = TONE[f], add = (b, go) => { if(b >= c.beat - .01 && b < c.beat + c.len - .01) ev.push([b, go]); }, organ = v => ev.push([c.beat, a => notesOf(c).forEach(m => P.organ(a, m, c.len * s * .96, v))]);
-    if(f === "trad") [0, 1, 2, 3].forEach(b => add(b, a => P.strum(G, a, shape(c), .16, b % 2 ? .5 : .28)));                       // the banjo player's chop
-    else if(f === "rock") for(let b = 0; b < 4; b += .5) add(b, a => P.strum(G, a, power(c), s * (b % 2 ? .3 : .44), b % 2 ? .42 : .6));      // chugging along with the bass
-    else if(f === "canon"){ organ(.2); const n = shape(c); for(let b = 0; b < 4; b += .5) add(b, a => P.strum(G, a, [n[[0, 1, 2, 3, 2, 1, 2, 1][Math.round((b - c.beat) * 2) % 8]]], s * .9, .34)); }      // picked, one string at a time
-    else if(f === "disco"){ organ(.17); [.5, 1.5, 2.5, 3.5].forEach(b => add(b, a => P.strum(G, a, shape(c), s * .2, .5, true))); }
-    else if(f === "blues"){ organ(.15); [1, 3].forEach(b => add(b, a => P.strum(G, a, shape(c), s * .3, .55))); }
-    else { [.5, 1.75, 3.25].forEach(b => add(b, a => P.strum(G, a, shape(c), s * .16, .55, b !== .5))); [.25, 1, 1.25, 2.25, 2.5, 3, 3.5].forEach(b => add(b, a => P.cluck(G, a, shape(c), .5))); }      // chops and scratches
+  /* Who does what in each of the five parts: Intro, Verse, Lift, Chorus, Ending.
+       tune, reply = who plays the tune, and who answers. under = that player adds a lower harmony to the tune's longer notes
+       comp = what the rhythm guitar does (COMP), pad = the organ's level, v = the rhythm guitar's level */
+  const ARR = {
+    trad:  [{ tune: "soft", reply: "organ", comp: "ring", v: .8 }, { tune: "lead", reply: "soft", comp: "chop", v: .85 }, { tune: "lead", reply: "organ", comp: "boom" }, { tune: "lead", under: "soft", reply: "soft", comp: "chop", pad: .2 }, { tune: "lead", under: "soft", comp: "boom", pad: .24 }],
+    rock:  [{ tune: "soft", reply: "organ", comp: "ring" }, { tune: "lead", reply: "organ", comp: "mute", v: .8 }, { tune: "organ", reply: "lead", comp: "mute" }, { tune: "lead", reply: "organ", comp: "chug", pad: .16, v: .8 }, { tune: "lead", under: "soft", reply: "soft", comp: "chug", pad: .22, v: .8 }],
+    canon: [{ tune: "organ", reply: "soft", comp: "none" }, { tune: "lead", reply: "organ", comp: "pick" }, { tune: "soft", reply: "organ", comp: "ring", pad: .15, v: .7 }, { tune: "lead", comp: "pick", pad: .22 }, { tune: "lead", under: "soft", reply: "soft", comp: "push", pad: .26 }],
+    disco: [{ tune: "soft", reply: "organ", comp: "none", pad: .15 }, { tune: "lead", reply: "organ", comp: "offs", v: .85 }, { tune: "organ", reply: "lead", comp: "push" }, { tune: "lead", under: "soft", reply: "soft", comp: "sixteen", v: .85 }, { tune: "lead", under: "soft", comp: "offs", pad: .22 }],
+    blues: [{ tune: "soft", reply: "soft", comp: "none", pad: .13 }, { tune: "lead", reply: "soft", comp: "back" }, { tune: "organ", reply: "lead", comp: "back" }, { tune: "lead", reply: "organ", comp: "charl" }, { tune: "lead", under: "soft", comp: "back", pad: .22 }],
+    funk:  [{ tune: "soft", comp: "scratch", v: .8 }, { tune: "lead", reply: "organ", comp: "chank" }, { tune: "organ", reply: "lead", comp: "ring", v: .7 }, { tune: "lead", under: "soft", reply: "soft", comp: "scratch" }, { tune: "lead", under: "soft", comp: "scratch", pad: .2 }]
+  };
+  // [beat, seconds or beats held, how hard, which strings, up]. held: under 1 = that part of a beat
+  const E8 = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5];
+  const COMP = {
+    none: [], ring: "ring", push: [[0, 1.4, .46], [1.5, .4, .4, 0, 1], [2.5, 1.3, .46, 0, 1]],
+    chop: [0, 1, 2, 3].map(b => [b, .22, b % 2 ? .52 : .26]), boom: [[0, .9, .45, "low"], [1, .22, .5], [1.5, .18, .28, 0, 1], [2, .9, .42, "low"], [3, .22, .52], [3.5, .18, .3, 0, 1]],
+    mute: E8.map(b => [b, .2, b % 2 ? .38 : .56, "power"]), chug: E8.map(b => [b, b === 1.5 || b === 3.5 ? .45 : .34, b % 2 ? .42 : .6, "power"]),
+    pick: E8.map((b, i) => [b, .95, i ? .32 : .4, [0, 1, 2, 3, 2, 1, 2, 1][i]]), offs: [.5, 1.5, 2.5, 3.5].map(b => [b, .2, .5, 0, 1]),
+    sixteen: [[.5, .18, .5], [.75, .12, .3, 0, 1], [1.5, .18, .5], [1.75, .12, .3, 0, 1], [2.5, .18, .5], [2.75, .12, .3, 0, 1], [3.5, .18, .5], [3.75, .12, .3, 0, 1]],
+    back: [[1, .28, .55], [3, .28, .58]], charl: [[0, .8, .46], [1.5, .25, .5, 0, 1]],
+    chank: [[.5, .16, .55], [2.75, .14, .5, 0, 1], [1, 0, .4], [1.25, 0, .35], [3, 0, .4], [3.5, 0, .35]],
+    scratch: [[.5, .16, .55], [1.75, .14, .5, 0, 1], [3.25, .14, .52, 0, 1], [.25, 0, .4], [1, 0, .5], [1.25, 0, .4], [2.25, 0, .4], [2.5, 0, .5], [3, 0, .5], [3.5, 0, .4]]
+  };
+  const swung = (b, sw) => { const i = Math.floor(b + 1e-6), f = b - i; return sw ? i + (f <= .5 ? f * 4 / 3 : 2 / 3 + (f - .5) * 2 / 3) : b; };
+  // under one chord: [beat, go(at)] inside the bar
+  function comp(P, f, A, c, s, sw){
+    const ev = [], G = TONE[f], how = COMP[A.comp], k = A.v || 1, in_ = b => b >= c.beat - .01 && b < c.beat + c.len - .01; if(A.pad) ev.push([c.beat, a => notesOf(c).forEach((m, i) => P.organ(a + i * .012, m, c.len * s * .96, A.pad))]);
+    if(how === "ring"){ ev.push([c.beat, a => P.strum(G, a + late(6), f === "rock" ? power(c) : shape(c), c.len * s * .92, .5 * k)]); return ev; }
+    const n = shape(c); for(const [b, len, v, what, up] of how) if(in_(b)) ev.push([swung(b, sw), a => { a += late(6, 3); const u = v * k * (.94 + Math.random() * .12);
+      if(!len) P.cluck(G, a, n, u * 1.1); else P.strum(G, a, typeof what === "number" ? [n[what]] : what === "low" ? [n[b >= 2 ? 2 : 0] - 12] : what === "power" ? power(c) : n, s * len, u, up); }]);
     return ev;
+  }
+  // a note of the tune or the answer: "lead" is the main guitar, "soft" a gently picked one, or the organ
+  const LEAD = { trad: "clean", rock: "warm", canon: "clean", disco: "clean", blues: "warm", funk: "clean" };
+  function sing(P, who, f, a, m, len, v){ if(who === "organ") P.organ(a, m, len, .62 * v); else if(who === "soft") P.guitar("clean", a + late(7, 4), m, len, .8 * v, true); else P.guitar(LEAD[f], a + late(7, 4), m, len, .85 * v); }
+  const under = (m, c) => { for(let k = m - 3; k > m - 10; k--) if(notesOf(c).some(x => (x - k) % 12 === 0)) return k; return null; };
+  // the whole band but the drums and the bass, for one bar. go = which time round this is in practice, 0 for the first
+  function barOf(P, add, b, t, s, f, loud){
+    const A = ARR[f][b.part] || ARR[f][1], go = b.go || 0, swap = go % 2 && A.reply && A.tune !== A.reply, who = swap ? A.reply : A.tune, back = swap ? A.tune : A.reply, sw = b.swing, B = (x, d) => [swung(x, sw), swung(x + d, sw) - swung(x, sw)];
+    b.tune.forEach(([x, d, m], i) => { const [at, len] = B(x, d), v = x % 1 ? .88 : 1, c = b.chords.filter(q => q.beat <= x + .01).pop();
+      add(t + at * s, a => loud ? P.guitar("bright", a, m + 12, len * s * .95, .9) : sing(P, who, f, a, m, len * s * (d >= 2 ? .95 : .9), v)); const u = !loud && A.under && d >= 1 && under(m, c); if(u) add(t + at * s, a => sing(P, A.under, f, a, u, len * s * .9, .55)); });
+    if(loud) return; if(back) (b.reply || []).forEach(([x, d, m]) => { const [at, len] = B(x, d); add(t + at * s, a => sing(P, back, f, a, m, len * s * .88, .72)); });
+    if(b.last) b.chords.forEach(c => { add(t + c.beat * s, a => { P.strum(TONE[f], a, shape(c), c.len * s, .6); notesOf(c).forEach(m => P.organ(a, m, c.len * s, .2)); }); });      // everyone lands together and lets it ring
+    else b.chords.forEach(c => comp(P, f, A, c, s, sw).forEach(([x, go]) => add(t + x * s, go)));
   }
   return { click, desk: out, bass(t, m, len, v){ const B = band(false); if(B) B.p.bass(t, m, len, v); else bass(t, m, len, v); }, hush(){ if(real) Object.values(real).forEach(b => { b.p.stop(); b.d.stop(); }); },
     fanfare(){ const t = ac.currentTime + .06; [64, 67, 71, 76, 79].forEach((m, i) => tone(t + i * .1, .2, .34, hz(m), hz(m), "triangle", .008)); },
@@ -72,12 +117,13 @@ function make(ac, keep){
     events(piece, o){
       const ev = [], s = piece.spb, add = (t, go) => ev.push({ t, go });
       const B = band(o.loud), f = FEEL[o.set] || "rock";
+      piece.bars.forEach((b, i) => { b.last = i === piece.bars.length - 1 && b.part === 4; });
       if(B){
         piece.drums.forEach(x => add(x.t, at => beatOf(B, x, at, o.loud, f)));
-        piece.bars.forEach((b, i) => { const t = i * 4 * s;
-          b.tune.forEach(([at, len, m]) => add(t + at * s, a => { const d = len * s * .95; if(o.loud) B.p.guitar("bright", a, m + 12, d, .9); else if(SAX[f]) B.p.sax(a, m, d, .5); else B.p.guitar(f === "rock" ? "bright" : f === "blues" ? "warm" : "clean", a, m, d, .85); }));
-          if(!o.loud) b.chords.forEach(c => comp(B.p, f, c, s).forEach(([x, go]) => add(t + x * s, go))); });
-        piece.notes.forEach(n => { if(o.bass(n)) add(n.t, a => B.p.bass(a, n.m, n.len * s * .94, .8)); });
+        piece.bars.forEach((b, i) => { if(b.part == null) return; const t = i * 4 * s; barOf(B.p, add, b, t, s, f, o.loud);
+          if(!piece.drums.length || b.last) return; const mine = b.line === "fill" || b.line === "final", x = b.k === 3 && !mine ? FILLS[f] : GHOST[f] || [];      // where the student has a fill, the drummer keeps out of it
+          x.forEach(([q, n, v, m]) => add(t + q * s, a => B.d.hit(n, a + late(4, 3), v, m))); });
+        piece.notes.forEach(n => { if(o.bass(n)) add(n.t, a => B.p.bass(a, n.m, n.len * s * (n.len >= 2 ? .85 : .76), (n.v || (n.first ? .85 : n.beat % 1 ? .62 : .72)) * (.95 + Math.random() * .1))); });
         return ev.sort((a, b) => a.t - b.t);
       }
       piece.drums.forEach(x => add(x.t, at => drum(x.d, at, o.loud)));
@@ -87,5 +133,18 @@ function make(ac, keep){
       return ev.sort((a, b) => a.t - b.t);
     } };
 }
-window.BassBand = { make };
+/* A song for a drummer. drums = a compiled groove (DrumAlong.compile), set = which song, part = where in it to start (0 to 4), whole = a gig: the
+   song once through, so it ends properly. The bass plays on every kick, because locking with it is the bass player's job. */
+function drumPiece(drums, set, part, whole){
+  const S = BassAlong.SETS[set].song, NB = Math.round(drums.beats / 4), T = drums.TICKS, notes = [], spb = drums.spb;
+  const at = i => { let k = part * 4 + i; if(!whole) while(k >= 20) k -= 16; return Math.min(19, k); }, three = drums.notes.map(n => n.hand !== "F" && n.tick % T % (T / 4) !== 0 ? Math.floor(n.tick / T / 4) : -1);
+  const bars = Array.from({ length: NB }, (_, i) => { const k = at(i); return { chords: S.bars[k], tune: S.tune[k], reply: S.reply[k], part: Math.floor(k / 4), k: k % 4, go: 0, swing: three.includes(i) }; });
+  bars.forEach((b, i) => { const end = whole && i === NB - 1, chordAt = x => b.chords.filter(c => c.beat <= x + .01).pop(), nx = (bars[i + 1] || bars[0]).chords[0], low = r => 28 + (r + 8) % 12;
+    let ks = [...new Set(drums.notes.filter(n => n.dr === "k" && n.bar === i).map(n => n.tick / T - i * 4))]; if(end) ks = b.chords.map(c => c.beat); else { if(!ks.length) ks = [0, 2]; if(ks[0] > 0) ks.unshift(0); b.chords.forEach(c => { if(!ks.some(x => Math.abs(x - c.beat) < .01)) ks.push(c.beat); }); }
+    ks.sort((x, y) => x - y); ks.forEach((x, j) => { const c = chordAt(x), r = low(c.root), to = j < ks.length - 1 ? ks[j + 1] : 4, first = Math.abs(x - c.beat) < .01, lastOne = j === ks.length - 1 && j > 0; let m = r;
+      if(!first){ if(lastOne && x >= 3 && nx.root !== c.root) m = low(nx.root) + (low(nx.root) > r ? -1 : 1); else if(x % 1) m = r; else if(x === 2) m = r + 7 <= 43 ? r + 7 : r - 5; }      // the fifth on 3, and a step into the next chord
+      notes.push({ t: (i * 4 + x) * spb, beat: i * 4 + x, m, len: Math.min(end ? 4 : 1.9, to - x), v: first ? .85 : .72 }); }); });
+  return { bars, notes, drums: [], spb, beats: drums.beats, song: S };
+}
+window.BassBand = { make, drumPiece };
 })();

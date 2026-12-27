@@ -1,11 +1,11 @@
 band-sounds-data.js holds recordings from three libraries, trimmed and packed as MP3 by tools/make-band-sounds.mjs.
 
-Electric bass: "Fashionbass" by Karoryfer Samples. CC0 1.0 (public domain, any use, no credit needed).
-
 Electric guitar: FreePats "FSBS Electric Guitar Direct" (2022-09-11). CC0 1.0.
   https://github.com/freepats/electric-guitar-FSBS-direct
 
-Tenor sax and organ: FluidR3 GM, copyright (c) 2000-2002, 2008 Frank Wen. MIT licence:
+Double bass: 1958 Otto Rubner, copyright 2013 D. Smolken. Royalty-free for all commercial and non-commercial use.
+
+Organ: FluidR3 GM, copyright (c) 2000-2002, 2008 Frank Wen. MIT licence:
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
   "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
