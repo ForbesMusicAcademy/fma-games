@@ -183,9 +183,17 @@ function ear(det, listen, note, onLevel, want){
   return { step(){ if(want && det.ready && tick++ % 2 === 0) look(); T.step(); const n = now(); slid = slid.filter(q => n < q.t + .2 || void (want && ringing(q.m, q.t) && !open(q.t).some(y => pc(y.m) === pc(q.m)) || send(q.m, q.t - .03))); if(want){ rescue(); out = out.filter(q => n < Math.max(q.at + .06, q.t + .27) || void (sent.some(y => pc(y.m) === pc(q.m) && Math.abs(y.t - q.t) < .25) || send(q.m, q.t, q.over))); } } };
 }
 
+/* The warm-up's answer: how much delay to allow this device (Dave, 27 Dec 2026). A warm-up can't tell a slow device from a player who drags, and an
+   allowance that's 60 ms out marks a student who plays in time early. So: close to what the device should need (guess) is kept straight away;
+   further out needs a second warm-up that agrees; over MAX is never kept. All in seconds. before = the last far-out answer, if there was one. */
+const NORMAL = .06, AGREE = .035, MAX = .3;
+function allow(v, guess, before){
+  if(v > MAX) return { say: "long" }; if(Math.abs(v - guess) <= NORMAL) return { say: "ok", lat: Math.max(-.03, v) };
+  return before != null && Math.abs(v - before) <= AGREE ? { say: "far", lat: Math.max(-.03, (v + before) / 2) } : { say: "again", before: v }; }
+
 /* Progress. One number for each speed, the best score there: r[id].b = [Slow, Medium, Fast]. Everything else is worked out from it, so
    there's no second count to go stale: 70% at any speed is learned. Stars are only a picture of a score. */
 const PASS = 70, DIAMOND = 97, stars = p => p >= DIAMOND ? 4 : p >= 85 ? 3 : p >= PASS ? 2 : p >= 50 ? 1 : 0;       // 4 is the diamond
 const fastest = r => { const b = (r && r.b) || []; return b[2] >= PASS ? 3 : b[1] >= PASS ? 2 : b[0] >= PASS ? 1 : 0; };        // how many speeds are beaten
-root.BassAlong = { SETS, L, LIST, PARTS, STR, OPENS, NAMES, nameOf, pc, line, gig, compile, Judge, PASS, DIAMOND, stars, fastest, ear, LATE };
+root.BassAlong = { SETS, L, LIST, PARTS, STR, OPENS, NAMES, nameOf, pc, line, gig, compile, Judge, PASS, DIAMOND, stars, fastest, ear, LATE, allow };
 })(typeof window !== "undefined" ? window : globalThis);

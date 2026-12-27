@@ -171,7 +171,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 <script src="lib/three.min.js?v=158"></script>
 <script src="drum-stage.js?v=3"></script>
 <script src="fma-world.js?v=1"></script>
-<script src="bass-along-data.js?v=6"></script>
+<script src="bass-along-data.js?v=7"></script>
 <script src="drum-sounds.js?v=1"></script>
 <script src="band-sounds.js?v=4"></script>
 <script src="bass-band.js?v=4"></script>
@@ -194,7 +194,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
    ?teacher opens everything. ?try is for testing without a bass: space plays the right note, X a wrong one; all open, nothing saved or sent.
    ============================================================ */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || window.FMA_UNLOCK_ALL;
-const { SETS, L, LIST, line, gig, compile, Judge, PASS, DIAMOND, stars: starsOf, fastest, ear, LATE } = BassAlong;
+const { SETS, L, LIST, line, gig, compile, Judge, PASS, DIAMOND, stars: starsOf, fastest, ear, LATE, allow } = BassAlong;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), cl = (v, a, b) => Math.max(a, Math.min(b, v)), RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const SPEEDS = ["Slow", "Medium", "Fast"], RATE = [.62, .8, 1], GIG_RATE = .8;
 const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3].map(k => `<img src="${k <= n ? "star-on.png" : "star-off.png"}" alt="">`).join("");
@@ -321,7 +321,7 @@ function result(res, o){
     const w = Math.abs(res.med) < .015 ? "Right on the beat" : Math.abs(res.med) < .035 ? "A touch " + (res.med < 0 ? "early" : "late") : res.med < 0 ? "Early" : "Late", bar = (n, p) => `<div><b><span>${n}</span><span>${p}%</span></b><div class="bar"><i style="width:${p}%"></i></div></div>`;
     facts = `<div class="facts"><div class="wide"><b><span>Timing</span><span>${w}</span></b>${timeStrip(res.hits)}</div>${bar("Right notes", res.right)}${res.kick == null ? "" : bar("With the kick", res.kick)}<div><b><span>Best streak</span><span>${res.best}</span></b></div></div>`;
   }
-  if(Q.has("teacher") && res.heard) facts += `<p class="tip">Teacher: usually ${Math.abs(Math.round(res.med * 1000))} ms ${res.med < 0 ? "early" : "late"}. Delay allowed for: ${Math.round(lat() * 1000)} ms${src === "mic" ? DEV.lat != null ? " (from the warm-up)" : " (a guess, no warm-up yet)" : ""}.</p>`;
+  if(Q.has("teacher") && res.heard) facts += `<p class="tip">Teacher: usually ${Math.abs(Math.round(res.med * 1000))} ms ${res.med < 0 ? "early" : "late"}. Delay allowed for: ${Math.round(lat() * 1000)} ms${src === "mic" ? DEV.lat != null ? (DEV.far ? " (a big one, from two warm-ups)" : " (from the warm-up)") : " (a guess, no warm-up yet)" : ""}.</p>`;
   const loud = Object.entries(rings).sort((a, b) => b[1] - a[1])[0]; if(res.heard && loud && loud[1] >= 3) facts = `<p class="tip"><b>Tip</b> Rest a finger on the ${ringer(+loud[0])} string to stop it ringing.</p>` + facts;
   // one next step, and at most one quieter choice beside it
   const go = s => { sel = s; openSel(); }, start = s => { go(s); begin(); }, again = () => { sel = now; begin(); }, at = sp => ["Try " + SPEEDS[sp], () => start(pick(now.id, sp))], full = Object.assign({}, now, { easy: 0, roots: 0 }), on = suggest(), forward = ["Next: " + nameOf(on), () => go(on)], more = ["Play it again", again]; let big, alt = null;
@@ -342,10 +342,15 @@ function under(h, label, next, alt, more, st){
 }
 // the warm-up: an open A on every beat, which also measures this device's delay. It's played with drums, not a bare click: most players land a
 // little ahead of a click on its own, and that made everything after it look late (Dave, 27 Dec 2026)
+let warmTry = null;                                                  // the last far-out warm-up, waiting for a second that agrees
 function warmDone(ds, med){
-  const n = ds.length, spread = n ? ds[Math.floor(n * .8)] - ds[Math.floor(n * .2)] : 1, ok = n >= 10 && spread < .11, s = suggest();
-  if(ok){ if(src === "mic"){ DEV.lat = cl(lat() + med, -.03, .4); DEV.ear = 2; write(DEVKEY, DEV); } band.fanfare(); }
-  under(`<h2>${!n ? "We didn't hear your bass" : ok ? "You're in time!" : "Listen for the drums"}</h2><div style="height:12px"></div>`, ok ? "Next: " + nameOf(s) : "Try again", ok ? () => { sel = s; openSel(); } : () => begin());
+  let far = null; const n = ds.length, spread = n ? ds[Math.floor(n * .8)] - ds[Math.floor(n * .2)] : 1, ok = n >= 10 && spread < .11, s = suggest();
+  if(ok && src === "mic"){ const a = allow(lat() + med, speaker() + .015, warmTry); warmTry = a.before == null ? null : a.before; far = a.say;
+    if(a.say === "long") return under('<h2>Your sound is running late</h2><p style="margin:8px 0 12px">Use wired headphones, then try again</p>', "Try again", () => begin(), ["Play anyway", () => { sel = s; openSel(); }]);
+    if(a.say === "again") return under('<h2>Good! One more time</h2><p style="margin:8px 0 12px">Just to be sure</p>', "Go again", () => begin());
+    DEV.lat = a.lat; DEV.ear = 2; DEV.far = far === "far" ? 1 : 0; write(DEVKEY, DEV); }
+  if(ok) band.fanfare();
+  under(`<h2>${!n ? "We didn't hear your bass" : far === "far" ? "All set!" : ok ? "You're in time!" : "Listen for the drums"}</h2>${far === "far" ? '<p style="margin:8px 0 0">Show your teacher this screen: big delay</p>' : ""}<div style="height:12px"></div>`, ok ? "Next: " + nameOf(s) : "Try again", ok ? () => { sel = s; openSel(); } : () => begin());
 }
 
 /* ---------- screens ---------- */
