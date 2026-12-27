@@ -168,7 +168,7 @@ function ear(det, listen, note, onLevel, want){
 
 /* Progress. One number for each speed, the best score there: r[id].b = [Slow, Medium, Fast]. Everything else is worked out from it, so
    there's no second count to go stale: 70% at any speed is learned. Stars are only a picture of a score. */
-const PASS = 70, stars = p => p >= 100 ? 4 : p >= 85 ? 3 : p >= PASS ? 2 : p >= 50 ? 1 : 0;       // 4 is the diamond
+const PASS = 70, DIAMOND = 97, stars = p => p >= DIAMOND ? 4 : p >= 85 ? 3 : p >= PASS ? 2 : p >= 50 ? 1 : 0;       // 4 is the diamond
 const fastest = r => { const b = (r && r.b) || []; return b[2] >= PASS ? 3 : b[1] >= PASS ? 2 : b[0] >= PASS ? 1 : 0; };        // how many speeds are beaten
-root.BassAlong = { SETS, L, LIST, PARTS, STR, OPENS, NAMES, nameOf, pc, line, gig, compile, Judge, PASS, stars, fastest, ear, LATE };
+root.BassAlong = { SETS, L, LIST, PARTS, STR, OPENS, NAMES, nameOf, pc, line, gig, compile, Judge, PASS, DIAMOND, stars, fastest, ear, LATE };
 })(typeof window !== "undefined" ? window : globalThis);

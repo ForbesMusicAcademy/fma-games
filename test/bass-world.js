@@ -103,5 +103,5 @@ const ICONS = {
   final: each(9, i => `<path d="M60 34L${60 + 44 * Math.cos(i * .698)} ${34 + 30 * Math.sin(i * .698)}" stroke="${[PINK, "#E8623E", "#3E8FB0"][i % 3]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 8"/>`) + C(60, 34, 10, GOLD, 3) + each(4, i => C([12, 106, 24, 98][i], [14, 12, 60, 62][i], 4, GOLD, 2))
 };
 const icon = id => `<svg viewBox="0 0 120 72" aria-hidden="true">${ICONS[id] || ""}</svg>`;
-window.BassWorld = { room, gig, icon, ICONS, PLACES, TINT: PLACES.map(p => p.tint) };
+window.BassWorld = { BAND, at, room, gig, icon, ICONS, PLACES, TINT: PLACES.map(p => p.tint) };
 })();
