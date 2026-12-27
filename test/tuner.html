@@ -1,136 +1,82 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFB805">
+<meta name="theme-color" content="#FBF7EF">
 <meta name="color-scheme" content="light">
-<title>Tune Up</title>
+<title>Tune up</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=6">
+<link rel="stylesheet" href="fma-style.css?v=7">
 <style>
-/* Tune Up: one column, phone first, same look as the chord game. Listens through the microphone, never records.
-   Layout: header, the six strings as chips, the big note, a cents needle, a status line, the clock. */
-:root{color-scheme:light;--bg:#FBF8EF;--fma-width:520px;--card:#FFFFFF;--fg:#23231F;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;--accent:#FFB805;--bad:#C0392B;
-  --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
+/* Tune up: a drawn headstock, what to do in big words above it, one button below. Listens through the microphone, never records. */
+:root{color-scheme:light;--bg:#FBF7EF;--fg:#26211f;--muted:#6B6558;--line:#E4DACA;--good:#3E8F4B;--accent:#FFB805;--head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100dvh;display:flex;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
-#app{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header h1{margin:0;font-family:var(--head);font-weight:900;font-size:22px}
-header small{color:var(--muted);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-.card h2{margin:0 0 6px;font-family:var(--head);font-weight:900;font-size:24px}
-.card p{margin:8px 0;color:var(--muted)}
-button{font:inherit;cursor:pointer}
-.big{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--fg);background:var(--accent);font-weight:800;font-size:19px;color:var(--fg)}
-.big:disabled{opacity:.5}
-.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--fg)}
+html,body{margin:0}html{background:var(--bg)}
+body.fma{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.35;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;padding:0 0 max(14px,env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;color:var(--muted);font-size:14px}
-#clock{font-family:var(--head);font-weight:900;font-size:30px;color:var(--fg);font-variant-numeric:tabular-nums}
-.chips{display:flex;gap:8px;justify-content:center;margin-top:12px}
-.chip{flex:1;max-width:64px;padding:8px 0;border-radius:14px;background:var(--line);color:var(--muted);font-family:var(--head);font-weight:900;font-size:26px;text-align:center;transition:background .2s,color .2s,transform .2s}
-.chip small{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:-2px}
-.chip.cur{background:var(--accent);color:var(--fg);transform:translateY(-3px)}
-.chip.done{background:var(--good);color:#fff}
-#note{font-family:var(--head);font-weight:900;font-size:clamp(100px,38vw,190px);line-height:1;text-align:center;margin:10px 0 0;letter-spacing:-.02em}
-#which{text-align:center;color:var(--muted);font-weight:600;min-height:1.4em}
-/* the needle: centre is in tune, the green band is the "locked" zone */
-#gauge{position:relative;height:64px;margin:14px 4px 0}
-#gauge .rail{position:absolute;left:0;right:0;top:28px;height:8px;border-radius:5px;background:var(--line)}
-#gauge .zone{position:absolute;left:calc(50% - 5%);width:10%;top:22px;height:20px;border-radius:7px;background:rgba(62,125,76,.28);transition:background .15s}
-#gauge.lock .zone{background:var(--good)}
-#gauge .tick{position:absolute;top:44px;transform:translateX(-50%);font-size:12px;color:var(--muted);font-weight:600}
-#gauge .pin{position:absolute;left:50%;top:10px;width:8px;height:44px;margin-left:-4px;border-radius:5px;background:var(--fg);transition:left .09s linear,background .15s;opacity:.25}
-#gauge.live .pin{opacity:1}
-#gauge.lock .pin{background:var(--good)}
-#status{text-align:center;font-family:var(--head);font-weight:900;font-size:24px;min-height:1.3em;margin-top:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,.peg:focus-visible{outline:4px solid #CD499D;outline-offset:3px}
+.bar{display:flex;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) 16px 6px;border-bottom:3px solid var(--line)}
+.bar img{height:40px;display:block}.bar b{flex:1;font-family:var(--head);font-weight:900;font-size:20px}
+.bar a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-weight:700;font-size:16px;text-underline-offset:4px}
+#app{flex:1;width:100%;max-width:560px;margin:0 auto;padding:12px 16px 0;display:flex;flex-direction:column;gap:8px}
+.say{text-align:center;min-height:118px;display:flex;flex-direction:column;justify-content:center}
+#status{margin:0;font-family:var(--head);font-weight:900;font-size:32px;line-height:1.1;text-wrap:balance}
 #status.ok{color:var(--good)}
-#hold{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}
-#hold i{display:block;height:100%;width:0;background:var(--good)}
-.meter{height:12px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:12px}
-.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .08s}
-.sub{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px;gap:10px}
-.row{display:flex;gap:10px;margin-top:14px}
-.row .ghost{flex:1}
-.pop{position:fixed;inset:0;background:rgba(35,35,31,.45);display:flex;align-items:center;justify-content:center;z-index:20;animation:fade .25s}
-.pop #popBox{background:#fff;border-radius:26px;padding:22px 26px;text-align:center;max-width:340px;width:calc(100% - 40px);animation:rise .35s ease-out}
-.pop img{height:84px;width:auto;display:inline-block;margin:0 4px}
-.pop img.off{opacity:.55}
-.pop b{display:block;font-family:var(--head);font-weight:900;font-size:22px;margin-top:8px}
-/* the finish: stars pop in, the time is huge, one big button (Dave, 8 Nov 2026) */
-.pop img.new{animation:starPop .6s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes starPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
-.pop .time{display:block;font-family:var(--head);font-weight:900;font-size:68px;line-height:1;margin-top:2px}
-.pop .time.won{color:var(--good)}
-.pop p{margin:6px 0 14px;color:var(--muted)}
-.splits{display:grid;grid-template-columns:repeat(var(--nstr,6),1fr);gap:6px;margin:12px 0 4px}
-.splits span{background:var(--line);border-radius:10px;padding:6px 0;font-weight:700;font-size:13px;color:var(--muted)}
-.splits span b{display:block;font-size:17px;margin:0;color:var(--fg);font-family:var(--head)}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
-.bump{animation:bump .35s}
-details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
-summary{cursor:pointer;color:var(--muted);font-weight:700;min-height:28px;display:flex;align-items:center}
-label.set{display:flex;flex-direction:column;gap:4px;margin:10px 0;color:var(--muted);font-size:14px}
-label.set input[type=range]{width:100%}
+#which{margin:6px 0 0;color:var(--muted);font-weight:600;font-size:17px;min-height:1.35em;text-wrap:balance}
+/* the middle is in tune */
+#gauge{position:relative;height:26px;margin-top:8px;border:3px solid var(--fg);border-radius:99px;background:#fff;visibility:hidden}
+#gauge.live{visibility:visible}
+#gauge .zone{position:absolute;left:43%;width:14%;top:0;bottom:0;background:#BFE3C4}
+#gauge .pin{position:absolute;top:-6px;bottom:-6px;width:12px;margin-left:-6px;left:50%;border:3px solid var(--fg);border-radius:9px;background:#CD499D;transition:left .12s linear}
+#gauge.lock .pin{background:var(--good)}
+.head{flex:1;min-height:0;display:flex;justify-content:center}
+.head svg{width:100%;max-width:440px;height:auto;max-height:max(330px,calc(100dvh - 330px));display:block;overflow:visible}
+.peg{cursor:pointer}.peg .face{fill:#fff}.peg text{font-family:var(--head);font-weight:900;fill:var(--fg);text-anchor:middle;pointer-events:none}
+.peg .knob{fill:#CFC8BA}
+.peg.cur .face{stroke-width:9}.peg.cur .ring{opacity:1}
+.peg .ring{opacity:0;fill:none;stroke:#CD499D;stroke-width:7}
+.peg.done .face{fill:var(--good)}.peg.done text{fill:#fff}
+.peg .way{opacity:0}.peg .way path{fill:#CD499D}
+.peg.up .way.u,.peg.down .way.d{opacity:1}
+.str{stroke:#A79A85}.str.cur{stroke:#CD499D}.str.done{stroke:var(--good)}
+.foot{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;justify-content:flex-end}
+.go{display:flex;align-items:center;justify-content:center;width:100%;max-width:420px;min-height:62px;padding:8px 18px;border:4px solid var(--fg);border-radius:20px;background:var(--accent);box-shadow:0 6px 0 var(--fg);color:var(--fg);font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1;text-align:center;text-decoration:none;margin-bottom:8px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--fg)}.go:disabled{opacity:.5}
+.skip{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-weight:700;font-size:16px;text-underline-offset:4px}
+#err{margin:0;text-align:center;font-weight:700;color:#A8322A}
 #dbg{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);white-space:pre-wrap}
-.test{display:flex;flex-wrap:wrap;gap:8px}
-.test button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
-.test button.on{background:var(--accent)}
-.stage{position:relative}
-.buddy{position:absolute;left:-8px;bottom:-4px;width:clamp(70px,21vw,108px);aspect-ratio:1/1}
+.test{padding:8px 16px;font-size:14px}.test button{min-height:40px;padding:0 12px;margin:2px;border-radius:10px;border:2px solid var(--line);background:#fff}.test button.on{border-color:var(--fg)}
+/* a phone on its side: words on the left, headstock on the right */
+@media (orientation:landscape) and (max-height:560px){
+  #app{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto;max-width:900px;gap:4px 24px;padding-top:4px}
+  .head{grid-column:2;grid-row:1/4}.head svg{max-height:calc(100dvh - 80px)}
+  .say{grid-column:1;grid-row:1}#err{grid-column:1;grid-row:2}.foot{grid-column:1;grid-row:3}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;white-space:nowrap}
 </style>
 </head>
 <body class="fma">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Tune Up</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
-<div id="app">
+<header class="bar"><a class="bk" href="./">Games</a><b>Tune up</b></header>
+<main id="app">
+  <div class="say"><h1 id="status" aria-live="polite">Quick tune</h1><p id="which"></p>
+    <div id="gauge" aria-hidden="true"><div class="zone"></div><div class="pin"></div></div></div>
+  <div class="head" id="head"></div>
+  <p id="err" hidden></p>
+  <div class="foot">
+    <button class="go" id="start" type="button">Start</button>
+    <a class="go" id="on" href="./" hidden></a>
+    <a class="skip" id="skip" href="./">Skip</a>
+  </div>
+</main>
+<div id="dbg" hidden></div>
+<section class="test" id="testbox" hidden>Self-test (no microphone). Out of tune by <b id="detV">0</b> cents <input type="range" id="det" min="-250" max="250" step="1" value="0"><div id="testBtns"></div></section>
 
-  <section class="card" id="intro">
-    <h2>Tune up before you play</h2>
-    <p>One string at a time, from the thick low E. Green means in tune. Beat your best time!</p>
-    <p>Tip: let each string ring and turn the peg slowly.</p>
-    <p id="best"></p>
-    <button class="big play" id="start">Start (allow microphone)</button>
-    <p id="err" style="color:var(--bad);font-weight:700" hidden></p>
-  </section>
-
-  <section id="game" hidden>
-    <div class="card">
-      <div class="top"><span id="streak"></span><span id="clock">0:00.0</span></div>
-      <div class="chips" id="chips"></div>
-      <div class="stage"><div class="buddy" id="buddy"></div><div id="note">E</div></div>
-      <div id="which"></div>
-      <div id="gauge"><div class="rail"></div><div class="zone"></div><div class="pin"></div>
-        <span class="tick" style="left:0%">♭ flat</span><span class="tick" style="left:50%">in tune</span><span class="tick" style="left:100%">sharp ♯</span></div>
-      <div id="status">Pluck the low E string</div>
-      <div id="hold"><i id="holdBar"></i></div>
-      <div class="meter"><i id="lvl"></i></div>
-      <div class="sub"><span id="hz"></span><span id="pb"></span></div>
-      <div class="row"><button class="ghost" id="restart">Start again</button></div>
-    </div>
-    <details style="margin-top:14px"><summary>Settings and help</summary>
-      <label class="set">How close counts as in tune: <b id="tolV">5</b> cents<input type="range" id="tol" min="3" max="12" step="1" value="5"></label>
-      <p style="color:var(--muted);font-size:14px;margin:6px 0">If your string sounds more than 2 semitones from the target, the page asks you to check you have the right string and peg. A string can drift while you tune its neighbours, so it's worth a final strum of all six.</p>
-      <div id="dbg" hidden></div>
-    </details>
-    <details id="testbox" style="margin-top:10px" hidden><summary>Self-test (no microphone)</summary>
-      <label class="set">Out of tune by (cents): <b id="detV">0</b><input type="range" id="det" min="-100" max="100" step="1" value="0"></label>
-      <div class="test" id="testBtns"></div>
-    </details>
-  </section>
-</div>
-<div class="pop" id="pop" hidden><div id="popBox"></div></div>
-
-<script src="fma-student.js?v=14"></script>
+<script src="fma-student.js?v=22"></script>
 <script src="fma-listen.js?v=13"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="fma-midi.js?v=1"></script>
@@ -138,244 +84,231 @@ a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid 
 <script src="fma-picks.js?v=13"></script>
 <script>
 /* ============================================================
-   Tune Up (home; was the Tuning Race, which stays in the classroom rig). One file, no libraries. Pitch comes from YIN autocorrelation on the microphone signal.
-   Best time and practice streak are kept under fmaKey, so they follow the player when tracking is on.
-   Coming from the menu's "Tune up first?" (?first) the finish card offers a straight path to the games.
+   Tune up (24 Dec 2026): a check before playing, not a game. Pluck any string: the nearest peg lights and says tighter or
+   looser, and goes green once the string is in tune. Tapping a peg chooses that string by hand (for one that's a long way
+   out). When every peg is green, one button carries on to ?next, or to the menu.
+   No clock, stars, best time or streak on screen; a finished tune-up is still saved and sent the way it always was.
+   ?next=boss.html   where to go afterwards (only the site's own pages, listed below)     ?road  back to the skill map
+   ?debug  readings     ?selftest  made-up strings instead of the microphone
    ============================================================ */
 const $ = id => document.getElementById(id);
-const q = new URLSearchParams(location.search);
-const DEBUG = q.has("debug"), SELFTEST = q.has("selftest"), FIRST = q.has("first");
-// Tuned up: the finish card's big button goes straight on to playing (Dave, 2 Nov 2026: nobody tunes twice in a row;
-// a family's bug report said there was no way out but "Tune again"). It goes to all the games, so they pick (Dave, 9 Nov 2026; it used to go to Chord Quest or Groove Lab).
+const q = new URLSearchParams(location.search), DEBUG = q.has("debug"), SELFTEST = q.has("selftest");
 
-/* ---------- The strings, low to high (standard tuning). Bass players (2 Nov 2026) get the bass's four, an octave down. ---------- */
-const BASS = !!(window.fmaInstrument && fmaInstrument.get() === "bass");
-const NEXT = { href: "./", label: "Now let's play!" };
+/* ---------- where next: only ever one of these pages ---------- */
+const PAGES = { "chords.html": "Play Chord Quest", "boss.html": "Play Boss Battle", "songs.html": "Play Song Packs", "rhythm-hop.html": "Play Rhythm Hop", "quiz.html": "Play Note Quiz",
+  "grooves.html": "Play Groove Lab", "notes.html": "Play Note Finder", "road.html": "Back to my skill map" };
+const NEXT = (() => {
+  const m = /^([a-z-]+\.html)(\?boss=[a-z]{2,20})?$/.exec(q.has("road") ? "road.html" : q.get("next") || "");      // boss.html may name its boss
+  return m && Object.hasOwn(PAGES, m[1]) && (!m[2] || m[1] === "boss.html") ? { href: m[1] + (m[2] || ""), label: PAGES[m[1]] } : { href: "./", label: "Choose a game" };
+})();
+$("on").href = $("skip").href = NEXT.href; $("on").textContent = NEXT.label;
+// a piano or a drum kit is never asked to tune
+const INST = fmaInstrument.get(), BASS = INST === "bass";
+if(["piano", "drums"].includes(INST)) location.replace(NEXT.href);
+
+/* ---------- the strings, thickest first (guitarists count from the thinnest: low E is the 6th) ---------- */
 const STRINGS = BASS ? [
-  {note: "E", name: "low E",  desc: "the thickest string",       hz: 41.203},
-  {note: "A", name: "A",      desc: "the 2nd thickest string",   hz: 55.000},
-  {note: "D", name: "D",      desc: "the 3rd string",            hz: 73.416},
-  {note: "G", name: "G",      desc: "the thinnest string",       hz: 97.999}
+  { note: "E", name: "Low E", desc: "4th string, the thickest", hz: 41.203 }, { note: "A", name: "A", desc: "3rd string", hz: 55 },
+  { note: "D", name: "D", desc: "2nd string", hz: 73.416 }, { note: "G", name: "G", desc: "1st string, the thinnest", hz: 97.999 }
 ] : [
-  {note: "E", name: "low E",  desc: "the thickest string",       hz: 82.407},
-  {note: "A", name: "A",      desc: "the 2nd thickest string",   hz: 110.000},
-  {note: "D", name: "D",      desc: "the 3rd string",            hz: 146.832},
-  {note: "G", name: "G",      desc: "the 4th string",            hz: 195.998},
-  {note: "B", name: "B",      desc: "the 5th string",            hz: 246.942},
-  {note: "E", name: "high E", desc: "the thinnest string",       hz: 329.628}
+  { note: "E", name: "Low E", desc: "6th string, the thickest", hz: 82.407 }, { note: "A", name: "A", desc: "5th string", hz: 110 }, { note: "D", name: "D", desc: "4th string", hz: 146.832 },
+  { note: "G", name: "G", desc: "3rd string", hz: 195.998 }, { note: "B", name: "B", desc: "2nd string", hz: 246.942 }, { note: "E", name: "High E", desc: "1st string, the thinnest", hz: 329.628 }
 ];
-const cents = (f, ref) => 1200 * Math.log2(f / ref);
+const N = STRINGS.length, cents = (f, ref) => 1200 * Math.log2(f / ref);
 
-/* ---------- Pitch detection (YIN) ----------
-   Works on 4096 samples (about 85 ms). Searches 60-420 Hz, which covers every open string with room to be a long way out. */
-const BUF = 4096, W = 2048, FMIN = BASS ? 30 : 60, FMAX = BASS ? 220 : 420, YIN_T = 0.15;
-// the shared listener every game uses (fma-listen.js), reading pitch with a long window over the guitar's range
-// tunerRead (6 Nov 2026): measures the string on its first few overtones, so a bass's low E no longer reads sharp, and folds
-// an octave slip onto the string being tuned
-const pitch = FMAListen.create();
-pitch.read = function(){ return this.tunerRead(STRINGS[race.cur].hz, { fmin: FMIN, fmax: FMAX, window: W, threshold: YIN_T }); };
-// a MIDI keyboard, when one is plugged in, plays straight into the tune-up (fma-midi.js): the right note name in any octave locks the string in
-if(BASS){
-  document.documentElement.style.setProperty("--nstr", 4);
-  document.querySelector("#intro p").textContent = "Tune your bass one string at a time, starting with the thick low E. Each string turns green when it's in tune, then the next one lights up. The clock starts when you pluck your first string, so you can try to beat your own best time.";
+/* ---------- which string is it, and how far out? ----------
+   tunerRead (fma-listen.js) measures one string finely, but folds an octave slip onto whichever string it's told to expect:
+   with the wrong string that turns a high E into a "low E". So the string is worked out first, from the plain reading. */
+const BUF = 4096, OPTS = { fmin: BASS ? 30 : 60, fmax: BASS ? 220 : 420, window: 2048, threshold: .15 };
+const pitch = FMAListen.create(), plainRead = pitch.read;
+const nearest = f => STRINGS.reduce((b, s, i) => Math.abs(cents(f, s.hz)) < Math.abs(cents(f, STRINGS[b].hz)) ? i : b, 0);
+// A quiet low string can read an octave (or more) high, because a small microphone hears its overtones best. If the real note
+// is f / k, overtones that f itself can't have will be ringing too: look for at least two of them.
+function under(f, k){
+  const B = pitch.buf, bw = pitch.ctx.sampleRate / pitch.an.fftSize, g = f / k, got = []; let loud = -Infinity;
+  for(let n = 1; n <= 9; n++){
+    const c = n * g / bw, r = Math.max(2, Math.ceil(c * .02)), lo = Math.max(2, Math.floor(c - r)), hi = Math.min(B.length - 2, Math.ceil(c + r)); let m = lo;
+    for(let i = lo; i <= hi; i++) if(B[i] > B[m]) m = i;
+    if(B[m] > loud) loud = B[m];
+    if(n % k === 0 || m === lo || m === hi) continue;
+    const seg = Array.from(B.subarray(Math.max(0, m - 24), m + 25)).sort((a, b) => a - b);
+    if(B[m] > seg[seg.length >> 1] + 14) got.push(B[m]);
+  }
+  return got.filter(d => d > loud - 24).length >= 2;
 }
-if(window.FMAMidi) FMAMidi.useFor(pitch, () => STRINGS[race.cur] && STRINGS[race.cur].hz);
+// -> [string, how many times too high the reading is]; with `only`, just that string is considered
+function whichString(f, only){
+  pitch.an.getFloatFrequencyData(pitch.buf);
+  const near = x => only === undefined ? nearest(x) : only, i = near(f), off = Math.abs(cents(f, STRINGS[i].hz));
+  for(const k of [2, 3, 4]){
+    const g = f / k; if(g < STRINGS[0].hz * .75) break;
+    const j = near(g), o = Math.abs(cents(g, STRINGS[j].hz));
+    if(o <= (only === undefined ? 200 : 350) && under(f, k)) return [j, k];
+  }
+  // an octave low is rarer: only believed when no string is anywhere near
+  if(only === undefined && off > 350 && f < STRINGS[0].hz) return [nearest(f * 2), .5];
+  return [i, 1];
+}
+// -> { i, f, clarity }: the string being heard (or the one chosen by hand) and its pitch
+pitch.read = function(){
+  let i = tune.hand;
+  if(i === null){
+    let r = plainRead.call(this, OPTS);
+    if(!r || r.clarity < .8){      // a low string in a noisy room: ask each string, starting with the last one heard, and believe a clear yes that's close
+      for(const j of [tune.cur, ...STRINGS.keys()]){ if(j === null) continue; r = this.tunerRead(STRINGS[j].hz, OPTS); if(r && r.clarity >= .8 && Math.abs(cents(r.f, STRINGS[j].hz)) < 100) return { i: j, f: r.f, clarity: r.clarity }; }
+      return null;
+    }
+    i = whichString(r.f)[0];
+  }
+  const r = this.tunerRead(STRINGS[i].hz, OPTS); if(!r) return null;
+  let f = r.f;      // tunerRead only folds an octave when that lands close: a string that's well out as well is folded here
+  if(Math.abs(cents(f, STRINGS[i].hz)) > 350) f /= whichString(f, i)[1];
+  return { i, f, clarity: r.clarity };
+};
+if(window.FMAMidi) FMAMidi.useFor(pitch);      // a plugged-in keyboard: the note's name picks the string, in any octave
 
-/* ---------- Progress (this device only) ---------- */
-const KEY = fmaKey(BASS ? "fma-tuner-bass-v1" : "fma-tuner-v1");          // each player on this device has their own best time
-let P = null;
-function load(){
-  try{ P = JSON.parse(localStorage.getItem(KEY)); }catch(e){ P = null; }
-  if(!P || typeof P !== "object") P = {};
-  P.best = P.best || null; P.days = Array.isArray(P.days) ? P.days : []; P.runs = P.runs || 0;
-}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} }
+/* ---------- saves: the same as ever, so old ones still read (best and days are kept but no longer shown) ---------- */
+const KEY = fmaKey(BASS ? "fma-tuner-bass-v1" : "fma-tuner-v1");
+let P = null; try{ P = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!P || typeof P !== "object") P = {};
+P.best = P.best || null; P.days = Array.isArray(P.days) ? P.days : []; P.runs = P.runs || 0;
 const dayStr = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-function streak(){   // consecutive days (ending today or yesterday) with a finished tune-up
-  const set = new Set(P.days); let n = 0; const d = new Date();
-  if(!set.has(dayStr(d))) d.setDate(d.getDate() - 1);
-  while(set.has(dayStr(d))){ n++; d.setDate(d.getDate() - 1); }
-  return n;
+const tunedToday = () => { try{ localStorage.setItem(fmaKey("fma-tuneup-day"), dayStr(new Date())); }catch(e){} };      // the menu's "Quick tune first?" is done for today
+function saveRun(ms){
+  const k = N / 6, stars = ms <= 75000 * k ? 3 : ms <= 150000 * k ? 2 : 1, day = dayStr(new Date());
+  // improved is always false now: nobody is asked, or paid, to tune faster
+  if(!SELFTEST) FMAStudent.send("tuning-race", { score: Math.max(1, Math.round(ms / 1000)), right: stars, total: 3, improved: false, mode: BASS ? "bass" : "guitar" });
+  if(P.best === null || ms < P.best) P.best = ms;
+  if(!P.days.includes(day)) P.days.push(day);
+  P.days = P.days.slice(-120); P.runs++; try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){}
+  tunedToday();
 }
-const fmt = ms => { const s = ms / 1000, m = Math.floor(s / 60); return m + ":" + (s - m * 60).toFixed(1).padStart(4, "0"); };
-function starsFor(ms){ const k = STRINGS.length / 6; return ms <= 75000 * k ? 3 : ms <= 150000 * k ? 2 : 1; }   // guitar: under 1:15 = 3 stars, under 2:30 = 2, finished = 1 (bass: 0:50 and 1:40)
 
-/* ---------- The tune-up ---------- */
-const HOLD_MS = 700, SETTLE_MS = 250;
-let buddy = null;          // your character, beside the big note
-const race = {
-  cur: 0, t0: null, over: false, tol: 5, splits: [], strStart: 0, holdFrom: null, smooth: [], lastHeard: 0,
-  begin(){
-    this.cur = 0; this.t0 = null; this.over = false; this.splits = []; this.holdFrom = null; this.smooth = [];
-    $("clock").textContent = "0:00.0";
-    if(!buddy) buddy = PlayerArt.buddy($("buddy")); else buddy.moment("start", 1600);
-    this.show();
+/* ---------- the headstock, seen from the front: thickest string at the bottom left, then up, over and down ---------- */
+const INK = "#26211f", o = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`, HALF = N / 2;
+const ROWS = N === 6 ? [286, 188, 90] : [250, 118];
+const PEG = STRINGS.map((s, i) => { const left = i < HALF, y = left ? ROWS[i] : ROWS[N - 1 - i]; return { left, x: left ? 52 : 348, y, px: left ? 152 : 248 }; });
+function drawHead(){
+  const nutX = i => 200 + (i - (N - 1) / 2) * (N === 6 ? 17 : 25);
+  $("head").innerHTML = `<svg viewBox="0 0 400 420" role="group" aria-label="Tuning pegs">
+   <path d="M152 420V372Q152 352 132 340Q112 328 116 300L108 62Q108 40 130 38Q164 36 178 18Q200 -2 222 18Q236 36 270 38Q292 40 292 62L284 300Q288 328 268 340Q248 352 248 372V420z" fill="#B9763F" ${o(6)}/>
+   <path d="M126 70Q200 110 274 70M124 150Q200 190 276 150M122 240Q200 280 278 240" fill="none" stroke="#9C6031" stroke-width="4" stroke-linecap="round"/>
+   <path d="M150 384H250V420H150z" fill="#5A3A24" ${o(5)}/><rect x="146" y="366" width="108" height="18" rx="5" fill="#FBF7EF" ${o(5)}/>
+   ${STRINGS.map((s, i) => `<path class="str" id="s${i}" d="M${PEG[i].px} ${PEG[i].y}L${nutX(i)} 366V420" fill="none" stroke-width="${N === 6 ? 7 - i * .8 : 9 - i}"/>`).join("")}
+   ${STRINGS.map((s, i) => { const p = PEG[i]; return `<g class="peg" id="p${i}" data-i="${i}" tabindex="0" role="button">
+     <path d="M${p.px} ${p.y}H${p.x}" ${o(16)}/><path d="M${p.px} ${p.y}H${p.x}" stroke="#CFC8BA" stroke-width="7"/>
+     <circle class="knob" cx="${p.px}" cy="${p.y}" r="15" ${o(5)}/>
+     <circle class="ring" cx="${p.x}" cy="${p.y}" r="48"/><circle class="face" cx="${p.x}" cy="${p.y}" r="38" ${o(6)}/>
+     <text x="${p.x}" y="${p.y + 6}" font-size="36">${s.note}</text><text x="${p.x}" y="${p.y + 25}" font-size="16">${["1st", "2nd", "3rd", "4th", "5th", "6th"][N - 1 - i]}</text>
+     ${["u", "d"].map(k => `<g class="way ${k}"><circle cx="${p.px}" cy="${p.y}" r="28" fill="#fff" ${o(5)}/><path d="M${p.px} ${p.y}m0-17l15 17h-8v15h-14v-15h-8z"${k === "d" ? ` transform="rotate(180 ${p.px} ${p.y})"` : ""} ${o(3)}/></g>`).join("")}</g>`; }).join("")}</svg>`;
+  document.querySelectorAll(".peg").forEach(g => { const i = Number(g.dataset.i); g.onclick = () => tune.choose(i); g.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tune.choose(i); } }; });
+}
+
+/* ---------- the check ---------- */
+const TOL = 5, DRIFT = 12, HOLD_MS = 700, OUT_MS = 900, QUIET_MS = 9000;
+const tune = {
+  cur: null, hand: null, done: STRINGS.map(() => false), on: false, over: false, t0: null, holdFrom: null, outFrom: null, smooth: [], lastHeard: 0, want: null, wantN: 0, gate: -55,
+  say(big, small, ok){ if($("status").textContent !== big) $("status").textContent = big; $("status").className = ok ? "ok" : ""; $("which").textContent = small || ""; },
+  gauge(c, lock){ const g = $("gauge"); g.classList.toggle("live", c !== null); g.classList.toggle("lock", !!lock); if(c !== null) g.querySelector(".pin").style.left = 50 + Math.max(-46, Math.min(46, c * .92)) + "%"; },
+  paint(way){
+    STRINGS.forEach((s, i) => { const cur = i === this.cur, d = this.done[i], g = $("p" + i);
+      g.setAttribute("class", "peg" + (cur ? " cur" : "") + (d ? " done" : "") + (cur && way ? " " + way : "")); $("s" + i).setAttribute("class", "str" + (d ? " done" : cur ? " cur" : ""));
+      g.setAttribute("aria-label", `${s.name}, ${s.desc}${d ? ", in tune" : ""}`); });
   },
-  show(){
-    const s = STRINGS[this.cur];
-    $("chips").innerHTML = STRINGS.map((x, i) => `<div class="chip ${i < this.cur ? "done" : i === this.cur ? "cur" : ""}">${i < this.cur ? "✓" : x.note}<small>${["6th", "5th", "4th", "3rd", "2nd", "1st"][i + 6 - STRINGS.length]}</small></div>`).join("");
-    $("note").textContent = s.note; $("note").classList.remove("bump"); void $("note").offsetWidth; $("note").classList.add("bump");
-    $("which").textContent = "Pluck " + s.desc + " (" + s.name + ")";
-    $("status").textContent = this.t0 ? "Pluck the " + s.name + " string" : "Pluck the low E string to start the clock";
-    $("status").className = ""; this.setNeedle(null);
-    this.holdFrom = null; this.smooth = []; $("holdBar").style.width = "0"; this.strStart = performance.now(); this.settle = performance.now() + SETTLE_MS;
-  },
-  setNeedle(c, locked){
-    const g = $("gauge");
-    g.classList.toggle("live", c !== null); g.classList.toggle("lock", !!locked);
-    if(c !== null) $("gauge").querySelector(".pin").style.left = (50 + Math.max(-50, Math.min(50, c)) * 0.9) + "%";
-  },
-  // Called about 12 times a second.
+  idle(){ this.gauge(null); this.holdFrom = this.outFrom = null; this.smooth = [];
+    const left = this.done.filter(d => !d).length;
+    if(this.hand !== null) this.say("Pluck " + (this.hand && this.hand < N - 1 ? "the " + STRINGS[this.hand].name + " string" : STRINGS[this.hand].name), STRINGS[this.hand].desc);
+    else this.say(left === N ? "Pluck any string" : left === 1 ? "One string to go" : "Pluck another string", left === 1 ? "Pluck " + STRINGS[this.done.indexOf(false)].name + ", the " + STRINGS[this.done.indexOf(false)].desc : "One at a time, and let it ring");
+    this.paint(); },
+  choose(i){      // by hand; tapping it again goes back to listening for any string
+    if(!this.on || this.over) return; this.hand = this.hand === i ? null : i; this.cur = this.hand; this.want = null; this.lastHeard = performance.now(); this.idle(); },
   step(){
-    if(this.over) return;
-    const now = performance.now();
-    if(this.t0) $("clock").textContent = fmt(now - this.t0);
-    const db = pitch.level();
-    $("lvl").style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + "%";
-    const s = STRINGS[this.cur];
-    if(now < this.settle) return;
-    const r = db > this.gate ? pitch.read() : null;
-    if(!r || r.clarity < 0.8){
-      // no clear note right now (string died away, or noise): the pin fades, and the lock timer resets only after a moment of silence
-      if(now - this.lastHeard > 350){ this.setNeedle(null); this.holdFrom = null; $("holdBar").style.width = "0"; $("hz").textContent = ""; if(DEBUG) this.dbg(db, null, null); }
+    if(!this.on || this.over || document.hidden) return;
+    const now = performance.now(), db = pitch.level(); let r = db > this.gate ? pitch.read() : null;
+    if(r && r.i === undefined){      // a keyboard key: the closest string by name, one still to do if it can be
+      const fold = s => { const c = ((cents(r.f, s.hz) % 1200) + 1200) % 1200; return Math.min(c, 1200 - c); };
+      const i = this.hand !== null ? this.hand : [...STRINGS.keys()].sort((a, b) => fold(STRINGS[a]) - fold(STRINGS[b]) || this.done[a] - this.done[b])[0];
+      r = { i, clarity: 1, f: STRINGS[i].hz * Math.pow(2, fold(STRINGS[i]) / 1200) };
+    }
+    if(!r || r.clarity < .8){
+      if(now - this.lastHeard > 1600 && $("gauge").classList.contains("live")) this.idle();      // the words stay a moment after the string dies away
+      else if(now - this.lastHeard > 350){ this.holdFrom = this.outFrom = null; this.smooth = []; }
+      if(now - this.lastHeard > QUIET_MS) this.say("I can't hear a string", "Move closer, or pluck a little louder");
+      if(DEBUG) this.dbg(db, null); return;
+    }
+    if(DEBUG) this.dbg(db, r);
+    // another string has to be heard three times running before the light moves to it
+    if(r.i !== this.cur){ this.wantN = this.want === r.i ? this.wantN + 1 : 1; this.want = r.i; if(this.wantN < (this.cur === null ? 2 : 3)) return; this.cur = r.i; this.smooth = []; this.holdFrom = this.outFrom = null; }
+    this.want = null; this.lastHeard = now; if(!this.t0) this.t0 = now;
+    const i = this.cur, s = STRINGS[i];
+    this.smooth.push(cents(r.f, s.hz)); if(this.smooth.length > 5) this.smooth.shift();
+    const c = this.smooth.slice().sort((a, b) => a - b)[this.smooth.length >> 1], a = Math.abs(c);
+    if(a > 350){      // chosen by hand and nowhere near: most likely another string, and turning the peg could snap it
+      this.holdFrom = null; this.gauge(null); this.paint(); this.say("That's a long way " + (c < 0 ? "too low" : "too high"), "Are you plucking " + s.name + "? It's the " + s.desc + "."); return; }
+    if(this.done[i]){      // green already: it only loses its green if it has really slipped
+      this.gauge(c, a <= DRIFT); this.outFrom = a > DRIFT ? this.outFrom || now : null;
+      if(!this.outFrom || now - this.outFrom < OUT_MS){ this.paint(); this.say(s.name + " is in tune", "Pluck another string", true); return; }
+      this.done[i] = false; this.outFrom = null;
+    }
+    if(a <= TOL){
+      this.holdFrom = this.holdFrom || now; this.gauge(c, true); this.paint(); this.say("That's it", s.name + ", the " + s.desc, true);
+      if(now - this.holdFrom >= HOLD_MS && this.smooth.length >= 5) this.green(i, now);
       return;
     }
-    this.lastHeard = now;
-    // octave slips are already folded onto the string (tunerRead in fma-listen.js); a MIDI key comes in the right octave
-    let f = r.f, c = cents(f, s.hz);
-    $("hz").textContent = f.toFixed(1) + " Hz";
-    if(Math.abs(c) > 200){   // more than 2 semitones out: probably the wrong string or the wrong peg, so ask rather than coach
-      this.setNeedle(null); this.holdFrom = null; this.smooth = []; $("holdBar").style.width = "0";
-      $("status").textContent = "That's a long way " + (c < 0 ? "below" : "above") + " the " + s.name + ". Are you plucking " + s.desc + ", and turning the right peg?"; $("status").className = "";
-      if(DEBUG) this.dbg(db, r, c); return;
-    }
-    // median of the last few readings keeps the pin steady
-    this.smooth.push(c); if(this.smooth.length > 5) this.smooth.shift();
-    const cs = this.smooth.slice().sort((a, b) => a - b)[this.smooth.length >> 1];
-    if(!this.t0){ this.t0 = now; }
-    const inTune = Math.abs(cs) <= this.tol;
-    this.setNeedle(cs, inTune);
-    if(inTune){
-      if(this.holdFrom === null) this.holdFrom = now;
-      const held = now - this.holdFrom;
-      $("holdBar").style.width = Math.min(100, held / HOLD_MS * 100) + "%";
-      $("status").textContent = "Hold it…"; $("status").className = "ok";
-      if(held >= HOLD_MS){ this.lock(now); return; }
-    }else{
-      this.holdFrom = null; $("holdBar").style.width = "0"; $("status").className = "";
-      const a = Math.abs(cs);
-      $("status").textContent = cs < 0 ? (a > 25 ? "Too low: tighten the string ↑" : "A little flat: tighten ↑") : (a > 25 ? "Too high: loosen the string ↓" : "A little sharp: loosen ↓");
-    }
-    if(DEBUG) this.dbg(db, r, cs);
+    this.holdFrom = null; this.gauge(c, false); this.paint(c < 0 ? "up" : "down");
+    this.say(s.name + ": " + (a <= 25 ? "a tiny bit " : "") + (c < 0 ? "tighter" : "looser"), a > 150 && this.hand === null ? "Wrong string? Tap the right peg" : "The " + s.desc + ". Turn its peg slowly");
   },
-  lock(now){
-    this.splits.push(now - this.strStart);
-    $("status").textContent = "✓ " + STRINGS[this.cur].name + " is in tune!"; $("status").className = "ok";
-    this.setNeedle(0, true);
-    if(buddy) buddy.moment("hit", 1100);
-    this.cur++;
-    if(this.cur >= STRINGS.length){ this.finish(now); return; }
-    // brief pause so the string can ring out and the student sees the tick, then the next string lights up
-    this.settle = now + 1e9;
-    setTimeout(() => { if(!this.over) this.show(); }, 900);
+  green(i, now){
+    this.done[i] = true; this.hand = null; this.holdFrom = null; this.gauge(0, true); this.paint(); this.say(STRINGS[i].name + " is in tune", "Pluck another string", true);
+    if(this.done.every(Boolean)) this.finish(now);
   },
   finish(now){
-    this.over = true;
-    const total = now - this.t0;
-    $("chips").innerHTML = STRINGS.map(x => `<div class="chip done">✓<small>${x.note}</small></div>`).join("");
-    $("clock").textContent = fmt(total);
-    const stars = starsFor(total), prevBest = P.best, isBest = prevBest === null || total < prevBest;
-    const mom = stars === 3 ? "win" : isBest ? "best" : "done";
-    if(!SELFTEST) FMAStudent.send("tuning-race", {score:Math.round(total / 1000), right:stars, total:3, improved:isBest, mode:BASS ? "bass" : "guitar"});
-    if(buddy) buddy.moment(mom, 0);
-    if(isBest) P.best = total;
-    const today = dayStr(new Date()); if(!P.days.includes(today)) P.days.push(today);
-    P.days = P.days.slice(-120); P.runs++; save();
-    $("streak").textContent = streak() + " day streak";
-    $("best").textContent = "";
-    const sp = this.splits.map((ms, i) => `<span>${STRINGS[i].note}<b>${(ms / 1000).toFixed(1)}</b></span>`).join("");
-    setTimeout(() => {
-      $("popBox").innerHTML = `<span>${[1,2,3].map(i => `<img class="${stars >= i ? "new" : "off"}" style="animation-delay:${0.15 * i}s" src="${stars >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("")}</span>
-        <b>${isBest ? (prevBest === null ? "Tuned!" : "New best!") : "Tuned!"}</b>
-        <span class="time ${isBest || stars === 3 ? "won" : ""}">${fmt(total)}</span>
-        <p>${isBest && prevBest !== null ? "Old best " + fmt(prevBest) : !isBest ? "Best " + fmt(P.best) : ""}${streak() > 1 ? (isBest && prevBest === null ? "" : " · ") + streak() + " days in a row" : ""}</p>
-        <div class="splits">${sp}</div>
-        <p style="font-size:14px">Now strum all ${STRINGS.length === 4 ? "four" : "six"} to check.</p>
-        <a class="big play" href="${NEXT.href}" style="text-decoration:none;color:var(--fg)">${NEXT.label}</a>
-        <button class="ghost" id="again" style="width:100%;min-height:48px;margin-top:8px">Tune again</button>`;
-      PlayerArt.popIn($("popBox"), mom);
-      $("pop").hidden = false;
-      $("again").onclick = () => { $("pop").hidden = true; race.begin(); };
-    }, 1000);
+    this.over = true; this.cur = null; this.paint(); this.gauge(null); this.say("All in tune", "", true);
+    saveRun(now - this.t0); $("skip").hidden = true; $("on").hidden = false;
   },
-  dbg(db, r, c){
-    $("dbg").hidden = false;
-    $("dbg").textContent = "level " + db.toFixed(1) + " dB  gate " + this.gate.toFixed(1) + "\n" + (r ? "f " + r.f.toFixed(2) + " Hz  clarity " + r.clarity.toFixed(2) + "  cents " + (c === null ? "-" : c.toFixed(1)) : "(no clear pitch)");
-  },
-  gate: -55
+  dbg(db, r){ $("dbg").textContent = `level ${db.toFixed(1)} dB  gate ${this.gate.toFixed(1)}  ` + (r ? `string ${r.i} f ${r.f.toFixed(2)} clarity ${r.clarity.toFixed(2)} cents ${cents(r.f, STRINGS[r.i].hz).toFixed(1)}` : "(no clear pitch)"); }
 };
 
-/* ---------- Setup ---------- */
-async function calibrate(){
-  // two seconds of the room: the gate sits a little above its own noise so hiss never counts as a note
-  const samples = [], t0 = performance.now();
-  await new Promise(res => { const tick = () => { samples.push(pitch.level()); if(performance.now() - t0 >= 1200) res(); else setTimeout(tick, 60); }; tick(); });
-  samples.sort((a, b) => a - b);
-  race.gate = Math.max(-72, Math.min(-48, samples[Math.floor(samples.length * 0.8)] + 5));      // was +9, max -42 (14 Oct 2026)
+/* ---------- setup ---------- */
+async function calibrate(){      // a moment of the room: the gate sits a little above its own noise, so hiss never counts as a note
+  const v = [], t0 = performance.now();
+  await new Promise(res => { const tick = () => { v.push(pitch.level()); if(performance.now() - t0 >= 1200) res(); else setTimeout(tick, 60); }; tick(); });
+  v.sort((a, b) => a - b); tune.gate = Math.max(-72, Math.min(-48, v[Math.floor(v.length * .8)] + 5));
 }
-function showBest(){
-  $("best").textContent = P.best ? "Your best so far: " + fmt(P.best) + (streak() ? "  ·  " + streak() + " day streak" : "") : "";
-  $("pb").textContent = P.best ? "Best " + fmt(P.best) : "";
-  $("streak").textContent = streak() ? streak() + " day streak" : "Today's tune-up";
-}
+drawHead(); tune.paint();
+tune.say("Is your " + (BASS ? "bass" : "guitar") + " in tune?", "Tap Start, then Allow. We listen. We never record.");
 $("start").onclick = async () => {
   $("err").hidden = true; $("start").disabled = true;
   try{
     await pitch.start(SELFTEST ? { test: true, bass: BASS } : { bass: BASS });
-    $("intro").hidden = true; $("game").hidden = false;
-    $("status").textContent = "Shh… listening to the room"; $("chips").innerHTML = "";
-    await calibrate();
-    showBest();
-    race.begin();
-    setInterval(() => race.step(), 80);
+    $("start").hidden = true; tune.say("Shh, listening to the room", "Just for a moment");
+    await calibrate(); tune.on = true; tune.lastHeard = performance.now(); tune.idle();
+    setInterval(() => tune.step(), 80);
     if(SELFTEST) setupSelfTest();
   }catch(e){
-    $("start").disabled = false; $("intro").hidden = false; $("game").hidden = true; $("err").hidden = false;
-    $("err").textContent = (e && e.name === "NotAllowedError") ? "The microphone was blocked. Allow it in your browser settings, then try again." : "Couldn't start: " + (e && e.message || e);
+    $("start").hidden = false; $("start").disabled = false; $("err").hidden = false;
+    $("err").textContent = e && e.name === "NotAllowedError" ? "The microphone is blocked. Allow it in your browser settings, then try again." : "The microphone didn't start. Check one is connected, then try again.";
   }
 };
-$("restart").onclick = () => race.begin();
-$("tol").oninput = e => { race.tol = Number(e.target.value); $("tolV").textContent = e.target.value; };
-load(); showBest();
-// the games menu stops asking "Tune up first?" once you've been here today
-try{ localStorage.setItem(fmaKey("fma-tuneup-day"), dayStr(new Date())); }catch(e){}
-if(SELFTEST) $("testbox").hidden = false;
+$("skip").onclick = tunedToday;
 if(DEBUG) $("dbg").hidden = false;
 
-/* ---------- Self-test: hold a plucked-string-like tone and nudge it with the slider (no microphone needed) ---------- */
+/* ---------- self-test: a plucked-string-like tone, nudged with the slider ---------- */
 let tone = null;
 function setupSelfTest(){
-  const set = () => { $("detV").textContent = $("det").value; if(tone) tone.setFreq(); };
-  $("det").oninput = set;
+  $("testbox").hidden = false; $("det").oninput = () => { $("detV").textContent = $("det").value; if(tone) tone.set(); };
   $("testBtns").innerHTML = STRINGS.map((s, i) => `<button data-i="${i}">${s.name}</button>`).join("") + `<button data-i="stop">stop</button>`;
-  $("testBtns").onclick = ev => {
-    const b = ev.target.closest("button[data-i]"); if(!b) return;
-    if(tone){ tone.stop(); tone = null; }
-    [...$("testBtns").children].forEach(x => x.classList.remove("on"));
-    if(b.dataset.i === "stop") return;
-    b.classList.add("on"); tone = makeTone(Number(b.dataset.i));
-  };
+  $("testBtns").onclick = ev => { const b = ev.target.closest("button"); if(!b) return; if(tone){ tone.stop(); tone = null; }
+    [...$("testBtns").children].forEach(x => x.classList.toggle("on", x === b && b.dataset.i !== "stop")); if(b.dataset.i !== "stop") tone = makeTone(Number(b.dataset.i)); };
 }
-function makeTone(i){
-  const ctx = pitch.ctx, g = ctx.createGain(); g.gain.value = 0.2; g.connect(pitch.testGain);
-  const oscs = [1, 2, 3, 4].map(h => { const o = ctx.createOscillator(), og = ctx.createGain(); og.gain.value = 1 / h; o.connect(og); og.connect(g); o.start(); return {o, h}; });
-  const t = {
-    setFreq(){ const f = STRINGS[i].hz * Math.pow(2, Number($("det").value) / 1200); oscs.forEach(x => x.o.frequency.value = f * x.h); },
-    stop(){ oscs.forEach(x => x.o.stop()); g.disconnect(); }
-  };
-  t.setFreq(); return t;
+// parts = how loud each overtone is (a phone microphone hardly hears a low string's first one)
+function makeTone(i, parts, det){
+  const ctx = pitch.ctx, g = ctx.createGain(); g.gain.value = .2; g.connect(pitch.testGain);
+  const os = (parts || [1, .5, .33, .25]).map((v, n) => { const w = ctx.createOscillator(), wg = ctx.createGain(); wg.gain.value = v; w.connect(wg); wg.connect(g); w.start(); return { w, h: n + 1 }; });
+  const t = { set(){ const f = STRINGS[i].hz * Math.pow(2, (det === undefined ? Number($("det").value) : det) / 1200); os.forEach(x => { x.w.frequency.value = f * x.h; }); }, stop(){ os.forEach(x => x.w.stop()); g.disconnect(); } };
+  t.set(); return t;
 }
-window.__tuner = {race, pitch, STRINGS, get P(){ return P; }};
+window.__tuner = { tune, pitch, STRINGS, NEXT, makeTone, whichString, get P(){ return P; } };
 </script>
 </body>
 </html>

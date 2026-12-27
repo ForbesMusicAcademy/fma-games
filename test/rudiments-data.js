@@ -74,17 +74,30 @@
       flams: side.some(n => n.gr === 1), drags: side.some(n => n.gr === 2) };
   });
 
-  // the tour: eight stops, five rudiments each, one new idea a stop. Easy to hard, not the sheet's order.
+  /* the tour: eight stops, five rudiments each, one new idea a stop (24 Dec 2026). Flams and drags come early, straight after
+     the paradiddle, triplets get a stop of their own, and the long rolls wait. Saves are kept by rudiment number, so the
+     order can change without anyone losing a badge. OLD_ORDER is the order before that: rudiments.html uses it once per
+     player, to keep open whatever they already had open. */
   const STOPS = [
-    { name: "The Garage", idea: "Singles and doubles", ids: [1, 6, 16, 2, 3] },
-    { name: "The Backyard", idea: "Paradiddles and triples", ids: [17, 18, 19, 5, 4] },
-    { name: "The Band Room", idea: "Short rolls", ids: [7, 9, 8, 10, 11] },
-    { name: "The Town Hall", idea: "Long rolls, first flam", ids: [12, 13, 14, 15, 20] },
-    { name: "The Street Party", idea: "Flams", ids: [22, 21, 23, 24, 28] },
-    { name: "The Showground", idea: "Harder flams", ids: [29, 25, 26, 27, 30] },
-    { name: "The Main Stage", idea: "Drags", ids: [31, 32, 34, 33, 35] },
-    { name: "The Festival", idea: "Drags in patterns", ids: [36, 37, 38, 39, 40] }
+    { name: "The Garage", idea: "The five you'll use forever", ids: [1, 6, 16, 7, 20] },
+    { name: "The Backyard", idea: "First taps and drags", ids: [22, 9, 10, 31, 32] },
+    { name: "The Band Room", idea: "Triplets", ids: [2, 17, 21, 3, 19] },
+    { name: "The Town Hall", idea: "Paradiddles grow up", ids: [18, 24, 23, 8, 4] },
+    { name: "The Street Party", idea: "Drags on the move", ids: [34, 33, 38, 36, 5] },
+    { name: "The Showground", idea: "Long rolls", ids: [11, 12, 13, 14, 15] },
+    { name: "The Main Stage", idea: "Tricky flams", ids: [28, 29, 25, 26, 27] },
+    { name: "The Festival", idea: "The hardest five", ids: [30, 35, 37, 39, 40] }
   ];
+  const OLD_ORDER = [1, 6, 16, 2, 3, 17, 18, 19, 5, 4, 7, 9, 8, 10, 11, 12, 13, 14, 15, 20, 22, 21, 23, 24, 28, 29, 25, 26, 27, 30, 31, 32, 34, 33, 35, 36, 37, 38, 39, 40];
+
+  /* Three easy steps before the first Slow badge: single strokes, a little quicker each time. The warm-up is 1.2 hits a
+     second and Slow is 3.6, so these sit between them: 1.8, 2.4 and 3. */
+  const STEPS = [{ name: "Walk", bpm: 54, gap: .5 }, { name: "Jog", bpm: 72, gap: .5 }, { name: "Run", bpm: 45, gap: .25 }];
+  function step(k, beats){
+    const g = STEPS[k].gap, notes = [];
+    for(let i = 0; i < beats / g; i++) notes.push({ b: i * g, h: i % 2 ? "L" : "R", gr: 0, acc: false, buzz: 0, cell: i % 4, side: "R", id: 1, rep: Math.floor(i / 4) });
+    return { id: 1, notes, len: beats, at: 0, bpb: 4 };
+  }
 
   /* One stretch of a rudiment, about `beats` long, starting at beat `at`: { notes, len, id }.
      lead "both" plays a half-lead rudiment right-handed, rests a bar, then left-handed. */
@@ -153,5 +166,5 @@
     return J;
   }
 
-  root.Rudiments = { RUDS, STOPS, stretch, Judge, BANDS, winOf, flip };
+  root.Rudiments = { RUDS, STOPS, OLD_ORDER, STEPS, step, stretch, Judge, BANDS, winOf, flip };
 })(typeof window !== "undefined" ? window : globalThis);

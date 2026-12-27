@@ -87,7 +87,7 @@
     fret:       { type: "note", targets: [41, 42, 43, 44, 45, 46, 47, 48, 49, 50], n: 4, show: "fret", strings: [40, 45], say: "Press just behind the fret and pick a clean note." },
     frettedroots: { type: "note", targets: ["G:G", "C:C", "F:F"], n: 4, show: "fretroot", say: "Play the fretted root of each chord: G on the low E (fret 3), C on the A (fret 3), F on the low E (fret 1)." },
     byear:      { type: "note", targets: [40, 41, 43, 45, 47, 48], n: 3, hear: true, show: "ear", say: "Listen, then find the note on your low E string." },
-    onestring:  { type: "game", href: "songs.html#first", game: "Song Packs", test: () => packStars("first") >= 3, say: "Get 3 stars in the First Notes song pack." },
+    onestring:  { type: "game", href: "songs.html#first", game: "Song Packs", test: () => packStars("first") >= 3, say: "Win 3 badges in the First Notes song pack." },
     tab:        { type: "note", targets: [{ s: 40, f: 3 }, { s: 45, f: 2 }, { s: 40, f: 0 }, { s: 45, f: 3 }, { s: 50, f: 2 }, { s: 40, f: 1 }], n: 4, show: "tab", say: "Read the tab: the line is the string, the number is the fret. Play it." },
     fpf:        { type: "note", targets: [46, 47, 48, 49], seq: true, rounds: 2, show: "fpf", say: "On the A string, play frets 1, 2, 3, 4 with fingers 1, 2, 3, 4. Twice." },
     // 3. Two-Finger Chords
@@ -106,7 +106,7 @@
     // 4. Quavers and Strumming
     rests:      { type: "beat", bpm: 80, bars: 4, hits: [0, 1], rest: true, say: "Strum, strum, stop, stop. Stop the strings on beats 3 and 4." },
     quavers:    { type: "beat", bpm: 66, bars: 4, hits: [0, .5, 1, 1.5, 2, 2.5, 3, 3.5], say: "Two even strums in every beat: 1 & 2 & 3 & 4 &." },
-    palmmute:   { type: "game", href: "songs.html?lab#lab2", game: "Riff Lab", test: () => labStars(2) >= 3, say: "Get 3 stars in Riff Lab 2: Palm Mutes." },
+    palmmute:   { type: "game", href: "songs.html?lab#lab2", game: "Riff Lab", test: () => labStars(2) >= 3, say: "Win 3 badges in Riff Lab 2: Palm Mutes." },
     upstrum:    { type: "beat", bpm: 70, bars: 4, hits: [0, .5, 1, 1.5, 2, 2.5, 3, 3.5], say: "Down on the numbers, up on the &s. Swing like a pendulum." },
     missup:     { type: "beat", bpm: 70, bars: 4, hits: [0, 1, 1.5, 2, 3, 3.5], say: "Down, Down-Up, Down, Down-Up. Keep swinging, just miss some up-strums." },
     missdown:   { type: "beat", bpm: 70, bars: 4, hits: [0, 1, 1.5, 2.5, 3, 3.5], say: "Down, Down-Up, Up-Down-Up. Miss the down-strum on beat 3." },
@@ -124,16 +124,16 @@
     capo:       { type: "cards", qs: "capo", need: 2 },
     // 6. Riffs and Power Chords
     altpick:    { type: "beat", bpm: 66, bars: 4, hits: [0, .5, 1, 1.5, 2, 2.5, 3, 3.5], say: "Pick the open D string down-up: down on the numbers, up on the &s." },
-    slides:     { type: "game", href: "songs.html?lab#lab3", game: "Riff Lab", test: () => labStars(3) >= 3, say: "Get 3 stars in Riff Lab 3: Slides." },
-    hammer:     { type: "game", href: "songs.html?lab#lab4", game: "Riff Lab", test: () => labStars(4) >= 3, say: "Get 3 stars in Riff Lab 4: Hammer-ons." },
-    pulloff:    { type: "game", href: "songs.html?lab#lab5", game: "Riff Lab", test: () => labStars(5) >= 3, say: "Get 3 stars in Riff Lab 5: Pull-offs." },
+    slides:     { type: "game", href: "songs.html?lab#lab3", game: "Riff Lab", test: () => labStars(3) >= 3, say: "Win 3 badges in Riff Lab 3: Slides." },
+    hammer:     { type: "game", href: "songs.html?lab#lab4", game: "Riff Lab", test: () => labStars(4) >= 3, say: "Win 3 badges in Riff Lab 4: Hammer-ons." },
+    pulloff:    { type: "game", href: "songs.html?lab#lab5", game: "Riff Lab", test: () => labStars(5) >= 3, say: "Win 3 badges in Riff Lab 5: Pull-offs." },
     smallstrum: { type: "chords", seq: ["EA"], beats: 4, bpm: 60, rounds: 3, say: "Strum just the low E and A strings, open. Stop before the others ring." },
     openpower:  { type: "chords", seq: ["E5", "A5", "D5"], beats: 4, bpm: 60, rounds: 1, say: "Play E5, A5 and D5: the open root, and finger 1 on fret 2 of the next string." },
     power:      { type: "chords", seq: ["G5", "C5", "F5"], beats: 4, bpm: 60, rounds: 1, say: "Play G5, C5 and F5: finger 1 on the root, finger 3 two frets higher on the next string." },
     // 7. Across the Strings
-    crossing:   { type: "game", href: "songs.html#crossing", game: "Song Packs", test: () => packStars("crossing") >= 3, say: "Get 3 stars in the Crossing Over song pack." },
-    backforth:  { type: "game", href: "songs.html#backforth", game: "Song Packs", test: () => packStars("backforth") >= 3, say: "Get 3 stars in the Back and Forth song pack." },
-    threestrings: { type: "game", href: "songs.html#three", game: "Song Packs", test: () => packStars("three") >= 3, say: "Get 3 stars in the Three Strings song pack." },
+    crossing:   { type: "game", href: "songs.html#crossing", game: "Song Packs", test: () => packStars("crossing") >= 3, say: "Win 3 badges in the Crossing Over song pack." },
+    backforth:  { type: "game", href: "songs.html#backforth", game: "Song Packs", test: () => packStars("backforth") >= 3, say: "Win 3 badges in the Back and Forth song pack." },
+    threestrings: { type: "game", href: "songs.html#three", game: "Song Packs", test: () => packStars("three") >= 3, say: "Win 3 badges in the Three Strings song pack." },
     dots:       { type: "beat", bpm: 90, bars: 4, beats: 3, hits: [0], say: "Strum on beat 1 only, then count 2 3 before the next one." },
     dottedcrotchet: { type: "beat", bpm: 70, bars: 4, hits: [0, 1.5, 2, 3.5], say: "Long-short, long-short: 1 (& 2) &, 3 (& 4) &." },
     // 8. More Chords

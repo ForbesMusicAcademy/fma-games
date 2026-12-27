@@ -11,19 +11,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fma-style.css?v=7">
-<style>
-/* The one Back button (24 Dec 2026, Dave: "it's hard to find the back button"). Same look and same place, top left, on every
-   page: class "bk", first in the header. It says "Games" when it leaves for the menu and "Back" when it goes up one screen.
-   The yellow-band pages' .fma-back is the same button. The logo makes room for it: it lives on the menu. */
-body .bk,body .fma-band .fma-back{order:-1;flex:none;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:48px;margin:0;padding:0 18px 0 12px;border:3px solid #26211f;border-radius:999px;
-  background:#fff;color:#26211f;font:900 18px/1 Nunito,ui-rounded,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
-body .bk[hidden]{display:none}
-body .bk::before,body .fma-band .fma-back::before{content:"";width:20px;height:20px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2326211f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.5 3.5 6 10l6.5 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
-body .bk:hover,body .fma-band .fma-back:hover{background:#FFF3D6}
-body .bk:active{transform:translateY(2px)}
-body .fma-band .fma-logo{display:none}
-@media (max-height:480px){body .bk,body .fma-band .fma-back{min-height:44px;font-size:17px}}
-</style>
 <link rel="stylesheet" href="along.css?v=1">
 <style>
 /* Bass Along (27 Dec 2026): bass tab scrolls over the drummer's kick while a neck shows where the finger goes, and the student plays with the band.
@@ -53,7 +40,7 @@ body .fma-band .fma-logo{display:none}
   </div></section>
 </div>
 
-<script src="fma-student.js?v=23"></script>
+<script src="fma-student.js?v=22"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=39"></script>
 <script src="fma-picks.js?v=13"></script>
@@ -61,7 +48,7 @@ body .fma-band .fma-logo{display:none}
 <script src="fma-midi.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
-<script src="rudiments-data.js?v=1"></script>
+<script src="rudiments-data.js?v=2"></script>
 <script src="lib/three.min.js?v=158"></script>
 <script src="drum-stage.js?v=3"></script>
 <script src="fma-world.js?v=1"></script>

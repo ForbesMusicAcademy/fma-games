@@ -100,7 +100,7 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
   }
 
   /* ---------- the bug button (every page): the games are brand new, so make telling us easy ----------
-     A small bug button in the bottom corner opens a box to say what went wrong. It goes to the portal's "Bug Reports" tab with the
+     A small bug button (in the header, or the bottom corner of a page without one) opens a box to say what went wrong. It goes to the portal's "Bug Reports" tab with the
      page, the device and the last few errors the page hit; with a student playing, their first name comes from the token
      on the sheet's side. Hide it on a page with <body data-no-bug>. */
   const BUG_EMAIL = "hello@forbesmusic.com.au";
@@ -150,7 +150,13 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
     const b = document.createElement("button"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block;margin:auto"><g fill="none" stroke="#23231F" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6" fill="#E8433F"/><path d="M12 8v12M9 5.5l1.5 2.5M15 5.5l-1.5 2.5M7 12H3.5M7 16l-3 2M17 12h3.5M17 16l3 2M7.5 9 5 7M16.5 9 19 7"/></g></svg>'; b.title = "Found a bug? Tell us"; b.setAttribute("aria-label", "Report a bug");
     b.style.cssText = "position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147482000;width:40px;height:40px;" +
       "border-radius:50%;border:2px solid #23231F;background:#fff;font-size:20px;line-height:1;padding:0;cursor:pointer;opacity:.8;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)";
-    b.onclick = bugBox; document.body.append(b);
+    b.onclick = bugBox;
+    // on a page with a slim header it sits up there, last in the row, so it never covers a note, a list or a button (24 Dec 2026)
+    const back = document.querySelector("body > header .bk");
+    if(back){
+      b.style.cssText = "flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #23231F;background:#fff;padding:0;cursor:pointer;opacity:.7;margin:0 0 0 auto";
+      back.parentNode.append(b);
+    }else document.body.append(b);
   });
 
   // while someone's scores are being saved, the pages' "nothing is sent anywhere" lines switch to wording that's true
@@ -259,6 +265,25 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
       return canon(merged) === canon(B) ? b : JSON.stringify(merged);
     }
   };
+
+  /* The best of both, for saves that are lists of records (24 Dec 2026). Before this, playing on a phone and then an iPad
+     could throw one of them away. In the fields named, bigger numbers win, a yes beats a no, and records from either copy are
+     kept. Everything else (settings, last choices) comes from this device. If that adds nothing, this device's own text goes back. */
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const both = (x, y) => x == null ? y : y == null ? x : isObj(x) && isObj(y) ? [...new Set([...Object.keys(y), ...Object.keys(x)])].reduce((o, k) => (o[k] = both(x[k], y[k]), o), {})
+    : Array.isArray(x) && Array.isArray(y) && x.concat(y).every(v => typeof v === "number") ? (x.length > y.length ? x : y).map((_, i) => Math.max(num(x[i]), num(y[i])))
+    : typeof x === "number" && typeof y === "number" ? Math.max(x, y) : typeof x === "boolean" && typeof y === "boolean" ? x || y : y;
+  const flat = o => JSON.stringify(o, (k, v) => isObj(v) ? Object.keys(v).sort().reduce((r, x) => (r[x] = v[x], r), {}) : v);
+  const bestOf = fields => (a, b) => {
+    const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, out = Object.assign({}, A, B);
+    for(const k of new Set([...Object.keys(A), ...Object.keys(B)])) if(fields.test(k)) out[k] = both(A[k], B[k]);
+    return flat(out) === flat(B) ? b : JSON.stringify(out);
+  };
+  for(const n of ["fma-tabs-v2", "fma-keys-v1", "fma-riffs-v1"]) MERGE[n] = bestOf(/^songs$/);
+  MERGE["fma-packs-v1"] = bestOf(/^(won|kept|opened|seen)$/);
+  MERGE["fma-boss-v1"] = MERGE["fma-boss-piano-v1"] = bestOf(/^(won|rate|comboBest|tries|goldFor)$/);
+  MERGE["fma-rhythm-hop-v1"] = bestOf(/^(s|seen|v)$/);
+  MERGE["fma-note-quiz-v1"] = bestOf(/^(best.*|rk|n)$/);
 
   // Bring this device up to date with saved items from the sheet. An item another device changed replaces this
   // device's copy, unless this device changed it too and has more progress (then this device's copy goes up instead).
@@ -375,6 +400,7 @@ window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-c
   }
 
   window.FMAStudent = {
+    reportBug: () => bugBox(),      // the "Found a bug?" box, for a page with its own link to it
     active: () => ON && !!prof(),
     event,
     // the player's own "My practice" page in the portal (practice token only), or "" when nobody's playing / tracking is off

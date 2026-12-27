@@ -4,203 +4,262 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFB805">
+<meta name="theme-color" content="#FBF7EF">
 <meta name="color-scheme" content="light">
 <title>Note Quiz | Forbes Music Academy</title>
-<meta name="description" content="Can you find the note on your guitar faster than the CPUs? Play the answer, hold it, score points. Free guitar game from Forbes Music Academy.">
+<meta name="description" content="A quiz you answer with your instrument. Every answer has a note: play it on your guitar, bass or piano to lock it in. Free game from Forbes Music Academy.">
 <link rel="canonical" href="https://games.forbesmusic.com.au/quiz.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Forbes Music Academy">
-<meta property="og:title" content="Note Quiz: can you find the note faster?">
-<meta property="og:description" content="Play the answer on your real guitar and hold it to lock in. Race the CPUs, beat your best score.">
+<meta property="og:title" content="Note Quiz: answer with your instrument">
+<meta property="og:description" content="Ten questions, four answers, and every answer is a note. Play it to lock it in.">
 <meta property="og:url" content="https://games.forbesmusic.com.au/quiz.html">
 <meta property="og:image" content="https://games.forbesmusic.com.au/og-quiz.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Note Quiz: can you find the note faster?">
-<meta name="twitter:description" content="Play the answer on your real guitar and hold it to lock in. Race the CPUs, beat your best score.">
+<meta name="twitter:title" content="Note Quiz: answer with your instrument">
+<meta name="twitter:description" content="Ten questions, four answers, and every answer is a note. Play it to lock it in.">
 <meta name="twitter:image" content="https://games.forbesmusic.com.au/og-quiz.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=6">
+<link rel="stylesheet" href="fma-style.css?v=7">
 <style>
-/* Home Note Quiz: one player, one column, phone first. A question appears with four answers, each on a note.
-   Play the note of the answer you think is right on your guitar and hold it to lock in. Quicker = more points.
-   Listens through the microphone, never records. Same game as the classroom screen, minus the classmates. */
-:root{color-scheme:light;--bg:#FBF8EF;--fma-width:560px;--card:#FFFFFF;--fg:#23231F;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;--accent:#FFB805;--bad:#C0392B;
-  --rhythm-soft:#FFF1C7;--rhythm-edge:#D99A00;--lead-soft:#E2F2FA;--lead-edge:#4A9CC2;--pink-soft:#FADDE8;--pink-edge:#D4668C;--green-soft:#DDF1E1;
-  --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
+/* Note Quiz: a game show for one. A question, four answers, each on a note: play that note on the real instrument and hold it
+   to lock the answer in (Dave, 24 Dec 2026: it stays a multiple choice quiz, with the notes laid out on the neck for beginners).
+   The microphone is only listened to, never recorded. */
+:root{color-scheme:light;--ink:#26211f;--cream:#FBF7EF;--muted:#6B6558;--line:#E4DACA;--good:#2F7D43;--head:'Nunito',ui-rounded,system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100dvh;display:flex;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
-#app{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header h1{margin:0;font-family:var(--head);font-weight:900;font-size:22px}
-header a{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;white-space:nowrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-.card h2{margin:0 0 6px;font-family:var(--head);font-weight:900;font-size:24px}
-.card p{margin:8px 0;color:var(--muted)}
-button{font:inherit;cursor:pointer;color:var(--fg)}
-.big{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--fg);background:var(--accent);font-weight:800;font-size:19px}
-.big:disabled{opacity:.5}
-.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700}
+html,body{margin:0;background:var(--cream)}
+body{color:var(--ink);font:700 17px/1.4 var(--head);min-height:100dvh;display:flex;flex-direction:column}
 [hidden]{display:none!important}
-.levels{display:flex;gap:8px;margin:12px 0}
-.levels button{flex:1;min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;line-height:1.2;padding:6px}
-.levels button b{display:block;font-family:var(--head);font-weight:900;font-size:18px}
-.levels button small{color:var(--muted);font-weight:600}
-.levels button.on{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg)}
-h3.pick{margin:14px 0 -4px;font-family:var(--head);font-weight:900;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.cats button{min-height:62px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:var(--head);font-weight:900;font-size:15px;line-height:1.1;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.cats button span{font-size:22px;line-height:1}
-.cats button span .fmaic{width:30px;height:30px}
-.cats button.on{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg)}
-.levels button.on small{color:var(--fg)}
-.best{color:var(--muted);font-size:14px;text-align:center;margin-top:8px}
-
-
-/* Question */
-.qhead{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
-#qtext{font-family:var(--head);font-weight:900;font-size:clamp(24px,7vw,34px);line-height:1.1;text-align:center;margin:12px 0;text-wrap:balance}
-#timer{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
-#timer i{display:block;height:100%;width:100%;background:var(--fg);transform-origin:left}
-#timer.low i{background:var(--pink-edge)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.tile{position:relative;min-height:128px;border:3px solid var(--edge);background:var(--soft);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px;overflow:hidden;transition:opacity .3s,transform .3s}
-.tile:nth-child(1){--soft:var(--rhythm-soft);--edge:var(--rhythm-edge)}
-.tile:nth-child(2){--soft:var(--lead-soft);--edge:var(--lead-edge)}
-.tile:nth-child(3){--soft:var(--pink-soft);--edge:var(--pink-edge)}
-.tile:nth-child(4){--soft:var(--green-soft);--edge:var(--good)}
-.tile .n{font-family:var(--head);font-weight:900;font-size:52px;line-height:1}
-.tile .a{font-family:var(--head);font-weight:900;font-size:20px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
-.tile .tok{position:absolute;right:4px;bottom:2px;width:64px;height:64px;pointer-events:none;display:none}
-.tile .tok::before{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(var(--fg) calc(var(--p,0) * 1%),transparent 0);opacity:.85}
-.tile .tok img{position:relative;width:100%;height:100%;object-fit:contain}
-.tile.has .tok{display:block}
-.tile.lock .tok::before{background:var(--good);opacity:1}
-.tile.right{border-width:6px;border-color:var(--good);background:var(--green-soft);transform:scale(1.02)}
-.tile.wrong{opacity:.4}
-.bk{position:absolute;right:4px;top:4px;display:flex;gap:2px;pointer-events:none}
-.btok{position:relative;width:34px;height:34px}
-.btok::before{content:"";position:absolute;inset:4px;border-radius:50%;background:conic-gradient(var(--fg) calc(var(--p,0) * 1%),transparent 0);opacity:.7}
-.btok.lock::before{background:var(--good);opacity:1}
-.btok img{position:relative;width:100%;height:100%;object-fit:contain}
-.board{display:flex;flex-direction:column;gap:4px;margin-top:12px}
-.lrow{display:flex;align-items:center;gap:8px;border-radius:12px;background:var(--bg);padding:2px 10px 2px 4px;font-family:var(--head);font-weight:900}
-.lrow img{height:30px;width:30px;object-fit:contain}
-.lrow b{flex:1}
-.lrow.me{outline:2px solid var(--fg);background:var(--rhythm-soft)}
-.lrow i{font-style:normal;color:var(--muted);width:1.4em;text-align:center}
-#gain{position:absolute;left:6px;top:6px;font-family:var(--head);font-weight:900;font-size:18px;color:var(--good);background:#fff;border:2px solid var(--good);border-radius:999px;padding:0 10px;display:none}
-.tile.right #gain{display:block}
-.scorebar{display:flex;justify-content:space-between;align-items:center;font-family:var(--head);font-weight:900;margin-top:12px}
-.scorebar b{font-size:28px}
-#status{text-align:center;font-family:var(--head);font-weight:900;font-size:20px;min-height:1.3em;margin-top:8px}
-.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:12px}
-.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .08s}
-
-/* End */
-.end{text-align:center}
-#endImg{width:150px;height:150px;margin:0 auto}
-/* one huge score, few words, one big button (Dave, 8 Nov 2026) */
-.end .score{font-family:var(--head);font-weight:900;font-size:84px;line-height:1}
-.end .score.won{color:var(--good)}
-.end .score.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both .15s}
-@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
-.end .newbest{font-size:20px;padding:4px 18px}
-.end .rows{display:flex;justify-content:center;gap:22px;margin:10px 0;color:var(--muted);font-weight:700}
-.end .rows b{display:block;color:var(--fg);font-family:var(--head);font-size:26px}
-.end .newbest{display:inline-block;font-family:var(--head);font-weight:900;font-size:22px;margin:6px 0}
-#dbg{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);white-space:pre-wrap}
-.sim{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.sim button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;user-select:none;touch-action:none}
-.sim button.on{background:var(--accent)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid #CD499D;outline-offset:2px}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:max(2px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 2px max(16px,env(safe-area-inset-left))}
+header h1{margin:0;font-weight:900;font-size:20px}
+header a{color:var(--ink);text-decoration:none;display:flex;align-items:center;min-height:44px;padding:0 4px}
+/* the set at the top, the card below; on a big screen the set fills the page and the card stands in front of it */
+#app{--set:150px;flex:1;display:grid;grid-template:minmax(var(--set),1fr) auto/minmax(0,1fr);position:relative}
+.set{grid-area:1/1;position:relative;margin-bottom:-26px;background:#5A3A78;border-top:4px solid var(--ink)}
+.front{grid-area:1/1;position:relative;z-index:1;width:100%;max-width:720px;margin:0 auto;min-height:0}
+.glow{position:absolute;left:-40px;bottom:-30px;width:300px;height:130%;border-radius:50%;background:radial-gradient(closest-side,#FFF3C4,transparent);opacity:calc(var(--lift,0)*.13);transition:opacity .8s;pointer-events:none}
+.bulbs{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:center}
+.bulbs::before{content:"";position:absolute;left:6px;right:6px;top:50%;height:4px;margin-top:-2px;background:var(--ink)}
+.bulbs i{position:relative;width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);background:#7B6C80;transition:background .6s,box-shadow .6s}
+.bulbs i.now{background:var(--cream)}.bulbs i.no{background:#C9BFB4}.bulbs i.yes{background:#FFE28A;box-shadow:0 0 calc(8px + var(--lift,0)*4px) calc(1px + var(--lift,0)*1.5px) rgba(255,226,138,.75)}
+.me{position:absolute;left:14px;bottom:-2px;height:min(calc(100% - 34px),250px);aspect-ratio:1;display:flex;align-items:flex-end}
+#buddy{width:100%;height:100%}
+[data-screen=start] .me,[data-screen=end] .me{left:50%;transform:translateX(-50%);height:min(calc(100% - 16px),270px)}
+#streak{position:absolute;right:12px;top:44px}#streak .e{display:none}
+#rivals{position:absolute;right:12px;bottom:4px;display:flex;gap:12px}
+.rv{position:relative;width:52px;height:46px}.rv svg{width:46px;height:46px;display:block}
+.rv b,.me b{position:absolute;right:-6px;top:-6px;min-width:26px;height:26px;padding:0 5px;border-radius:13px;background:var(--cream);border:3px solid var(--ink);font-weight:900;font-size:16px;line-height:20px;text-align:center}
+.me b{right:16%;top:12%}
+.card{grid-area:2/1;position:relative;z-index:2;width:100%;max-width:720px;margin:0 auto;background:var(--cream);border:4px solid var(--ink);border-width:4px 0 0;border-radius:26px 26px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));text-align:center}
+.card h2{margin:0;font-weight:900;font-size:28px;line-height:1.12;text-wrap:balance}
+.card p{margin:8px 0;font-size:18px}
+.go{display:block;width:100%;min-height:62px;margin-top:14px;border-radius:18px;border:4px solid var(--ink);background:#FFB805;font-weight:900;font-size:23px;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.go:disabled{opacity:.55}
+.alt{min-height:46px;padding:0 18px;border-radius:15px;border:3px solid var(--ink);background:#fff;font-weight:900;font-size:17px}
+.quiet{min-height:46px;padding:0 10px;border:0;background:none;font-weight:800;font-size:17px;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:12px}
+.small{color:var(--muted);font-size:16px}
+#err{color:#A8322A;font-weight:800}
+/* the question */
+.qtop{display:flex;justify-content:space-between;color:var(--muted);font-size:16px;line-height:1.2}
+#qtext{font-weight:900;font-size:clamp(22px,6.2vw,34px);line-height:1.14;margin:8px 0 12px;text-wrap:balance}
+#timer{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}#timer i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:8px;border:4px solid var(--ink);border-radius:20px;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transition:opacity .35s,transform .18s,box-shadow .18s;box-shadow:0 5px 0 var(--ink)}
+.tile::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--d);transform-origin:bottom;transform:scaleY(var(--p,0));transition:transform .1s linear}
+.tile .sh{position:absolute;left:9px;top:9px;width:22px;height:22px}
+.tile .a{flex:1;display:grid;place-items:center;font-weight:900;font-size:21px;line-height:1.08;overflow-wrap:anywhere;padding:0 8px 0 26px}
+.nt{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:0 6px;background:var(--cream);border:3px solid var(--ink);border-radius:13px;text-align:left}
+.nt b{font-weight:900;font-size:36px;line-height:1}.nt span{font-weight:800;font-size:16px;line-height:1.05;max-width:86px}.nt i{font-style:normal;white-space:nowrap}
+.tile.lock{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.done .tile{opacity:.38}.done .tile.right{opacity:1;outline:5px solid var(--good);outline-offset:1px}.done .tile.lock{opacity:.7}.done .tile.right.lock{opacity:1}
+.tile .ok{display:none;position:absolute;left:4px;top:4px;width:32px;height:32px}.done .tile.right .ok{display:block}
+.say{display:flex;align-items:center;justify-content:center;gap:12px;min-height:30px;margin-top:14px;font-weight:900;font-size:19px;line-height:1.2}
+.say.good{color:var(--good)}
+.meter{flex:none;width:56px;height:12px;border-radius:7px;border:2px solid var(--ink);background:#fff;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#4FA04A;transition:width .08s}
+/* the neck under the tiles */
+#help{margin-top:8px}
+#helpbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+#helpbar .alt{display:inline-flex;align-items:center;gap:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 2px;border:0;background:none;font-weight:800;font-size:17px}
+.sw::before{content:"";width:46px;height:28px;border-radius:14px;border:3px solid var(--ink);background:radial-gradient(circle at 11px 50%,var(--ink) 7px,#fff 7.6px)}
+.sw[aria-checked=true]::before{background:radial-gradient(circle at 29px 50%,var(--ink) 7px,#9BD17F 7.6px)}
+.neck{margin-top:6px;animation:up .28s ease-out}.neck svg{display:block;margin:0 auto;max-width:100%}@keyframes up{from{opacity:0;transform:translateY(18px)}}
+/* the result */
+#endScore{font-weight:900;font-size:76px;line-height:1}#endScore small{font-size:26px;font-weight:900}
+#stars{display:flex;justify-content:center;gap:6px;height:36px;margin:6px 0}#stars img{height:36px;width:36px;object-fit:contain}
+#prize{font-weight:900;font-size:24px;line-height:1.2;margin:8px 0;text-wrap:balance}
+/* pop-ups */
+.pop{position:fixed;inset:0;z-index:60;background:rgba(38,33,31,.62);display:grid;place-items:center;padding:12px;overflow:auto}
+.pop .in{width:100%;max-width:520px;background:var(--cream);border:4px solid var(--ink);border-radius:26px;padding:20px 16px;text-align:center}
+.pop h2{margin:0 0 6px;font-weight:900;font-size:26px}.pop h3{margin:14px 0 8px;font-weight:900;font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opts button{min-height:50px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:17px;line-height:1.15}
+.opts button svg{display:block;width:28px;height:28px;margin:0 auto 2px}
+.opts button[aria-pressed=true]{border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+#rankList{--n:1}#rankList button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;text-align:left}#rankList small{font-size:16px;font-weight:700;color:var(--muted);text-align:right}
+/* Done stays in sight however long the list is */
+.pop .in:has(.stay){padding-bottom:0}.stay{position:sticky;bottom:0;margin:14px -16px 0;padding:10px 16px 18px;background:var(--cream)}.stay .go{margin-top:0}.pop .in>h2+h3{margin-top:4px}.pop{place-items:start center}.pop .in{margin:auto;max-height:calc(100dvh - 24px);overflow:auto}
+#dbg{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;text-align:left}
+.sim{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px}.sim button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;user-select:none;touch-action:none}.sim button.on{border-color:var(--ink)}
+/* helper open on a phone: the set steps back so everything fits */
+@media(max-width:699px){.helping #rivals{display:none}.helping{--set:106px!important}}
+@media(max-width:699px) and (max-height:760px){#app{--set:128px}#app.helping{--set:0px!important}.helping .front,.helping .set{visibility:hidden}.tile{min-height:92px}}
+@media(min-width:700px){.set{grid-area:1/1/3/2;margin:0}.card{border-width:4px;border-radius:26px;margin-bottom:28px;padding:24px 28px}.tile{min-height:128px}.nt b{font-size:42px}.nt span{max-width:none;font-size:18px}.tile .a{font-size:24px}.bulbs{top:20px}.bulbs i{width:24px;height:24px}#streak{top:60px}.rv{width:66px;height:60px}.rv svg{width:60px;height:60px}#rivals{bottom:6px}}
+@media(min-width:700px) and (max-height:900px) and (min-height:501px){#app{--set:96px}.card{margin-bottom:12px;padding:12px 24px 14px}.tile{min-height:98px;padding:6px 8px}.nt{min-height:44px}.nt b{font-size:34px}#qtext{font-size:26px;margin:4px 0 8px}.say{margin-top:10px}.helping #rivals{display:none}.helping .bulbs{top:10px}.helping #streak{top:38px}#end .go{margin-top:8px}#endScore{font-size:60px}}
+/* a phone on its side: the set on the left, everything to read and play on the right */
+@media(orientation:landscape) and (max-height:500px){
+  header{min-height:44px}header h1{font-size:18px}
+  #app{--set:0px;grid-template:minmax(0,1fr)/212px minmax(0,1fr)}#app.helping{grid-template-columns:0 minmax(0,1fr);--set:0px!important}
+  .set,.front{grid-area:1/1;margin:0;visibility:visible}.helping .set,.helping .front{visibility:hidden}
+  .card{grid-area:1/2;max-width:none;margin:0;border-width:4px 0 0 4px;border-radius:26px 0 0 0;padding:10px 14px;display:flow-root;overflow:auto;max-height:calc(100dvh - 44px)}
+  .bulbs{top:10px;left:8px;right:8px}.bulbs i{width:16px;height:16px;border-width:2px}#streak{left:8px;right:auto;top:34px}#streak .fst{padding-right:10px}
+  .me,[data-screen=start] .me,[data-screen=end] .me{left:4px;transform:none;height:min(48%,150px)}#rivals{flex-direction:column;gap:4px;right:10px}.rv,.rv svg{width:40px;height:40px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:8px}.tile{min-height:112px;padding:5px}.nt{min-height:42px;gap:6px;padding:0 3px}.nt b{font-size:28px}.nt span{font-size:15px;max-width:82px}.tile .a{font-size:18px;padding:0 3px 0 20px}.tile .sh{width:18px;height:18px;left:6px;top:6px}
+  .qtop{position:absolute;left:14px;right:14px;top:12px}#timer{margin-top:24px}#qtext{font-size:21px;margin:2px 0 8px;padding:0 76px}.say{margin-top:9px;min-height:24px;font-size:17px}.helping #qtext{font-size:19px}.helping .tile{min-height:92px}.helping .nt span{max-width:none}
+  #help.open{display:grid;grid-template-columns:172px minmax(0,1fr);align-content:center;gap:4px 8px;margin-top:10px}#help.open #helpbar{flex-direction:column}#help.open .say{grid-row:2;flex-direction:column;gap:5px;margin:0;padding-left:46px;text-wrap:balance}#help.open #helpbar{grid-row:1}#help.open .neck{grid-area:1/2/3/3;margin:0}
+  .card h2{font-size:24px}#endScore{font-size:44px}#endScore,#stars{display:inline-flex;align-items:baseline;gap:8px;vertical-align:middle}#stars{height:28px;margin:0 0 0 14px;gap:4px}#prize{font-size:20px;margin:2px 0}#points{line-height:1.1}#endNeck{margin-top:0}#stars img{height:28px;width:28px}.go{min-height:52px;margin-top:8px}.row{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* the picks news (fma-picks.js) sits over the scene, never over the Back button or the card */
+body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!important;width:max-content}
+@media (orientation:landscape) and (max-height:500px){body>div[style*="z-index: 70"]{top:56px!important;left:110px!important;max-width:200px!important}}
+@media (max-height:700px){#endNeck svg{height:auto;max-height:24vh}}
 </style>
 </head>
-<body class="fma">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Note Quiz</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
-<div id="app">
+<body>
+<header><a class="bk" id="games" href="./">Games</a><button class="bk" id="up" hidden>Stop</button><h1>Note Quiz</h1></header>
+<main id="app" data-screen="start">
+  <div class="set" id="set" aria-hidden="true"></div>
+  <div class="front">
+    <div class="glow"></div>
+    <div class="bulbs" id="bulbs" hidden></div>
+    <div class="me"><div id="buddy"></div><b id="myRight" hidden>0</b></div>
+    <div id="streak" hidden></div>
+    <div id="rivals" hidden></div>
+  </div>
 
   <section class="card" id="start">
-    <h2>Find the note, win the points</h2>
-    <p>Pick the answer. <b>Play its note on your <span class="inst">guitar</span></b> and hold it. Faster = more points.</p>
-    <h3 class="pick">Topic</h3>
-    <div class="cats" id="cats"></div>
-    <h3 class="pick">Questions</h3>
-    <div class="levels" id="diffs"></div>
-    <h3 class="pick">Notes to play</h3>
-    <div class="levels" id="levels"></div>
-    <h3 class="pick">Play</h3>
-    <div class="levels" id="modes"></div>
-    <p id="tip">Tip: tune up, find a quiet spot, no music playing.</p>
-    <p id="playingAs" style="color:var(--fg)"></p>
-    <button class="big play" id="go">Start (allow microphone)</button>
-    <p id="err" style="color:var(--bad);font-weight:700" hidden></p>
-    <div class="best" id="bests"></div>
+    <h2>Play a note to lock in your answer</h2>
+    <p id="startLine"></p>
+    <button class="go" id="go">Play</button>
+    <p id="err" role="alert" hidden></p>
+    <div class="row"><button class="quiet" data-open="qs">Change questions</button></div>
+    <div class="small" id="playingAs"></div>
   </section>
 
   <section class="card" id="ask" hidden>
-    <div class="qhead"><span id="qcat"></span><span id="qnum"></span></div>
+    <div class="qtop"><span id="qcat"></span><span id="qnum"></span></div>
+    <div id="timer" hidden><i></i></div>
     <div id="qtext"></div>
-    <div id="timer"><i></i></div>
     <div class="tiles" id="tiles"></div>
-    <div class="scorebar"><span id="who"></span><b id="score">0</b></div>
-    <div class="board" id="board" hidden></div>
-    <div class="meter"><i id="lvl"></i></div>
-    <div id="status"></div>
+    <div id="help">
+      <div class="say" id="sayBox"><span class="meter" aria-hidden="true"><i id="lvl"></i></span><span id="status" role="status"></span></div>
+      <div id="helpbar"><button class="alt" id="helpBtn" aria-expanded="false" aria-controls="neck"></button><button class="sw" id="keep" role="switch" aria-checked="false" hidden>Keep it open</button><button class="quiet" id="skip" hidden>Skip this one</button></div>
+      <div class="neck" id="neck" role="img" hidden></div>
+    </div>
   </section>
 
-  <section class="card end" id="end" hidden>
-    <div id="endImg"></div>
-    <div class="score" id="endScore">0</div>
-    <div class="rows"><div><b id="endRight">0</b>right</div><div><b id="endAvg">–</b>a note</div></div>
-    <div id="endPlace" style="font-family:var(--head);font-weight:900;font-size:22px"></div>
-    <div class="board" id="endBoard" hidden></div>
-    <div id="endBest"></div>
-    <div class="best" id="savedMsg" role="status"></div>
-    <button class="big play" id="again" style="margin-top:10px">Play again</button>
+  <section class="card" id="end" hidden>
+    <div id="endScore"></div>
+    <div id="stars" role="img"></div>
+    <div id="prize"></div>
+    <div class="neck" id="endNeck" role="img" hidden></div>
+    <div class="small" id="points"></div>
+    <button class="go" id="again">Next round</button>
+    <div class="row"><button class="quiet" data-open="qs">Change questions</button></div>
+    <div class="small" id="savedMsg" role="status"></div>
   </section>
+</main>
 
-  <details id="dbgBox" hidden><summary>Detector readout</summary><div id="dbg"></div></details>
-  <div class="sim" id="sim" hidden></div>
-</div>
+<div class="pop" id="qs" hidden><div class="in" role="dialog" aria-modal="true" aria-label="Change questions">
+  <h2>Change questions</h2>
+  <h3>Topic</h3><div class="opts" id="cats"></div>
+  <h3>Questions</h3><div class="opts" id="diffs" style="--n:2"></div>
+  <h3>Rivals</h3><div class="opts" id="modes" style="--n:2"></div>
+  <div id="rankPart"><h3>Rank</h3><p class="small" id="rankTip" style="margin:0 0 8px"></p><div class="opts" id="rankList"></div><p class="small" id="oldBests"></p></div>
+  <div class="stay"><button class="go" data-close>Done</button></div>
+</div></div>
 
-<script src="fma-student.js?v=14"></script>
+<details id="dbgBox" hidden><summary>Detector readout</summary><div id="dbg"></div></details>
+<div class="sim" id="sim" hidden></div>
+
+<script src="fma-student.js?v=22"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=37"></script>
 <script src="fma-picks.js?v=13"></script>
+<script src="fma-chords.js?v=6"></script>
+<script src="fma-boss-songs.js?v=2"></script>
+<script src="fma-world.js?v=1"></script>
+<script src="fma-tour.js?v=1"></script>
+<script src="fma-streak.js?v=1"></script>
+<script src="fma-hear.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search), DEBUG = q.has("debug"), SIM = q.has("sim");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-// A character is a note (same table as the classroom screen). More to come as they're drawn.
-const CHARS = {
-  4:{name:"Shredder", img:"characters/shredder.png"}, 9:{name:"Clang", img:"characters/clang.png"}, 2:{name:"Fret", img:"characters/fret.png"},
-  7:{name:"Plucky", img:"characters/plucky.png"}, 11:{name:"Scales", img:"characters/scales.png"}, 0:{name:"Callus", img:"characters/callus.png"}
-};
-// Level 3 (all 12 notes, sharps and flats too) added 14 Oct 2026 (Dave), the same as the classroom quiz's Level 3.
-const PIANO = !!(window.fmaInstrument && fmaInstrument.get() === "piano");
-const LEVELS = [
-  PIANO ? {n:1, name:"C D E F G", sub:"C D E F G", pool:[0,2,4,5,7]} : {n:1, name:"Open strings", sub:"Open strings", pool:[4,9,2,7,11]},
-  {n:2, name:"Natural notes", sub:"All the natural notes", pool:[0,2,4,5,7,9,11]},
-  {n:3, name:"All 12 notes", sub:"All 12 notes", pool:[0,1,2,3,4,5,6,7,8,9,10,11]}
-];
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const INST = (i => i === "piano" || i === "bass" ? i : "guitar")(window.fmaInstrument ? fmaInstrument.get() : ""), PIANO = INST === "piano", BASS = INST === "bass";
+
+/* ---------- Ranks: which notes the answers are on (24 Dec 2026). They go up by themselves: 8 out of 10 brings the next one.
+   fresh = the notes that just arrived, so every question at that rank has one. where = the tile also says where the note is
+   (true = every note, a list = just those). Seven naturals are the open strings plus F and C, so rank 4 and rank 5 use the
+   same notes: 4 tells you where F and C are, 5 is letters only (the same step as 2 to 3). ---------- */
+const OPENS = [4,9,2,7,11], NAT = [0,2,4,5,7,9,11], ALL = [0,1,2,3,4,5,6,7,8,9,10,11];
+const RANKS = (PIANO ? [
+  { name:"C D E F", pool:[0,2,4,5], where:true },
+  { name:"C to G", pool:[0,2,4,5,7], fresh:[7], where:true },
+  { name:"C to G, letters only", pool:[0,2,4,5,7] },
+  { name:"Add A and B", pool:NAT, fresh:[9,11], where:[9,11] }
+] : [
+  { name:"E A D G", pool:[4,9,2,7], where:true },
+  { name:"Add B", pool:OPENS, fresh:[11], where:true },
+  { name:"E A D G B, letters only", pool:OPENS },
+  { name:"Add F and C", pool:NAT, fresh:[5,0], where:[5,0] }
+]).concat([
+  { name:"All seven naturals", pool:NAT },
+  { name:"Add F# and C#", pool:NAT.concat(6, 1).sort((a, b) => a - b), fresh:[6,1] },
+  { name:"All twelve notes", pool:ALL, fresh:[3,8,10] }
+]).map((r, i) => Object.assign({ n:i + 1, fresh:[], where:false }, r));
+const CALM_TO = 3, HELP_TO = 5;          // no timer and no speed points up to rank 3; the helper is offered clearly up to rank 5
+
 const Q_SECS = 30, HOLD_MS = 700, DROP_MS = 600,      // hold 0.7 s, gaps up to 0.6 s forgiven (was 1 s / 0.35 s: notes on a phone mic fade too fast; 14 Oct 2026)
-      MAX_PTS = 1000, REVEAL_MS = 3800;   // an instant answer = 1000, a last-second one = 500
-const Q_COUNT = Math.max(3, Math.min(40, Number(q.get("n")) || 10));
-const KEY = fmaKey("fma-note-quiz-v1");          // each player on this device has their own best scores
+      MAX_PTS = 1000, HELP_PTS = 750, LOCK_MS = 450, REVEAL_MS = 2000, SKIP_SECS = 30;   // timed ranks: an instant answer = 1000, a last-second one = 500, and at most 750 with the notes open (the clock stops then)
+const Q_COUNT = Math.max(3, Math.min(40, Number(q.get("n")) || 10)), PASS = Math.ceil(Q_COUNT * .8);
+const KEY = fmaKey("fma-note-quiz-v1");          // each player on this device has their own save
+/* The save: best1, best2, best3 are from before ranks (read, never changed). rk = the highest rank open on each instrument,
+   at = the rank being played, best_<instrument>_r<rank>_<1 easier | 2 harder> = best points. Those names start with "best" so
+   the cloud save's own "how far along is this" sum keeps working. sel = topic and age, keep = helper stays open,
+   solo = rivals off, n = rounds finished. */
 const store = {
   get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } },
-  set(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  set(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} },
+  put(o){ this.set(Object.assign(this.get(), o)); }
 };
-const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const bestKey = (rank, diff) => "best_" + INST + "_r" + rank + "_" + diff;
+// before ranks: open strings / naturals / all twelve were best1 / best2 / best3. The same notes stay open, on the instrument they come back with.
+function loadRank(){
+  const st = store.get(), old = [st.best1, st.best2, st.best3].map(Number), had = old.some(x => x > 0), rk = Object.assign({}, st.rk), at = Object.assign({}, st.at);
+  if(had && !st.old) st.old = INST;
+  const to = [3, 5, 7], mine = had && st.old === INST;
+  let top = Math.max(1, Number(rk[INST]) || 0);
+  RANKS.forEach(r => { if(st[bestKey(r.n, 1)] > 0 || st[bestKey(r.n, 2)] > 0) top = Math.max(top, r.n); });
+  if(mine) old.forEach((v, i) => { if(v > 0) top = Math.max(top, to[i]); });
+  if(!at[INST]){ at[INST] = top; if(mine && !rk[INST]) at[INST] = [2, 1, 0].filter(i => old[i] >= 4000).map(i => to[i])[0] || to[old.findIndex(v => v > 0)]; }   // start where they were doing well
+  rk[INST] = Math.min(7, top); at[INST] = Math.max(1, Math.min(7, at[INST]));
+  if(had || st.rk) store.set(Object.assign(st, { rk, at }));
+  G.top = rk[INST]; G.rank = RANKS[at[INST] - 1];
+}
+function saveRank(){ const st = store.get(); st.rk = Object.assign({}, st.rk, { [INST]: Math.max(G.top, Number((st.rk || {})[INST]) || 0) }); st.at = Object.assign({}, st.at, { [INST]: G.rank.n }); store.set(st); }
 
 /* ---------- Question bank: quiz-questions.csv beside this page, or ?sheet=<published Google Sheet CSV link> ---------- */
 function parseCSV(t){
@@ -236,7 +295,7 @@ async function loadBank(){
 const CATS = [{k:"mix", e:"dice", n:"Mix it up"}, {k:"Music", e:"notes", n:"Music"}, {k:"Australia", e:"roo", n:"Australia"},
   {k:"Animals", e:"paw", n:"Animals"}, {k:"Science", e:"flask", n:"Science"}, {k:"Space", e:"rocket", n:"Space"},
   {k:"World", e:"globe", n:"World"}, {k:"Maths", e:"divide", n:"Maths"}, {k:"Words", e:"books", n:"Words"}];
-const DIFFS = [{k:1, name:"Easier", sub:"Younger players"}, {k:2, name:"Harder", sub:"Older players"}];
+const DIFFS = [{k:1, name:"Easier"}, {k:2, name:"Harder"}];
 const SEEN_KEY = fmaKey("fma-quiz-seen-v1"), SEEN_MAX = 400;
 const qid = t => { let h = 5381; for(let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
 const seenList = () => { try{ const a = JSON.parse(localStorage.getItem(SEEN_KEY)); return Array.isArray(a) ? a : []; }catch(e){ return []; } };
@@ -250,26 +309,74 @@ function pickBank(n){
   const seen = seenList(), at = id => seen.indexOf(id);        // -1 = never asked; otherwise lower = longer ago
   return shuffle(from).sort((a, b) => at(qid(a.q)) - at(qid(b.q))).slice(0, n);
 }
-function makeQuestions(n, pool){
+function pickNotes(r){          // four different notes from the rank, always with one that just arrived
+  const must = r.fresh.length ? shuffle(r.fresh).slice(0, 1) : [];
+  return shuffle(must.concat(shuffle(r.pool.filter(p => !must.includes(p))).slice(0, 4 - must.length)));
+}
+function makeQuestions(n, r){
   const picked = pickBank(n); markSeen(picked);
   return shuffle(picked).map(b => {
     const wrongs = shuffle(b.wrong).slice(0, 3);
     while(wrongs.length < 3){ const o = bank[Math.floor(Math.random() * bank.length)].correct; if(o !== b.correct && !wrongs.includes(o)) wrongs.push(o); }
-    const pcs = shuffle(pool).slice(0, 4);
+    const pcs = pickNotes(r);
     return { q:b.q, cat:b.cat, opts:shuffle([{text:b.correct, ok:true}, ...wrongs.map(t => ({text:t, ok:false}))]).map((o, i) => ({...o, pc:pcs[i]})) };
   });
 }
 
+/* ---------- Where the notes are ---------- */
+const TUNING = BASS ? [7,2,9,4] : [4,11,7,2,9,4];          // string 1 (thinnest) first
+const nth = n => n + (["th","st","nd","rd"][n] || "th");
+const placesOf = (pc, max) => TUNING.map((o, i) => ({ s:i + 1, f:(pc - o + 12) % 12 })).filter(p => p.f <= max);
+// the easiest place: the lowest fret. Two open strings (E): the thick one. Two fretted (F, F#): the thin one, which presses easily.
+const easiest = pc => placesOf(pc, 5).sort((a, b) => a.f - b.f || (a.f ? a.s - b.s : b.s - a.s))[0];
+const PIANO_WHERE = { 0:"left of 2 blacks", 2:"between 2 blacks", 4:"right of 2 blacks", 5:"left of 3 blacks", 7:"next after F", 9:"next after G", 11:"right of 3 blacks" };
+const whereIs = pc => { if(PIANO) return PIANO_WHERE[pc] || ""; const p = easiest(pc); return nth(p.s) + " string" + (p.f ? ", fret " + p.f : ""); };
+const showsWhere = (r, pc) => r.where === true || (Array.isArray(r.where) && r.where.includes(pc));
+
+const COL = ["#F39BD3", "#8ECAE6", "#9BD17F", "#F5A27A"], DEEP = ["#DC6FB5", "#5FA9CC", "#6DB04E", "#E27B4B"];
+const SHAPE = [`<circle cx="12" cy="12" r="9"/>`, `<rect x="3.5" y="3.5" width="17" height="17" rx="2"/>`, `<path d="M12 3l9.5 17.5h-19z"/>`, `<path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7-6.200-3.600-6.200 3.600 1.400-7L2 9.400l7-.8z"/>`];
+const shape = i => `<svg class="sh" viewBox="0 0 24 24" aria-hidden="true"><g fill="#FBF7EF" stroke="#26211f" stroke-width="2.6" stroke-linejoin="round">${SHAPE[i]}</g></svg>`;
+const INKED = `stroke="#26211f" stroke-linejoin="round" stroke-linecap="round"`;
+const dot = (x, y, r, pc, fill, main) => `<g ${main ? `data-main="${pc}"` : main === false ? `data-pale="${pc}"` : `data-also="${pc}"`}><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${main === false ? "#9A8F84" : "#26211f"}" stroke-width="${main ? 3 : 2}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${Math.min(20, Math.round(r * (NOTE_NAMES[pc].length > 1 ? 1.02 : 1.24)))}" fill="${main === false ? "#6B6558" : "#26211f"}">${NOTE_NAMES[pc]}</text></g>`;
+/* The neck on its side (thin string on top, like tab), or a keyboard. lit = [{ pc, col }] get the big coloured dots in their easiest
+   place, the same notes elsewhere are smaller, and every other note in the rank is pale. */
+function notesPicture(w, h, lit, r){
+  const isLit = pc => lit.find(l => l.pc === pc), rest = r.pool.filter(pc => !isLit(pc)); let s = "";
+  if(PIANO){
+    const kw = Math.min(74, (w - 8) / 7), W = kw * 7 + 8, wh = NAT, bl = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6]], R = Math.min(19, kw * .42), mark = (pc, x, y) => { const l = isLit(pc); return l ? dot(x, y, R, pc, l.col, true) : rest.includes(pc) ? dot(x, y, R * .82, pc, "#E4DACA", false) : ""; };
+    wh.forEach((pc, i) => { s += `<rect x="${4 + i * kw}" y="3" width="${kw}" height="${h - 6}" rx="6" fill="#fff" ${INKED} stroke-width="3"/>` + mark(pc, 4 + (i + .5) * kw, h - R - 10); });
+    bl.forEach(([pc, i]) => { const bw = kw * .66; s += `<rect x="${4 + i * kw - bw / 2}" y="3" width="${bw}" height="${h * .58}" rx="5" fill="#26211f"/>` + mark(pc, 4 + i * kw, h * .58 - R - 4); });
+    return `<svg viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" aria-hidden="true">${s}</svg>`;
+  }
+  const reach = Math.max(3, ...r.pool.map(pc => easiest(pc).f)), F = w >= 520 ? 5 : reach, N = TUNING.length, foot = 20, sp = (h - foot) / N, x0 = 74, fw = (w - x0 - 6) / F, R = Math.min(18, sp * .5 - .5);
+  const X = f => f ? x0 + (f - .5) * fw : 44, Y = st => (st - .5) * sp, open = r.n <= CALM_TO;
+  s += `<rect x="${x0}" y="2" width="${F * fw}" height="${N * sp - 4}" rx="4" fill="#A9713F" ${INKED} stroke-width="3"/>`;
+  for(let f = 1; f <= F; f++){ if(f < F) s += `<path d="M${x0 + f * fw} 3V${N * sp - 3}" stroke="#EADFCB" stroke-width="4"/>`; if(f === 3 || f === 5) s += `<circle cx="${X(f)}" cy="${N * sp / 2}" r="6" fill="#EADFCB"/>`; s += `<text x="${X(f)}" y="${h - 4}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="16" fill="#6B6558">${f}</text>`; }
+  for(let i = 1; i <= N; i++) s += `<path d="M26 ${Y(i)}H${x0 + F * fw}" stroke="#26211f" stroke-width="${(BASS ? 2.6 : 1.4) + i * .5}"/><text x="10" y="${Y(i)}" dy=".35em" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="16" fill="#6B6558">${i}</text>`;
+  s += `<rect x="${x0 - 7}" y="1" width="9" height="${N * sp - 2}" rx="3" fill="#FBF7EF" ${INKED} stroke-width="3"/>`;
+  const at = (pc, main, also) => { const e = easiest(pc); return placesOf(pc, F).filter(p => !open || p.f === 0 || p.f === e.f && p.s === e.s).map(p => p.s === e.s && p.f === e.f ? main(X(p.f), Y(p.s)) : also(X(p.f), Y(p.s))).join(""); };
+  s += rest.map(pc => at(pc, (x, y) => dot(x, y, R * .84, pc, "#EADFCB", false), (x, y) => dot(x, y, R * .7, pc, "#EADFCB", false))).join("");
+  s += lit.map(l => at(l.pc, () => "", (x, y) => dot(x, y, R * .74, l.pc, l.col, undefined))).join("") + lit.map(l => at(l.pc, (x, y) => dot(x, y, R, l.pc, l.col, true), () => "")).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${s}</svg>`;
+}
+const flat = () => matchMedia("(orientation:landscape) and (max-height:500px)").matches;
+function drawNeck(el, lit, r){
+  el.hidden = false; const w = Math.min(620, Math.floor(el.clientWidth || el.parentNode.clientWidth)), small = flat();
+  el.innerHTML = notesPicture(w, PIANO ? (small ? 126 : 136) : small ? (BASS ? 140 : el.id === "endNeck" ? 126 : 176) : BASS ? 150 : innerHeight < 700 || innerWidth >= 700 && innerHeight < 900 ? 164 : 188, lit, r);
+  el.setAttribute("aria-label", lit.map(l => NOTE_NAMES[l.pc] + ": " + whereIs(l.pc)).join(". "));
+}
+
 /* ---------- The listener: the shared one every game uses (fma-listen.js, 14 Oct 2026) ---------- */
-const det = FMAListen.create(), TONAL_MIN = FMAListen.TONAL_MIN;
+const det = FMAListen.create();
 if(window.FMAMidi) FMAMidi.useFor(det);      // a MIDI keyboard, when one is plugged in, plays straight into the game (fma-midi.js)
+const midi = () => !!(det.keysOnly || (window.FMAMidi && FMAMidi.active()));
 // One reading -> the single strongest note (0-11) or -1. Needs the same note on two readings in a row.
-let simNote = -1, lastTop = -1, topRun = 0, dbgText = "";
+let simNote = -1, lastTop = -1, topRun = 0, dbgText = "", loud = -120, jump = false;
 function readNote(){
-  let top = -1;
+  let top = -1; jump = false;
   if(SIM) top = simNote;
   else if(det.ready){
-    const db = det.level();
+    const db = det.level(); jump = db > loud + 6 && db > det.gateDb; loud = Math.min(db, loud + 1.5);   // a fresh pluck
     $("lvl").style.width = Math.max(0, Math.min(100, (db + 70) / 70 * 100)) + "%";
     const sc = det.scores();         // null below the gate, or not musical
     if(sc){
@@ -284,179 +391,202 @@ function readNote(){
   return topRun >= 2 ? top : -1;
 }
 
+/* ---------- Rivals: equipment, never people. They race on right answers, from the second round. ---------- */
+const eyes = (x, y, r = 5) => `<g fill="#fff" ${INKED} stroke-width="2"><circle cx="${x - r - 1}" cy="${y}" r="${r}"/><circle cx="${x + r + 1}" cy="${y}" r="${r}"/></g><circle cx="${x - r}" cy="${y}" r="2.200" fill="#26211f"/><circle cx="${x + r + 2}" cy="${y}" r="2.200" fill="#26211f"/>`;
+const rsvg = s => `<svg viewBox="0 0 48 48" aria-hidden="true"><g ${INKED} stroke-width="3">${s}</g></svg>`;
+const RIVALS = {
+  "Amp": rsvg(`<rect x="5" y="8" width="38" height="36" rx="5" fill="#E8623E"/><rect x="10" y="26" width="28" height="13" rx="3" fill="#6B5F56"/>${eyes(24, 17)}`),
+  "Pedal": rsvg(`<rect x="9" y="4" width="30" height="40" rx="6" fill="#4FA59F"/><circle cx="24" cy="34" r="6" fill="#FBF7EF"/>${eyes(24, 16)}`),
+  "Cowbell": rsvg(`<path d="M15 10h18l9 32H6z" fill="#F2C14E"/><path d="M18 10V5h12v5" fill="none"/>${eyes(24, 24)}`),
+  "Metronome": rsvg(`<path d="M17 5h14l10 38H7z" fill="#A9713F"/><path d="M24 40L35 14"/><path d="M10 35h28"/>${eyes(21, 22)}`),
+  "Mic": rsvg(`<path d="M17 25h14l-3 20h-8z" fill="#5A504F"/><circle cx="24" cy="16" r="13" fill="#C9BFB4"/>${eyes(24, 16)}`)
+};
+
 /* ---------- The game ---------- */
-const G = { phase:"start", level:LEVELS[0], pc:null, qs:[], qi:0, qStart:0, revealAt:0, mode:"solo", bots:[], score:0, hover:null, holdFrom:0, lastSeen:0, lock:null, armed:true, startNote:-1, gain:0, right:0, times:[] };
-const show = id => ["start","ask","end"].forEach(s => { $(s).hidden = s !== id; });
-function hold(pc, ok, now){      // hold the same note for HOLD_MS to lock it in; a gap shorter than DROP_MS is forgiven
+const G = { phase:"start", rank:RANKS[0], top:1, qs:[], qi:0, el:0, tick:0, wall:0, hold:null, revealAt:0, bots:[], plain:0, hover:null, holdFrom:0, lastSeen:0, lock:null, block:-1, quietAt:0, heard:-1, heardAt:0, right:0, help:false, helped:false, paused:false };
+let stage = null, buddy = null, streak = null, watch = null;
+const show = id => { ["start","ask","end"].forEach(s => { $(s).hidden = s !== id; }); $("app").dataset.screen = id; $("app").classList.remove("helping");
+  $("games").hidden = id !== "start"; $("up").hidden = id === "start"; $("up").textContent = id === "ask" ? "Stop" : "Back";
+  ["bulbs", "streak"].forEach(k => { $(k).hidden = id !== "ask"; }); $("rivals").hidden = id !== "ask" || !G.bots.length; $("myRight").hidden = id !== "ask" || !G.bots.length; scrollTo(0, 0); };
+const lift = m => { $("app").style.setProperty("--lift", m - 1); if(stage) stage.lift(m - 1); };
+const say = (t, good) => { $("status").textContent = t; $("sayBox").classList.toggle("good", !!good); };
+const timed = () => G.rank.n > CALM_TO;
+const ANY = 99;          // question 1 comes straight after "strum any strings": nothing still ringing counts, only a new pluck
+const holdKey = (pc, ok, now) => {      // hold the same note for HOLD_MS to lock it in; a gap shorter than DROP_MS is forgiven
   if(pc >= 0 && ok(pc)){ if(pc !== G.hover){ G.hover = pc; G.holdFrom = now; } G.lastSeen = now; }
   else if(G.hover !== null && now - G.lastSeen > DROP_MS) G.hover = null;
   return G.hover !== null && now - G.holdFrom >= HOLD_MS;
-}
-const prog = now => G.hover === null ? 0 : Math.min(100, 100 * (now - G.holdFrom) / HOLD_MS);
+};
 
-/* You play as your own character (made on the games menu); the CPUs are the pick characters. Its head marks the answer you're
-   on, and a live copy beside your score reacts: thumbs up for a right answer, a flex for three in a row. */
 function startGame(){
-  G.qs = makeQuestions(Q_COUNT, G.level.pool); G.qi = -1; G.score = 0; G.right = 0; G.times = []; G.run = 0;
-  const pc = Player.get(); G.me = { name:pc.name || "You", img:"data:image/svg+xml;charset=utf-8," + encodeURIComponent(PlayerArt.svg(pc, "head")) };
-  $("who").innerHTML = `<span id="qbuddy" style="display:inline-block;width:58px;height:58px;vertical-align:middle;margin:-14px 0 -10px -6px"></span> ${esc(G.me.name)}`;
-  G.buddy = PlayerArt.buddy($("qbuddy"), { tap:false });
-  G.bots = [];
-  if(G.mode === "cpu"){
-    // Three other characters, each with a personality: careful, steady, quick-but-sloppy (accuracy, average seconds to lock in).
-    const profs = shuffle([{acc:0.85, mu:11}, {acc:0.7, mu:8}, {acc:0.5, mu:5}]);
-    shuffle(Object.keys(CHARS).map(Number)).slice(0, 3).forEach((pc, i) =>
-      G.bots.push({pc, name:CHARS[pc].name, img:CHARS[pc].img, acc:profs[i].acc, mu:profs[i].mu, score:0, ans:0, t:99, gain:0}));
-  }
-  $("board").hidden = !G.bots.length;
-  show("ask"); nextQ();
+  const st = store.get(), first = !st.n && !(st.best1 || st.best2 || st.best3);
+  G.qs = makeQuestions(Q_COUNT, G.rank); G.qi = -1; G.plain = 0; G.right = 0; G.help = !!st.keep && G.rank.n <= HELP_TO; G.paused = false;
+  if(!streak) streak = FMAStreak($("streak"), { steps:[2, 4, 6], points:0, under:true, onMult:lift }); else streak.reset();
+  G.bots = first || st.solo ? [] : shuffle(Object.keys(RIVALS)).slice(0, 3).map((name, i) => ({ name, svg:RIVALS[name], acc:[.85, .7, .5][i], ans:0, right:0 }));
+  $("bulbs").innerHTML = G.qs.map(() => "<i></i>").join("");
+  drawRivals(); show("ask"); if(watch) watch.on(); nextQ();
 }
-const ord = n => n + (["th","st","nd","rd"][(n % 100 >= 11 && n % 100 <= 13) ? 0 : Math.min(n % 10, 4) % 4] || "th");
-function boardRows(){
-  const all = [{me:true, name:G.me.name === "You" ? "You" : G.me.name + " (you)", img:G.me.img, score:G.score}, ...G.bots.map(b => ({name:b.name, img:b.img, score:b.score}))].sort((a, b) => b.score - a.score);
-  return all;
-}
-function drawBoard(el){
-  el.innerHTML = boardRows().map((r, i) => `<div class="lrow ${r.me ? "me" : ""}"><i>${i + 1}</i><img src="${r.img}" alt=""><b>${esc(r.name)}</b><span>${r.score}</span></div>`).join("");
+function drawRivals(){
+  $("rivals").innerHTML = G.bots.map(b => `<div class="rv" role="img" aria-label="${b.name}: ${b.right} right">${b.svg}<b>${b.right}</b></div>`).join(""); $("myRight").textContent = G.right;
 }
 function nextQ(){
   G.qi++;
   if(G.qi >= G.qs.length) return endGame();
   const qn = G.qs[G.qi], now = performance.now();
-  G.phase = "ask"; G.qStart = now; G.lock = null; G.hover = null; G.armed = false; G.startNote = lastTop >= 0 && topRun >= 2 ? lastTop : -1; G.gain = 0;
-  $("qcat").textContent = qn.cat; $("qnum").textContent = "Question " + (G.qi + 1) + " of " + G.qs.length;
-  $("qtext").textContent = qn.q; $("score").textContent = G.score; $("status").textContent = "Play the note of your answer";
-  G.bots.forEach(b => {
-    const right = qn.opts.findIndex(o => o.ok), wrong = shuffle(qn.opts.map((_, i) => i).filter(i => i !== right))[0];
-    b.ans = Math.random() < b.acc ? right : wrong; b.t = 2.5 + Math.random() * (2 * b.mu - 2.5); b.gain = 0;
-  });
-  if(G.bots.length) drawBoard($("board"));
-  $("tiles").innerHTML = qn.opts.map((o, i) => `<div class="tile" data-i="${i}"><div id="gain"></div><div class="bk"></div><div class="n">${NOTE_NAMES[o.pc]}</div><div class="a">${esc(o.text)}</div><div class="tok"><img src="${G.me.img}" alt=""></div></div>`).join("");
+  Object.assign(G, { phase:"ask", el:0, wall:0, tick:now, lock:null, hover:null, helped:false, block:!G.qi && !SIM && !midi() ? ANY : now - G.heardAt < 400 ? G.heard : -1, quietAt:now });     // the last answer has to ring out first
+  $("qcat").textContent = qn.cat; $("qnum").textContent = (G.qi + 1) + " of " + G.qs.length; $("qtext").textContent = qn.q;
+  $("bulbs").children[G.qi].className = "now"; $("skip").hidden = true;
+  say(G.qi ? "Play the note of your answer" : "Play a note and hold it");
+  G.bots.forEach(b => { const right = qn.opts.findIndex(o => o.ok); b.ans = Math.random() < b.acc ? right : shuffle([0, 1, 2, 3].filter(i => i !== right))[0]; });
+  $("tiles").classList.remove("done");
+  $("tiles").innerHTML = qn.opts.map((o, i) => `<div class="tile" data-i="${i}" style="--c:${COL[i]};--d:${DEEP[i]}">${shape(i)}<div class="a">${esc(o.text)}</div><div class="nt"><b>${NOTE_NAMES[o.pc]}</b>${showsWhere(G.rank, o.pc) ? `<span>${whereIs(o.pc).split(", ").map(t => `<i>${t}</i>`).join(", ")}</span>` : ""}</div><svg class="ok" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.500" fill="#2F7D43" ${INKED} stroke-width="3"/><path d="M9.500 16.500l4.500 4.500 8.500-9.500" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`).join("");
+  fitAnswers(); drawHelp();
 }
+// long words get smaller letters, never a break in the middle
+const pen = document.createElement("canvas").getContext("2d");
+function fitAnswers(){ document.querySelectorAll(".tile .a").forEach(el => { el.style.fontSize = ""; const cs = getComputedStyle(el), px = parseFloat(cs.fontSize), room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  pen.font = "900 " + px + "px " + cs.fontFamily; const w = Math.max(...el.textContent.split(/\s+/).map(t => pen.measureText(t).width)); if(w > room) el.style.fontSize = Math.max(13, Math.floor(px * room / w * 2 - 1) / 2) + "px"; }); }
+/* The helper: a sheet under the tiles, never over them. While it's open the clock waits. */
+function drawHelp(){
+  const asking = G.phase === "ask" || G.phase === "lock", open = G.help && asking, qn = G.qs[G.qi], easy = G.rank.n <= HELP_TO;
+  if(open) G.helped = true;
+  $("app").classList.toggle("helping", open); $("help").classList.toggle("open", open); $("timer").hidden = !timed() || open || !asking;
+  $("helpBtn").hidden = !asking; $("helpBtn").textContent = open ? "Hide the notes" : "Show me the notes"; $("helpBtn").className = easy || open ? "alt" : "quiet"; $("helpBtn").setAttribute("aria-expanded", open);
+  $("keep").hidden = !open || !easy; $("keep").setAttribute("aria-checked", !!store.get().keep);
+  $("neck").hidden = !open; if(open) drawNeck($("neck"), qn.opts.map((o, i) => ({ pc:o.pc, col:COL[i] })), G.rank);
+}
+$("helpBtn").onclick = () => { if(G.phase !== "ask") return; G.help = !G.help; if(!G.help) store.put({ keep:0 }); drawHelp(); };
+$("keep").onclick = () => { store.put({ keep:store.get().keep ? 0 : 1 }); $("keep").setAttribute("aria-checked", !!store.get().keep); };
+$("skip").onclick = () => { if(G.phase === "ask") reveal(performance.now()); };
+$("tiles").onclick = e => { const t = e.target.closest(".tile"); if(t && G.phase === "ask") say("Play " + NOTE_NAMES[G.qs[G.qi].opts[t.dataset.i].pc] + " to lock that in"); };
+
 function reveal(now){
-  G.phase = "reveal"; G.revealAt = now;
-  const qn = G.qs[G.qi];
-  if(G.lock && qn.opts[G.lock.i].ok){
-    G.gain = Math.round(MAX_PTS * (1 - 0.5 * Math.min(G.lock.t, Q_SECS) / Q_SECS)); G.score += G.gain; G.right++; G.times.push(G.lock.t);
-    $("status").textContent = "Yes! +" + G.gain; $("status").style.color = "var(--good)";
-    G.run++; G.buddy.moment(G.run % 3 === 0 ? "streak" : "hit", 1500);
-  }else{
-    G.run = 0;
-    $("status").textContent = G.lock ? "Not quite" : "Out of time"; $("status").style.color = "var(--bad)";
-  }
-  G.bots.forEach(b => {      // a CPU is scored on the time it would have locked in, even if you were quicker
-    b.gain = (b.t <= Q_SECS && qn.opts[b.ans].ok) ? Math.round(MAX_PTS * (1 - 0.5 * b.t / Q_SECS)) : 0; b.score += b.gain;
-  });
-  $("score").textContent = G.score;
-  if(G.bots.length) drawBoard($("board"));
+  const qn = G.qs[G.qi], ok = !!G.lock && qn.opts[G.lock.i].ok, right = qn.opts.findIndex(o => o.ok), o = qn.opts[right];
+  G.phase = "reveal"; G.revealAt = now; if(watch && G.lock) watch.heard();
+  if(ok){
+    let pts = timed() ? Math.round(MAX_PTS * (1 - 0.5 * Math.min(G.lock.t, Q_SECS) / Q_SECS)) : MAX_PTS; if(timed() && G.helped) pts = Math.min(pts, HELP_PTS);
+    const mult = 1 + [2, 4, 6].filter(n => streak.streak + 1 >= n).length;
+    G.plain += pts; streak.score += pts * mult; G.right++; streak.hit();
+    say("Yes! +" + (pts * mult).toLocaleString("en-AU"), true); buddy.moment(streak.streak === 6 ? "streak" : "hit", 1500); if([2, 4, 6].includes(streak.streak)) buddy.mood("streak", 1500);
+  }else{ streak.miss(); buddy.oops(); say("The answer: " + o.text + ", on " + NOTE_NAMES[o.pc]); }
+  $("bulbs").children[G.qi].className = ok ? "yes" : "no";
+  G.bots.forEach(b => { if(b.ans === right) b.right++; }); drawRivals();
+  $("tiles").classList.add("done");
+  document.querySelectorAll(".tile").forEach((el, i) => { el.classList.toggle("right", i === right); el.classList.toggle("lock", !!G.lock && G.lock.i === i); });
+  $("skip").hidden = true; drawHelp();
+  if(!ok){ $("app").classList.add("helping"); $("help").classList.add("open"); drawNeck($("neck"), [{ pc:o.pc, col:COL[right] }], { n:G.rank.n, pool:[o.pc] }); }     // where the right note lives
 }
+const stars = p => p >= 1 ? 4 : p >= .85 ? 3 : p >= .7 ? 2 : p >= .5 ? 1 : 0;
+const list = a => a.map(p => NOTE_NAMES[p]).join(", ").replace(/, ([^,]+)$/, " and $1");
 function endGame(){
-  G.phase = "end"; show("end");
-  const st = store.get(), best = st["best" + G.level.n] || 0, isBest = G.score > best;
-  if(isBest){ st["best" + G.level.n] = G.score; store.set(st); }
-  const endP = PlayerArt($("endImg"), Player.get(), { tap:false });
-  $("endScore").textContent = G.score;
-  $("endRight").textContent = G.right + " / " + G.qs.length;
-  $("endAvg").textContent = G.times.length ? (G.times.reduce((a, b) => a + b, 0) / G.times.length).toFixed(1) + "s" : "–";
-  $("endBoard").hidden = !G.bots.length; $("endPlace").textContent = "";
-  if(G.bots.length){
-    drawBoard($("endBoard"));
-    const place = 1 + G.bots.filter(b => b.score > G.score).length;
-    $("endPlace").textContent = place === 1 ? "You won!" : "You came " + ord(place) + " of " + (G.bots.length + 1);
-  }
-  const won = G.bots.length && G.bots.every(b => b.score <= G.score);
-  setTimeout(() => endP.moment(won ? "win" : isBest && G.score > 0 ? "best" : "done", 0), 300);
-  $("savedMsg").textContent = "";
-  if(!SIM && window.FMAStudent){
-    const sent = FMAStudent.send("note-quiz", {level:G.level.n, mode:G.mode, score:G.score, right:G.right, total:G.qs.length, improved:isBest && G.score > 0});
+  G.phase = "end"; if(watch) watch.off();
+  const played = G.rank, st = store.get(), k = bestKey(played.n, G.diff), best = Number(st[k]) || 0, score = streak.score, isBest = score > best;
+  const most = Math.max(0, ...G.bots.map(b => b.right)), won = G.bots.length > 0 && G.right > 0 && G.right >= most, up = G.right >= PASS && played.n >= G.top && played.n < RANKS.length;
+  if(isBest) st[k] = score; st.n = (Number(st.n) || 0) + 1; store.set(st);
+  if(up){ G.top = played.n + 1; G.rank = RANKS[G.top - 1]; } saveRank();
+  show("end"); lift(1);
+  $("endScore").innerHTML = G.right + " <small>out of " + G.qs.length + "</small>";
+  const s = stars(G.right / G.qs.length); $("stars").innerHTML = s === 4 ? `<img src="diamond.svg" alt="">` : [1, 2, 3].map(i => `<img src="star-${i <= s ? "on" : "off"}.png" alt="">`).join("");
+  $("stars").setAttribute("aria-label", s === 4 ? "Diamond: every one right" : s + " of 3 stars");
+  const now = G.rank, left = PASS - G.right;
+  $("prize").textContent = up ? "Rank " + now.n + "! " + (now.fresh.length ? (now.fresh.length > 1 ? "New notes: " : "New note: ") + list(now.fresh) : "Same notes, letters only")
+    : played.n === 7 && G.right >= PASS ? "All twelve notes. What a round!"
+    : won ? "You won the race!" : isBest && best ? "New best!"
+    : played.n >= G.top && played.n < 7 ? left + " more right and you move up" : "Good round!";
+  $("endNeck").hidden = true; if(up && now.fresh.length) drawNeck($("endNeck"), now.fresh.map((pc, i) => ({ pc, col:COL[i % 4] })), now);
+  $("points").textContent = score.toLocaleString("en-AU") + " points" + (best ? ". Your best: " + Math.max(best, score).toLocaleString("en-AU") : "");
+  setTimeout(() => buddy.moment(up || won ? "win" : isBest && best ? "best" : "done", 0), 300);
+  if(up) chime();
+  $("savedMsg").textContent = ""; drawPicks();
+  if(!SIM && window.FMAStudent){        // score goes in on the same scale as before the streaks (1000 a question at most)
+    const sent = FMAStudent.send("note-quiz", {level:played.n, mode:G.bots.length ? "cpu" : "solo", score:G.plain, right:G.right, total:G.qs.length, improved:isBest && score > 0});
     if(FMAStudent.active()) sent.then(ok => { $("savedMsg").textContent = ok ? "Saved to your progress." : "Couldn't save this one. Check your connection."; });
   }
-  $("endBest").innerHTML = isBest ? `<span class="newbest">New best!</span>` : `<p>Best: ${best}</p>`;
-  // the big score goes green for a new best or a win
-  const sc = $("endScore"); sc.className = "score" + ((isBest && G.score > 0) || won ? " won" : ""); void sc.offsetWidth; sc.classList.add("pop");
+}
+// the one sound: four soft notes for a new rank
+function chime(){
+  const ac = det.ctx; if(!ac || ac.state !== "running") return;
+  [0, 4, 7, 12].forEach((n, i) => { const t = ac.currentTime + .1 + i * .13, os = ac.createOscillator(), g = ac.createGain(); os.type = "triangle"; os.frequency.value = 523.25 * Math.pow(2, n / 12);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .6); os.connect(g).connect(ac.destination); os.start(t); os.stop(t + .65); });
 }
 
 function tick(){
   if(!(det.ready || SIM)) return;
-  const now = performance.now(), note = readNote();
+  const now = performance.now(), note = readNote(), dt = Math.min(250, now - G.tick); G.tick = now;
+  if(note >= 0){ G.heard = note; G.heardAt = now; }
+  if(G.paused){ G.hover = null; return; }
   if(G.phase === "ask"){
-    const qn = G.qs[G.qi], left = Math.max(0, Q_SECS - (now - G.qStart) / 1000);
-    $("timer").firstChild.style.transform = "scaleX(" + (left / Q_SECS) + ")"; $("timer").classList.toggle("low", left <= 8);
+    const qn = G.qs[G.qi]; G.wall += dt; if(!G.help) G.el += dt;
+    if(timed()) $("timer").firstChild.style.transform = "scaleX(" + Math.max(0, 1 - G.el / 1000 / Q_SECS) + ")";
     let pc = note;
-    if(!G.armed){ if(pc < 0 || pc !== G.startNote) G.armed = true; else pc = -1; }   // let the last answer ring out first
-    if(!G.lock && hold(pc, p => qn.opts.some(o => o.pc === p), now)){
-      G.lock = { i:qn.opts.findIndex(o => o.pc === G.hover), t:(now - G.qStart) / 1000 };
-      $("status").textContent = "Locked in!";
+    if(G.block >= 0){ if(G.block === ANY ? lastTop >= 0 : lastTop === G.block){ if(jump && G.wall > 1200) G.block = -1; else { G.quietAt = now; pc = -1; } } else if(now - G.quietAt > 300) G.block = -1; }
+    if(holdKey(pc, p => qn.opts.some(o => o.pc === p), now)){
+      G.lock = { i:qn.opts.findIndex(o => o.pc === G.hover), t:G.el / 1000 }; G.phase = "lock"; G.revealAt = now; say("Locked in!");
     }
-    const el0 = (now - G.qStart) / 1000;
-    document.querySelectorAll(".tile").forEach(el => {
-      const i = Number(el.dataset.i);
-      el.querySelector(".bk").innerHTML = G.bots.filter(b => b.ans === i && el0 >= b.t - 1 && b.t <= Q_SECS).map(b =>
-        `<div class="btok ${el0 >= b.t ? "lock" : ""}" style="--p:${Math.min(100, (el0 - (b.t - 1)) * 100).toFixed(0)}"><img src="${b.img}" alt=""></div>`).join("");
+    document.querySelectorAll(".tile").forEach((el, i) => {
+      const here = G.lock ? G.lock.i === i : G.hover !== null && qn.opts[i].pc === G.hover;
+      el.style.setProperty("--p", !here ? 0 : G.lock ? 1 : Math.min(1, (now - G.holdFrom) / HOLD_MS).toFixed(2)); el.classList.toggle("lock", !!G.lock && here);
     });
-    document.querySelectorAll(".tile").forEach(el => {
-      const i = Number(el.dataset.i), here = G.lock ? G.lock.i === i : (G.hover !== null && qn.opts[i].pc === G.hover);
-      el.classList.toggle("has", here); el.classList.toggle("lock", !!G.lock && here);
-      el.querySelector(".tok").style.setProperty("--p", G.lock ? 100 : prog(now).toFixed(0));
-    });
-    if(G.lock || left <= 0) reveal(now);
-  }else if(G.phase === "reveal"){
-    const qn = G.qs[G.qi];
-    document.querySelectorAll(".tile").forEach(el => {
-      const i = Number(el.dataset.i), ok = qn.opts[i].ok;
-      el.classList.toggle("right", ok); el.classList.toggle("wrong", !ok);
-      if(ok && G.gain) el.querySelector("#gain").textContent = "+" + G.gain;
-      el.querySelector(".bk").innerHTML = G.bots.filter(b => b.ans === i && b.t <= Q_SECS).map(b => `<div class="btok lock"><img src="${b.img}" alt=""></div>`).join("");
-    });
-    $("timer").firstChild.style.transform = "scaleX(0)";
-    if(now - G.revealAt >= REVEAL_MS){ $("status").style.color = ""; nextQ(); }
-  }
+    if(G.phase === "ask" && !timed() && G.wall > SKIP_SECS * 1000) $("skip").hidden = false;
+    if(G.phase === "ask" && timed() && G.el >= Q_SECS * 1000) reveal(now);
+  }else if(G.phase === "lock"){ if(now - G.revealAt >= LOCK_MS) reveal(now); }
+  else if(G.phase === "reveal" && now - G.revealAt >= REVEAL_MS) nextQ();
 }
 
-/* ---------- Start screen ---------- */
-function drawLevels(){
-  $("levels").innerHTML = LEVELS.map(l => `<button data-n="${l.n}" class="${G.level.n === l.n ? "on" : ""}"><b>${l.name}</b></button>`).join(""); // names only, no description (Dave, 15 Dec 2026)
-  $("levels").querySelectorAll("button").forEach(b => b.onclick = () => { G.level = LEVELS[Number(b.dataset.n) - 1]; drawLevels(); });
-  const st = store.get(), bits = LEVELS.filter(l => st["best" + l.n]).map(l => l.name + ": " + st["best" + l.n]);
-  $("bests").textContent = bits.length ? "Your best scores. " + bits.join(" · ") : "";
+/* ---------- Start screen, and Change questions (topic, difficulty, rivals and rank) ---------- */
+function drawPicks(){
+  const st = store.get(), all = !!window.FMA_UNLOCK_ALL, open = RANKS.filter(r => all || r.n <= G.top);
+  const btn = (k, on, html) => `<button data-k="${k}" aria-pressed="${!!on}">${html}</button>`, wire = (el, fn) => el.querySelectorAll("button").forEach(b => b.onclick = () => { fn(b.dataset.k); drawPicks(); const f = el.querySelector(`[data-k="${b.dataset.k}"]`); if(f) f.focus(); });
+  $("cats").innerHTML = CATS.map(c => btn(c.k, G.cat === c.k, FMAIcon(c.e) + c.n)).join(""); wire($("cats"), k => { G.cat = k; saveSel(); });
+  $("diffs").innerHTML = DIFFS.map(d => btn(d.k, G.diff === d.k, d.name)).join(""); wire($("diffs"), k => { G.diff = Number(k); saveSel(); });
+  $("modes").innerHTML = btn(0, !st.solo, "On") + btn(1, st.solo, "Off"); wire($("modes"), k => store.put({ solo:Number(k) }));
+  $("rankList").innerHTML = open.map(r => { const b = Number(st[bestKey(r.n, G.diff)]) || 0; return btn(r.n, r === G.rank, `<span>${r.n}. ${r.name}</span><small>${b ? "Best " + b.toLocaleString("en-AU") : ""}</small>`); }).join(""); wire($("rankList"), k => { G.rank = RANKS[k - 1]; saveRank(); });
+  $("rankTip").textContent = G.top < 7 ? PASS + " out of " + Q_COUNT + " right opens the next one." : "Every rank is open.";
+  const old = [PIANO ? "C to G" : "Open strings", "Naturals", "All twelve"].map((n, i) => st["best" + (i + 1)] ? n + " " + Number(st["best" + (i + 1)]).toLocaleString("en-AU") : "").filter(Boolean);
+  $("oldBests").textContent = old.length ? "Your bests from before ranks: " + old.join(", ") : "";
+  $("rankPart").hidden = open.length < 2 && !old.length;
+  $("startLine").textContent = "Your notes: " + (G.rank.n < 6 ? G.rank.pool.map(p => NOTE_NAMES[p]).join(" ") : G.rank.n === 6 ? "naturals, F# and C#" : "all twelve");
 }
-function drawCats(){
-  $("cats").innerHTML = CATS.map(c => `<button data-k="${c.k}" class="${G.cat === c.k ? "on" : ""}"><span>${FMAIcon(c.e)}</span>${c.n}</button>`).join("");
-  $("cats").querySelectorAll("button").forEach(b => b.onclick = () => { G.cat = b.dataset.k; saveSel(); drawCats(); });
-  $("diffs").innerHTML = DIFFS.map(d => `<button data-k="${d.k}" class="${G.diff === d.k ? "on" : ""}"><b>${d.name}</b></button>`).join(""); // names only, no description (Dave, 15 Dec 2026)
-  $("diffs").querySelectorAll("button").forEach(b => b.onclick = () => { G.diff = Number(b.dataset.k); saveSel(); drawCats(); });
-}
-function saveSel(){ const st = store.get(); st.sel = { cat: G.cat, diff: G.diff }; store.set(st); }
-const MODES = [{k:"solo", name:"Just me", sub:"Beat your best score"}, {k:"cpu", name:"Race the CPUs", sub:"Three rivals, same questions"}];
-function drawModes(){
-  $("modes").innerHTML = MODES.map(m => `<button data-k="${m.k}" class="${G.mode === m.k ? "on" : ""}"><b>${m.name}</b></button>`).join(""); // names only, no description (Dave, 15 Dec 2026)
-  $("modes").querySelectorAll("button").forEach(b => b.onclick = () => { G.mode = b.dataset.k; drawModes(); });
-}
+function saveSel(){ store.put({ sel:{ cat:G.cat, diff:G.diff } }); }
+let opener = null;
+const closePop = () => { document.querySelectorAll(".pop").forEach(p => { p.hidden = true; }); if(opener) opener.focus(); opener = null; };
+document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { opener = b; drawPicks(); const p = $(b.dataset.open); p.hidden = false; p.scrollTop = 0; p.querySelector("[data-close]").focus({ preventScroll:true }); });
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closePop);
+document.querySelectorAll(".pop").forEach(p => p.onclick = e => { if(e.target === p) closePop(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closePop(); });
+
 async function begin(){
-  $("go").disabled = true; $("err").hidden = true;
+  const btns = [$("go"), $("again")]; btns.forEach(b => { b.disabled = true; }); $("err").hidden = true;
   try{
-    if(!(await loadBank())) throw new Error("Couldn't load the question list (quiz-questions.csv).");
-    if(!SIM && !det.ready){ await det.start(); if(!det.keysOnly){ const t = $("go").textContent; $("go").textContent = "Shh… listening to the room"; await det.calibrate(1500); $("go").textContent = t; } }
+    if(!bank && !(await loadBank())) throw new Error("Couldn't load the questions. Check your connection and try again.");
+    if(!SIM){
+      const open = () => det.start({ bass:BASS });
+      if(midi()) await open(); else await FMAHear.start(det, { inst:INST, start:open });
+      if(!watch && !midi()) watch = FMAHear.watch(det, { quiet:30, inst:INST, onPause(){ G.paused = true; }, onResume(){ G.paused = false; } });    // 30 s, because thinking is quiet too
+    }
     startGame();
   }catch(e){
+    show("start"); G.phase = "start";
     $("err").textContent = e && e.name === "NotAllowedError" ? "The microphone is blocked. Allow it for this page (the address-bar icon) and try again."
       : e && e.name === "NotFoundError" ? "No microphone was found." : String(e && e.message || e);
-    $("err").hidden = false; $("go").disabled = false;
+    $("err").hidden = false;
   }
+  btns.forEach(b => { b.disabled = false; });
 }
-$("go").onclick = begin;
-$("again").onclick = () => { drawCats(); drawLevels(); drawModes(); show("start"); $("go").disabled = false; G.phase = "start"; };
-if(PIANO){
-  document.querySelectorAll(".inst").forEach(el => { el.textContent = "piano"; });
-  $("tip").textContent = "Tip: find a quiet spot, no music playing. Note stickers help.";
-}
+$("go").onclick = $("again").onclick = begin;
+$("up").onclick = () => { G.phase = "start"; if(watch) watch.off(); lift(1); drawPicks(); show("start"); };      // Stop in a round, Back from the result
 { const sel = store.get().sel || {}; G.cat = CATS.some(c => c.k === sel.cat) ? sel.cat : "mix"; G.diff = sel.diff === 2 ? 2 : 1; }
-drawCats(); drawLevels(); drawModes(); if(window.FMAStudent) FMAStudent.mount($("playingAs"));
+loadRank(); drawPicks(); if(window.FMAStudent) FMAStudent.mount($("playingAs"));
+stage = FMAWorld.stage($("set"), { name:Player.get().name || "FMA", pieces:[], sky:"dusk" });
+buddy = PlayerArt.buddy($("buddy"));
+// the player's own stage, from what they've won in Boss Battle. Without it the plain stage is fine.
+(async () => { try{ await FMAChords.load(); stage.pieces(FMATour.pieces()); }catch(e){} })();
 setInterval(tick, 90);
+let sized = 0; addEventListener("resize", () => { clearTimeout(sized); sized = setTimeout(() => { if(G.phase === "ask" || G.phase === "lock"){ fitAnswers(); drawHelp(); } }, 150); });
 
 /* ---------- No-microphone test mode: ?sim ---------- */
 if(SIM){
-  $("sim").hidden = false; $("go").textContent = "Start (test mode, no microphone)";
+  $("sim").hidden = false;
   $("sim").innerHTML = NOTE_NAMES.map((n, i) => `<button data-pc="${i}">${n}</button>`).join("");
   $("sim").querySelectorAll("button").forEach(b => {
     const pc = Number(b.dataset.pc);

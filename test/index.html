@@ -1,43 +1,128 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFB805">
+<meta name="theme-color" content="#3A2458">
 <meta name="color-scheme" content="light">
 <title>Forbes Music Academy: Practice Games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fma-style.css?v=7">
 <style>
-:root{color-scheme:light;--bg:#FBF8EF;--fma-width:560px;--card:#FFFFFF;--fg:#23231F;--muted:#6B6558;--line:#E8E1D2;--accent:#FFB805;
+/* Your place (24 Dec 2026): the player's own stage across the top with one mustard "Next" button on it, the games under it
+   (a picture and a name each), and everything else in a quiet area below. */
+:root{color-scheme:light;--bg:#FBF7EF;--card:#FFFFFF;--fg:#26211f;--muted:#6B6558;--line:#E8E1D2;--accent:#FFB805;
   --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100dvh;display:flex;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
-main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
+html{background:var(--bg)}
+body.fma{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100dvh;display:block;padding:0 0 max(24px,env(safe-area-inset-bottom))}
 button{font:inherit;cursor:pointer;color:var(--fg)}
-h1{margin:6px 0 0;font-family:var(--head);font-weight:900;font-size:30px;line-height:1.1}
-.lead{margin:0;color:var(--muted)}
 [hidden]{display:none!important}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #CD499D;outline-offset:3px}
 
-/* logo + your character. Tapping Customise grows the character tile to the full width and tucks the logo away. */
-.top{display:flex;align-items:stretch;gap:12px}
-.logo{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center}
-.logo img{width:125%;max-width:none;margin:-8% -12.5%;height:auto;display:block}
-.you{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-.top.editing .logo{display:none}
-.top.editing .you{flex-basis:100%}
-.yview{padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.yview .tag{font-family:var(--head);font-weight:900;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
-.yview .yart{width:100%;max-width:170px;aspect-ratio:1}
-.yview .yname{font-family:var(--head);font-weight:900;font-size:17px;line-height:1.1;min-height:1.1em;text-align:center;overflow-wrap:anywhere}
-.yview button{margin-top:4px;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--fg);background:var(--accent);font-weight:800}
-body.fma .yview button.fma-go{width:auto;min-height:42px;padding:0 18px;font-size:16px;margin-top:6px}
-.yview button.pulse{animation:pulse 1.8s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+/* ---------- the stage ---------- */
+.place{position:relative;height:clamp(290px,46dvh,430px);z-index:1}
+.place .scene{position:absolute;inset:0;background:#6A3560;border-bottom:4px solid var(--fg)}
+.bar{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+.bar img{display:block;height:50px;width:auto}
+.bar div{display:flex;align-items:center;gap:8px}
+.bar button{height:46px;border:3px solid var(--fg);border-radius:99px;background:var(--bg);font-family:var(--head);font-weight:900;font-size:17px;padding:0 16px}
+.bar .face{width:48px;height:48px;padding:0;background:#8ECAE6;overflow:hidden}
+.bar .face svg{display:block;width:100%;height:100%}
+.me{position:absolute;z-index:2}
+.me > div,.me svg{width:100%;height:100%}
+.mk{position:absolute;z-index:3;min-height:48px;padding:6px 12px;border:3px solid var(--fg);border-radius:16px;background:var(--bg);font-family:var(--head);font-weight:900;font-size:16px;line-height:1.1}
+.next{position:absolute;z-index:4;left:16px;right:16px;bottom:-32px;min-height:64px;display:flex;align-items:center;justify-content:center;padding:10px 16px;background:var(--accent);border:4px solid var(--fg);border-radius:20px;
+  box-shadow:0 6px 0 var(--fg);color:var(--fg);font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1;text-align:center;text-decoration:none;text-wrap:balance}
+.next:active{transform:translateY(4px);box-shadow:0 2px 0 var(--fg)}
+
+/* ---------- the games ---------- */
+.games{display:grid;gap:8px;padding:50px 16px 0;margin:0 auto}
+.tile{display:flex;align-items:center;gap:14px;height:58px;background:#fff;border:3px solid var(--fg);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;font-family:var(--head);font-weight:900;font-size:20px;line-height:1.1}
+.tile .art{flex:none;width:84px;height:100%;border-right:3px solid var(--fg);overflow:hidden}
+.tile .art > svg{display:block;width:100%;height:100%}
+.tile:active{transform:translateY(2px)}
+
+/* ---------- the quiet things ---------- */
+.rest{max-width:760px;margin:0 auto;padding:14px 16px 0;text-align:center;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
+.links a,.links button{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:var(--fg);font-family:var(--ui);font-weight:700;font-size:16px;text-decoration:underline;text-decoration-color:#B9AF9E;text-underline-offset:4px}
+.links .wallet{align-self:center}
+.wallet{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:2px 12px 2px 6px;font-family:var(--head);font-weight:900;font-size:16px;color:var(--fg)}
+.wallet small{font-family:var(--ui);font-weight:600;font-size:14px;color:var(--muted)}
+.rest p{margin:10px auto 0;max-width:58ch;font-size:16px}
+.rest .privacy{font-size:14px;margin-top:16px}
+.rest .bugl{min-height:44px;border:0;background:none;color:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#playingAs{font-size:16px;margin-top:8px}
+#playingAs:empty{display:none}
+#playingAs button{min-height:44px!important}
+#playingAs.asking{max-width:760px;margin:0 auto;padding:44px 16px 0;text-align:center}
+#playingAs.asking:not(:empty) + .games{padding-top:14px}
+.mine{max-width:420px;margin:14px auto 0;padding:12px;background:#fff;border:3px solid var(--fg);border-radius:20px;color:var(--fg)}
+.mine h2{margin:0 0 8px;font-family:var(--head);font-weight:900;font-size:19px;line-height:1.1}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mrow div{display:flex;flex-direction:column;align-items:center;padding:8px 6px;background:var(--bg);border-radius:14px}
+.mrow big{font-family:var(--head);font-weight:900;font-size:34px;line-height:1.05}.mrow big small{font-size:16px;margin-left:3px}
+.mrow span{font-size:16px;font-weight:600;color:var(--muted)}
+/* the weekly climb plays in this box, not over the whole page. The board inside keeps the screen's height, because PlayerArt.ascend worked its scroll out from that */
+.climbbox{position:relative;height:300px;margin-bottom:10px;border-radius:14px;overflow:hidden;background:#0d1640}
+.climbbox .pa-asc{position:absolute;z-index:1}
+.climbbox .pa-asc .brd{height:100vh;top:50%;bottom:auto;translate:0 -50%}
+.climbbox .pa-asc .me{width:230px}
+.climbbox .pa-asc.board .me{width:180px;left:30%}
+.climbbox .pa-asc .brd{width:130px}
+.climbbox .pa-asc .dia{width:200px}
+.climbbox .pa-asc .rv big{font-size:120px}.climbbox .pa-asc .rv span{font-size:20px}
+.climbbox .pa-asc .rv .climb svg{width:50px}.climbbox .pa-asc .rv .climb b{font-size:62px}.climbbox .pa-asc .rv .climb em{font-size:19px}
+#midiSlot{margin-top:10px}
+#midiSlot .fmamidi button{min-height:44px;padding:4px 14px;font-size:16px}
+#midiSlot .fmamidi .opt[aria-pressed=true]{background:#D8EFFA}
+
+/* ---------- what do you play? ---------- */
+.pick{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(20px,env(safe-area-inset-top)) 16px 20px;max-width:980px;margin:0 auto}
+.pick h1{margin:0;font-family:var(--head);font-weight:900;font-size:clamp(32px,6vw,46px);line-height:1.1;text-align:center}
+.pick .four{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:520px}
+.pick .four button{padding:0;border:4px solid var(--fg);border-radius:22px;overflow:hidden;background:#fff;font-family:var(--head);font-weight:900;font-size:22px;display:block}
+.pick .four button svg{display:block;width:100%;aspect-ratio:200/160}
+.pick .four button b{display:block;padding:9px 0 11px;border-top:4px solid var(--fg)}
+.pick .four button[aria-pressed=true]{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--fg)}
+.pick .back{min-height:44px;border:0;background:none;font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:4px}
+body.picking main{display:none}
+
+/* ---------- bigger screens ---------- */
+@media (min-width:600px){
+  .place{height:auto;aspect-ratio:1200/675}
+  .next{left:52%;right:auto;width:36%;bottom:12%;font-size:clamp(22px,2.6vw,30px);min-height:clamp(64px,8vw,86px)}
+  .games{grid-template-columns:1fr 1fr;gap:14px;padding:22px 24px 0;max-width:900px}
+  .tile{height:112px;font-size:23px;gap:18px;border-width:4px;border-radius:20px}.tile .art{width:164px;border-right-width:4px}
+  .tile:last-child:nth-child(odd){grid-column:1/-1}
+  #playingAs.asking{padding-top:16px}
+}
+/* a computer, or an iPad on its side: the whole stage as one picture, the games in a row under it */
+@media (min-width:900px) and (orientation:landscape) and (min-height:561px){
+  .place{width:min(100%,calc((100dvh - 236px)*1200/675));min-width:640px;margin:0 auto}
+  .place .scene{border:4px solid var(--fg);border-top:0;border-radius:0 0 26px 26px}
+  .games{grid-template-columns:repeat(var(--n,5),minmax(0,210px));justify-content:center;gap:16px;max-width:1160px;padding-top:18px}
+  .tile,.tile:last-child:nth-child(odd){display:block;height:auto;grid-column:auto;font-size:19px;text-align:center}
+  .tile .art{display:block;width:100%;height:auto;aspect-ratio:200/112;border-right:0;border-bottom:4px solid var(--fg)}
+  .tile b{display:block;padding:8px 4px 9px}
+}
+/* a phone on its side */
+@media (orientation:landscape) and (max-height:560px){
+  .place{height:calc(100dvh - 128px);min-height:210px;aspect-ratio:auto}
+  .next{left:54%;right:auto;width:40%;bottom:14%;font-size:22px;min-height:60px}
+  .games{grid-template-columns:repeat(var(--n,5),minmax(0,190px));justify-content:center;gap:10px;padding:10px 14px 0;max-width:none}
+  .tile,.tile:last-child:nth-child(odd){display:block;height:104px;grid-column:auto;font-size:16px;text-align:center;border-width:3px;border-radius:14px}
+  .tile .art{display:block;width:100%;height:66px;border-right:0;border-bottom:3px solid var(--fg)}
+  .tile b{display:block;padding:5px 2px}
+  .pick .four{grid-template-columns:repeat(4,1fr);max-width:none}
+  .pick .four button{font-size:19px}
+}
+@media (min-width:900px){.pick .four{grid-template-columns:repeat(4,1fr);max-width:none}}
 
 /* the editor: a full-screen panel while open. The character and the part tabs stay put; only the options list scrolls,
    so the character never scrolls out of sight (no reliance on position:sticky, which some phones handle badly). */
@@ -55,7 +140,7 @@ body.fma .yview button.fma-go{width:auto;min-height:42px;padding:0 18px;font-siz
 .icons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;flex:none}
 .icons button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 7px;border:2px solid var(--line);border-radius:16px;background:#fff;font-size:13px;font-weight:800;color:var(--muted)}
 .icons button svg{width:34px;height:34px;display:block}
-.icons button.on{border-color:var(--fg);background:var(--accent);color:var(--fg)}
+.icons button.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--fg);color:var(--fg)}
 .epanel{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 2px 48px}
 .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
 .opt{position:relative;border:2px solid var(--line);background:#fff;border-radius:16px;padding:4px;display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -96,7 +181,7 @@ body.fma .yview button.fma-go{width:auto;min-height:42px;padding:0 18px;font-siz
 .opt span{font-size:14px;font-weight:800;color:var(--muted);padding:0 0 4px}
 .opt.on span{color:var(--fg)}
 .opt svg{width:100%;height:auto;aspect-ratio:1;display:block}
-.opt.on{border-color:var(--fg);background:#FFF1C7}
+.opt.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--fg)}
 .sub{font-family:var(--head);font-weight:900;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:4px 0 4px 2px}
 .sw{display:flex;flex-wrap:wrap;gap:9px}
 .sw button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
@@ -122,134 +207,50 @@ html.editing,html.editing body{overflow:hidden}
   .eside{width:140px;flex:none}
 }
 
-/* games */
-a.game{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;color:inherit;text-decoration:none;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-a.game:active{transform:scale(.99)}
-a.game img{width:64px;height:64px;object-fit:contain;flex:none}
-a.game .fmaic{width:60px;height:60px;margin:2px}
-a.game .gboss{width:70px;height:70px;flex:none;margin:-4px -3px}
-a.game b{display:block;font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1}
-a.game span{color:var(--muted);font-size:15px}
-.tag2{display:inline-block;background:var(--accent);border-radius:999px;padding:0 10px;font-weight:800;font-size:12px;margin-left:6px;vertical-align:middle;color:var(--fg)}
-small.foot{color:var(--muted);text-align:center;margin-top:4px}
-.privacy{margin:14px 0 0;color:var(--muted);font-size:13px;text-align:center;line-height:1.4}
-.soon{margin:0;text-align:center;color:var(--muted);font-weight:600}
-/* what do you play? asked once, then kept in the corner (opposite the bug button) to change any time */
-.instq{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.45);display:grid;place-items:center;padding:16px}
-.instq .in{background:#fff;border:2px solid var(--fg);border-radius:22px;padding:20px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 40px -14px rgba(0,0,0,.5)}
-.instq b{display:block;font-family:var(--head);font-weight:900;font-size:24px}
-.instq p{margin:6px 0 14px;color:var(--muted)}
-.instq .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.instq .row button{flex:1;min-height:110px;border-radius:18px;border:2px solid var(--fg);background:#fff;font-family:var(--head);font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.instq .row button span{font-size:44px;line-height:1}
-.instq .row button.on{background:var(--accent)}
-.instchip{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:40;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:2px solid var(--fg);background:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 12px -4px rgba(35,35,31,.35)}
-.tunefirst{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-.tunefirst img{width:58px;height:58px;object-fit:contain;flex:none}
-.tunefirst b{display:block;font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1}
-.tunefirst span{color:var(--muted);font-size:15px;display:block}
-.tunefirst span span{display:inline;font-size:inherit}
-.tfrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.tfrow a,.tfrow button{min-height:44px;padding:0 18px;border-radius:14px;border:2px solid var(--fg);background:#fff;font-weight:800;font-size:16px;display:inline-flex;align-items:center;text-decoration:none;color:var(--fg)}
-.tfrow a.go{background:var(--accent)}
-body.fma .tfrow a.fma-go{width:auto}
-body.fma .ask .row button.fma-go{flex:1;width:auto}
-@keyframes tfglow{0%,100%{box-shadow:0 0 0 4px rgba(255,184,5,.18),0 14px 40px -26px rgba(35,35,31,.4)}50%{box-shadow:0 0 0 9px rgba(255,184,5,.32),0 14px 40px -26px rgba(35,35,31,.4)}}
-/* "Make your player": the first thing a brand-new player sees, after the guitar-or-piano question */
-.hello{position:fixed;inset:0;z-index:65;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:auto}
-.hello .in{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.hello h2{margin:0;font-family:var(--head);font-weight:900;font-size:32px;line-height:1.1}
-.hello p{margin:0;color:var(--muted)}
-.hello .pic{width:min(62vw,260px);aspect-ratio:1/1.05;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4);display:flex;align-items:flex-end;justify-content:center}
-.hello .pic > div,.hello .pic svg{width:100%;height:100%}
-.hello input{width:100%;max-width:260px;font:inherit;font-size:19px;font-weight:700;padding:10px 12px;border:2px solid var(--fg);border-radius:12px;background:#fff;text-align:center}
-.hello .btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px}
-.hello .btns button{min-height:52px;border-radius:14px;border:2px solid var(--fg);background:#fff;font-weight:800;font-size:18px}
-.hello .btns button.go{background:var(--accent);min-height:58px;font-size:20px}
-.studio{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-.st-top{display:flex;align-items:center;gap:12px}
-.st-emo{font-size:46px;line-height:1}
-.st-top b{display:block;font-family:var(--head);font-weight:900;font-size:25px;line-height:1.1}
-.st-top span{color:var(--muted);font-size:14px}
-.st-bar{height:22px;border-radius:12px;background:var(--line);overflow:hidden;margin:12px 0 4px}
-.st-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFC93C,#FFB805);border-radius:9px;transition:width .8s ease-out}
-.st-nums{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--head);font-weight:900;font-size:22px}
-.st-nums small{font-size:15px;color:var(--muted)}
-.st-nums span:last-child{color:var(--muted)}
-.mine{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4);display:flex;flex-direction:column;gap:10px}
-.mine > b{font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1}
-.mine .mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
-.mine .mt{background:#FFF6DB;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.mine .mt big{font-family:var(--head);font-weight:900;font-size:38px;line-height:1}
-.mine .mt big small{font-size:16px;margin-left:2px}
-.mine .mt span{font-size:14px;color:var(--muted);font-weight:700}
-.st-prize{margin:6px 0 0;font-size:14px;color:var(--muted)}
-.studio.done .st-bar i{background:linear-gradient(90deg,#5fae6f,#3E7D4C)}
-.road{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#FFE9A8,#FFF6DB 55%,#fff);border:3px solid var(--accent);border-radius:24px;padding:16px;color:inherit;text-decoration:none;
-  box-shadow:0 0 0 5px rgba(255,184,5,.18),0 14px 40px -26px rgba(35,35,31,.4)}
-.road .rpic{width:74px;height:74px;flex:none;border-radius:50%;background:var(--accent);border:3px solid var(--fg);display:grid;place-items:center;font-family:var(--head);font-weight:900;font-size:26px}
-.road b{display:block;font-family:var(--head);font-weight:900;font-size:23px;line-height:1.1}
-.road .rsub{display:block;color:var(--muted);font-size:15px}
-.road .rbar{height:10px;border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden;margin-top:8px}
-.road .rbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC93C,#FFB805)}
-.road .rgo{margin-top:10px}
-body.fma .road .fma-go{width:auto;display:inline-flex}
-a.game.soon{background:#F4F0E6;box-shadow:none;border-style:dashed;pointer-events:none}
-a.game.soon img{filter:grayscale(1);opacity:.45}
-a.game.soon b{color:#9C9482}
-/* the way in (14 Dec 2026): a brand-new guitar player sees only this, their player at the start of a road into a new world */
-body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midiSlot,body.roadnew #nextGame,body.roadnew #leagueLink,body.roadnew #tuneFirst{display:none!important}
-.hero{position:relative;border-radius:28px;overflow:hidden;background:#1C1A3C;color:#fff;box-shadow:0 26px 60px -30px rgba(28,26,60,.8)}
-.hero .scene{position:relative;aspect-ratio:360/430}
-.hero .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero .hp{position:absolute;left:13%;bottom:-2%;width:42%;aspect-ratio:1/1.05;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
-.hero .hp > div,.hero .hp svg{width:100%;height:100%}
-.hero .htxt{position:absolute;left:0;right:0;top:0;padding:22px 20px 0;text-align:center}
-.hero .kick{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#FFD66B}
-.hero h2{margin:4px 0 6px;font-family:var(--head);font-weight:900;font-size:clamp(30px,9vw,40px);line-height:1.02;text-shadow:0 3px 18px rgba(0,0,0,.35)}
-.hero .hsub{margin:0 auto;max-width:300px;font-size:15px;color:rgba(255,255,255,.82)}
-.hero .hfoot{padding:4px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#1C1A3C}
-.hero .hstep{font-size:15px;color:rgba(255,255,255,.75);text-align:center}
-.hero .hstep b{display:block;font-family:var(--head);font-weight:900;font-size:22px;color:#fff}
-.hero .hgo{width:100%;max-width:320px;min-height:64px;border-radius:18px;border:3px solid #23231F;background:linear-gradient(#FFD34D,#FFB805);color:#23231F;font-family:var(--head);font-weight:900;font-size:22px;
-  display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;box-shadow:0 6px 0 #0E0D22;animation:hpulse 2.4s ease-in-out infinite}
-.hero .hgo:active{transform:translateY(4px);box-shadow:0 2px 0 #0E0D22}
-.hero .who{font-size:13px;color:rgba(255,255,255,.6)}
-.hero .who *{color:inherit!important}
-@keyframes hpulse{0%,100%{filter:drop-shadow(0 0 2px rgba(255,200,60,.3))}50%{filter:drop-shadow(0 0 16px rgba(255,200,60,.85))}}
-@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-@keyframes glowon{0%,100%{opacity:.35}50%{opacity:1}}
-.hero .tw{animation:twinkle 3s ease-in-out infinite}
-.hero .lamp{animation:glowon 2.6s ease-in-out infinite}
-/* Bigger screens (iPad, computer, 15 Dec 2026): the menu widens and the game cards sit two to a row.
-   Phones keep the single column. Only the character row and the small print span both columns; the skill map,
-   Your practice, Tune up first and the challenge pair up like the games (16 Dec 2026, Dave: no stacked yellow bands). */
-@media (min-width:740px){
-  main{max-width:980px;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
-  main > *{grid-column:auto}
-  main > .top, main > .hero, main > #midiSlot, main > .privacy, main > small.foot{grid-column:1 / -1}
-  .logo img{width:min(125%,330px);margin:-20px auto}
-  .yview .yart{max-width:210px}
-}
+
+/* the tuning question */
+.ask .in h2{margin:0;font-family:var(--head);font-weight:900;font-size:26px;line-height:1.1}
+.tunebox .in{border:4px solid var(--fg);border-radius:26px;padding:24px 20px 14px;background:var(--bg)}
+.tunebox .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;border:4px solid var(--fg);border-radius:18px;background:var(--accent);box-shadow:0 5px 0 var(--fg);color:var(--fg);font-family:var(--head);font-weight:900;font-size:22px;text-decoration:none}
+.tunebox .skip{min-height:48px;width:100%;margin-top:4px;border:0;background:none;font-weight:700;font-size:18px;text-decoration:underline;text-underline-offset:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="fma">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Practice games</h1></div></div>
-<main>
-  <header class="top" id="top">
-    <div class="logo"><img src="logos/fma-logo-abrv.png" alt="Forbes Music Academy"></div>
-    <section class="you" id="you" aria-label="Your character">
-      <div class="yview" id="yview">
-        <div class="tag">Your character</div>
-        <div class="yart" id="yart"></div>
-        <div class="yname" id="yname"></div>
-        <div class="wallet" id="ywallet"></div>
-        <button id="yedit" class="fma-go small fma-alt">Customise</button>
-        <div id="playingAs" style="font-size:14px;color:var(--muted);margin-top:8px;text-align:center"></div>
-        <a id="myPractice" class="ghost" hidden style="display:inline-flex;align-items:center;min-height:38px;padding:0 14px;margin-top:8px;text-decoration:none;font-size:15px" target="_blank" rel="noopener"><i data-ic="chart"></i>&nbsp;My practice</a>
-      </div>
-      <div class="yeditor" id="yeditor" hidden>
+<!-- data-no-bug: this page has its own quiet "Found a bug?" link at the bottom instead of the round button -->
+<body class="fma" data-no-bug>
+<main id="home">
+  <section class="place" id="place" aria-label="Your stage">
+    <div class="scene" id="scene"></div>
+    <div class="bar"><img src="logos/fma-logo-abrv.png" alt="Forbes Music Academy">
+      <div><button id="instBtn" type="button"></button><button class="face" id="faceBtn" type="button" aria-label="Change your player"></button></div></div>
+    <div class="me" id="me"></div>
+    <button class="mk" id="makeMe" type="button" hidden>Make your player</button>
+    <a class="next" id="next" href="./">&nbsp;</a>
+  </section>
+  <nav class="games" id="games" aria-label="Games"></nav>
+  <section class="rest" id="rest">
+    <div class="links">
+      <button id="yedit" type="button">Customise</button>
+      <a id="mapLink" href="road.html" hidden>Skill map</a>
+      <a id="routineLink" href="routine.html" hidden>Home practice</a>
+      <a id="myPractice" target="_blank" rel="noopener" hidden>My practice</a>
+      <a id="leagueLink" href="league.html" hidden>Band League</a>
+      <span class="wallet" id="ywallet"></span>
+    </div>
+    <div id="playingAs"></div>
+    <!-- Your practice (16 Dec 2026, Dave): the student's place in the academy by practice minutes, this week and all time.
+         Everyone who has played counts, so any practice moves them past those on zero. Never anyone else's minutes. -->
+    <section class="mine" id="mine" hidden aria-label="Your practice"><h2>Your practice</h2>
+      <div class="climbbox" id="climb" hidden></div>
+      <div class="mrow"><div id="mineWeek"></div><div id="mineAll"></div></div></section>
+    <p id="studio" hidden></p>
+    <div id="midiSlot"></div>
+    <!-- the one place the site says what the microphone does (Dave, 4 Nov 2026: not on every game) -->
+    <p class="privacy">The games listen through your device's microphone, or a plugged-in keyboard. <span data-tracked="No sound is recorded. Your scores, practice time and which games you open are saved to your progress so you and your teacher can see how you're going.">Nothing is recorded or sent anywhere. Your character is saved on this device only.</span></p>
+    <button class="bugl" type="button" onclick="FMAStudent.reportBug()">Found a bug?</button>
+  </section>
+</main>
+<div class="yeditor" id="yeditor" hidden>
         <div class="ecols">
           <div class="eleft">
             <div class="eprev" id="ebig"></div>
@@ -270,102 +271,84 @@ body.roadnew .top,body.roadnew #roadCard,body.roadnew #studio,body.roadnew #midi
           </div>
         </div>
       </div>
-    </section>
-  </header>
-
-  <!-- the Guitar Road (14 Dec 2026): guitar players follow the Guitar Skills Ladder one step at a time (road.html, fma-road.js),
-       and each game appears on this menu when the road reaches it (or if they'd already played it before the road). -->
-  <section class="hero" id="roadHero" hidden aria-label="Your guitar adventure">
-    <div class="scene"><svg id="heroSvg" viewBox="0 0 360 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-      <div class="htxt"><div class="kick">A whole new world</div><h2 id="heroTitle">Your Guitar Road</h2>
-        <p class="hsub">Four paths. 81 skills. Stars, treasure and new games to find along the way.</p></div>
-      <div class="hp" id="heroPic"></div></div>
-    <div class="hfoot"><div class="hstep">Your adventure starts here<b id="heroStep">Pick your first skill</b></div>
-      <a class="hgo" id="heroGo" href="road.html"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#23231F"/><path d="M9.5 7.5v9l7-4.5z" fill="#FFB805"/></svg>Open my skill map</a>
-      <div class="who" id="heroWho"></div></div>
-  </section>
-  <a class="road" id="roadCard" href="road.html" hidden><div class="rpic" id="roadNum"></div><div style="flex:1;min-width:0"><b id="roadTitle">Your Guitar Road</b>
-    <span class="rsub" id="roadSub"></span><div class="rbar"><i id="roadBar"></i></div><span class="fma-go small play rgo" id="roadGo">Next step</span></div></a>
-  <!-- Your practice (16 Dec 2026, Dave): the student's place in the academy by practice minutes, this week and all time.
-       Everyone who has played counts, so any practice moves them past those on zero. Never a total or anyone else's minutes. -->
-  <section class="mine" id="mine" hidden aria-label="Your practice">
-    <b>Your practice</b>
-    <div class="mrow"><div class="mt" id="mineWeek"></div><div class="mt" id="mineAll"></div></div>
-  </section>
-  <!-- From your drum teacher (23 Dec 2026): shows once a teacher has set something for home (teach.html -> routine.html) -->
-  <a class="game" id="routineCard" href="routine.html" hidden><i data-ic="drum"></i><div><b id="rcT">Your drum practice</b><span id="rcS"></span></div></a>
-  <!-- "Tune up first?": a guitar player's first visit each day. Skip costs nothing. -->
-  <section class="tunefirst" id="tuneFirst" hidden>
-    <img src="characters/fret.png" alt="">
-    <div><b>Tune up first?</b><span>A <span class="inst">guitar</span> in tune makes every game work better. It only takes a minute.</span>
-      <div class="tfrow"><a class="go fma-go small play fma-alt" href="tuner.html?first">Tune up</a><button id="tuneSkip" type="button">Skip for today</button></div></div>
-  </section>
-  <!-- the Academy Challenge (was "studio challenge", renamed 14 Oct 2026): everyone's practice minutes this week added together (no names), towards one shared goal -->
-  <section class="studio" id="studio" hidden>
-    <div class="st-top"><span class="st-emo"><img src="star-on.png" alt="" style="width:1em;height:1em"></span><div><b id="stTitle">Academy Challenge</b><span id="stSub"></span></div></div>
-    <div class="st-bar"><i id="stBar"></i></div>
-    <div class="st-nums"><span id="stNow"></span><span id="stGoal"></span></div>
-    <p class="st-prize" id="stPrize"></p>
-  </section>
-  <div id="midiSlot"></div>
-  <!-- Wave 1 menu (12 Oct 2026, projects/games-slow-release-plan.md): Adventure and Note Quiz are held back (their pages
-       still exist, they're just not on the menu). Wave 2 (13 Oct): Boss Battle is back, for guitar and piano, and Chord Quest
-       is on piano too. Wave 3 (14 Oct): Note Quiz is back (kids love it in class). -->
-  <a class="game" href="tuner.html" data-for="guitar bass"><img src="characters/fret.png" alt=""><div><b>Tune Up</b><span>Get all <span class="nstr">six</span> strings in tune, one at a time. Try to beat your best time.</span></div></a>
-  <a class="game" href="chords.html" data-for="guitar piano"><img src="star-on.png" alt=""><div><b>Chord Quest <span class="tag2">NEW</span></b><span>How many chords can you unlock? Every chord you learn opens up songs in Boss Battle.</span></div></a>
-  <a class="game" href="boss.html" data-for="guitar piano"><div class="gboss" id="menuBoss"></div><div><b>Boss Battle <span class="tag2">NEW</span></b><span>Play the chords of real songs to beat eight bosses. Chain your chords for big combos.</span></div></a>
-  <a class="game" href="songs.html" data-for="guitar piano"><img src="diamond.svg" alt=""><div><b>Song Packs <span class="tag2">NEW</span></b><span>Ten levels of songs, from your first notes on one string to playing across all six. Earn stars and win prizes for your character.</span></div></a>
-  <a class="game" href="quiz.html" data-for="guitar piano"><img src="characters/scales.png" alt=""><div><b>Note Quiz <span class="tag2">NEW</span></b><span>Answer music questions by playing the right note. Race three rivals or beat your best score.</span></div></a>
-  <!-- Bass (2 Nov 2026): its own games. Note Finder is for every instrument. -->
-  <a class="game" href="bass-along.html" data-for="bass"><i data-ic="guitar"></i><div><b>Bass Along <span class="tag2">NEW</span></b><span>Play real bass lines with a band. Learn five, then join them up at a gig.</span></div></a>
-  <a class="game" href="grooves.html" data-for="bass"><img src="star-on.png" alt=""><div><b>Groove Lab <span class="tag2">NEW</span></b><span>Hear a groove, then play it back. Ten levels of bass lines, from your first root notes to funk.</span></div></a>
-  <a class="game" href="notes.html" data-for="guitar bass piano"><img src="diamond.svg" alt=""><div><b>Note Finder <span class="tag2">NEW</span></b><span>Learn where every note lives on your <span class="inst">guitar</span>. Rank up as your map fills in.</span></div></a>
-  <!-- Drums (23 Dec 2026): Rudiment Rush, on an electronic kit by cable or any snare through the microphone -->
-  <a class="game" href="rudiments.html" data-for="drums"><i data-ic="drum"></i><div><b>Rudiment Rush <span class="tag2">NEW</span></b><span>Learn all 40 drum rudiments, left and right. Play your way from the garage to the festival.</span></div></a>
-  <a class="game" href="drum-along.html" data-for="drums"><i data-ic="drum"></i><div><b>Drum Along <span class="tag2">NEW</span></b><span>Read real drum notation as it scrolls, and play along with the kit. Thirty grooves, from your first beat to show time.</span></div></a>
-  <a class="game soon" id="nextGame" hidden aria-disabled="true"><img src="star-on.png" alt=""><div><b id="ngName"></b><span id="ngWhen"></span></div></a>
-  <a class="game" href="league.html" id="leagueLink" hidden><img src="star-on.png" alt=""><div><b>Band League</b><span>Every class is a band. See which band is playing best this week, and help yours climb by practising.</span></div></a>
-  <!-- the one place the site says what the microphone does (Dave, 4 Nov 2026: not on every game) -->
-  <p class="privacy">The games listen through your device's microphone, or a plugged-in keyboard. <span data-tracked="No sound is recorded. Your scores, practice time and which games you open are saved to your progress so you and your teacher can see how you're going.">Nothing is recorded or sent anywhere. Your character is saved on this device only.</span></p>
-  <small class="foot">Forbes Music Academy</small>
-</main>
 
 <script src="fma-student.js?v=22"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=37"></script>
 <script src="fma-picks.js?v=13"></script>
-<script src="road-ladder.js?v=2"></script>
-<script src="fma-road.js?v=6"></script>
 <script src="boss-anim.js?v=2"></script>
+<script src="fma-chords.js?v=6"></script>
+<script src="fma-boss-songs.js?v=2"></script>
+<script src="fma-world.js?v=1"></script>
+<script src="fma-tour.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
-// guitar players on the road find each part of the menu as the road reaches it (fma-road.js FEATURES)
-const onRoad = () => (fmaInstrument.get() || "guitar") === "guitar" && !!window.FMARoad;
-const menuOpen = id => !onRoad() || FMARoad.featureOpen(id);
-// the Band League link only shows once the league is running (tracking on)
-if(window.FMAStudent && FMAStudent.league) FMAStudent.league().then(r => { if(r && r.teams && r.teams.length && menuOpen("league")) document.getElementById("leagueLink").hidden = false; }).catch(() => {});
-// what the drum teacher set for home: the last copy straight away, then the newest
-if(window.FMAStudent && FMAStudent.active()){
-  const CK = fmaKey("routine-cache"), rc = r => { const h = r ? r.items.filter(i => i.h) : []; $("routineCard").hidden = !h.length; if(h.length) $("rcS").textContent = "From " + (r.teacher || "your teacher") + ": " + h.map(i => i.k === "guide" ? "a home task" : i.n).join(", ") + "."; };
-  try{ rc(JSON.parse(localStorage.getItem(CK))); }catch(e){}
-  FMAStudent.routine().then(r => { rc(r); try{ r ? localStorage.setItem(CK, JSON.stringify(r)) : localStorage.removeItem(CK); }catch(e){} }).catch(() => {});
+const read = k => { try{ return JSON.parse(localStorage.getItem(fmaKey(k))) || null; }catch(e){ return null; } };
+const put = (k, v) => { try{ localStorage.setItem(fmaKey(k), v); }catch(e){} };
+const INST = fmaInstrument.get(), INST_NAME = { guitar: "Guitar", piano: "Piano", bass: "Bass", drums: "Drums" };
+
+/* ============================================================ pictures ============================================================ */
+const INK = FMAWorld.INK, o = (w = 4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const pic = (c, s, h = 140) => `<svg viewBox="0 0 200 ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="${h}" fill="${c}"/>${s}</svg>`;
+const nest = (svg, x, y, w, h) => svg.replace("<svg", `<svg x="${x}" y="${y}" width="${w}" height="${h}"`);
+const lily = (x, y, rx) => `<path d="M${x - rx} ${y}v14a${rx} 18 0 0 0 ${rx * 2} 0v-14z" fill="#2F6E3A" ${o(4)}/><path d="M${x} ${y}L${x + rx * .78} ${y - 11}A${rx} 18 0 1 0 ${x + rx * .97} ${y + 4}z" fill="#4FA04A" ${o(4)}/>`;
+const emBox = `<svg x="58" y="16" width="84" height="108" viewBox="0 0 150 170"><path d="M20 34H130" stroke="${INK}" stroke-width="9"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${20 + i * 22} 34V158" stroke="${INK}" stroke-width="3"/>`).join("")}${[1, 2, 3, 4].map(i => `<path d="M20 ${34 + i * 31}H130" stroke="#B9AF9E" stroke-width="3"/>`).join("")}${[0, 3, 4, 5].map(i => `<circle cx="${20 + i * 22}" cy="16" r="6" fill="none" stroke="${INK}" stroke-width="3"/>`).join("")}${[1, 2].map(i => `<circle cx="${20 + i * 22}" cy="81" r="9.5" fill="#CD499D" ${o(3)}/>`).join("")}</svg>`;
+// seven white keys with their black ones, and dots or letters on some of them
+const keysPic = (x, y, w, h, marks) => { const k = w / 7; return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" ${o(4)}/>` + [1, 2, 3, 4, 5, 6].map(i => `<path d="M${x + i * k} ${y}v${h}" ${o(3)}/>`).join("")
+  + [1, 2, 4, 5, 6].map(i => `<rect x="${x + i * k - k * .3}" y="${y}" width="${k * .6}" height="${h * .55}" rx="2" fill="${INK}"/>`).join("") + marks.map(([i, t]) => `<circle cx="${x + (i + .5) * k}" cy="${y + h * .78}" r="${k * .36}" fill="${t ? "#FFF3C4" : "#CD499D"}" ${o(3)}/>${t ? `<text x="${x + (i + .5) * k}" y="${y + h * .78 + 5}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="14" fill="${INK}">${t}</text>` : ""}`).join(""); };
+const neckPic = notes => `<rect x="-10" y="40" width="230" height="66" fill="#6E4426" ${o(4)}/>${[50, 100, 150].map(x => `<path d="M${x} 40v66" stroke="#D8CFC0" stroke-width="4"/>`).join("")}${[52, 66, 80, 94].map(y => `<path d="M-10 ${y}H220" stroke="#EADFCB" stroke-width="2"/>`).join("")}${notes.map(([x, y, t]) => `<circle cx="${x}" cy="${y}" r="20" fill="#FFE9A8" opacity=".4"/><circle cx="${x}" cy="${y}" r="14" fill="#FFF3C4" ${o(3)}/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="16" fill="${INK}">${t}</text>`).join("")}`;
+const bossPic = () => { const d = document.createElement("div"); BossArt(d, { kind: "amp" }); return nest(d.innerHTML, 42, 18, 116, 116); };
+const PIANO = INST === "piano";
+const GAMES = {
+  chords: ["Chord Quest", "chords.html", () => pic("#8ECAE6", `<circle cx="100" cy="150" r="96" fill="#BFE3EF"/><g transform="rotate(-7 100 70)">${PIANO ? `<rect x="26" y="24" width="148" height="92" rx="10" fill="#FBF7EF" ${o(4)}/>${keysPic(36, 34, 128, 72, [[0], [2]])}` : `<rect x="52" y="8" width="96" height="124" rx="10" fill="#FBF7EF" ${o(4)}/>${emBox}`}</g>`)],
+  boss: ["Boss Battle", "boss.html", () => pic("#5C2C4A", `<path d="M100 76L20-20H70zM100 76L130-20h50zM100 76L240 40v50zM100 76L-40 50v50z" fill="#8A4272"/><circle cx="100" cy="80" r="58" fill="#E8775C"/>${bossPic()}`)],
+  songs: ["Song Packs", "songs.html", () => pic("#CD499D", `<path d="M0 140Q60 60 200 90V140z" fill="#B53A88"/><g transform="rotate(-5 100 70)"><rect x="24" y="26" width="152" height="88" rx="10" fill="#FBF7EF" ${o(4)}/>${[0, 1, 2, 3].map(i => `<path d="M34 ${46 + i * 17}H166" stroke="#B9AF9E" stroke-width="3"/>`).join("")}<rect x="42" y="37" width="38" height="19" rx="9" fill="#8ECAE6" ${o(3)}/><rect x="88" y="54" width="28" height="19" rx="9" fill="#fff" ${o(3)}/><rect x="124" y="71" width="36" height="19" rx="9" fill="#fff" ${o(3)}/></g>`)],
+  hop: ["Rhythm Hop", "rhythm-hop.html", () => pic("#7DBF7F", `<path d="M0 74H200V140H0z" fill="#3E93A2"/><circle cx="160" cy="30" r="18" fill="#FBF7EF"/>${lily(48, 112, 38)}${lily(140, 100, 46)}${FMAWorld.frog(140, 98, .95)}`)],
+  quiz: ["Note Quiz", "quiz.html", () => pic("#2C6E8F", `<g transform="rotate(-6 100 70)">${PIANO ? keysPic(-8, 32, 216, 84, [[1, "D"], [3, "F"], [5, "A"]]) : neckPic([[76, 66, "A"], [125, 80, "D"], [28, 52, "E"]])}</g>`)],
+  grooves: ["Groove Lab", "grooves.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="62" fill="#FFC27C"/>${nest(PlayerArt.gear("bass", "#CD499D"), 14, -16, 172, 172)}`)],
+  bassline: ["Bass Along", "bass-along.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="62" fill="#FFC27C"/>${nest(PlayerArt.gear("bass", "#CD499D"), 14, -16, 172, 172)}`)],
+  notes: ["Note Finder", "notes.html", () => pic("#4FA59F", `${neckPic([[125, 66, "C"]])}<circle cx="125" cy="66" r="30" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="125" cy="66" r="30" fill="none" stroke="#FBF7EF" stroke-width="6"/><path d="M147 88l25 26" ${o(15)}/><path d="M149 90l22 23" stroke="#CD499D" stroke-width="7" stroke-linecap="round"/>`)],
+  rudiments: ["Rudiment Rush", "rudiments.html", () => pic("#A4523F", `<path d="M58 0H142L236 140H-36z" fill="#3B3240" ${o(4)}/><path d="M100 0V34" stroke="#7B6C80" stroke-width="3"/>${[["R", 124, 20, "#CD499D", "#fff"], ["L", 72, 34, "#8ECAE6", INK]].map(([t, x, y, c, f]) => `<ellipse cx="${x}" cy="${y}" rx="19" ry="11" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="${f}">${t}</text>`).join("")}${nest(FMAWorld.snare(2), 38, 34, 124, 104)}`)],
+  along: ["Drum Along", "drum-along.html", () => pic("#6B4E8E", `<circle cx="100" cy="66" r="70" fill="#8A6BB0"/><path d="M0 116H200V140H0z" fill="#9C6638" ${o(4)}/>${FMAWorld.kit(100, 126, .78)}`)]
+};
+const LISTS = { guitar: ["chords", "boss", "songs", "hop", "quiz"], piano: ["chords", "boss", "songs", "hop", "quiz"], bass: ["bassline", "hop", "quiz"], drums: ["rudiments", "along", "hop"] };
+
+/* ============================================================ what do you play? ============================================================
+   The very first visit is only this: four pictures. One tap goes to the menu. The button in the top corner opens it again. */
+const pianoBig = keysPic(18, 34, 164, 96, []);
+const PICKS = { guitar: pic("#8ECAE6", nest(PlayerArt.gear("guitar", "#e8433f"), 6, -14, 188, 188), 160), piano: pic("#FFD9B0", pianoBig, 160),
+  bass: pic("#F3B6D7", nest(PlayerArt.gear("bass", "#4aa8ff"), 6, -14, 188, 188), 160), drums: pic("#CFE6C4", FMAWorld.kit(100, 148, .84), 160) };
+function askInstrument(){
+  if($("pick")) return;
+  const w = document.createElement("section"); w.className = "pick"; w.id = "pick";
+  w.innerHTML = `<h1>What do you play?</h1><div class="four">${Object.keys(PICKS).map(k => `<button type="button" data-v="${k}"${INST ? ` aria-pressed="${k === INST}"` : ""}>${PICKS[k]}<b>${INST_NAME[k]}</b></button>`).join("")}</div>${INST ? `<button type="button" class="back">Back</button>` : ""}`;
+  const shut = () => { w.remove(); document.body.classList.remove("picking"); layout(); };
+  w.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    put("fma-instrument-asked-v2", "1");
+    if(b.dataset.v === INST) return shut();
+    fmaInstrument.set(b.dataset.v); location.reload();      // the chord list and the saves belong to an instrument, so start clean
+  });
+  if(INST) w.querySelector(".back").onclick = shut;
+  document.body.append(w); document.body.classList.add("picking"); scrollTo(0, 0);
 }
-let cfg = Player.get();
+
+/* ============================================================ the player ============================================================ */
+let cfg = Player.get(), big = null, card = null, lastEdit = 0;
 const O = PlayerArt.options;
-const TOUCHED = fmaKey("fma-player-touched");
-const touched = () => { try{ return !!localStorage.getItem(TOUCHED); }catch(e){ return true; } };
-const markTouched = () => { try{ localStorage.setItem(TOUCHED, "1"); }catch(e){} };
-
+const touched = () => { try{ return !!localStorage.getItem(fmaKey("fma-player-touched")); }catch(e){ return true; } };
+const markTouched = () => put("fma-player-touched", "1");
+// has this player finished anything yet? Picks are earned by every finished round; the rest covers saves older than picks
+const SAVES = ["fma-home-chords-v1", "fma-home-chords-piano-v1", "fma-boss-v1", "fma-boss-piano-v1", "fma-tabs-v2", "fma-keys-v1", "fma-riffs-v1", "fma-home-songs-v1", "fma-rhythm-hop-v1", "fma-note-quiz-v1", "fma-grooves-v1",
+  "fma-note-finder-guitar-v1", "fma-note-finder-bass-v1", "fma-note-finder-piano-v1", "fma-rudiments-v1", "fma-drum-along-v1", "fma-bass-along-v1", "fma-tuner-v1", "fma-tuner-bass-v1"];
+const played = () => ((read("fma-picks-v1") || {}).total || 0) > 0 || SAVES.some(k => !!read(k));
 function drawYou(hello){
-  const p = card = PlayerArt($("yart"), cfg);
+  const p = card = PlayerArt($("me"), cfg);
   if(hello) setTimeout(() => p.pose(PlayerArt.MOMENTS.hello, 2600), 400);
-  $("yname").textContent = cfg.name || "";
+  $("faceBtn").innerHTML = PlayerArt.svg(cfg, "head");
+  $("makeMe").hidden = touched() || !played();
   drawWallet();
-  $("yedit").classList.toggle("pulse", !touched());
-  $("yedit").textContent = touched() ? "Customise" : "Make it yours!";
 }
-
 // your picks: earned by playing any game, spent on unlocking character items
 function drawWallet(){
   const html = `${FMAPicks.icon(22)} ${FMAPicks.balance()} <small>picks</small>`;
@@ -458,18 +441,19 @@ function askUnlock(k, v, label){
 // the big preview bounces with a happy face whenever something changes
 function previews(){ big = PlayerArt($("ebig"), cfg); big.react(); lastEdit = performance.now(); drawYou(); }
 function save(){ Player.set(cfg); markTouched(); }
+
 function openEditor(){
-  $("top").classList.add("editing"); $("yview").hidden = true; $("yeditor").hidden = false;
+  $("yeditor").hidden = false;
   $("ename").value = cfg.name || ""; drawIcons(); drawPanel(); big = PlayerArt($("ebig"), cfg);
   setTimeout(() => big.pose(PlayerArt.MOMENTS.hello, 2400), 300);
   document.documentElement.classList.add("editing");
 }
 function closeEditor(){
-  $("top").classList.remove("editing"); $("yeditor").hidden = true; $("yview").hidden = false; markTouched(); drawYou(true);
+  $("yeditor").hidden = true; markTouched(); drawYou(true); drawStage();
   document.documentElement.classList.remove("editing");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0 });
 }
-$("yedit").onclick = openEditor;
+$("yedit").onclick = $("faceBtn").onclick = $("makeMe").onclick = openEditor;
 $("edone").onclick = closeEditor;
 // scrolling over the character column does nothing (the options list is the only thing that scrolls)
 document.querySelector(".eleft").addEventListener("wheel", e => e.preventDefault(), { passive: false });
@@ -478,184 +462,153 @@ $("erand").onclick = () => { const keep = cfg.name; cfg = Player.random(); cfg.n
 // back to a plain, bald character in a tee and pants (keeps the name and body type), so you build up from nothing
 $("eclear").onclick = () => { const keep = cfg.name; cfg = Player.plain(cfg.body); cfg.name = keep; save(); drawPanel(); previews(); };
 $("ename").oninput = e => { cfg.name = e.target.value.replace(/[<>&"]/g, "").slice(0, 10); save(); previews(); };
-/* Showing off: every few seconds the character strikes a pose (a wave, a jump for joy, a flex...). In the editor it does it
-   often, but never straight after you've changed something; on the menu card it just waves now and then. */
-let big = null, card = null, lastEdit = 0;
+
+/* Showing off: in the editor the character strikes a pose every few seconds, but never straight after you've changed
+   something. On the stage it only waves now and then. */
 const SHOW = ["wave", "cheer", "thumbs", "star", "rock", "flex", "peace", "cheer", "wave"];
 function showOff(now){
   const editing = !$("yeditor").hidden, c = editing ? big : card;
   if(!c || document.hidden) return;
   if(!now && editing && performance.now() - lastEdit < 3500) return;
-  if(!editing && Math.random() < 0.6) return;
+  if(!editing && Math.random() < .7) return;
   const p = editing ? SHOW[Math.floor(Math.random() * SHOW.length)] : "wave";
   c.pose(p, 2000);
   if(p === "cheer" || p === "star") c.cheer();          // a jump for joy
 }
 setInterval(() => showOff(false), 5500);
-drawYou(true);
-FMAStudent.mount($("playingAs")).then(() => { const u = FMAStudent.practiceUrl && FMAStudent.practiceUrl(); if(u){ $("myPractice").href = u; $("myPractice").hidden = false; } });
-if(window.FMAMidi) FMAMidi.mount($("midiSlot"));      // "Got a keyboard?": connecting here covers every game
 
-/* ---------- guitar or piano: asked once (saved with the player's progress), changed from the corner button ---------- */
-function drawInstrument(){
-  const inst = fmaInstrument.get() || "guitar";
-  document.querySelectorAll(".inst").forEach(el => { el.textContent = inst; });
-  document.querySelectorAll(".nstr").forEach(el => { el.textContent = inst === "bass" ? "four" : "six"; });
-  const road = inst === "guitar" && window.FMARoad;
-  document.querySelectorAll("a.game[data-for]").forEach(a => { a.hidden = !a.dataset.for.split(" ").includes(inst) || (road && !FMARoad.gameOpen(a.getAttribute("href"))); });
-  drawRoad(road);
-  let chip = $("instChip");
-  if(!chip){ chip = document.createElement("button"); chip.id = "instChip"; chip.className = "instchip"; chip.type = "button"; chip.onclick = askInstrument; document.body.append(chip); }
-  chip.textContent = (inst === "piano" ? "Piano" : inst === "bass" ? "Bass" : inst === "drums" ? "Drums" : "Guitar");
-  chip.setAttribute("aria-label", "You play " + inst + ". Tap to change.");
+/* ============================================================ the stage ============================================================ */
+let pieces = [];
+function drawStage(){ FMAWorld.stage($("scene"), { name: (cfg.name || "").trim() || undefined, pieces, sky: "dusk" }); layout(); }
+// the scene is 1200 x 675, filling its box from the bottom up: work out where the boards are, so the feet land on them
+function layout(){
+  const w = $("place").clientWidth, h = $("place").clientHeight; if(!w) return;
+  const k = Math.max(w / 1200, h / 675), tall = w / h < 1.3, size = tall ? Math.min(w * .5, h * .54) : Math.min(345 * k, h * .66), x = tall ? w / 2 : w * .33;
+  const bottom = (675 - 572) * k - size * .04, me = $("me").style, mk = $("makeMe").style;
+  me.width = me.height = size + "px"; me.left = x - size / 2 + "px"; me.bottom = bottom + "px";
+  mk.left = tall ? "auto" : x + size * .42 + "px"; mk.right = tall ? "12px" : "auto"; mk.width = tall ? "96px" : "auto"; mk.bottom = bottom + size * (tall ? .3 : .62) + "px";
 }
-// Bass was added on 2 Nov 2026, after families had already answered Guitar or Piano: everyone who answered before then is
-// asked once more (their answer stays highlighted), so a bass player who picked Guitar finds the bass games.
-const ASKED = fmaKey("fma-instrument-asked-v2");
-const askedV2 = () => { try{ return localStorage.getItem(ASKED) === "1"; }catch(e){ return true; } };
-function askInstrument(){
-  const again = !!fmaInstrument.get() && !askedV2();
-  try{ localStorage.setItem(ASKED, "1"); }catch(e){}
-  if(document.querySelector(".instq")) return;
-  const cur = fmaInstrument.get(), w = document.createElement("div");
-  w.className = "instq";
-  w.innerHTML = `<div class="in"><b>${again ? "New: bass games!" : "What do you play?"}</b><p>${again ? "Do you play bass? Pick it to see the new bass games. " : ""}We'll show you the games for your instrument. You can change it any time with the button in the corner.</p>
-    <div class="row"><button data-v="guitar" class="${cur === "guitar" ? "on" : ""}">${FMAIcon("guitar")}Guitar</button><button data-v="piano" class="${cur === "piano" ? "on" : ""}">${FMAIcon("keys")}Piano</button><button data-v="bass" class="${cur === "bass" ? "on" : ""}">${FMAIcon("guitar")}Bass</button><button data-v="drums" class="${cur === "drums" ? "on" : ""}">${FMAIcon("drum")}Drums</button></div></div>`;
-  w.querySelectorAll("button").forEach(b => b.onclick = () => { fmaInstrument.set(b.dataset.v); w.remove(); drawInstrument(); drawTuneFirst(); if(!cur && !touched()) hello(); });
-  if(cur) w.addEventListener("click", e => { if(e.target === w) w.remove(); });    // the first time, they choose
-  document.body.append(w);
-}
+addEventListener("resize", layout);
 
-/* ---------- the Guitar Road card, and the next game it opens ---------- */
-function drawRoad(on){
-  $("roadCard").hidden = !on; $("nextGame").hidden = true;
-  $("midiSlot").hidden = !!on || fmaInstrument.get() === "drums";                          // the skill map is guitar: no "Got a keyboard?"
-  $("yedit").hidden = on && !FMARoad.featureOpen("customise");
-  const isNew = !!on && FMARoad.fresh();
-  document.body.classList.toggle("roadnew", isNew); $("roadHero").hidden = !isNew;
-  if(isNew) drawHero();
-  else if($("heroWho").firstChild) $("yview").insertBefore($("playingAs"), $("myPractice"));
-  if(!on) return;
-  FMARoad.settle();
-  const st = FMARoad.status(), ready = st.open.filter(Boolean).length;
-  $("roadCard").href = "road.html";
-  if(st.all){ $("roadNum").innerHTML = FMAIcon("gradcap"); $("roadTitle").textContent = "Beginner Guitar: graduated!"; $("roadSub").textContent = "Every skill on your map, done."; $("roadGo").textContent = "My certificate"; }
-  else{ $("roadNum").innerHTML = `<small style="font-size:12px;display:block;line-height:1">LEVEL</small>${st.level}`; $("roadTitle").textContent = "Your skill map";
-    $("roadSub").textContent = `★ ${st.total} stars · ${ready} skill${ready === 1 ? "" : "s"} ready to play`; $("roadGo").textContent = "Open my map"; }
-  $("roadBar").style.width = (st.next == null ? 100 : 100 * (st.total - st.from) / (st.next - st.from)) + "%";
-  const ng = FMARoad.nextGame();
-  if(ng){ $("nextGame").hidden = false; $("ngName").textContent = ng.game.name;
-    $("ngWhen").textContent = `Unlock "${ng.step.title}" on your skill map to open it.`; }
-}
-
-/* ---------- the way in: a dusk sky, a golden road winding to the horizon past ten lit stage posts, and the player at the start ---------- */
-let heroArt = null;
-function drawHero(){
-  const nm = (cfg.name || "").trim();
-  $("heroTitle").textContent = nm ? nm + "'s Guitar Adventure" : "Your Guitar Adventure";
-  $("heroGo").href = "road.html";
-  $("heroWho").append($("playingAs"));
-  const svg = $("heroSvg");
-  if(!svg.firstChild){
-    const H = 235, W = 360, B = 430, pts = [];          // horizon at y=H; road centreline winds up to it
-    for(let i = 0; i <= 60; i++){ const t = i / 60, y = B + 10 - (B + 10 - H) * Math.pow(t, .82), x = 200 + Math.sin(t * 5.2 + .4) * 62 * (1 - t) * (1 - t * .3) - 10 * t, w = 200 * Math.pow(1 - t, 1.7) + 2; pts.push({ x, y, w, t }); }
-    const L = pts.map(p => (p.x - p.w / 2).toFixed(1) + "," + p.y.toFixed(1)), R = pts.slice().reverse().map(p => (p.x + p.w / 2).toFixed(1) + "," + p.y.toFixed(1));
-    let stars = ""; for(let i = 0; i < 46; i++){ const x = (i * 97.3) % W, y = (i * 53.7) % (H - 60) + 4, r = (i % 5 === 0 ? 1.6 : .9); stars += `<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#fff" style="animation-delay:${(i % 7) * .4}s"/>`; }
-    let lamps = "", dots = "";
-    for(let k = 0; k < 10; k++){                         // the ten stages, posts beside the road getting smaller into the distance
-      const p = pts[Math.round(8 + k * 5.1)], side = k % 2 ? 1 : -1, sc = Math.max(.26, 1.25 - p.t * 1.3), x = p.x + side * (p.w / 2 + 10 * sc), y = p.y;
-      lamps += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(2)})"><rect x="-1.6" y="-34" width="3.2" height="34" fill="#2A2140"/><circle class="lamp" cx="0" cy="-38" r="22" fill="url(#glow)" style="animation-delay:${k * .26}s"/><circle cx="0" cy="-38" r="4.5" fill="${k ? "#FFE7A3" : "#fff"}"/>${k === 9 ? `<text x="0" y="-52" text-anchor="middle" font-size="22" fill="#FFC42B" stroke="#2A2118" stroke-width="1.2">★</text>` : ""}</g>`;
+/* ============================================================ the one next thing ============================================================ */
+const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
+function setNext(n){ $("next").href = n.href; $("next").textContent = n.plain ? n.label : "Next: " + lower(n.label); }
+const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+// drums: the same order Rudiment Rush itself suggests (newest rudiment, then that stop's gig, then faster speeds)
+async function nextRudiment(){
+  const fall = { href: "rudiments.html", label: "Play Rudiment Rush" };
+  try{
+    if(!window.Rudiments) await script("rudiments-data.js?v=2");
+    const { STOPS, RUDS } = Rudiments, P = read("fma-rudiments-v1") || {}, r = P.r || {}, g = P.g || {}, s = id => (r[id] || {}).s || 0;
+    const due = Object.keys(r).find(x => r[x].ch === 1 && s(x) < 3 && RUDS[x]); if(due) return { href: "rudiments.html", label: RUDS[due].name + " Challenge", up: 1 };
+    for(let i = 0; i < STOPS.length; i++){
+      const id = STOPS[i].ids.find(x => !s(x)); if(id) return { href: "rudiments.html", label: "Learn the " + RUDS[id].name };
+      if(!g[i]) return { href: "rudiments.html", label: "Play " + STOPS[i].name + " gig" };
     }
-    for(let i = 2; i < 58; i += 3){ const p = pts[i]; dots += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(3.4 * (1 - p.t) + .4).toFixed(1)}" fill="#FFF3C4" opacity="${(.9 - p.t * .5).toFixed(2)}"/>`; }
-    svg.innerHTML = `<defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16163A"/><stop offset=".45" stop-color="#4A2C6E"/><stop offset=".78" stop-color="#D9603F"/><stop offset="1" stop-color="#FFB847"/></linearGradient>
-      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".35" stop-color="#FFD35A" stop-opacity=".95"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient>
-      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE7A3"/><stop offset="1" stop-color="#FFB805" stop-opacity="0"/></radialGradient>
-      <linearGradient id="road" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFC93C"/><stop offset=".7" stop-color="#FFB805"/><stop offset="1" stop-color="#FFE7A3"/></linearGradient>
-      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1A3C" stop-opacity="0"/><stop offset="1" stop-color="#1C1A3C"/></linearGradient>
-      <linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2752"/><stop offset="1" stop-color="#1C1A3C"/></linearGradient></defs>
-      <rect width="${W}" height="${H + 2}" fill="url(#sky)"/>${stars}
-      <circle cx="196" cy="${H}" r="74" fill="url(#sun)"/>
-      <path d="M0 ${H - 18} Q50 ${H - 44} 95 ${H - 20} T190 ${H - 14} T290 ${H - 36} T360 ${H - 16} V${H + 2} H0Z" fill="#5B3470" opacity=".85"/>
-      <path d="M0 ${H - 4} Q70 ${H - 22} 130 ${H - 6} T260 ${H - 10} T360 ${H - 4} V${H + 2} H0Z" fill="#3B2752"/>
-      <rect y="${H}" width="${W}" height="${B - H}" fill="url(#land)"/><ellipse cx="160" cy="${B - 4}" rx="120" ry="26" fill="#FFB805" opacity=".18"/>
-      <polygon points="${L.join(" ")} ${R.join(" ")}" fill="url(#road)"/>
-      <polygon points="${L.join(" ")} ${R.join(" ")}" fill="none" stroke="#23231F" stroke-opacity=".35" stroke-width="2"/>${dots}${lamps}<rect y="${B - 46}" width="${W}" height="46" fill="url(#fade)"/>`;
+    for(let sp = 1; sp < 3; sp++) for(const st of STOPS) for(const id of st.ids) if(s(id) === sp) return { href: "rudiments.html", label: RUDS[id].name + " Challenge", up: 1 };
+  }catch(e){}
+  return fall;
+}
+let homework = false;      // a drum teacher has set something for home
+async function drawNext(){
+  if(INST === "bass") return setNext({ href: "bass-along.html", label: "Play Bass Along" });
+  if(INST === "drums"){
+    if(homework) return setNext({ href: "routine.html", label: "Your home practice" });
+    const n = await nextRudiment(); if(homework) return;
+    setNext(n); if(n.up) $("next").textContent = "Next: " + n.label; return;
   }
-  if(!heroArt){ heroArt = PlayerArt($("heroPic"), cfg); setTimeout(() => heroArt.pose(PlayerArt.MOMENTS.hello, 2600), 500); }
+  try{ await FMAChords.load(); const n = FMATour.next(); setNext(Object.assign({ plain: /^Keep/.test(n.label) }, n)); }
+  catch(e){ setNext({ href: "chords.html", label: "Play Chord Quest" }); }
+}
+function gotRoutine(r){
+  homework = !!(r && r.items && r.items.some(i => i.h));
+  $("routineLink").hidden = !homework || INST === "drums";
+  if(INST === "drums") drawNext();
 }
 
-/* ---------- "Tune up first?": glows on a guitar player's first visit each day until they tune or skip ---------- */
+/* ============================================================ quick tune first? ============================================================
+   Guitar and bass, the first game of the day. Asked once; Skip costs nothing. */
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-const TUNEDAY = fmaKey("fma-tuneup-day");
-function drawTuneFirst(){
-  let done = false; try{ done = localStorage.getItem(TUNEDAY) === todayStr(); }catch(e){}
-  $("tuneFirst").hidden = done || (fmaInstrument.get() === "guitar" && window.FMARoad && !FMARoad.gameOpen("tuner.html")) || !["guitar", "bass"].includes(fmaInstrument.get());
+const needsTune = () => { if(!["guitar", "bass"].includes(INST)) return false; try{ return localStorage.getItem(fmaKey("fma-tuneup-day")) !== todayStr(); }catch(e){ return false; } };
+function playGame(e){
+  const a = e.target.closest("a[href]");
+  if(!a || !needsTune() || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  const href = a.getAttribute("href"), w = document.createElement("div"); w.className = "ask tunebox";
+  w.innerHTML = `<div class="in" role="dialog" aria-modal="true" aria-label="Quick tune first?"><h2>Quick tune first?</h2><p>It makes every game work better.</p><a class="go">Tune up</a><button class="skip" type="button">Skip</button></div>`;
+  const go = w.querySelector(".go"), skip = w.querySelector(".skip"), done = () => put("fma-tuneup-day", todayStr()), shut = () => { w.remove(); a.focus(); };
+  go.href = "tuner.html?next=" + encodeURIComponent(href); go.onclick = done;
+  skip.onclick = () => { done(); location.href = href; };
+  w.onclick = ev => { if(ev.target === w) shut(); };
+  w.onkeydown = ev => { if(ev.key === "Escape") shut(); if(ev.key === "Tab"){ ev.preventDefault(); (document.activeElement === go ? skip : go).focus(); } };
+  document.body.append(w); go.focus();
 }
-$("tuneSkip").onclick = () => { try{ localStorage.setItem(TUNEDAY, todayStr()); }catch(e){} drawTuneFirst(); };
+$("next").onclick = $("games").onclick = playGame;
 
-/* ---------- "Make your player": a brand-new player gets a random character straight away, and this screen lets them
-   change it (Mix it up, or the full editor) or just go and play. It never holds up the first game. ---------- */
-function hello(){
-  const w = document.createElement("div"); w.className = "hello"; w.id = "hello";
-  w.innerHTML = `<div class="in"><h2>Make your player</h2><p>This is you in every game. Mix it up until you like it, or dress them up properly. You can change it any time.</p>
-    <div class="pic" id="hpic"></div>
-    <input id="hname" maxlength="10" placeholder="Your player's name" autocomplete="off" autocapitalize="words" aria-label="Your player's name" value="${(cfg.name || "").replace(/"/g, "")}">
-    <div class="btns"><button id="hmix">${FMAIcon("dice")} Mix it up</button><button id="hdress">Customise</button><button class="go fma-go play" id="hgo">Let's play!</button></div></div>`;
-  document.body.append(w);
-  if(onRoad() && !FMARoad.featureOpen("customise")){ $("hdress").hidden = true; w.querySelector("p").textContent = "This is you in every game. Mix it up until you like it, and give them a name."; }
-  let pic = PlayerArt($("hpic"), cfg); setTimeout(() => pic.pose(PlayerArt.MOMENTS.hello, 2400), 300);
-  const close = () => { cfg.name = $("hname").value.replace(/[<>&"]/g, "").slice(0, 10); save(); w.remove(); drawYou(true); heroArt = null; if(!$("roadHero").hidden){ $("heroPic").innerHTML = ""; drawHero(); } };
-  $("hmix").onclick = () => { const keep = $("hname").value; cfg = Player.random(); cfg.name = keep; pic = PlayerArt($("hpic"), cfg); pic.react(); if(Math.random() < .5) pic.cheer(); };
-  $("hdress").onclick = () => { close(); openEditor(); };
-  $("hgo").onclick = close;
+/* ============================================================ put it together ============================================================ */
+function drawMenu(){
+  const list = LISTS[INST] || LISTS.guitar;
+  $("games").style.setProperty("--n", list.length);
+  $("games").innerHTML = list.map(k => `<a class="tile" href="${GAMES[k][1]}"><span class="art">${GAMES[k][2]()}</span><b>${GAMES[k][0]}</b></a>`).join("");
+  $("instBtn").textContent = INST_NAME[INST]; $("instBtn").setAttribute("aria-label", "You play " + INST + ". Change instrument"); $("instBtn").onclick = askInstrument;
+  $("mapLink").hidden = INST !== "guitar";
+  $("midiSlot").hidden = !["piano", "bass"].includes(INST);      // guitar and drums: no "Got a keyboard?"
+  drawYou(true); drawNext(); layout();
+  // the pieces of the stage come from the chord and boss saves, once the chord list is in
+  FMAChords.load().then(() => { pieces = FMATour.pieces(); }).catch(() => {}).then(drawStage);
 }
-drawInstrument();
-drawTuneFirst();
-BossArt($("menuBoss"), { kind: "amp" });
-/* ---------- the studio challenge (practice-games-framework: a shared team goal, weekly, no names, nothing lost) ---------- */
-/* the weekly climb (16 Dec 2026, Dave): the first visit of a new week asks for last week's place too, and if they had one
-   their character flies up beside a leaderboard of places (never names) that starts slow, blurs, then lands on their row.
-   Going down is never mentioned: a place that slipped just shows the place. */
+if(INST) drawMenu(); else askInstrument();
+if(INST && location.hash === "#character") openEditor();
+if(window.FMAMidi) FMAMidi.mount($("midiSlot"));      // connecting here covers every game
+
+if(FMAStudent.active()){
+  // what the drum teacher set for home: the last copy straight away, then the newest
+  gotRoutine(read("routine-cache"));
+  FMAStudent.routine().then(r => { gotRoutine(r); try{ r ? localStorage.setItem(fmaKey("routine-cache"), JSON.stringify(r)) : localStorage.removeItem(fmaKey("routine-cache")); }catch(e){} }).catch(() => {});
+}else{
+  // this device has players but nobody has said who they are: that question goes above the games, so scores aren't lost
+  $("playingAs").classList.add("asking"); $("games").before($("playingAs"));
+}
+FMAStudent.mount($("playingAs")).then(() => { const u = FMAStudent.practiceUrl(); if(u){ $("myPractice").href = u; $("myPractice").hidden = false; } });
+// the Band League link only shows once the league is running (tracking on)
+FMAStudent.league().then(r => { if(r && r.teams && r.teams.length) $("leagueLink").hidden = false; }).catch(() => {});
+/* Your practice, and the Academy Challenge (everyone's minutes this week added together, no names) as one quiet line.
+   The weekly climb (16 Dec 2026, Dave): the first visit of a new week asks for last week's place too, and if they had one
+   their character flies up beside a leaderboard of places (never names) that lands on their row. Going down is never
+   mentioned: a place that slipped just shows the place. It plays in the practice card, once the card is on screen. */
 const thisMonday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
 const CLIMB_KEY = "fma-climb-seen", wantClimb = (() => { try{ return localStorage.getItem(CLIMB_KEY) !== thisMonday; }catch(e){ return false; } })();
+const climbSeen = () => { try{ localStorage.setItem(CLIMB_KEY, thisMonday); }catch(e){} };
 function weeklyClimb(lw){
-  if(!lw || !lw.place || !window.PlayerArt || !PlayerArt.ascend) return;
+  const box = $("climb"); box.hidden = false; let going = false, seen = false;
   const go = () => {
-    if(document.querySelector(".instq, .hello")){ setTimeout(go, 1500); return; }      // wait until the welcome screens are done
-    try{ localStorage.setItem(CLIMB_KEY, thisMonday); }catch(e){}
-    PlayerArt.ascend(Player.get(), { label: "Last week: number " + lw.place, board: { from: lw.place + (lw.up || 0) + 18, to: lw.place },
+    if(going || !seen) return;
+    if(!$("yeditor").hidden || $("pick")){ setTimeout(go, 1500); return; }      // wait until the editor or the instrument question is done
+    going = true; io.disconnect(); climbSeen();
+    const done = PlayerArt.ascend(Player.get(), { label: "Last week: number " + lw.place, board: { from: lw.place + (lw.up || 0) + 18, to: lw.place },
       reveal: `<big>#${lw.place}</big>` + (lw.up
         ? `<div class="climb"><svg viewBox="0 0 64 72"><path d="M32 4 L60 36 H44 V68 H20 V36 H4 Z" fill="#7CC36B" stroke="#26211F" stroke-width="5" stroke-linejoin="round"/><path d="M32 14 L50 34" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg><b>+${lw.up}</b><em>place${lw.up === 1 ? "" : "s"}<br>from last week</em></div>`
         : `<span>Last week</span>`) });
+    box.append(document.querySelector("body > .pa-asc"));      // ascend puts itself over the whole page: move it in here before it's drawn
+    done.then(() => { box.hidden = true; });
   };
-  setTimeout(go, 700);
+  const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if(seen) setTimeout(go, 700); }, { threshold: .6 }); io.observe(box);
 }
-if(window.FMAStudent && FMAStudent.challenge) FMAStudent.challenge({ lastWeek: wantClimb }).then(c => {
+FMAStudent.challenge({ lastWeek: wantClimb }).then(c => {
   if(!c || !c.goal) return;
-  const n = x => Math.round(x).toLocaleString("en-AU"), pct = Math.min(100, 100 * c.minutes / c.goal), done = c.minutes >= c.goal;
-  // Your practice: their place this week and all time (every place shows; a week with no practice yet shows 0 min)
-  if(c.rankWeek !== undefined){
+  const n = x => Math.round(x || 0).toLocaleString("en-AU");
+  if(c.rankWeek !== undefined){      // every place shows; a week with no practice yet shows 0 min
     const tile = (place, mins, label) => (place ? `<big>#${place}</big><span>${label}</span><span>${n(mins)} min</span>` : `<big>${n(mins)}<small>min</small></big><span>${label}</span>`);
-    $("mineWeek").innerHTML = tile(c.rankWeek, c.mine, "This week");
-    $("mineAll").innerHTML = tile(c.rankAll, c.mineAll || 0, "All time");
-    $("mine").hidden = false;
+    $("mineWeek").innerHTML = tile(c.rankWeek, c.mine, "This week"); $("mineAll").innerHTML = tile(c.rankAll, c.mineAll, "All time"); $("mine").hidden = false;
   }
-  if(wantClimb && c.lastWeek){ if(c.lastWeek.place) weeklyClimb(c.lastWeek); else try{ localStorage.setItem(CLIMB_KEY, thisMonday); }catch(e){} }
-  if(!menuOpen("challenge")) return;
-  $("studio").hidden = false; $("studio").classList.toggle("done", done);
-  // the sheet's old default title still says "Studio": show the new name until that row is renamed
-  $("stTitle").textContent = !c.title || /studio/i.test(c.title) ? "Academy Challenge" : c.title;
-  $("stSub").textContent = done ? "We did it! The whole academy hit the goal this week." : "Everyone's practice this week, added together. Every minute counts.";
-  $("stNow").innerHTML = n(c.minutes) + ` <small>of ${n(c.goal)} minutes</small>`; $("stGoal").innerHTML = `<small>${Math.floor(pct)}%</small>`;
-  setTimeout(() => { $("stBar").style.width = pct + "%"; }, 200);
-  $("stPrize").textContent = c.prize ? (done ? "Prize: " : "If we make it: ") + c.prize + (/[.!?]$/.test(c.prize) ? "" : ".") + (c.mine && c.rankWeek === undefined ? ` You've added ${n(c.mine)} minute${Math.round(c.mine) === 1 ? "" : "s"}.` : "") : "";
-  // everyone who practised that week gets the picks once the studio makes it
-  if(done && c.mine > 0 && c.picks && window.FMAPicks) FMAPicks.milestone("studio:" + c.week, c.picks, "the Academy Challenge");
-});
-if(!fmaInstrument.get() || !askedV2()) askInstrument();
-else if(!touched() && location.hash !== "#character") hello();
-if(location.hash === "#character") openEditor();
+  if(wantClimb && c.lastWeek){ if(c.lastWeek.place && !$("mine").hidden) weeklyClimb(c.lastWeek); else if(!c.lastWeek.place) climbSeen(); }
+  if(!(c.minutes >= 1)) return;
+  const done = c.minutes >= c.goal, title = !c.title || /studio/i.test(c.title) ? "Academy Challenge" : c.title;
+  $("studio").textContent = `${title}: ` + (done ? "we did it! " : "") + `${n(c.minutes)} of ${n(c.goal)} minutes together this week.` + (c.prize ? ` ${done ? "Prize" : "If we make it"}: ${c.prize}${/[.!?]$/.test(c.prize) ? "" : "."}` : "");
+  $("studio").hidden = false;
+  // everyone who practised that week gets the picks once the academy makes it
+  if(done && c.mine > 0 && c.picks) FMAPicks.milestone("studio:" + c.week, c.picks, "the Academy Challenge");
+}).catch(() => {});
 </script>
 </body>
 </html>

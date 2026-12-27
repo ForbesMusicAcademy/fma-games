@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF7EF">
+<meta name="color-scheme" content="light">
+<title>Rhythm Hop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fma-style.css?v=7">
+<style>
+@font-face{font-family:Bravura;src:url(lib/font/Bravura.woff2) format("woff2"),url(lib/font/Bravura.woff) format("woff");font-display:block}
+/* Rhythm Hop (23 Nov 2026, new shape 24 Dec 2026): the home version of the classroom's Rhythm Reading. Read a rhythm, play it
+   on anything (guitar, bass, keys, drums, a clap, or a tap on the screen) and your character hops across the stones, one stone
+   per note. Seven worlds, one new rhythm each, five stones in each with a job of their own (Hear it, Read it, Mix it, Long hop,
+   The Crossing), and a first hop of four crotchets before them all. Rhythms are made fresh, so it never runs out.
+   The front page shows one world and one Play button. Every stone passed wakes something up in that world for good.
+   While you play there are no right/wrong marks on the notes (Dave, 17 Nov 2026: misses mid-attempt hurt motivation): the
+   character hops when it hears you, and hops on by itself if a note goes by. The colours and stars come at the end.
+   The notation always sits still on its own cream card, never on the scenery. */
+:root{color-scheme:light;--bg:#FBF7EF;--fma-width:1000px;--card:#fff;--fg:#26211f;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;--bad:#A3382B;
+  --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.35;min-height:100dvh;display:flex;padding:0 14px 58px}
+button{font:inherit;cursor:pointer;color:var(--fg)}
+[hidden]{display:none!important}
+.slim{align-self:stretch;display:flex;align-items:center;gap:10px;max-width:1000px;width:100%;margin:0 auto;min-height:54px;padding-top:env(safe-area-inset-top)}
+.slim img{height:32px;width:auto;display:block}
+.slim h1{flex:1;margin:0;font-family:var(--head);font-weight:900;font-size:20px;line-height:1.1}
+.slim a.b{min-height:44px;display:flex;align-items:center;padding:0 6px;color:var(--fg);font-weight:700;font-size:16px}
+#app{width:100%;max-width:1000px}
+/* a world in a frame */
+.rhw{position:relative;overflow:hidden;background:#BFE6F5}
+.rhw>svg.sc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rhw .pc{opacity:0;transform:translateY(-26px)}.rhw .pc.on{opacity:1;transform:none}
+.rhw.live .pc{transition:opacity .5s,transform .6s cubic-bezier(.3,1.4,.5,1)}
+.rhw:not(.fw) .shine{animation:shine 9s ease-in-out infinite alternate}.rhw:not(.fw) .fly{animation:fly 9s ease-in-out infinite alternate}
+@keyframes shine{to{transform:translateX(36px)}}@keyframes fly{50%{transform:translate(90px,-30px)}to{transform:translate(180px,10px)}}
+.frame{border:4px solid var(--fg);border-radius:24px}
+/* the front page: one world */
+.nav{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:6px;margin:0 0 8px;text-align:center}
+.nav button{width:52px;height:48px;border:0;background:none;border-radius:14px;display:grid;place-items:center}
+.nav button svg{width:30px;height:30px}
+.nav h2{margin:0;font-family:var(--head);font-weight:900;font-size:28px;line-height:1.05}
+.nav p{margin:2px 0 0;font-weight:700;color:var(--muted);font-size:16px}
+#place{height:clamp(180px,31dvh,380px)}
+#stones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px auto 0;max-width:640px}
+.st{border:3px solid transparent;border-radius:18px;background:none;padding:5px 0 6px;min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-family:var(--head);font-weight:900;font-size:16px;line-height:1.05;text-align:center}
+.st .pic{display:block;width:100%;max-width:104px}.st .pic svg{display:block;width:100%;height:auto}
+.st.here{border-color:var(--fg);background:#fff}
+.st:disabled{cursor:default;color:#7d766a}.st:disabled .pic{opacity:.4;filter:grayscale(1)}
+.st .got{display:flex;gap:1px;min-height:17px;margin:1px 0 3px}.st .got img{width:16px;height:16px}
+.st:nth-child(5){font-size:14px}.st em{font-style:normal;font-size:14px;color:var(--muted)}
+#job{text-align:center;font-weight:700;color:var(--muted);margin:8px 0 10px;min-height:1.35em}
+#mapView .big{max-width:520px;margin:0 auto}
+#soon{position:relative;height:84px;margin:18px auto 0;max-width:640px;border-radius:20px;overflow:hidden;border:3px dashed #CFC6B4}
+#soon .mist{position:absolute;inset:-14px;filter:blur(5px) grayscale(.75);opacity:.42}
+#soon b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);border-radius:12px;padding:5px 14px;font-family:var(--head);font-weight:900;font-size:17px;white-space:nowrap}
+.foot{text-align:center;margin:8px 0 0}
+.foot button{border:0;background:none;font-weight:700;text-decoration:underline;padding:8px 14px;min-height:44px}
+/* playing: fits the screen, so nothing needs scrolling */
+#playView{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 114px)}
+#info{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
+#info h2{margin:0;font-family:var(--head);font-weight:900;font-size:23px;line-height:1.05}
+#info small{display:block;font-family:var(--ui);font-weight:700;color:var(--muted);font-size:16px;margin-top:2px}
+#paper{background:var(--bg);border:4px solid var(--fg);border-radius:20px;padding:6px 8px;flex:none}
+#paper svg{display:block;margin:0 auto;max-width:100%}
+#sceneWrap{position:relative;overflow:hidden;flex:1 1 auto;min-height:170px;max-height:clamp(235px,64vw,430px);touch-action:manipulation;user-select:none;-webkit-user-select:none;--lift:0}
+#over{position:absolute;inset:0;width:100%;height:100%;display:block}
+.warm{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(255,226,138,.75),rgba(255,226,138,0) 72%);opacity:calc(var(--lift)*.2);transition:opacity .9s;pointer-events:none}
+.spark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.spark g{fill:#FFE28A;opacity:0;transition:opacity 1.2s}
+#sceneWrap[data-l="1"] .l1,#sceneWrap[data-l="2"] :is(.l1,.l2),#sceneWrap[data-l="3"] g{opacity:1}
+#count{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:112px;height:112px;border-radius:50%;background:var(--bg);border:5px solid var(--fg);display:none;place-items:center;font-family:var(--head);font-weight:900;font-size:68px;line-height:1;pointer-events:none}
+#count.on{display:grid}
+#say{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--bg);border:3px solid var(--fg);border-radius:14px;padding:4px 16px;font-family:var(--head);font-weight:900;font-size:20px;white-space:nowrap;pointer-events:none}
+#under{flex:none}
+#meter{display:flex;justify-content:center;min-height:64px}#meter .fst .e{display:none}
+#tip{text-align:center;font-family:var(--head);font-weight:900;font-size:20px;line-height:1.15;margin:0 0 8px}
+#err{color:var(--muted);font-weight:700;text-align:center;margin:8px 0 0}
+#under .big{max-width:560px;margin:0 auto}
+/* Learn, then Challenge: where they are, and a score for each speed */
+.lc{display:flex;gap:9px;justify-content:center;align-items:center;margin:0 0 8px;font-family:var(--head);font-weight:800;font-size:18px;color:var(--muted)}.lc b{font-weight:900;color:var(--fg)}.lc i{width:5px;height:5px;border-radius:50%;background:var(--muted)}
+.cardrows{display:grid;gap:7px;width:100%;max-width:440px;margin:0 auto}
+.sr{display:grid;grid-template-columns:minmax(76px,1fr) auto 62px 18px;align-items:center;gap:8px;width:100%;min-height:52px;padding:4px 14px 4px 18px;border:3px solid var(--line);border-radius:18px;background:#fff;text-align:left;font-family:var(--head);font-weight:900;font-size:20px}
+.sr small{display:block;font-family:var(--ui);font-weight:700;font-size:14px;color:var(--muted)}.sr .ss{display:flex;gap:2px}.sr img{width:26px;height:26px}.sr em{font-style:normal;text-align:right}.sr svg{width:18px;height:18px}
+.sr.go{border-color:var(--fg)}.sr:disabled{cursor:default;color:var(--muted);background:none}.sr .ny{grid-column:2/-1;text-align:right;font-size:17px}
+#optView{max-width:420px;margin:20px auto;text-align:center}#optView h2{font-family:var(--head);font-weight:900;font-size:26px;margin:0 0 16px}#optView p{color:var(--muted);margin:10px 0 0}body.fma #optView .ghost{min-height:52px;padding:0 26px}
+#playView.card #sceneWrap{display:none}#playView.card #under{margin-top:auto}#playView.card #rhead{margin:auto 0}
+.concept{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;background:var(--bg);border:4px solid var(--fg);border-radius:20px;padding:16px 14px;min-width:0;max-height:max(300px,min(430px,64vw))}
+.concept svg{width:100%;max-width:340px;height:auto}
+.concept b{font-family:var(--head);font-weight:900;font-size:clamp(24px,7.4vw,34px);line-height:1.05;overflow-wrap:anywhere}
+.concept span{font-weight:700;color:var(--muted);font-size:18px}
+/* the result */
+#playView.done #sceneWrap{flex:0 1 auto;height:clamp(150px,24dvh,300px);width:100%;max-width:max(330px,54dvh);align-self:center;min-height:0;order:1}#playView.done #info{order:0}#playView.done #rhead{order:2}#playView.done #under{order:3}#playView.done #paper{order:4}
+#rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 16px;text-align:center}
+.stars{display:flex;gap:4px}.stars img{width:52px;height:52px}.stars img.off{opacity:.5}.stars img.new{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}.stars .dia{width:62px;height:62px}
+@keyframes pop{0%{transform:scale(.2)}100%{transform:none}}
+.score{font-family:var(--head);font-weight:900;font-size:54px;line-height:1}.score.won{color:var(--good)}
+#rhead p{flex-basis:100%;margin:0;font-weight:700;font-size:17px}#rhead p.woke{font-family:var(--head);font-weight:900;font-size:21px;line-height:1.15}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-weight:700;font-size:16px;color:var(--muted);padding:2px 0 4px}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--fg);margin-right:5px;vertical-align:-1px}
+#under .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}#under .ghost{min-height:46px;padding:0 18px}
+#saved{text-align:center;color:var(--muted);margin:6px 0 0;font-size:15px}
+@media (max-width:480px){.nav h2{font-size:25px}.st{font-size:15px}.st:nth-child(5){font-size:13.5px;letter-spacing:-.01em}#info h2{font-size:21px}#count{width:92px;height:92px;font-size:56px}}
+@media (min-width:760px) and (min-height:481px){#place{height:40dvh;max-width:84dvh;margin:0 auto}}
+@media (max-height:700px){#sceneWrap{min-height:125px}}
+/* a phone on its side: the button moves up beside the name */
+@media (max-height:480px) and (min-width:600px){
+  body{padding-bottom:10px;padding-left:58px}.slim{min-height:46px}
+  #playView{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 236px;grid-template-rows:auto auto 1fr;gap:6px 12px;align-items:start}
+  #info{grid-area:1/1}#under{grid-area:1/2;align-self:center}#paper{grid-area:2/1/4/2}#sceneWrap,.concept{grid-area:2/2/4/3;height:calc(100dvh - 134px);min-height:150px;max-height:none}#tip{display:none}#under .big{min-height:48px}
+  #meter{min-height:0}.concept{padding:8px}.concept svg{max-width:200px}.concept b{font-size:24px}.lc{margin:0 0 5px;font-size:16px}.sr{min-height:46px}#playView.card #rhead{grid-area:2/2;margin:0}#playView.card{grid-template-columns:minmax(0,1fr) 330px}
+  #playView.done #rhead{grid-area:2/1}#playView.done #paper{grid-area:3/1}#playView.done #sceneWrap{grid-area:1/2/3/3;height:96px;align-self:start}#playView.done #under{grid-area:3/2;align-self:start}
+  #mapView{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 14px}#mapView .nav{grid-column:1/-1;margin:0 0 4px}#mapView .nav p{display:none}#place{grid-row:2/6;height:calc(100dvh - 116px)}#stones{margin-top:0;width:100%}.st .pic{max-width:64px}.st{min-height:84px}#job{margin:4px 0}#soon{grid-column:1/-1;width:100%}.foot{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="fma">
+<header class="slim"><a class="bk" id="back" href="./">Games</a><button class="bk" id="stop" hidden>Stop</button><h1>Rhythm Hop</h1></header>
+<div id="app">
+  <!-- one world, and the next thing to play -->
+  <section id="mapView">
+    <div class="nav"><button id="prevW" aria-label="The world before"><svg viewBox="0 0 30 30"><path d="M19 5L9 15l10 10" fill="none" stroke="#26211f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div><h2 id="wName"></h2><p id="wWhat"></p></div><button id="nextW" aria-label="The next world"><svg viewBox="0 0 30 30"><path d="M11 5l10 10-10 10" fill="none" stroke="#26211f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div id="place" class="frame"></div>
+    <div id="stones"></div>
+    <div id="job"></div>
+    <button class="big play" id="playNext">Play</button>
+    <div id="soon" hidden><div class="mist"></div><b></b></div>
+    <p class="foot"><button id="optBtn">Options</button></p>
+  </section>
+
+  <section id="optView" hidden><h2>Options</h2><button class="ghost" id="howTo">Check my timing</button><p>Four notes, one on every beat, so we know how your sound reaches us</p></section>
+
+  <!-- one stone -->
+  <section id="playView" hidden>
+    <div id="info"><h2 id="title"></h2></div>
+    <div id="rhead" hidden></div>
+    <div id="paper" role="img" aria-label="The rhythm to play"></div>
+    <div id="concept" class="concept" hidden></div>
+    <div id="sceneWrap" class="frame"><div id="land" class="rhw" style="position:absolute;inset:0"></div><div class="warm"></div>
+      <svg class="spark" viewBox="0 0 100 50" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="l1"><circle cx="22" cy="19" r=".7"/><circle cx="71" cy="13" r=".6"/><circle cx="47" cy="22" r=".5"/></g><g class="l2"><circle cx="33" cy="10" r=".6"/><circle cx="60" cy="20" r=".7"/><circle cx="83" cy="22" r=".5"/><circle cx="14" cy="28" r=".5"/></g><g class="l3"><circle cx="41" cy="14" r=".7"/><circle cx="54" cy="9" r=".5"/><circle cx="76" cy="26" r=".7"/><circle cx="27" cy="25" r=".6"/><circle cx="90" cy="14" r=".5"/></g></svg>
+      <svg id="over" preserveAspectRatio="none" aria-hidden="true"><g id="stat"></g><g id="dyn"></g></svg><div id="count"></div><div id="say" hidden></div></div>
+    <div id="under"></div>
+  </section>
+</div>
+
+<script src="fma-student.js?v=22"></script>
+<script src="fma-listen.js?v=12"></script>
+<script>/* a drum kit's cable is read by fma-drums.js; every other instrument's by fma-midi.js (which would play a piano note for each drum) */
+document.write('<script src="' + (fmaInstrument.get() === "drums" ? "fma-drums.js?v=2" : "fma-midi.js?v=1") + '"><\/script>');</script>
+<script src="player-art.js?v=39"></script>
+<script src="fma-picks.js?v=13"></script>
+<script src="adv-engine.js?v=7"></script>
+<script src="fma-world.js?v=1"></script>
+<script src="fma-streak.js?v=1"></script>
+<script src="fma-hear.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   How a round runs (one clock: the page's AudioContext):
+     a count-in bar (1 2 3 4, counting up, hi-hat ticks), then the rhythm. A blue bar moves along the notes on the card, and
+     every stone in the scene sits as far along as its note is in time (a rest is open water). Play when the blue bar reaches a
+     note: the character hops. Miss one and it hops on anyway. "Hear it" plays the rhythm once first, then counts you in.
+   Hearing you: a hit is a burst of new sound (a strum, a pluck, a key, a drum, a clap), even over a chord still ringing
+   (24 Nov 2026: a loudness jump missed restrums of open chords); the page's own hi-hat ticks sit far above that band, so they
+   never count as you. What note it is doesn't matter. A MIDI keyboard or e-kit plays straight in, and a tap on the scene or the
+   space bar counts too.
+   Marking (the classroom game's, 17 Nov 2026): within 40 ms perfect, 75 great, 110 good, 160 slightly early/late, then
+   early/late out to 230 ms (never more than half the gap to the next note). Points 1 / .9 / .75 / .5 / .25.
+   A hit in a rest, or on top of a long note, takes off a quarter of a note's worth, 35% at the very most (24 Dec 2026: playing on
+   every beat used to score 100% in the Rests world), and filling more than half of the quiet spots keeps it at 60%, so it
+   can't open the next stone. It's never called wrong. Keep a rest quiet and a friend pops up.
+   Stars (the site's one rule): 50% 1, 70% 2, 85% 3, 100% the diamond. 70% opens the next stone. The Crossing has the badges:
+   70% at Slow finishes the world, wins its prize and opens the next.
+   Learn, then Challenge (24 Dec 2026): stones 1 to 4 are the Learn part of a world. The Crossing is its Challenge: one go that climbs
+   Slow, Medium, Fast. 70% moves up after a breath, a first miss gets one more try, a second ends it, and the score card comes at the end.
+   A row of the card is the only way to play one speed by itself.
+   Saved under fma-rhythm-hop-v1: s["world-stone"] = { stars, best, p passed, b [best % at each speed], bd badges 0-3 (both the
+   Crossing only) }, seen, cal, keep = worlds that were open under the old order. World numbers never change; ORDER is the
+   order they're played in.
+   ?teacher opens everything. ?sim plays by itself (?sim=beat on every beat, ?sim=80 to play 80% of the notes): nothing is
+   saved or sent. ?debug exposes window.__hop.
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search), SIM = q.has("sim"), DEBUG = q.has("debug") || SIM, TEACHER = q.has("teacher") || !!window.FMA_UNLOCK_ALL;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const r1 = n => Math.round(n * 10) / 10;
+const INKC = "#26211f", PASS = 70, SPEEDS = ["Slow", "Medium", "Fast"], UP = [0, 12, 24];
+const starsFor = pct => pct >= 100 ? 4 : pct >= 85 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;        // 4 is the diamond
+
+/* ---------- rhythms: the classroom game's cells, plus syncopation for the last world ---------- */
+const CELLS = {
+  Q:    { len: 1, ev: [{ d: 1 }] },
+  QR:   { len: 1, ev: [{ d: 1, rest: 1 }] },
+  H:    { len: 2, ev: [{ d: 2, open: 1 }], even: 1 },
+  EE:   { len: 1, ev: [{ d: .5 }, { d: .5 }], beam: 1 },
+  RE:   { len: 1, ev: [{ d: .5, rest: 1 }, { d: .5, flag: 1 }] },
+  SSSS: { len: 1, ev: [{ d: .25 }, { d: .25 }, { d: .25 }, { d: .25 }], beam: 2 },
+  DQE:  { len: 2, ev: [{ d: 1.5, dot: 1 }, { d: .5, flag: 1 }], even: 1 },
+  EQE:  { len: 2, ev: [{ d: .5, flag: 1 }, { d: 1 }, { d: .5, flag: 1 }], even: 1 },
+};
+const BEATS = 4;
+// the worlds: each brings in ONE new rhythm (Dave's ladder, 23 Nov 2026)
+const WORLDS = [
+  { n: 0, name: "First hop", add: "Q", concept: "Crotchets", tip: "One note on every beat", bpm: 72, theme: "pond" },
+  { n: 1, name: "Lily Pond", add: "QR", concept: "Rests", tip: "A rest means stay quiet", bpm: 72, theme: "pond" },
+  { n: 2, name: "Log River", add: "H", concept: "Minims", tip: "One note, let it ring for 2 beats", bpm: 72, theme: "river" },
+  { n: 3, name: "Ice Floes", add: "EE", concept: "Quavers", tip: "Two notes in one beat", bpm: 68, theme: "ice" },
+  { n: 4, name: "Cloud Tops", add: "RE", concept: "Off-beats", tip: "Wait, then play on the +", bpm: 66, theme: "cloud" },
+  { n: 5, name: "Mushroom Marsh", add: "SSSS", concept: "Semiquavers", tip: "Four notes in one beat", bpm: 56, theme: "marsh" },
+  { n: 6, name: "Crystal Cave", add: "DQE", concept: "Dotted crotchets", tip: "Long, short", bpm: 64, theme: "cave" },
+  { n: 7, name: "Lava Pool", add: "EQE", concept: "Syncopation", tip: "Short, long, short", bpm: 64, theme: "lava" },
+];
+// Mushroom Marsh comes last (24 Dec 2026): semiquavers were harder than the two worlds that used to follow them
+const ORDER = [1, 2, 3, 4, 6, 7, 5], place = w => ORDER.indexOf(w), before = w => ORDER[place(w) - 1] || 0, after = w => ORDER[place(w) + 1] || 0;
+WORLDS.forEach(w => { w.cells = w.n === 0 ? ["Q"] : ["Q"].concat(ORDER.slice(0, place(w.n) + 1).map(n => WORLDS[n].add)); });
+// five stones a world, each with a job
+const STONES = [null, { name: "Hear it", job: "Listen first, then play it back", bars: 1, min: 3 }, { name: "Read it", job: "Read it and play, no listening first", bars: 2 },
+  { name: "Mix it", job: "The new rhythm with the last one", bars: 2 }, { name: "Long hop", job: "Four bars all the way across", bars: 4 }, { name: "The Crossing", job: "Finish the world", bars: 4 }];
+
+function makeRhythm(w, s){
+  if(w === 0) return [[0, 1, 2, 3].map(at => ({ cell: "Q", at }))];
+  const W = WORLDS[w], st = STONES[s], last = WORLDS[before(w)].add, cells = s === 1 ? ["Q", W.add] : W.cells, must = s === 3 ? [W.add, last] : [W.add];
+  for(let tries = 0; tries < 400; tries++){
+    const out = []; let ok = true;
+    for(let b = 0; b < st.bars; b++){
+      const bar = []; let pos = 0;
+      while(pos < BEATS){
+        const fits = cells.filter(c => { const C = CELLS[c]; return pos + C.len <= BEATS && (!C.even || pos % 2 === 0); });
+        const wt = fits.map(c => c === W.add ? 3 : s === 3 && c === last ? 3 : c === "Q" ? 2 : 1.3);
+        let r = Math.random() * wt.reduce((a, x) => a + x, 0), pick = fits[0];
+        for(let i = 0; i < fits.length; i++){ r -= wt[i]; if(r <= 0){ pick = fits[i]; break; } }
+        bar.push({ cell: pick, at: pos }); pos += CELLS[pick].len;
+      }
+      if(bar.reduce((n, c) => n + CELLS[c.cell].ev.filter(e => !e.rest).length, 0) < (st.min || 2)) ok = false;
+      out.push(bar);
+    }
+    const all = out.flat().map(c => c.cell);
+    if(place(w) <= 2 && out[0][0].cell === "QR") ok = false;          // early worlds: don't open on a rest
+    if(ok && must.every(c => all.includes(c)) && (s < 4 || all.filter(c => c === W.add).length > 1)) return out;
+  }
+  return Array.from({ length: st.bars }, () => [0, 1, 2, 3].map(at => ({ cell: "Q", at })));
+}
+function eventsOf(rh){
+  const ev = [];
+  rh.forEach((bar, bi) => bar.forEach(c => { let t = bi * BEATS + c.at; CELLS[c.cell].ev.forEach(e => { ev.push(Object.assign({ b: t, bar: bi, cell: c }, e)); t += e.d; }); }));
+  return ev;
+}
+
+/* ---------- progress ---------- */
+const KEY = fmaKey("fma-rhythm-hop-v1");
+let PR = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } })();
+PR.s = PR.s || {}; PR.seen = PR.seen || {}; PR.cal = PR.cal || {};
+const saveP = () => { if(SIM) return; try { localStorage.setItem(KEY, JSON.stringify(PR)); } catch(e){} };
+// marks from before 24 Dec 2026 (stars at 70 / 85 / 95%, worlds in the old order): every star stays or goes up, a star on stone 5 is
+// a Slow badge, and any world that was open stays open
+if((PR.v || 0) < 2){
+  const had = Object.keys(PR.s).length > 0, old = (w, s) => (PR.s[w + "-" + s] || {}).stars > 0;
+  if(had) PR.keep = WORLDS.map(w => w.n).filter(w => w && ([1, 2, 3, 4, 5].some(s => PR.s[w + "-" + s]) || (w === 1 ? old(0, 1) : old(w - 1, 5))));
+  Object.entries(PR.s).forEach(([k, r]) => { const won = (r.stars || 0) > 0; r.best = r.best || 0; r.stars = Math.max(r.stars || 0, starsFor(r.best), won ? 2 : 0); if(won) r.p = 1;
+    if(/-5$/.test(k)){ r.b = [r.best, 0, 0]; r.bd = won ? 1 : 0; } });
+  PR.v = 2; if(had) saveP();
+}
+const sid = (w, s) => w + "-" + s, recOf = (w, s) => PR.s[sid(w, s)] || {};
+const passed = (w, s) => s === 5 ? (recOf(w, 5).bd || 0) > 0 : !!recOf(w, s).p;
+const awake = w => w === 0 ? 0 : [1, 2, 3, 4, 5].filter(s => passed(w, s)).length;
+const worldOpen = w => TEACHER || w === 0 || (PR.keep || []).includes(w) || (place(w) === 0 ? passed(0, 1) : passed(before(w), 5));
+const stoneOpen = (w, s) => TEACHER || w === 0 || passed(w, s) || (worldOpen(w) && (s === 1 || passed(w, s - 1)));
+const speedOpen = (w, sp) => TEACHER || sp <= (recOf(w, 5).bd || 0);
+const nextIn = w => { if(w === 0) return 1; for(let s = 1; s <= 5; s++) if(!passed(w, s)) return s; return 5; };
+// the one next thing to play: [world, stone]
+function nextUp(){
+  if(!passed(0, 1)) return [0, 1];
+  for(const w of ORDER){ if(!worldOpen(w)) break; if(!passed(w, 5)) return [w, nextIn(w)]; }
+  for(let sp = 1; sp < 3; sp++) for(const w of ORDER) if((recOf(w, 5).bd || 0) === sp) return [w, 5];
+  return [ORDER[ORDER.length - 1], 5];
+}
+const stoneName = (w, s) => w === 0 ? "First hop" : STONES[s].name;
+
+/* ---------- the look of each world ---------- */
+const TH = {
+  pond:  { sky: ["#BDE5F4", "#EEF8EC"], liq: ["#5FB3A6", "#3E8F86"], hi: "#A9E0D3", bank: "#7CC36B", bank2: "#4E8F45", far: "#9ED38C" },
+  river: { sky: ["#C7E6F6", "#F4F7E4"], liq: ["#4A97CF", "#2F73A8"], hi: "#9FD0EE", bank: "#8BC46B", bank2: "#557F3C", far: "#5E9A55" },
+  ice:   { sky: ["#D6ECF9", "#FFFFFF"], liq: ["#3576A6", "#1F557F"], hi: "#8CC0E4", bank: "#F4FAFF", bank2: "#A9C9DF", far: "#E7F2FA" },
+  cloud: { sky: ["#FFC79A", "#FFEBD6"], liq: ["#FFE6EE", "#F6C7D8"], hi: "#FFFFFF", bank: "#FFFFFF", bank2: "#E8C9D6", far: "#FFD7B8" },
+  marsh: { sky: ["#D3E5C2", "#F2F0D6"], liq: ["#6E8F52", "#4F6E3A"], hi: "#A9C48A", bank: "#8A6A3F", bank2: "#5E4528", far: "#9DBB84" },
+  cave:  { sky: ["#3A2A56", "#5E4384"], liq: ["#2D4F86", "#1C355E"], hi: "#6F97D6", bank: "#6B5A80", bank2: "#463A57", far: "#4A3768" },
+  lava:  { sky: ["#3E1C1A", "#9A3E1E"], liq: ["#FF8A1C", "#E8431F"], hi: "#FFD34D", bank: "#4A3A36", bank2: "#2C2220", far: "#5A2A20" },
+};
+const SURF = 500;                 // the water line (world units); stones float on it
+const VH = 640;
+// a stone for a note, centred at x, w wide. long = a long note (minim, dotted crotchet)
+function stoneSVG(theme, x, w, long, tint){
+  // after a round, each stone glows with how that note went (a ring round it, and a bead on top)
+  const y = SURF, ring = tint ? `<ellipse cx="${r1(x)}" cy="${y + 4}" rx="${r1(w / 2 + 10)}" ry="${r1(Math.max(16, w * .2) + 9)}" fill="none" stroke="${INKC}" stroke-width="13" opacity=".35"/><ellipse cx="${r1(x)}" cy="${y + 4}" rx="${r1(w / 2 + 10)}" ry="${r1(Math.max(16, w * .2) + 9)}" fill="none" stroke="${tint}" stroke-width="9"/>` : "";
+  const hw = w / 2, sw = `stroke="${INKC}" stroke-width="3.5" stroke-linejoin="round"`;
+  let s = "";
+  switch(theme){
+    case "pond": {
+      const ry = Math.max(10, w * .2);
+      s = `<ellipse cx="${x}" cy="${y + 5}" rx="${hw}" ry="${ry}" fill="#3F8F3A" ${sw}/><path d="M${x} ${y} L${x + hw * .95} ${y - ry * .35} A${hw} ${ry} 0 0 0 ${x + hw * .7} ${y - ry * .75} Z" fill="#3E8F86"/>`
+        + `<ellipse cx="${x}" cy="${y}" rx="${hw}" ry="${ry}" fill="#6CC05A" ${sw}/><path d="M${x} ${y} L${r1(x + hw * .98)} ${r1(y - ry * .25)} L${r1(x + hw * .6)} ${r1(y - ry * .85)} Z" fill="#5FB3A6" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>`
+        + `<path d="M${r1(x - hw * .55)} ${y} Q${x} ${r1(y + ry * .5)} ${r1(x + hw * .5)} ${r1(y + ry * .1)}" fill="none" stroke="#3F8F3A" stroke-width="3"/>`
+        + (long ? `<g transform="translate(${r1(x - hw * .45)} ${r1(y - ry * .3)})"><circle r="9" fill="#FF8FB8" stroke="${INKC}" stroke-width="2.5"/><circle r="3.5" fill="#FFD34D"/></g>` : "");
+      break; }
+    case "river": {
+      const h = 26;
+      s = `<rect x="${r1(x - hw)}" y="${y - h / 2}" width="${r1(w)}" height="${h}" rx="${h / 2}" fill="#9A6A3C" ${sw}/><path d="M${r1(x - hw + 14)} ${y - 4} H${r1(x + hw - 30)} M${r1(x - hw + 30)} ${y + 5} H${r1(x + hw - 18)}" stroke="#6E4524" stroke-width="3" stroke-linecap="round"/>`
+        + `<ellipse cx="${r1(x + hw - 8)}" cy="${y}" rx="9" ry="${h / 2}" fill="#D9A86E" ${sw}/><ellipse cx="${r1(x + hw - 8)}" cy="${y}" rx="4" ry="6" fill="none" stroke="#9A6A3C" stroke-width="2"/>`;
+      break; }
+    case "ice": {
+      const t = 14, b = 16;
+      s = `<path d="M${r1(x - hw)} ${y} L${r1(x - hw * .8)} ${y + b} L${r1(x + hw * .85)} ${y + b} L${r1(x + hw)} ${y} Z" fill="#9CC8E6" ${sw}/>`
+        + `<path d="M${r1(x - hw)} ${y} L${r1(x - hw * .7)} ${y - t} L${r1(x + hw * .55)} ${y - t - 3} L${r1(x + hw)} ${y} Z" fill="#FFFFFF" ${sw}/><path d="M${r1(x - hw * .4)} ${y - t + 4} L${r1(x)} ${y - t + 3}" stroke="#CFE6F5" stroke-width="3" stroke-linecap="round"/>`;
+      break; }
+    case "cloud": {
+      const n = Math.max(2, Math.round(w / 34)); let puffs = "";
+      for(let i = 0; i < n; i++){ const px = x - hw + 18 + (w - 36) * (n === 1 ? .5 : i / (n - 1)), pr = 20 + (i % 2) * 6; puffs += `<circle cx="${r1(px)}" cy="${y - 6 - (i % 2) * 5}" r="${pr}"/>`; }
+      s = `<g fill="#fff" stroke="${INKC}" stroke-width="3.5">${puffs}<rect x="${r1(x - hw)}" y="${y - 10}" width="${r1(w)}" height="22" rx="11"/></g><g fill="#fff">${puffs.replace(/r="(\d+)"/g, (m, r) => `r="${r - 3.5}"`)}<rect x="${r1(x - hw + 2)}" y="${y - 8}" width="${r1(w - 4)}" height="18" rx="9"/></g>`;
+      break; }
+    case "marsh": {
+      const ry = 16;
+      s = `<rect x="${r1(x - 9)}" y="${y - 4}" width="18" height="30" fill="#F2E6CF" ${sw}/><path d="M${r1(x - hw)} ${y} Q${r1(x - hw)} ${y - 30} ${x} ${y - 32} Q${r1(x + hw)} ${y - 30} ${r1(x + hw)} ${y} Z" fill="#E8433F" ${sw}/>`
+        + `<circle cx="${r1(x - hw * .45)}" cy="${y - 14}" r="5" fill="#fff"/><circle cx="${r1(x + hw * .3)}" cy="${y - 20}" r="6" fill="#fff"/>` + (w > 120 ? `<circle cx="${r1(x + hw * .7)}" cy="${y - 8}" r="4" fill="#fff"/><circle cx="${r1(x - hw * .1)}" cy="${y - 24}" r="4" fill="#fff"/>` : "")
+        + `<ellipse cx="${x}" cy="${y + 1}" rx="${r1(hw)}" ry="5" fill="#B5302C" stroke="${INKC}" stroke-width="2.5"/>`;
+      void ry; break; }
+    case "cave": {
+      s = `<path d="M${r1(x - hw)} ${y + 6} L${r1(x - hw * .7)} ${y - 14} L${r1(x - hw * .1)} ${y - 22} L${r1(x + hw * .6)} ${y - 16} L${r1(x + hw)} ${y + 6} L${r1(x + hw * .5)} ${y + 16} L${r1(x - hw * .6)} ${y + 16} Z" fill="#9C6FE0" ${sw}/>`
+        + `<path d="M${r1(x - hw * .7)} ${y - 14} L${r1(x - hw * .2)} ${y + 2} L${r1(x + hw * .6)} ${y - 16} M${r1(x - hw * .2)} ${y + 2} L${r1(x - hw * .1)} ${y - 22}" fill="none" stroke="#D9C6FF" stroke-width="3"/>`
+        + `<path d="M${r1(x - hw * .55)} ${y - 12} L${r1(x - hw * .3)} ${y - 4}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+      break; }
+    case "lava": {
+      s = `<ellipse cx="${x}" cy="${y + 8}" rx="${r1(hw + 10)}" ry="12" fill="#FFD34D" opacity=".55"/>`
+        + `<path d="M${r1(x - hw)} ${y + 8} Q${r1(x - hw - 4)} ${y - 12} ${r1(x - hw * .5)} ${y - 18} Q${x} ${y - 26} ${r1(x + hw * .55)} ${y - 18} Q${r1(x + hw + 4)} ${y - 10} ${r1(x + hw)} ${y + 8} Z" fill="#5A4A46" ${sw}/>`
+        + `<path d="M${r1(x - hw * .3)} ${y - 16} L${r1(x - hw * .1)} ${y - 4} L${r1(x + hw * .2)} ${y - 10}" fill="none" stroke="#FF8A1C" stroke-width="3" stroke-linecap="round"/><path d="M${r1(x - hw * .6)} ${y - 8} Q${r1(x - hw * .3)} ${y - 18} ${x} ${y - 19}" fill="none" stroke="#7A6A64" stroke-width="3" stroke-linecap="round"/>`;
+      break; }
+  }
+  return s + ring;
+}
+// the land at each end: where you start, and the finish with its flag
+function bankSVG(theme, x0, x1, flag){
+  const T = TH[theme], y = SURF - 8;
+  let s = `<path d="M${x0} ${y} Q${x0 + 10} ${y - 6} ${x0 + 30} ${y - 8} L${x1 - 30} ${y - 8} Q${x1 - 10} ${y - 6} ${x1} ${y} L${x1} ${VH + 40} L${x0} ${VH + 40} Z" fill="${T.bank}" stroke="${INKC}" stroke-width="4"/>`
+    + `<rect x="${x0 + 4}" y="${y + 14}" width="${x1 - x0 - 8}" height="${VH}" fill="${T.bank2}" opacity=".45"/>`;
+  if(flag){ const fx = (x0 + x1) / 2 + 30;
+    s += `<rect x="${fx - 3}" y="${y - 150}" width="7" height="144" rx="3" fill="#6B6558" stroke="${INKC}" stroke-width="2.5"/><path d="M${fx + 4} ${y - 148} L${fx + 74} ${y - 128} L${fx + 4} ${y - 106} Z" fill="#CD499D" stroke="${INKC}" stroke-width="3.5" stroke-linejoin="round"/>`; }
+  return s;
+}
+function gradDefs(theme, id){
+  const T = TH[theme];
+  return `<linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient>`
+    + `<linearGradient id="liq${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.liq[0]}"/><stop offset="1" stop-color="${T.liq[1]}"/></linearGradient>`;
+}
+
+/* ---------- the living worlds ----------
+   The pond is the site's shared one (fma-world.js). The other six are drawn here the same way: a 1200 x 600 picture, flat
+   shapes, ink outlines, water from 384 down, stones at y 500, and five things (class pc, data-n 1 to 5) that wake up one by one as
+   the world's five stones are passed. Nothing about them is saved: they're worked out from the marks. */
+const ol = (w = 4) => `stroke="${INKC}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const at = (x, y, k, s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const eyes = (x, y, gap, r = 9) => [-1, 1].map(d => `<circle cx="${x + d * gap}" cy="${y}" r="${r}" fill="#fff" ${ol(3)}/><circle cx="${x + d * gap + 1}" cy="${y}" r="${r * .45}" fill="${INKC}"/>`).join("");
+const smile = (x, y, w) => `<path d="M${x - w} ${y}q${w} ${w * .9} ${w * 2} 0" fill="none" ${ol(3)}/>`;
+// one friend for each world, standing on y = 0, about 70 tall
+const FRIEND = {
+  pond: () => window.FMAWorld ? FMAWorld.frog(0, 0, 1) : "",
+  river: () => `<path d="M22-10q44-6 46 12q-24 14-48 2z" fill="#7A4A22" ${ol()}/><path d="M34-5l22 8M36 4l18-9" stroke="#4E2E14" stroke-width="2.5"/><ellipse cy="-24" rx="28" ry="27" fill="#A66A38" ${ol()}/><ellipse cy="-14" rx="16" ry="14" fill="#D9A86E"/><circle cx="-19" cy="-70" r="8" fill="#A66A38" ${ol(3)}/><circle cx="19" cy="-70" r="8" fill="#A66A38" ${ol(3)}/><ellipse cy="-54" rx="27" ry="22" fill="#A66A38" ${ol()}/>${eyes(0, -60, 11, 7)}<ellipse cy="-50" rx="7" ry="5" fill="${INKC}"/><path d="M-6-43h12v10h-12zM0-43v10" fill="#fff" ${ol(2.5)}/>`,
+  ice: () => `<path d="M-16-2q-10 6-14 2M16-2q10 6 14 2" stroke="#F2A13C" stroke-width="9" stroke-linecap="round"/><path d="M-24-34q-16 12-14 26M24-34q16 12 14 26" fill="none" stroke="${INKC}" stroke-width="13" stroke-linecap="round"/><ellipse cy="-38" rx="29" ry="38" fill="#33405C" ${ol()}/><ellipse cy="-28" rx="19" ry="26" fill="#fff"/><circle cx="-9" cy="-52" r="12" fill="#fff"/><circle cx="9" cy="-52" r="12" fill="#fff"/><circle cx="-8" cy="-53" r="4" fill="${INKC}"/><circle cx="8" cy="-53" r="4" fill="${INKC}"/><path d="M-7-45h14l-7 9z" fill="#F2A13C" ${ol(3)}/>`,
+  cloud: () => `<path d="M-6-4v6M8-4v6" stroke="#F2A13C" stroke-width="5" stroke-linecap="round"/><path d="M-28-30l-22-8 4 22z" fill="#4AA0C8" ${ol()}/><circle cy="-32" r="31" fill="#8ECAE6" ${ol()}/><ellipse cx="6" cy="-20" rx="18" ry="15" fill="#FBF7EF"/><path d="M-22-34q14-6 20 6q-10 16-22 6z" fill="#4AA0C8" ${ol(3)}/>${eyes(10, -44, 9, 7)}<path d="M13-36l16 4-16 6z" fill="#F2C14E" ${ol(3)}/>`,
+  marsh: () => `<path d="M-46 0q-2-14 14-14h44q14 0 18-22l12 2q2 34-26 34z" fill="#E9C58E" ${ol()}/><circle cx="-10" cy="-34" r="29" fill="#CD499D" ${ol()}/><path d="M-10-34m-17 0a17 17 0 1 1 17 17a11 11 0 1 1 8-19" fill="none" stroke="#7E2560" stroke-width="5" stroke-linecap="round"/><path d="M30-34l-4-22M40-32l6-22" ${ol(4)}/><circle cx="26" cy="-60" r="8" fill="#fff" ${ol(3)}/><circle cx="46" cy="-58" r="8" fill="#fff" ${ol(3)}/><circle cx="27" cy="-60" r="3.6" fill="${INKC}"/><circle cx="47" cy="-58" r="3.6" fill="${INKC}"/><path d="M30-18q5 5 11 1" fill="none" ${ol(3)}/>`,
+  cave: () => `<path d="M-20-40q-24-26-50-12q10 6 8 20q14-6 18 6q12-8 24 2zM20-40q24-26 50-12q-10 6-8 20q-14-6-18 6q-12-8-24 2z" fill="#6A4FA0" ${ol()}/><path d="M-20-54l-4-22 18 12M20-54l4-22-18 12" fill="#8E70C8" ${ol()}/><ellipse cy="-34" rx="26" ry="30" fill="#8E70C8" ${ol()}/>${eyes(0, -42, 10, 8)}${smile(0, -26, 8)}<path d="M-8-5v6M8-5v6" ${ol(4)}/>`,
+  lava: () => `<path d="M24-8q34 2 36-24l8 10M24-8q26 14 44-14" fill="#E8623E" ${ol()}/><path d="M-22-34q-26-20-34-2q12 0 10 14zM22-34q26-20 34-2q-12 0-10 14z" fill="#FFC27C" ${ol(3.5)}/><ellipse cy="-24" rx="27" ry="25" fill="#E8623E" ${ol()}/><ellipse cy="-16" rx="15" ry="15" fill="#FFC27C"/><path d="M-15-72l-5-15 14 9M15-72l5-15-14 9" fill="#FFE28A" ${ol(3)}/><ellipse cy="-58" rx="27" ry="21" fill="#E8623E" ${ol()}/>${eyes(0, -63, 11, 8)}${smile(0, -50, 9)}`,
+};
+const friend = (th, x, y, k = 1) => at(x, y, k, FRIEND[th]());
+const wing = (c, c2) => `<path d="M-2-6q-26-34-46-22q10 24 40 28z" fill="${c2}" ${ol()}/><ellipse rx="27" ry="13" fill="${c}" ${ol()}/><path d="M-26-2l-20-9v20z" fill="${c}" ${ol()}/><path d="M2-7q-12-40-36-38q0 26 26 42z" fill="${c2}" ${ol()}/><circle cx="16" cy="-4" r="3.5" fill="${INKC}"/><path d="M26-4l14 4-14 5z" fill="#F2C14E" ${ol(3)}/>`;
+const flyer = (x, y, c, c2) => `<g class="fly"><g transform="translate(${x} ${y})">${wing(c, c2)}</g></g>`;
+const lamp = (x, y, c, id) => `<ellipse cx="${x}" cy="${y + 20}" rx="60" ry="56" fill="url(#${id}l)"/><path d="M${x} ${y - 8}v8" ${ol(3)}/><rect x="${x - 16}" y="${y}" width="32" height="40" rx="12" fill="${c}" ${ol()}/>`;
+const crystal = (x, y, k, c, c2) => at(x, y, k, `<path d="M-46 0l-14-54 18-24 20 26 2 52z" fill="${c}" ${ol()}/><path d="M50 0l16-44-14-24-22 24-4 44z" fill="${c}" ${ol()}/><path d="M-22 0l-8-92L2-128l30 38L24 0z" fill="${c}" ${ol()}/><path d="M2-128l-4 40L-22 0M-30-92l28 4L32-90" fill="none" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/>`);
+const shroom = (x, y, k, c, spots = "#FBF7EF") => at(x, y, k, `<path d="M-13 0q6-34 0-60h26q-6 28 0 60z" fill="#F2E6CF" ${ol()}/><path d="M-62-54q4-60 62-62q58 2 62 62q-62 16-124 0z" fill="${c}" ${ol()}/><circle cx="-28" cy="-76" r="9" fill="${spots}"/><circle cx="6" cy="-94" r="11" fill="${spots}"/><circle cx="36" cy="-70" r="8" fill="${spots}"/>`);
+// far shapes first, then the liquid, then the five things
+const LAND = {
+  river: u => `<path d="M0 340L130 190 240 300 380 150 540 320 700 210 850 330 1010 170 1200 320V430H0z" fill="#8FB7A6"/><path d="M0 366Q240 300 460 350T900 344T1200 346V430H0z" fill="#79B06A"/>`
+    + [[70, 1], [150, .8], [252, .65], [905, .7], [1010, .9], [1105, 1.05]].map(([x, k]) => at(x, 384, k, `<path d="M0 0v-34" stroke="#6E4A2A" stroke-width="12"/><path d="M-46-28L0-86 46-28zM-38-62L0-116 38-62zM-28-94L0-142 28-94z" fill="#3F7A52" ${ol(3)}/>`)).join(""),
+  ice: u => `<path d="M0 384L90 250 170 290 270 170 400 330 520 236 640 340 780 190 900 300 1010 230 1200 384z" fill="#C6DEEE"/><path d="M270 170l-52 62 40-8 26 26 38-20zM780 190l-46 60 40-10 30 26 36-28zM520 236l-34 34 34 4 32-6z" fill="#fff"/><path d="M0 384q120-46 260-20t300-6 330 6 310-6v40H0z" fill="#F4FAFF"/>`,
+  cloud: u => [[170, 200, 1], [560, 130, .8], [980, 190, 1.1]].map(([x, y, k]) => at(x, y, k, `<path d="M-90 20a34 34 0 0 1 20-62a52 52 0 0 1 96-10a42 42 0 0 1 58 72z" fill="#FFF3EC" opacity=".85"/>`)).join("") + `<path d="M0 384a70 60 0 0 1 130-34a80 70 0 0 1 150-8a90 70 0 0 1 170 4a80 60 0 0 1 150 0a90 74 0 0 1 176-6a80 60 0 0 1 150 6a80 66 0 0 1 150-2a70 60 0 0 1 124 40v40H0z" fill="#FFDCE6"/>`,
+  marsh: u => `<path d="M0 340Q200 250 420 320T820 300T1200 330V430H0z" fill="#A9B98A"/>` + [[80, 1.05], [215, .8], [985, .85], [1120, 1.1]].map(([x, k]) => at(x, 388, k, `<path d="M-14 0q12-70-4-122l-34-30M-6-90l38-46M-16-122l4-50" fill="none" stroke="#6B5138" stroke-width="13" stroke-linecap="round"/><circle cx="-54" cy="-160" r="34" fill="#6F8F4E" ${ol(3)}/><circle cx="36" cy="-146" r="38" fill="#7E9E5A" ${ol(3)}/><circle cx="-10" cy="-186" r="40" fill="#88A862" ${ol(3)}/>`)).join("") + `<path d="M0 372Q260 340 520 366T1200 362V430H0z" fill="#7E9458"/>`,
+  cave: u => `<path d="M0 384V210Q120 250 210 170T450 200T700 160T960 200T1200 170V384z" fill="#4A3768"/>` + [[60, 150], [175, 90], [330, 170], [480, 80], [690, 130], [845, 80], [1000, 180], [1140, 110]].map(([x, h]) => `<path d="M${x - 44}-4Q${x - 10} ${h * .5} ${x} ${h}Q${x + 10} ${h * .5} ${x + 44}-4z" fill="#58447A" ${ol(3)}/>`).join("") + `<path d="M0 384q60-60 130-24t170-10 220 26 200-20 210 14 270-30v60H0z" fill="#5E4A80"/>`,
+  lava: u => `<path d="M0 384L150 220H230L370 384zM330 384L560 150H660L880 384zM820 384L980 230H1060L1200 372V384z" fill="#6A2C2A"/><path d="M560 150H660L676 168Q640 190 626 176T590 190 544 168z" fill="#FF9A3C"/><path d="M604 182q-10 60 14 100M640 178q14 40 4 66" fill="none" stroke="#FF9A3C" stroke-width="10" stroke-linecap="round"/><path d="M0 384q120-34 260-18t330-6 330 8 280-10v40H0z" fill="#4A2A2A"/>`,
+};
+const WAKES = {      // what each stone brings, for the result's one line
+  1: ["A frog hopped in", "The lilies opened", "Another frog came", "A dragonfly came by", "The lanterns are lit"],
+  2: ["A beaver moved in", "The ducks are back", "The campfire is lit", "A kingfisher came by", "The lanterns are lit"],
+  3: ["A penguin waddled in", "Two chicks came too", "A seal popped up", "A snow bird came by", "The sky is glowing"],
+  4: ["A bluebird landed", "A balloon went up", "The kites are flying", "A swallow came by", "A rainbow came out"],
+  5: ["A snail slid in", "The mushrooms are glowing", "A hedgehog came out", "A moth came by", "Someone's home"],
+  6: ["The glow-worms woke up", "The first crystals lit", "A bat came to visit", "More crystals lit", "The big crystal lit"],
+  7: ["A little dragon hatched", "The fire flowers opened", "The stone lamps are lit", "An ember bird came by", "The old dragon said hello"],
+};
+const LIFE = {
+  river: u => [
+    `<rect x="446" y="452" width="140" height="22" rx="11" fill="#9A6A3C" ${ol()}/>` + friend("river", 510, 454, .85),
+    at(790, 540, 1, `<path d="M-46-14q46 34 84-8l14-10-18-6q-26 14-50 4l-28-6z" fill="#FBF7EF" ${ol()}/><circle cx="38" cy="-46" r="19" fill="#3E8A5A" ${ol()}/><circle cx="43" cy="-50" r="4" fill="#fff"/><path d="M56-48l20 6-20 7z" fill="#F2C14E" ${ol(3)}/>`) + [[700, 552], [648, 562]].map(([x, y]) => at(x, y, .55, `<path d="M-40-10q40 30 72-6q-4-20-24-10z" fill="#F6D98A" ${ol(5)}/><circle cx="28" cy="-36" r="18" fill="#F6D98A" ${ol(5)}/><circle cx="33" cy="-39" r="4" fill="${INKC}"/><path d="M45-38l16 5-16 6z" fill="#F29A3C" ${ol(4)}/>`)).join(""),
+    `<ellipse cx="372" cy="352" rx="120" ry="70" fill="url(#${u}l)"/>` + at(318, 386, 1, `<path d="M-52 0L-6-72 44 0z" fill="#CD499D" ${ol()}/><path d="M-6-72L-16 0H12z" fill="#7E2560" ${ol(3)}/>`) + at(414, 386, 1, `<path d="M-22 0l44-9M-22-9l44 9" stroke="#6E4524" stroke-width="9" stroke-linecap="round"/><path d="M-14-8q-6-22 12-40q2 14 14 20q6 10-2 20z" fill="#FF9A3C" ${ol(3)}/>`),
+    flyer(700, 250, "#4AA0C8", "#8ECAE6"),
+    `<path d="M60 210Q330 330 600 262T1140 220" fill="none" stroke="${INKC}" stroke-width="3"/>` + [[140, 244], [300, 284], [480, 288], [760, 250], [940, 236], [1070, 230]].map(([x, y], i) => lamp(x, y, ["#F7A8D3", "#FFE28A", "#A9DDF3"][i % 3], u)).join("")],
+  ice: u => [
+    `<path d="M452 486l14-14h176l16 14-18 18H468z" fill="#9CC8E6" ${ol()}/><path d="M452 486l14-14h176l16 14z" fill="#fff" ${ol()}/>` + friend("ice", 505, 480, 1),
+    friend("ice", 566, 482, .58) + friend("ice", 610, 482, .5),
+    `<path d="M730 540l16-22h150l24 22-20 16H752z" fill="#9CC8E6" ${ol()}/>` + at(816, 526, 1, `<path d="M-64 0q-22-22-30-4q14 8 18 14zM-66 2q10-58 74-62q46-2 50 30q2 30-34 34z" fill="#A9B4C6" ${ol()}/>${eyes(28, -38, 13, 7)}<ellipse cx="30" cy="-24" rx="8" ry="6" fill="${INKC}"/><path d="M14-18l-18-3M46-18l18-3" ${ol(2)}/>`),
+    flyer(640, 250, "#FBF7EF", "#CFE3F1"),
+    `<g opacity=".8"><path d="M120 40Q300 190 520 90T960 70Q880 170 700 160T400 200T120 40z" fill="#8FE0B4" opacity=".6"/><path d="M260 20Q460 130 700 60T1120 60Q1000 150 820 120T480 140T260 20z" fill="#D6A4E6" opacity=".6"/></g>`],
+  cloud: u => [
+    `<g fill="#fff" ${ol()}><circle cx="478" cy="470" r="20"/><circle cx="508" cy="464" r="25"/><circle cx="538" cy="470" r="19"/></g><g fill="#fff"><circle cx="478" cy="470" r="18"/><circle cx="508" cy="464" r="23"/><circle cx="538" cy="470" r="17"/></g>` + friend("cloud", 508, 442, .85),
+    at(300, 200, 1, `<path d="M-26 62l8 26h36l8-26" fill="none" ${ol(3)}/><path d="M-60-10a60 62 0 1 1 120 0q-8 44-34 72h-52q-26-28-34-72z" fill="#CD499D" ${ol()}/><path d="M-22 62q-16-72 0-131q22-6 44 0q16 59 0 131z" fill="#FFE28A" ${ol(3)}/><rect x="-19" y="88" width="38" height="26" rx="5" fill="#B07A45" ${ol()}/>`),
+    [[830, 240, "#8ECAE6", -8], [935, 180, "#7DC68A", 10]].map(([x, y, c, r]) => `<path d="M${x} ${y + 44}q-24 60 6 96t-10 60" fill="none" ${ol(2.5)}/><g transform="translate(${x} ${y}) rotate(${r})"><path d="M0-52L34 0 0 46-34 0z" fill="${c}" ${ol()}/><path d="M0-52V46M-34 0H34" ${ol(2.5)}/></g>`).join(""),
+    flyer(620, 270, "#3E6E9E", "#8ECAE6"),
+    `<g fill="none" stroke-width="20" opacity=".85">${["#E8706A", "#F6B25E", "#FBE08A", "#8FD09A", "#86C5E8", "#C59ADD"].map((c, i) => `<path d="M${190 + i * 20} 384A${410 - i * 20} ${330 - i * 20} 0 0 1 ${1010 - i * 20} 384" stroke="${c}"/>`).join("")}</g>`],
+  marsh: u => [
+    friend("marsh", 505, 480, .9),
+    `<ellipse cx="300" cy="440" rx="130" ry="90" fill="url(#${u}l)"/>` + shroom(262, 480, .62, "#8ECAE6") + shroom(322, 470, .9, "#F7A8D3") + `<ellipse cx="742" cy="430" rx="90" ry="70" fill="url(#${u}l)"/>` + shroom(735, 456, .55, "#FFE28A", "#E89A3C"),
+    `<path d="M760 536a70 16 0 0 0 150 0a70 16 0 0 0-150 0z" fill="#8A6A3F" ${ol()}/>` + at(832, 536, 1, `<path d="M-52 0l-8-20 12-4-4-20 16 2 2-20 18 8 10-16 14 14 18-8 2 20 14 4-4 40z" fill="#7A5A40" ${ol()}/><path d="M4 0q-4-40 26-40q26 4 34 30q2 10-10 10z" fill="#E9C58E" ${ol()}/><circle cx="66" cy="-10" r="6" fill="${INKC}"/><circle cx="38" cy="-24" r="4.5" fill="${INKC}"/><path d="M42-9q6 4 12 0" fill="none" ${ol(2.5)}/>`),
+    `<g class="fly"><g transform="translate(560 260)"><circle r="60" fill="url(#${u}l)"/><path d="M0 0q-40-46-52-14q2 26 52 18zM0 0q40-46 52-14q-2 26-52 18z" fill="#FFF3C4" ${ol()}/><ellipse cy="4" rx="7" ry="17" fill="#B07A45" ${ol(3)}/></g></g>`,
+    `<ellipse cx="640" cy="300" rx="190" ry="150" fill="url(#${u}l)"/>` + at(640, 392, 1.75, `<path d="M-26 0q10-34 2-64h48q-8 30 2 64z" fill="#F2E6CF" ${ol(3)}/><path d="M-72-54q4-68 72-70q68 2 72 70q-72 18-144 0z" fill="#E8564F" ${ol(3)}/><circle cx="-34" cy="-80" r="10" fill="#FBF7EF"/><circle cx="6" cy="-102" r="12" fill="#FBF7EF"/><circle cx="42" cy="-74" r="9" fill="#FBF7EF"/><path d="M-9 0v-20a9 9 0 0 1 18 0V0z" fill="#7A4A22" ${ol(2.5)}/><circle cx="0" cy="-42" r="7" fill="#FFE28A" ${ol(2.5)}/>`)],
+  cave: u => [
+    [[250, 20, 90], [290, 10, 130], [400, 0, 150], [570, 0, 110], [610, 0, 150], [760, 0, 120], [910, 0, 110]].map(([x, y, h]) => `<path d="M${x} ${y}V${h}" stroke="#A9F0D8" stroke-width="2.5" opacity=".7"/><circle cx="${x}" cy="${h}" r="18" fill="url(#${u}l)"/><circle cx="${x}" cy="${h}" r="6" fill="#D8FFE9"/>`).join(""),
+    `<ellipse cx="290" cy="350" rx="140" ry="110" fill="url(#${u}l)"/>` + crystal(290, 392, .85, "#F7A8D3", "#FFE3F2"),
+    friend("cave", 505, 476, .95),
+    `<ellipse cx="900" cy="345" rx="150" ry="120" fill="url(#${u}l)"/>` + crystal(900, 392, 1, "#8ECAE6", "#E3F5FF"),
+    `<ellipse cx="620" cy="300" rx="230" ry="190" fill="url(#${u}l)"/>` + crystal(620, 392, 1.5, "#C9A6FF", "#F1E6FF")],
+  lava: u => [
+    `<path d="M446 492q0-26 56-26t62 26z" fill="#5A4A46" ${ol()}/>` + friend("lava", 505, 470, .85),
+    [[262, 392, 1], [318, 396, .75], [690, 394, .85]].map(([x, y, k]) => at(x, y, k, `<path d="M0 0q-6-26 0-44" fill="none" stroke="#7DC68A" stroke-width="6"/>${[-60, 60, -30, 30, 0].map(a => `<path d="M0-40q-13-20 0-40q13 20 0 40z" fill="${a ? "#FF9A3C" : "#FFE28A"}" ${ol(3)} transform="rotate(${a} 0 -42)"/>`).join("")}`)).join(""),
+    [[400, 388], [770, 388]].map(([x, y]) => `<ellipse cx="${x}" cy="${y - 50}" rx="90" ry="76" fill="url(#${u}l)"/>` + at(x, y, 1, `<path d="M-26 0l6-20h40l6 20z" fill="#7A6A64" ${ol()}/><rect x="-18" y="-56" width="36" height="36" rx="5" fill="#FFE28A" ${ol()}/><path d="M-34-56L0-84 34-56z" fill="#7A6A64" ${ol()}/>`)).join(""),
+    flyer(560, 120, "#FF9A3C", "#FFE28A"),
+    at(918, 398, 1.2, `<path d="M-60 6q-14-84 34-112q-22-30-8-46q12 20 34 32q26-14 40-32q12 20-10 46q46 30 32 112z" fill="#4FA59F" ${ol()}/><path d="M-30 6q-6-44 30-46q38 2 32 46z" fill="#A9DDD3"/>${eyes(0, -84, 19, 12)}<circle cx="-8" cy="-52" r="3" fill="${INKC}"/><circle cx="10" cy="-52" r="3" fill="${INKC}"/>${smile(1, -36, 16)}<path d="M-58-40l-16-8 8 22M60-40l16-8-8 22" fill="#4FA59F" ${ol(3)}/>`)],
+};
+let uid = 0;
+function sceneSVG(th, stones){
+  const T = TH[th], u = "w" + (++uid), dark = th === "cave" || th === "lava";
+  const life = LIFE[th](u).map((s, i) => `<g class="pc" data-n="${i + 1}">${s}</g>`), sky = th === "cloud" || th === "ice" ? [4] : [], back = th === "river" ? [2, 4] : th === "marsh" ? [4] : th === "cave" ? [0, 1, 3, 4] : th === "lava" ? [1, 2, 4] : sky;
+  return `<svg class="sc" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>${gradDefs(th, u)}<radialGradient id="${u}l"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".75"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1200" height="600" fill="url(#sky${u})"/>${sky.map(i => life[i]).join("")}${LAND[th](u)}${back.filter(i => !sky.includes(i)).map(i => life[i]).join("")}
+    <rect y="384" width="1200" height="216" fill="url(#liq${u})"/><path d="M0 384H1200" stroke="${dark ? T.hi : INKC}" stroke-opacity="${dark ? .5 : .35}" stroke-width="4"/><g class="shine" stroke="${T.hi}" stroke-width="5" stroke-linecap="round" opacity=".65"><path d="M90 424h80M480 414h110M820 432h90M260 566h120M700 574h70M1060 556h90"/></g>
+    ${stones ? [190, 400, 610, 1030].map(x => stoneSVG(th, x, 124, false, null)).join("") : ""}${life.filter((_, i) => !back.includes(i) && !sky.includes(i)).join("")}</svg>`;
+}
+// puts a world into el, awake up to n. stones: the four standing stones (the front page), not wanted where the real ones go past
+function world2(el, w, n, stones){
+  const key = w + (stones ? "s" : ""), th = WORLDS[w].theme;
+  if(el._key !== key || !el.querySelector("svg.sc")){
+    el._key = key; const old = el.querySelector(":scope > svg.sc"); if(old) old.remove();
+    if(th === "pond" && window.FMAWorld){
+      el._api = FMAWorld.pond(el, { n });
+      if(!stones) [...el._api.svg.children].forEach(p => { if(p.tagName === "path" && /#2F6E3A|#4FA04A/i.test(p.getAttribute("fill") || "")) p.remove(); });     // its own four pads: the round brings its own
+    } else { el._api = null; el.classList.remove("fw", "live"); el.insertAdjacentHTML("afterbegin", sceneSVG(th, stones)); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("live"))); }
+    el.classList.add("rhw");
+  }
+  el.querySelectorAll(":scope > svg.sc .pc").forEach(p => p.classList.toggle("on", Number(p.dataset.n) <= n));
+  return el.querySelector(":scope > svg.sc");
+}
+
+/* ---------- notation (Bravura, as in the classroom game) ---------- */
+const SP = 19, FS = 4 * SP, HEADW = 1.18 * SP, STEM = 3.5 * SP, STEMW = 2.4;
+const U = { head: "", half: "", qrest: "", erest: "", flag: "", dot: "", ts: n => String.fromCharCode(0xE080 + n) };
+const glyph = (ch, x, y, fill) => `<text x="${r1(x)}" y="${r1(y)}" font-family="Bravura" font-size="${FS}" fill="${fill || INKC}">${ch}</text>`;
+const stemX = x => x + HEADW / 2 - STEMW / 2;
+function noteG(x, y, e){
+  let s = glyph(e.open ? U.half : U.head, x - HEADW / 2, y);
+  s += `<rect x="${r1(stemX(x) - STEMW / 2)}" y="${r1(y - STEM)}" width="${STEMW}" height="${r1(STEM - .17 * SP)}" fill="${INKC}"/>`;
+  if(e.flag) s += glyph(U.flag, stemX(x) - STEMW / 2, y - STEM);
+  if(e.dot) s += glyph(U.dot, x + HEADW / 2 + .35 * SP, y - .5 * SP);
+  return s;
+}
+const beamG = (xs, y, k) => { let s = ""; for(let i = 0; i < k; i++) s += `<rect x="${r1(stemX(xs[0]) - STEMW / 2)}" y="${r1(y - STEM + i * .75 * SP)}" width="${r1(stemX(xs[xs.length - 1]) - stemX(xs[0]) + STEMW)}" height="${.5 * SP}" fill="${INKC}"/>`; return s; };
+const countText = b => { const f = Math.round((b % 1) * 4); return f === 0 ? String(Math.floor(b % BEATS) + 1) : f === 2 ? "+" : f === 1 ? "e" : "a"; };
+/* ---------- the card: the whole rhythm, standing still, in as many lines as the screen needs ---------- */
+let rowsOf = null;                       // where each beat is on the card, for the blue bar
+function paperSVG(rh, W, o){
+  o = o || {}; const ev = eventsOf(rh), minD = Math.min(...ev.map(e => e.d)), ub = Math.max(o.ub || 96, 46 / minD), x0 = 112;
+  // as many bars on a line as stay easy to read
+  const GAP = 26, fit = n => W / (x0 + n * BEATS * ub + (n - 1) * GAP), want = [4, 2, 1].filter(n => n <= rh.length), per = want.find(n => fit(n) >= (innerHeight < 480 ? .28 : .33)) || 1;
+  const uw = x0 + per * BEATS * ub + (per - 1) * GAP + 22, k = Math.min(fit(per), 1.05), font = Math.max(30, 16.5 / k), top = STEM + 14, H = top + 2.2 * SP + font + (o.dots ? 40 : 6), nr = Math.ceil(rh.length / per);
+  let s = "", ni = 0; const rows = [];
+  for(let r = 0; r < nr; r++){
+    const y = r * H + top, bars = rh.slice(r * per, r * per + per), X = b => x0 + (b - r * per * BEATS) * ub + Math.floor(b / BEATS - r * per) * GAP, end = X((r * per + bars.length) * BEATS) - GAP + 6; rows.push({ y, x0, from: r * per * BEATS, to: (r * per + bars.length) * BEATS });
+    s += `<line x1="8" y1="${r1(y)}" x2="${r1(end)}" y2="${r1(y)}" stroke="${INKC}" stroke-width="2.4"/>`;
+    if(!r) s += glyph(U.ts(4), 18, y - SP) + glyph(U.ts(4), 18, y + SP);
+    bars.forEach((bar, i) => { const bi = r * per + i, lastBar = bi === rh.length - 1, bx = i === bars.length - 1 ? end : X((bi + 1) * BEATS) - 27;
+      s += lastBar ? `<rect x="${r1(bx - 14)}" y="${r1(y - 2 * SP)}" width="3" height="${4 * SP}" fill="${INKC}"/><rect x="${r1(bx - 7)}" y="${r1(y - 2 * SP)}" width="8" height="${4 * SP}" fill="${INKC}"/>` : `<rect x="${r1(bx - 1.5)}" y="${r1(y - 2 * SP)}" width="3" height="${4 * SP}" fill="${INKC}"/>`;
+      bar.forEach(c => { const C = CELLS[c.cell]; let t = bi * BEATS + c.at; const xs = [];
+        C.ev.forEach(e => { const x = X(t);
+          if(e.rest) s += glyph(e.d >= 1 ? U.qrest : U.erest, x - .5 * SP, y);
+          else { xs.push(x); s += noteG(x, y, e); if(o.dots && o.dots[ni]) s += `<circle cx="${r1(x)}" cy="${r1(y + 2.2 * SP + font + 16)}" r="${r1(Math.min(15, 21 * ub * minD / 46))}" fill="${o.dots[ni]}" stroke="${INKC}" stroke-width="3"/>`; ni++; }
+          s += `<text x="${r1(x)}" y="${r1(y + 2.2 * SP + font * .72)}" font-family="Nunito" font-weight="900" font-size="${r1(font)}" text-anchor="middle" fill="${e.rest ? "#8b8272" : "#5d5649"}">${countText(t)}</text>`; t += e.d; });
+        if(C.beam) s += beamG(xs, y, C.beam); }); });
+  }
+  const h = H * nr;
+  return { rows, ub, gap: GAP, svg: `<svg viewBox="0 0 ${r1(uw)} ${r1(h)}" width="${Math.floor(uw * k)}" height="${Math.round(h * k)}"><rect id="ph" x="-60" y="0" width="30" height="${r1(H - (o.dots ? 40 : 6))}" rx="12" fill="#BFE1F2" visibility="hidden"/>${s}</svg>` };
+}
+function drawPaper(dots){ const el = $("paper"), W = Math.max(260, el.clientWidth - 18); lastDots = dots || null; rowsOf = paperSVG(rhythm, W, { dots }); el.innerHTML = rowsOf.svg; }
+function moveBar(b){
+  const el = $("ph"); if(!el || !rowsOf) return; if(b === null){ el.setAttribute("visibility", "hidden"); return; }
+  const r = rowsOf.rows.find(x => b < x.to) || rowsOf.rows[rowsOf.rows.length - 1]; const n = Math.min(b, r.to) - r.from, bar = Math.min(Math.floor(n / BEATS), (r.to - r.from) / BEATS - 1), into = n - bar * BEATS, gap = rowsOf.gap * (bar + (b < r.to - BEATS ? cl(into * 2 - 7, 0, 1) : 0));
+  el.setAttribute("visibility", "visible"); el.setAttribute("x", r1(r.x0 + (Math.min(b, r.to) - r.from) * rowsOf.ub + gap - 15)); el.setAttribute("y", r1(r.y - STEM - 14));
+}
+
+/* ---------- sound ---------- */
+let ac = null, out = null, noise = null;
+function audio(){
+  if(!ac){
+    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .8; out.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if(ac.state === "suspended") ac.resume().catch(() => {});
+  return ac;
+}
+const voices = [];
+function env(g, t, peak, a, len){ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + len); }
+// the tick: high hi-hat noise (the listener's low-pass keeps it out of the microphone), with a little high "tock" on the count-in
+function tick(t, accent, count){
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = "highpass"; f.frequency.value = 7000;
+  env(g, t, accent ? .32 : .16, .002, .05); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + .08); voices.push(s);
+  if(count){ const o = ac.createOscillator(), og = ac.createGain(); o.type = "sine"; o.frequency.value = accent ? 2200 : 1700; env(og, t, accent ? .22 : .14, .002, .07); o.connect(og); og.connect(out); o.start(t); o.stop(t + .09); voices.push(o); }
+}
+// "Hear it": a soft wooden note for each note of the rhythm, before the player's turn
+function note(t, len){ [[660, .3, "sine"], [1320, .08, "sine"]].forEach(([f, v, ty]) => { const o = ac.createOscillator(), g = ac.createGain(), L = cl(len * .9, .16, 1.1); o.type = ty; o.frequency.value = f; env(g, t, v, .004, L); o.connect(g); g.connect(out); o.start(t); o.stop(t + L + .02); voices.push(o); }); }
+function fanfare(){ const t = ac.currentTime + .05; [72, 76, 79, 84].forEach((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); env(g, t + i * .11, .14, .01, .35); o.connect(g); g.connect(out); o.start(t + i * .11); o.stop(t + i * .11 + .4); }); }
+function hush(){ const t = ac ? ac.currentTime : 0; voices.splice(0).forEach(v => { try { v.stop(t); } catch(e){} }); }
+
+/* ---------- hearing the player: microphone onsets, MIDI notes, taps ---------- */
+const det = FMAListen.create();
+let micOn = false, hits = [], lastOnset = -9, levels = [], fluxes = [], fluxArmed = true, lastInput = "tap";
+// A hit is NEW SOUND arriving, not just a jump in loudness (24 Nov 2026). Open chords kept ringing under the next
+// strum, so the second quaver of a pair hardly got louder and was never heard (muted strums were fine). Now: every
+// frame, the spectrum from 60 to 1500 Hz (the page's own hi-hat ticks sit far above it) is compared with
+// the one from 30 ms ago; a burst of fresh partials is a strum, a pluck, a drum or a clap, even over a ringing chord.
+// Tuned on real strums cut from the class guitar recordings: ringing-chord quavers heard went from about 2 in 3 to
+// about 19 in 20, muted strums stay at all of them, timing within a few ms.
+const FN = 2048, FRE = new Float32Array(FN), FIM = new Float32Array(FN), HANN = Float32Array.from({ length: FN }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / FN));
+function fft(re, im){
+  const n = re.length;
+  for(let i = 1, j = 0; i < n; i++){ let b = n >> 1; for(; j & b; b >>= 1) j ^= b; j ^= b; if(i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for(let len = 2; len <= n; len <<= 1){
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a), h = len >> 1;
+    for(let i = 0; i < n; i += len){ let cr = 1, ci = 0;
+      for(let k = 0; k < h; k++){ const p = i + k, q = p + h, vr = re[q] * cr - im[q] * ci, vi = re[q] * ci + im[q] * cr;
+        re[q] = re[p] - vr; im[q] = im[p] - vi; re[p] += vr; im[p] += vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+}
+function micStep(){
+  if(!det.ready || !det.tan || !running || (plan && plan.demo)) return;
+  const x = det._time(), now = ac.currentTime, bw = ac.sampleRate / FN, b0 = Math.max(1, Math.floor((det.bass ? 40 : 60) / bw)), b1 = Math.ceil((det.bass ? 800 : 1500) / bw);       // a bass comes through a low-pass
+  for(let i = 0; i < FN; i++){ FRE[i] = x[x.length - FN + i] * HANN[i]; FIM[i] = 0; }
+  fft(FRE, FIM);
+  const lm = new Float32Array(b1 + 1); let en = 0;
+  for(let k = b0; k <= b1; k++){ const m = Math.hypot(FRE[k], FIM[k]); en += m * m; lm[k] = Math.log1p(1000 * m / FN); }
+  en = Math.sqrt(en) / FN;
+  levels.push({ t: now, lm }); while(levels[0].t < now - .08) levels.shift();
+  const old = levels.find(L => L.t >= now - .03) || levels[0];
+  // a low bass string is slower than the window, so its own wobble looks like new sound: a bass is compared with the loudest of the
+  // last few looks instead of one (24 Dec 2026)
+  let ref = old.lm; if(det.bass){ ref = new Float32Array(b1 + 1); levels.forEach(L => { if(L.t <= now - .025) for(let k = b0; k <= b1; k++) if(L.lm[k] > ref[k]) ref[k] = L.lm[k]; }); if(!levels.some(L => L.t <= now - .025)) ref = old.lm; }
+  let f = 0; for(let k = b0; k <= b1; k++) f += Math.max(0, lm[k] - ref[k]); f /= (b1 - b0 + 1);
+  fluxes.push(f); if(fluxes.length > 90) fluxes.shift();
+  const med = fluxes.slice().sort((a, b) => a - b)[fluxes.length >> 1];
+  // well above the last second's usual amount of change, not near-silence, 100 ms apart at least
+  // once per burst: the change has to settle back under the bar before the next hit can count
+  const bar = med * 1.5 + .06; if(f < bar) fluxArmed = true;
+  if(fluxArmed && en > .0015 && f > bar && now - lastOnset > .1){ lastOnset = now; fluxArmed = false; hit(now - FN / ac.sampleRate / 2, "mic"); }
+}
+
+/* ---------- the round ---------- */
+let world = 0, stone = 1, speed = 0, rhythm = null, events = [], notes = [], bpm = 72, PXB = 240, X0 = 0, XEND = 0, lastDots = null;
+let solo = null, climb = null, breathing = 0;      // the Crossing: solo = one speed by itself, climb = this go { tries, got [% at each speed], badge, first, dia, best }
+let running = false, starting = false, mode = "idle", plan = null, cfg = window.Player ? Player.get() : { body: "kid" }, fails = 0;
+const K = .86, G = SURF - 6;            // the character's size on the stones, and the ground its feet stand on
+let ch = null;                           // the character: { pad, x (world), move, t0, then, face }
+let fx = [];                             // ripples, and the friends that pop up for a kept rest
+const xOfB = b => X0 + b * PXB, theme = () => WORLDS[world].theme, stirred = () => $("sceneWrap").clientWidth > 0;
+
+function setRound(w, s, keep){
+  world = w; stone = s; const W = WORLDS[w];
+  bpm = W.bpm + (s === 5 ? UP[speed] : 0);
+  if(!keep || !rhythm) rhythm = makeRhythm(w, s);
+  events = eventsOf(rhythm); notes = events.filter(e => !e.rest);
+  PXB = Math.max(200, 96 / Math.min(...events.map(e => e.d)));
+  X0 = 520; XEND = xOfB(rhythm.length * BEATS); standStart(); drawPaper(null); drawStones(null);
+}
+function standStart(){ ch = { pad: -1, x: X0 - 260, move: null, then: null }; fx = []; mode = "idle"; moveBar(null); }
+// a stone's centre and width for note i
+function stoneAt(i){
+  const e = notes[i], room = e.d * PXB, gapNext = i < notes.length - 1 ? (notes[i + 1].b - e.b) * PXB : room;
+  if(e.d >= 1.5){ const w = Math.min(room, gapNext) - 50; return { x: xOfB(e.b) + w / 2 - 34, w, land: xOfB(e.b), end: xOfB(e.b) + w - 70, long: true }; }
+  const w = cl(Math.min(room, gapNext) * .74, 66, 150); return { x: xOfB(e.b), w, land: xOfB(e.b), end: xOfB(e.b), long: false };
+}
+function drawStones(){
+  const th = theme();
+  $("stat").innerHTML = bankSVG(th, -900, X0 - 150, false) + bankSVG(th, XEND + 120, XEND + 2400, true) + notes.map((e, i) => { const o = stoneAt(i); return stoneSVG(th, o.x, o.w, o.long, null); }).join("");
+}
+
+/* ---------- the character's moves (built from adv-engine's poses; actor space = world / K) ---------- */
+const actor = new Actor(null, null, "hop", null);
+function hopMove(p0, xa, xb, dur, apexW){
+  const A = apexW / K, xa2 = xa / K, xb2 = xb / K, ya = plantCY(LAUNCH, G) - 6, yb = plantCY(REACH, G);
+  return kf([{ u: 0, p: p0, x: xa2, g: G }, { u: .14, p: CROUCH, x: xa2 + 2, g: G }, { u: .26, p: LAUNCH, x: xa2 + 6, y: ya },
+    ...arcKeys(xa2 + 6, ya, xb2 - 5, yb, A, 0, .26, .84, 0), { u: .84, p: REACH, x: xb2 - 5, y: yb }, { u: 1, p: LANDC, x: xb2, g: G }], dur);
+}
+const settle = x => kf([{ u: 0, p: LANDC, x: x / K, g: G }, { u: 1, p: STAND, x: x / K, g: G }], .2);
+function curPose(){ const st = stateNow(vnow()); return st && st.p ? st.p : STAND; }
+function startMove(m, t0, then){ ch.move = m; ch.t0 = t0; ch.then = then || null; }
+// hop onto stone j (or the bank: j = -2 the finish), from wherever the character is
+function hopTo(j, t){
+  const target = j === -2 ? XEND + 260 : stoneAt(j).land;
+  const nextT = j >= 0 && j < notes.length - 1 ? (notes[j + 1].b - notes[j].b) * spb() : 1;
+  const dist = Math.abs(target - ch.x), dur = cl(Math.min(.24 + dist * .00035, nextT * .8), .13, .5);
+  startMove(hopMove(curPose(), ch.x, target, dur, cl(dist * .3, 28, 140)), t, () => { startMove(settle(target), t + dur); });
+  ch.pad = j; ch.x = target;
+}
+function bounce(t){ if(ch.move && ch.move.kind === "hop") return; const m = hopMove(curPose(), ch.x, ch.x, .3, 26); m.kind = "bounce"; startMove(m, t, () => startMove(settle(ch.x), t + .3)); }
+const spb = () => 60 / bpm;
+const vnow = () => ac ? ac.currentTime - (ac.outputLatency || 0) : performance.now() / 1000;
+// where the character is at time t (a pose to draw)
+function stateNow(t){
+  if(ch.move){
+    let u = (t - ch.t0) / ch.move.dur;
+    if(u >= 1 && ch.then){ const f = ch.then; ch.then = null; ch.move = null; f(); return stateNow(t); }
+    if(u <= 1) return ch.move.at(cl(u, 0, 1));
+    ch.move = null;
+  }
+  // on a long stone, walk along it with the playhead while the note rings
+  if(ch.pad >= 0 && plan && mode === "play"){
+    const S0 = stoneAt(ch.pad);
+    if(S0.long){ const ph = xOfB((t - plan.T0) / spb()), x = cl(ph, S0.land, S0.end);
+      if(x > ch.x + .5){ const dx = x - ch.x; ch.x = x; const p = runPose(ch.x / K / STRIDE, cl(dx * 2, .2, .5)); return { m: "side", cx: ch.x / K, cy: plantCY(p, G), p }; } }
+  }
+  if(mode === "done" && ch.cheer) return { m: "front", cx: ch.x / K, fy: G, pose: "cheer" };
+  if(mode === "done") return { m: "front", cx: ch.x / K, fy: G, pose: "relax" };
+  return { m: "side", cx: ch.x / K, cy: plantCY(STAND, G), p: STAND };
+}
+
+
+/* ---------- playing ---------- */
+const INST = () => (window.fmaInstrument && fmaInstrument.get()) || "guitar";
+let midiKit = null;                                               // drums: the e-kit's cable
+const cable = () => midiKit ? midiKit.on : !!(window.FMAMidi && FMAMidi.active());
+if(window.FMAMidi) FMAMidi.onNote(e => { if(e.on && running && ac) hit(ac.currentTime, "midi"); });
+const watch = window.FMAHear ? FMAHear.watch(det, { inst: INST(), onPause: () => { stopRound(); setRound(world, stone, true); ready(); }, onResume: () => go() }) : { on(){}, off(){}, heard(){} };
+let heardLast = 0, streak = null;
+function hit(when, kind){
+  if(!running || !plan) return;
+  lastInput = kind; hits.push({ when, kind }); watch.heard();
+  if(mode !== "play" && mode !== "count") return;
+  const t = when - latOf(kind), j = ch.pad + 1;
+  fx.push({ k: "ring", x: ch.x, t: vnow() });
+  if(j < notes.length && t >= noteT(j) - winOf(j)){                 // a first note that comes a little early still hops
+    if(mode === "count") startPlay();
+    hopTo(j, vnow()); if(streak) streak.hit(); return;
+  }
+  bounce(vnow());
+}
+const noteT = i => plan.T0 + notes[i].b * spb();
+// how long after the beat the player's sound reaches us: the speaker's delay (they hear the tick late) plus the input's,
+// plus what the first hop measured for this way of playing (kept small: never more than 80 ms)
+function latOf(kind){ return (ac ? (ac.outputLatency || 0) + (ac.baseLatency || 0) : 0) + (kind === "tap" ? .01 : .02) + (PR.cal[kind] || 0); }
+function winOf(i){
+  const nt = notes[i].b, gap = Math.min(i > 0 ? nt - notes[i - 1].b : 9, i < notes.length - 1 ? notes[i + 1].b - nt : 9) * spb();
+  return Math.max(.06, Math.min(.23, gap * .5));
+}
+async function connect(){
+  if(SIM || cable()) return;
+  if(window.FMADrums && !midiKit){                                  // a kit that was plugged in for the other drum games
+    midiKit = FMADrums.create({ all: true, onHit: h => { if(running && ac) hit(ac.currentTime, "midi"); } }); midiKit.on = false;
+    if(midiKit.last === "midi" && await midiKit.midi(ac) === "ok"){ midiKit.on = true; return; }
+  }
+  if(micOff) return;
+  try { const go1 = () => det.start({ ctx: ac, bass: INST() === "bass" }); if(window.FMAHear) await FMAHear.start(det, { inst: INST(), start: go1 }); else await go1(); micOn = true; $("err") && ($("err").hidden = true); }
+  catch(e){ micOff = true; micOn = false; }
+}
+let micOff = false;
+async function go(hear, on){                                      // on = the next speed of the same go: the streak carries over
+  if(running || starting) return; clearTimeout(breathing); breathing = 0;
+  starting = true; audio(); await connect(); starting = false;
+  if($("playView").hidden) return;
+  $("concept").hidden = true; $("sceneWrap").hidden = false; $("playView").classList.remove("done"); $("rhead").hidden = true;
+  if(stone === 5 && !climb){ climb = { tries: 0, got: [], badge: false, first: !passed(world, 5), dia: false, best: 0 }; speed = solo == null ? 0 : solo; }
+  $("playView").classList.remove("card"); setRound(world, stone, true); title(); running = true; hits = []; levels = []; fluxes = [];
+  $("stop").hidden = false; $("back").hidden = true; if(!on || !streak){ meterUp(); lift(0); } window.scrollTo(0, 0);
+  if(hear === true || (stone === 1 && world > 0)) begin(true); else begin(false);
+}
+// demo: the game plays the rhythm once, the character shows it, then the count-in starts again for the player
+function begin(demo){
+  const s = spb(), t0 = ac.currentTime + (demo ? .35 : .4), T0 = t0 + BEATS * s, nb = rhythm.length * BEATS; standStart(); hits = [];
+  for(let b = 0; b < BEATS; b++) tick(t0 + b * s, b === 0, true);
+  for(let b = 0; b < nb; b++) tick(T0 + b * s, b % 4 === 0, false);
+  if(demo) notes.forEach(e => note(T0 + e.b * s, e.d * s));
+  plan = { t0, T0, end: T0 + nb * s, lastCount: 0, demo, bar: 0 }; mode = "count"; sayIt(demo ? "Listen" : stone === 1 && world ? "Your turn" : "");
+  auto = !demo && (SIM ? q.get("sim") || "notes" : autoPlay) ? simTimes(SIM ? q.get("sim") || "notes" : autoPlay) : [];
+}
+let auto = [], autoPlay = "";                                       // testing only
+function simTimes(how){
+  const T = b => plan.T0 + b * spb() + latOf("tap"); if(how === "beat") return Array.from({ length: rhythm.length * BEATS }, (_, b) => T(b)); if(how === "mash") return Array.from({ length: Math.floor((plan.end - plan.T0) * 6) }, (_, i) => plan.T0 + i / 6);
+  const p = Number(how) || 100; return notes.filter((_, i) => ((i * 37) % 100) < p).map((e, i) => T(e.b) + ((i % 3) - 1) * .012);
+}
+function startPlay(){ mode = "play"; $("count").classList.remove("on"); if(!plan.demo){ sayIt(""); if(micOn && !cable() && !SIM) watch.on(); } }
+function sayIt(t){ $("say").hidden = !t; $("say").textContent = t; }
+// between two speeds of a Crossing: a word, a breath, and the count-in starts again by itself
+function breath(word, sp){ sayIt(word); breathing = setTimeout(() => { breathing = 0; sayIt(""); speed = sp; go(false, true); }, 2300); }
+function halt(){ stopRound(); climb = solo = null; speed = 0; setRound(world, stone, true); ready(); }
+function stopRound(){ clearTimeout(breathing); breathing = 0; $("back").hidden = false; running = false; mode = "idle"; plan = null; watch.off(); hush(); $("count").classList.remove("on"); sayIt(""); $("stop").hidden = true; if(streak){ streak.remove(); streak = null; } lift(0); }
+function meterUp(){ const u = $("under"); u.innerHTML = '<div id="meter"></div>'; if(streak) streak.remove(); streak = window.FMAStreak ? FMAStreak($("meter"), { steps: [4, 8, 12], onMult: (m, base) => lift(base - 1) }) : null; }
+function lift(n){ const e = $("sceneWrap"); e.style.setProperty("--lift", n); e.dataset.l = n; }
+// the playthrough runs off the clock
+function step(){
+  if(!running || !plan) return;
+  const t = vnow(), s = spb();
+  if(mode === "count"){
+    const k = Math.floor((t - plan.t0) / s + .02) + 1;
+    if(k >= 1 && k <= BEATS && k !== plan.lastCount){ plan.lastCount = k; const c = $("count"); c.textContent = k; c.classList.add("on"); bounce(t); }
+    if(t >= plan.T0 - .02) startPlay();
+  }
+  while(auto.length && ac.currentTime >= auto[0]) hit(auto.shift(), "tap");
+  if(mode !== "play") { if(mode === "landing" && t > plan.landAt) finish(); return; }
+  const j = ch.pad + 1;
+  if(plan.demo){ if(j < notes.length && t >= noteT(j) - .1) hopTo(j, t); if(t > plan.end + .1) begin(false); return; }
+  // a note gone by with no hit: hop on anyway (the same hop: nothing says it was missed until the end)
+  if(j < notes.length && t > noteT(j) + winOf(j)){ hopTo(j, t); if(streak) streak.miss(); }
+  // the end of a bar whose rests and long notes were left alone: a friend pops up to say hello
+  while(plan.bar < rhythm.length && t > plan.T0 + (plan.bar + 1) * BEATS * s + .12){ if(quietBar(plan.bar) && hits.length) fx.push({ k: "friend", x: 0, t }); plan.bar++; }
+  if(t > plan.end + .25 && ch.pad >= notes.length - 1){ hopTo(-2, t); mode = "landing"; plan.landAt = t + .55; }
+}
+
+/* ---------- marking (the classroom game's, plus the rests) ---------- */
+const BANDS = [[.04, "perfect", 1], [.075, "great", .9], [.11, "good", .75], [.16, "slightly", .5], [.23, "off", .25]];
+const GRADE = { perfect: "#2E7D46", great: "#4FA866", good: "#9FD3A8", "slightly-early": "#9FD0EA", "off-early": "#3D8FC4", "slightly-late": "#FFC98A", "off-late": "#E8822E", miss: "#F4A0BE" };
+function clean(){
+  const s = spb(), merge = Math.max(.06, Math.min(.16, Math.min(...notes.map(e => e.d)) * s * .6)), list = [];
+  hits.map(h => h.when - latOf(h.kind)).sort((a, b) => a - b).forEach(t => { if(!list.length || t - list[list.length - 1] >= merge) list.push(t); }); return list;
+}
+// hits that belong to no note at all: in a rest, or on top of one that should be ringing
+const stray = list => list.filter(t => t > plan.T0 - winOf(0) && t < plan.end - .05 && !notes.some((_, i) => Math.abs(t - noteT(i)) <= winOf(i) + .02));
+const hush1 = bar => events.some(e => e.bar === bar && (e.rest || e.d >= 1.5));
+function quietBar(bar){ const a = plan.T0 + bar * BEATS * spb(), b = a + BEATS * spb(); return hush1(bar) && !stray(clean()).some(t => t >= a - .02 && t < b); }
+function judge(){
+  const list = clean(), used = new Array(list.length).fill(false);
+  const res = notes.map((e, i) => {
+    const nt = noteT(i), win = winOf(i); let best = -1, bd = 1e9;
+    list.forEach((t, k) => { if(!used[k] && Math.abs(t - nt) <= win && Math.abs(t - nt) < bd){ bd = Math.abs(t - nt); best = k; } });
+    if(best < 0) return { g: "miss", pts: 0 };
+    used[best] = true; const d = list[best] - nt, a = Math.abs(d), band = BANDS.find(B => a <= B[0]) || BANDS[BANDS.length - 1];
+    return { g: band[1] === "slightly" || band[1] === "off" ? band[1] + (d < 0 ? "-early" : "-late") : band[1], d, pts: band[2] };
+  });
+  // a hit beside a missed note was a try at that note: it isn't counted twice
+  const extra = stray(list).filter(t => !res.some((r, i) => r.g === "miss" && Math.abs(t - noteT(i)) < spb() * .6)).length;
+  const raw = 100 * res.reduce((a, r) => a + r.pts, 0) / res.length, pct = Math.max(0, Math.round(raw - Math.min(35, 25 * extra / res.length)));
+  // playing through most of the rests and long notes isn't reading the rhythm, so it can't open the next stone
+  const strays = stray(list), spots = events.filter(e => e.rest || e.d >= 1.5), filled = spots.filter(e => { const a = plan.T0 + e.b * spb(), b = a + e.d * spb(); return strays.some(t => t >= a - .1 && t < b - .1); }).length;
+  const top = filled * 2 > spots.length ? PASS - 10 : extra ? 99 : 100;
+  return { res, extra, pct: Math.min(top, pct), quiet: rhythm.map((_, b) => b).filter(hush1), kept: rhythm.map((_, b) => b).filter(quietBar).length };
+}
+function finish(){
+  const J = judge(), res = J.res, pct = J.pct, hitR = res.filter(r => r.g !== "miss"), mean = hitR.length ? hitR.reduce((a, r) => a + r.d, 0) / hitR.length : 0, first = world === 0, bestRun = streak ? streak.best : 0;
+  // the first hop doubles as a timing check for this way of playing: if every note was steadily early or late by the
+  // same amount, that's the device, not the player (kept to 80 ms either way)
+  if(first && hitR.length >= 4 && !SIM){
+    const ds = hitR.map(r => r.d).sort((a, b) => a - b), med = ds[ds.length >> 1], spread = ds[ds.length - 1] - ds[0];
+    if(spread < .08) PR.cal[lastInput] = cl((PR.cal[lastInput] || 0) + med, -.08, .08);
+  }
+  const stars = starsFor(pct), won = pct >= (first ? 50 : PASS), k = sid(world, stone), wasAwake = awake(world), rec = PR.s[k] || (PR.s[k] = { stars: 0, best: 0 }), was = rec.best || 0, bd0 = rec.bd || 0;
+  let improved = pct > was, badge = "", dia = pct === 100 && (rec.stars || 0) < 4;
+  if(stone === 5){ rec.b = rec.b || [0, 0, 0]; improved = pct > rec.b[speed]; rec.b[speed] = Math.max(rec.b[speed], pct); if(won && speed + 1 > bd0){ rec.bd = speed + 1; badge = SPEEDS[speed]; } }
+  const cross = stone === 5 && climb && hits.length; let more = null;
+  if(cross){ climb.got[speed] = Math.max(climb.got[speed] || 0, pct); climb.badge = climb.badge || !!badge; climb.dia = climb.dia || dia; climb.best = Math.max(climb.best, bestRun);
+    if(solo == null){ if(won && speed < 2){ climb.tries = 0; more = ["Nice! A bit faster", speed + 1]; } else if(!won && !climb.tries){ climb.tries = 1; more = ["One more try", speed]; } } }
+  rec.stars = Math.max(rec.stars || 0, stars); rec.best = Math.max(was, pct); if(won) rec.p = 1; saveP();
+  fails = won ? 0 : fails + 1; const doneAt = vnow();
+  running = false; mode = "done"; watch.off(); hush(); plan.doneAt = doneAt; ch.cheer = won; sayIt("");
+  if(more){ sendIt(); breath(...more); return; }
+  $("stop").hidden = true; $("back").hidden = false; if(streak){ streak.remove(); streak = null; } lift(0);
+  const diaAny = cross && climb.dia, won5 = cross && climb.badge, woke = !first && (cross ? climb.first && passed(world, 5) : awake(world) > wasAwake) ? WAKES[world][awake(world) - 1] : "";
+  const grew = cross && climb.first && passed(world, 5) && fmaInstrument.get() === "bass" ? " There's something new on your stage." : "";      // fma-tour.js: a bass player's stage grows a piece a world
+  if(cross ? climb.badge : badge) fanfare();                                             // one sound, for a milestone only
+  $("playView").classList.add("done"); title(); drawPaper(res.map(r => GRADE[r.g])); world2($("land"), world || 1, awake(world), false);
+  const word = !hits.length ? "We didn't hear you" : hitR.length < res.length / 2 ? "Keep reading along" : mean > .04 ? "A touch late" : mean < -.04 ? "A touch early" : "Right on the beat";
+  const extraLine = J.quiet.length && hits.length ? (J.kept === J.quiet.length ? "You kept every quiet beat quiet" : J.extra ? "Watch for the quiet beats" : "") : "";
+  $("rhead").hidden = false;
+  const S5 = stone === 5 && passed(world, 5);
+  $("rhead").innerHTML = cross ? (woke ? `<p class="woke" style="margin-bottom:6px">${esc(woke)}${grew}</p>` : S5 ? "" : `<p class="woke" style="margin-bottom:6px">2 stars finishes ${esc(WORLDS[world].name)}</p>`) + scores(climb.got) : `<div class="stars">${stars > 3 ? '<img class="new dia" src="diamond.svg" alt="Diamond">' : [1, 2, 3].map(i => `<img class="${i <= stars ? "new" : "off"}" style="animation-delay:${(i - 1) * .2}s" src="${i <= stars ? "star-on.png" : "star-off.png"}" alt="${i <= stars ? "star" : "no star yet"}">`).join("")}</div><div class="score ${won ? "won" : ""}">${pct}%</div>`
+    + (woke ? `<p class="woke">${esc(woke)}${grew}</p>` : !won && hits.length ? `<p class="woke">${first ? "1 star" : "2 stars"} opens the next stone</p>` : "")
+    + `<p>${esc(word)}${extraLine ? ". " + esc(extraLine) : ""}${bestRun >= 4 ? `. ${bestRun} in a row` : ""}</p>`;
+  $("paper").insertAdjacentHTML("beforeend", `<div class="key">${[["#4FA866", "On the beat"], ["#3D8FC4", "Early"], ["#E8822E", "Late"], ["#F4A0BE", "Missed"]].filter(([c, n]) => n === "On the beat" || res.some(r => n === "Missed" ? r.g === "miss" : r.g.endsWith(n.toLowerCase()))).map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`);
+  // one next step, and at most one quieter choice beside it
+  const again = () => { climb = null; setRound(world, stone, true); go(); }, fresh = () => { rhythm = null; openStone(world, stone); };
+  let label, next, alt = null; const n = first ? [ORDER[0], 1] : stone < 5 ? [world, stone + 1] : after(world) && !passed(after(world), 1) ? [after(world), 1] : nextUp();
+  const onward = () => { label = "Next: " + (n[0] !== world ? WORLDS[n[0]].name : n[1] === 5 && stone < 5 ? "Challenge" : stoneName(n[0], n[1])); next = () => n[0] !== world && world ? home(n[0]) : openStone(...n); };
+  const tryIt = () => { label = "Try again"; next = again; };
+  if(!hits.length) tryIt();
+  else if(stone === 5){ if(S5 && !(solo != null && !won)){ onward(); alt = [won ? "Play it again" : "Try again", again]; } else { tryIt(); if(S5){ const [l, f] = (onward(), [label, next]); tryIt(); alt = [l, f]; } else alt = fails > 1 ? ["Hear it first", () => { climb = null; setRound(world, stone, true); go(true); }] : ["New rhythm", fresh]; } }
+  else if(!won){ tryIt(); alt = first ? null : fails > 1 && stone === 2 ? ["Back to Hear it", () => openStone(world, 1)] : fails > 1 && stone > 2 ? ["Hear it first", () => { setRound(world, stone, true); go(true); }] : ["New rhythm", fresh]; }
+  else { onward(); alt = ["Play it again", again]; }
+  if(cross){ climb = null; if(solo != null){ solo = null; speed = 0; } }
+  under(stone ? marker(world, stone) : "", label, next, alt); window.scrollTo(0, 0); sendIt();
+  // the world's prize, once
+  if(!SIM && cross && won5 && window.FMAPicks) FMAPicks.milestone("rhythm-hop:" + world, 100, "finishing " + WORLDS[world].name);
+  if(!SIM && (cross ? diaAny : dia) && !first && window.PlayerArt && PlayerArt.ascend) setTimeout(() => PlayerArt.ascend(cfg, {}).catch(() => {}), 500);
+  function sendIt(){
+  if(SIM) return;
+  if(window.FMAStudent && hits.length){
+    const sent = FMAStudent.send("rhythm-hop", { level: world, mode: "stage" + stone, detail: (WORLDS[world].name + (first ? "" : ", " + stoneName(world, stone)) + (stone === 5 ? ", " + SPEEDS[speed].toLowerCase() : "")).slice(0, 60), score: pct, right: hitR.length, total: res.length, improved: improved && pct > 0 });
+    if(FMAStudent.active && FMAStudent.active()) sent.then(ok => { if(ok && $("saved")) $("saved").textContent = "Saved to your progress."; });
+  }
+  }
+}
+// Learn, then Challenge: which part of the world this is, with a tick once the four Learn stones are done
+const marker = (w, k) => { if(!w) return ""; const done = [1, 2, 3, 4].every(x => passed(w, x)) || passed(w, 5), l = (done ? "\u2713 " : "") + "Learn"; return `<div class="lc">${k === 5 ? `<span>${l}</span><i></i><b>Challenge</b>` : `<b>${l}</b><i></i><span>Challenge</span>`}</div>`; };
+// the score card: this go if there was one, their best if not. A row plays just that speed
+function scores(got){
+  const rec = recOf(world, 5), b = rec.b || [0, 0, 0], tri = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l12 7-12 7z" fill="#26211f"/></svg>';
+  return `<div class="cardrows">` + SPEEDS.map((n, i) => { const now = got && got[i] != null, p = now ? got[i] : b[i] || (i < (rec.bd || 0) ? PASS : 0), open = speedOpen(world, i);
+    return `<button class="sr ${now ? "go" : ""}" data-sp="${i}" ${open ? "" : "disabled"} aria-label="${n}. ${p ? p + "%" : "Not yet"}"><span>${n}${now && b[i] > p ? `<small>Best ${b[i]}%</small>` : ""}</span>${now || p ? `<span class="ss">${starRow(starsFor(p))}</span><em>${p}%</em>` : '<span class="ny">Not yet</span>'}${open && (now || p) ? tri : ""}</button>`; }).join("") + "</div>";
+}
+function rows(){ document.querySelectorAll("#rhead .sr").forEach(e => { e.onclick = () => { if(running || breathing) return; climb = null; solo = Number(e.dataset.sp); speed = solo; setRound(world, 5, true); go(); }; }); }
+function under(top, label, next, alt){
+  const u = $("under"); u.innerHTML = top + `<button class="big play" id="go">${esc(label)}</button><div class="row"></div><p id="err" hidden></p><p id="saved"></p>`; $("go").onclick = next; rows();
+  if(alt){ const b = document.createElement("button"); b.className = "ghost"; b.textContent = alt[0]; b.onclick = alt[1]; u.querySelector(".row").append(b); } else u.querySelector(".row").remove();
+  if(micOff && !cable()){ $("err").hidden = false; $("err").textContent = "The microphone is off, so tap the picture to play."; }
+}
+
+/* ---------- drawing a frame ---------- */
+let camX = 0;
+function frame(){
+  requestAnimationFrame(frame);
+  if($("playView").hidden || $("sceneWrap").hidden || !rhythm || !ch) return;
+  const t = vnow(), wrap = $("sceneWrap"), w = wrap.clientWidth, h = wrap.clientHeight; if(!w || !h) return;
+  // lined up with the picture behind, which fills the frame from the bottom: 1200 x 600, stones at 500. Everything here is 1.3 times bigger
+  const Z = 1.3, unit = Math.max(w / 1200, h / 600) * Z, vw = w / unit, vh = h / unit, vy = SURF + 78 - vh;
+  let want = X0 - 260 - vw * .3;
+  if(mode === "play" || mode === "count" || mode === "landing") want = ch.x + 40 - vw * .4;             // the camera follows the character
+  else if(mode === "done") want = XEND + 260 - vw * .5;
+  camX += (want - camX) * .1;
+  $("over").setAttribute("viewBox", `${r1(camX)} ${r1(vy)} ${r1(vw)} ${r1(vh)}`);
+  const st = stateNow(t); let d = "";
+  if(running && plan && mode === "play") moveBar(cl((t - plan.T0) / spb(), 0, rhythm.length * BEATS)); else if(mode === "count") moveBar(0); else moveBar(null);
+  fx = fx.filter(f => t - f.t < (f.k === "friend" ? 1.6 : .6));
+  fx.forEach(f => {
+    if(f.k === "friend"){ const a = (t - f.t) / 1.6, up = (f.x = camX + vw * .84, RM) ? 1 : a < .2 ? a / .2 : a > .8 ? (1 - a) / .2 : 1; d += `<g opacity="${r1(cl(up * 1.6, 0, 1))}">${friend(theme(), r1(f.x), r1(SURF + 42 + 40 * (1 - up)), .95)}<ellipse cx="${r1(f.x)}" cy="${SURF + 46}" rx="46" ry="10" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/></g>`; return; }
+    const a = (t - f.t) / .6; d += `<ellipse cx="${r1(f.x)}" cy="${SURF + 4}" rx="${r1(30 + 70 * a)}" ry="${r1(8 + 16 * a)}" fill="none" stroke="#fff" stroke-width="${r1(6 * (1 - a) + 1)}" opacity="${r1((1 - a) * .9)}"/>`; });
+  if(st){
+    const feetY = st.m === "side" ? hipOf(st.cx, st.cy, st.p.rot)[1] + lowest(st.p) : G, air = Math.max(0, G - feetY) * K, sk = cl(1 - air / 220, .4, 1);
+    d += `<ellipse cx="${r1(st.cx * K)}" cy="${SURF + 2}" rx="${r1(26 * sk)}" ry="${r1(6 * sk)}" fill="#000" opacity="${r1(.28 * sk * 100) / 100}"/>`;
+    d += `<g transform="translate(0 ${G}) scale(${K}) translate(0 ${-G})">${actor.body(st, cfg, {}, "hop", 1, 1)}</g>`;
+  }
+  $("dyn").innerHTML = d;
+}
+
+/* ---------- views ---------- */
+function show(v){ ["mapView", "playView", "optView"].forEach(x => $(x).hidden = x !== v); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
+// standing at the start, with the rhythm to look over
+function ready(){
+  const W = WORLDS[world], v = $("playView"); v.classList.remove("done"); mode = "idle";
+  const card = stone === 5 && passed(world, 5); v.classList.toggle("card", card); $("rhead").hidden = !card; if(card) $("rhead").innerHTML = scores();
+  // the first time in a world: its one new rhythm, on a card of its own
+  const fresh = world > 0 && !PR.seen[world] && !card; $("concept").hidden = !fresh; $("sceneWrap").hidden = fresh;
+  if(fresh){ const len = CELLS[W.add].len, one = [[{ cell: W.add, at: 0 }, ...Array.from({ length: BEATS - len }, (_, i) => ({ cell: "Q", at: len + i }))]];
+    $("concept").innerHTML = `${paperSVG(one, Math.min(340, innerWidth - 80), {}).svg.replace(/ (width|height)="\d+"(?=[ >])/g, (m, a) => m)}<div><b>${esc(W.concept)}</b><br><span>${esc(W.tip)}</span></div>`; PR.seen[world] = 1; saveP(); $("concept").querySelectorAll("#ph").forEach(x => x.remove()); }
+  under((fresh || card ? "" : `<p id="tip">${esc(stone === 1 && world ? "Listen, then play it back" : W.tip)}</p>`) + marker(world, stone), "Play", () => go(), null);
+}
+function title(){ $("title").innerHTML = `${esc(stoneName(world, stone))}<small>${esc(world ? WORLDS[world].name : "Four notes, one on every beat")}${stone === 5 && running ? ", " + bpm + " bpm" : ""}</small>`; }
+function openStone(w, s, keep){
+  if(!stoneOpen(w, s)) return;
+  if(running || breathing) stopRound(); speed = 0; solo = climb = null; if(w !== world || s !== stone) fails = 0;
+  show("playView"); cfg = window.Player ? Player.get() : cfg; rig(cfg, {});
+  $("concept").hidden = true; $("sceneWrap").hidden = false; $("playView").classList.remove("done"); $("rhead").hidden = true;
+  setRound(w, s, keep); world2($("land"), w || 1, awake(w || 1), false);
+  title();
+  camX = X0 - 420; ready();
+}
+$("stop").onclick = halt;
+$("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); if(running || breathing) stopRound(); climb = null; if($("playView").hidden) return home(); home(world || undefined); };
+$("sceneWrap").addEventListener("pointerdown", e => { if(running && ac){ e.preventDefault(); hit(ac.currentTime, "tap"); } });
+document.addEventListener("keydown", e => {
+  if(e.code !== "Space" || $("playView").hidden || e.repeat || document.querySelector(".fhr")) return;
+  e.preventDefault(); if(running) hit(ac.currentTime, "tap"); else if($("go")) $("go").click();
+});
+document.addEventListener("visibilitychange", () => { if(document.hidden && (running || breathing)) halt(); });      // leaving the page stops the round, nothing lost
+let lastW = 0; new ResizeObserver(() => { const w = $("paper").clientWidth; if(!w || w === lastW || !rhythm) return; lastW = w; const key = $("paper").querySelector(".key"); drawPaper(lastDots); if(key) $("paper").append(key); }).observe($("paper"));
+// the round runs on a timer, not on the screen's frames (those stop when the page is out of sight)
+setInterval(() => { micStep(); step(); }, 8);
+
+/* ---------- the front page: one world, awake as far as they've got ---------- */
+let looking = 1; $("optBtn").onclick = () => show("optView"); $("howTo").onclick = () => openStone(0, 1);
+const openWorlds = () => ORDER.filter(w => worldOpen(w) || w === ORDER[0]);
+const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3].map(k => `<img src="${k <= n ? "star-on.png" : "star-off.png"}" alt="">`).join("");
+function home(w){
+  cfg = window.Player ? Player.get() : cfg; show("mapView"); mode = "idle";
+  const up = nextUp(), list = openWorlds(); looking = w && list.includes(w) ? w : up[0] || ORDER[0];
+  const W = WORLDS[looking], mine = (up[0] || ORDER[0]) === looking, s = mine && up[0] ? up[1] : nextIn(looking), first = up[0] === 0, i = list.indexOf(looking);
+  $("wName").textContent = W.name; $("wWhat").textContent = W.concept;
+  $("prevW").style.visibility = i > 0 ? "" : "hidden"; $("nextW").style.visibility = i < list.length - 1 ? "" : "hidden"; $("prevW").onclick = () => home(list[i - 1]); $("nextW").onclick = () => home(list[i + 1]);
+  const svg = world2($("place"), looking, awake(looking), true); svg.querySelectorAll(".me").forEach(x => x.remove());
+  if(window.frontSVG) svg.insertAdjacentHTML("beforeend", `<svg class="me" x="280" y="268" width="250" height="250" viewBox="0 0 400 400">${frontSVG(cfg, "relax").replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "")}</svg>`);
+  $("stones").innerHTML = [1, 2, 3, 4, 5].map(k => { const ok = stoneOpen(looking, k) && !(first && !TEACHER), r = recOf(looking, k), u = "b" + k; void u;
+    return `<button class="st ${k === s && ok ? "here" : ""}" data-s="${k}" ${ok ? "" : "disabled"}><span class="pic"><svg viewBox="0 ${SURF - 40} 130 72" aria-hidden="true">${stoneSVG(W.theme, 65, 112, false, null)}</svg></span><span class="got">${passed(looking, k) || r.stars ? starRow(r.stars || 0) : ""}</span>${STONES[k].name}</button>`; }).join("");
+  $("stones").querySelectorAll(".st").forEach(b => { b.onclick = () => { const k = Number(b.dataset.s); openStone(looking, k); }; });
+  if(first) $("job").textContent = "Hop on four notes, one on every beat"; else $("job").innerHTML = marker(looking, s);
+  $("playNext").onclick = () => first ? openStone(0, 1) : openStone(looking, s);
+  // the next world, still in the mist
+  const nx = after(looking), so = $("soon"); so.hidden = !nx || worldOpen(nx); if(!so.hidden){ world2(so.querySelector(".mist"), nx, 0, true); so.querySelector("b").textContent = "Next: " + WORLDS[nx].name; }
+}
+
+if(DEBUG) window.__hop = { WORLDS, ORDER, STONES, PR, det, get hits(){ return hits; }, get notes(){ return notes; }, get rhythm(){ return rhythm; }, set rhythm(r){ rhythm = r; }, get plan(){ return plan; }, get ac(){ return ac; }, get mode(){ return mode; }, get ch(){ return ch; }, get bpm(){ return bpm; }, get streak(){ return streak; }, set auto(v){ autoPlay = v; }, hit: k => hit(ac.currentTime, k || "tap"), get climb(){ return climb; }, get breathing(){ return !!breathing; }, openStone, makeRhythm, eventsOf, home, go, nextUp, awake, worldOpen, world2, friend };
+home(); frame();
+// the music font loads only when first asked for: draw again once it's here
+if(document.fonts && document.fonts.load) document.fonts.load(`${FS}px Bravura`, U.head).then(() => { if(rhythm && !$("playView").hidden) drawPaper(lastDots); }).catch(() => {});
+})();
+</script>
+</body>
+</html>

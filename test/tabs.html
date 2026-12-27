@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=6">
+<link rel="stylesheet" href="fma-style.css?v=7">
 <style>
 /* Home song practice: pick a song, play it note by note, earn stars. Phone first, same look as the chord page.
    The page listens through the microphone and never records. */
@@ -91,7 +91,7 @@ a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid 
 </style>
 </head>
 <body class="fma wait">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Song Practice</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
+<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Song Practice</h1><a class="fma-back" href="./">Games</a></div></div>
 <div id="app">
 
   <!-- 1. the song list -->
@@ -106,7 +106,7 @@ a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid 
 
   <!-- 2. one song -->
   <section id="player" class="card" hidden>
-    <div id="top"><button class="ghost" id="back">← Songs</button><h2 id="title"></h2><span id="score"></span></div>
+    <div id="top"><button class="bk" id="back">Songs</button><h2 id="title"></h2><span id="score"></span></div>
     <div id="wrap"><div id="at"></div><div id="msg">Loading tab…</div><div id="count"></div></div>
     <div class="row" id="hearRow"><span id="heard">Hearing: –</span><span id="lvl"><i></i></span><span id="bars"></span></div>
     <div id="last"></div>
@@ -127,7 +127,7 @@ a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid 
 </div>
 
 
-<script src="fma-student.js?v=14"></script>
+<script src="fma-student.js?v=22"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="lib/alphaTab.min.js"></script>

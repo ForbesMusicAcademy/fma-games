@@ -4,200 +4,227 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFB805">
+<meta name="theme-color" content="#FBF7EF">
 <meta name="color-scheme" content="light">
 <title>Song Packs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fma-style.css?v=6">
+<link rel="stylesheet" href="fma-style.css?v=7">
 <style>
-/* Song Packs: songs in packs of five, three stars a song, a trophy and a character prize for finishing a pack.
+/* Song Packs: your place (bedroom, garage, your stage, the big night), one level of songs at a time, and three badges a song.
    Guitar players read scrolling tab; piano players choose coloured notes on a staff or Falling Notes. Phone first.
    The page listens through the microphone (or a plugged-in keyboard) and never records. */
-:root{color-scheme:light;--bg:#FBF8EF;--fma-width:900px;--card:#FFFFFF;--fg:#23231F;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;--accent:#FFB805;--bad:#C0392B;--warn:#E5A100;
+:root{color-scheme:light;--bg:#FBF8EF;--fma-width:900px;--card:#FBF7EF;--fg:#26211f;--muted:#6B6558;--line:#E8E1D2;--good:#3E7D4C;--accent:#FFB805;--bad:#A6382B;--pink:#CD499D;--sky:#8ECAE6;
   --head:'Nunito',ui-rounded,system-ui,sans-serif;--ui:'Work Sans',system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100dvh;display:flex;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
-#app{width:100%;max-width:900px;display:flex;flex-direction:column;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-.card h2{margin:0 0 6px;font-family:var(--head);font-weight:900;font-size:24px}
-.card p{margin:8px 0;color:var(--muted)}
+body{background:#fff;color:var(--fg);font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100dvh;display:flex;justify-content:center;padding:0 16px max(64px,env(safe-area-inset-bottom))}
+#app{width:100%;max-width:900px}
 button{font:inherit;cursor:pointer;color:var(--fg)}
-.big{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--fg);background:var(--accent);font-weight:800;font-size:19px}
-.big:disabled{opacity:.5;cursor:default}
-.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700}
 [hidden]{display:none!important}
+h2,h3{font-family:var(--head);font-weight:900;margin:0;line-height:1.12}
+.quiet{border:0;background:none;color:var(--fg);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;font-size:16px}
 
-/* 1. the packs */
-.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.pack{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:0;overflow:hidden;box-shadow:0 14px 40px -26px rgba(35,35,31,.4)}
-.pack .cover{height:118px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#fff;position:relative;overflow:hidden}
-.pack .cover .emo{font-family:var(--head);font-weight:900;color:#fff;font-size:58px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
-.pack .cover b{font-family:var(--head);font-weight:900;font-size:25px;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.2);max-width:60%}
-.pack .cover .tro{position:absolute;right:10px;top:8px;width:40px;height:40px}
-.pack .body{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px}
-.pack .body small{color:var(--muted);font-size:14px}
-.bar{height:12px;border-radius:7px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--good);border-radius:7px}
-.pack .nums{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;color:var(--muted)}
-.pack .nums img{height:18px;vertical-align:-3px}
-.pack.locked .cover{filter:grayscale(.85) brightness(1.05);opacity:.7}
-.pack.locked .lockline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-weight:700;color:var(--fg);font-size:15px}
-.pack.won{border:3px solid var(--accent)}
-.prize{display:flex;align-items:center;gap:10px;padding:2px 0;font-size:14px;font-weight:600;color:var(--muted)}
-.prize .pic{width:40px;height:40px;flex:none}
-.prize .pic svg{width:100%;height:100%}
-.prize b{color:var(--fg)}
+/* the slim header */
+.slim{align-self:stretch;margin:0 -16px 10px;background:var(--card);border-bottom:3px solid var(--fg);padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
+.slim div{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.slim img{height:30px;width:auto;display:block}
+.slim h1{flex:1;margin:0;font-family:var(--head);font-weight:900;font-size:20px}
+body.playing .slim{display:none}
+body.playing{padding-top:max(8px,env(safe-area-inset-top))}
 
-/* 2. one pack */
-#packHead .cover{border-radius:18px;height:110px;display:flex;align-items:center;gap:14px;padding:0 18px;color:#fff}
-#packHead .cover .emo{font-family:var(--head);font-weight:900;color:#fff;font-size:56px}
-#packHead .cover b{font-family:var(--head);font-weight:900;font-size:28px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
-.song{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 16px;box-shadow:0 14px 40px -30px rgba(35,35,31,.5)}
-.song b{font-family:var(--head);font-weight:900;font-size:20px;display:block;line-height:1.15}
-.song small{color:var(--muted);font-size:14px;display:block;margin-top:2px}
-.song .meta{flex:1;min-width:0}
-.song.next{border:3px solid var(--accent);box-shadow:0 0 0 4px rgba(255,184,5,.25),0 14px 40px -30px rgba(35,35,31,.5)}
-.song .here{display:inline-block;background:var(--accent);border-radius:999px;padding:0 10px;font-weight:800;font-size:12px;margin-left:6px;vertical-align:middle;font-family:var(--ui)}
-.rew{display:flex;align-items:center;gap:2px;flex:none}
-.rew img{height:26px;width:auto}
-.rew img.off{opacity:.45}
-.list{display:flex;flex-direction:column;gap:10px}
+/* your place: the scene, with your character in it */
+#place{position:relative;height:clamp(190px,33vh,300px);border:4px solid var(--fg);border-radius:22px;background:#6B93A8;overflow:hidden}
+#who{position:absolute;left:50%;bottom:-2%;height:74%;aspect-ratio:1;transform:translateX(-50%)}
+#warm{position:absolute;inset:0;background:#FFE9A8;opacity:calc(var(--lift,0)*.055);transition:opacity .8s;pointer-events:none}
+#meter{position:absolute;left:10px;top:10px;z-index:2}
+body.playing #place{height:clamp(150px,27vh,260px);border-radius:22px 22px 0 0;border-bottom-width:2px}
+
+/* the play card */
+#playCard{background:var(--card);border:4px solid var(--fg);border-radius:22px;padding:14px 16px 18px;margin-top:12px}
+#playCard .t{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#playCard h2{font-size:24px}
+#playCard .t span{color:var(--muted);font-weight:600;font-size:16px}
+#playCard .big{margin-top:12px}
+
+/* this level's songs */
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.song{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px}
+.song .no{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--fg);background:#fff;display:grid;place-items:center;font-family:var(--head);font-weight:900;font-size:17px}
+.song.done .no{background:#BFE3C4}
+.song b{flex:1;min-width:0;font-family:var(--head);font-weight:900;font-size:19px;line-height:1.15}
+.song.next{border:4px solid var(--fg)}
+.song.shut{background:#fff;color:var(--muted)}.song.shut .no{border-color:#B9B1A2;color:var(--muted)}
+.got{display:flex;align-items:center;gap:3px;flex:none}.got svg{width:26px;height:30px;display:block}.got img{height:26px;width:auto}
+/* where they are: Learn, then Challenge */
+.steps{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;font-family:var(--head);font-weight:800;font-size:17px;color:var(--muted);white-space:nowrap}
+.steps b{font-weight:900;color:var(--fg);border-bottom:4px solid var(--fg);line-height:1.2}
+.steps svg{width:17px;height:17px;vertical-align:-2px;margin-right:4px}
+/* the score card: a row for each speed. Tap a row to play just that speed */
+#panel{border:4px solid var(--fg);border-top:0;border-radius:0 0 22px 22px;background:var(--card);padding:12px 16px 8px;text-align:center}
+#panel h3{font-size:26px}
+#panel p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:16px}
+#panel .steps{margin:12px 0 0}#panel .big{margin-top:10px}
+#panel .ghost{width:100%;min-height:48px;margin-top:12px;font-size:17px}
+#panel .stars{display:flex;justify-content:center;gap:4px;margin-top:6px}#panel .stars img{height:60px;width:auto}#panel img.off{opacity:.3}
+#panel .new{animation:spop .6s cubic-bezier(.2,1.5,.4,1) both .2s}
+#panel .pct{font-family:var(--head);font-weight:900;font-size:44px;line-height:1.05;margin-top:2px}
+.rows{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.sp{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:4px 12px;font-size:16px;font-weight:700;text-align:left}
+.sp .chip{flex:none;width:86px;text-align:center;font-family:var(--head);font-weight:900;font-size:17px;border:2px dashed #B9B1A2;border-radius:999px;padding:4px 0;color:var(--muted)}
+.sp .chip.on{border:2px solid var(--fg);color:var(--fg)}.sp .chip.on.slow{background:#BFE3C4}.sp .chip.on.med{background:var(--sky)}.sp .chip.on.full{background:#F2A9D6}
+.sp .st{flex:1;display:flex;gap:2px;align-items:center;min-width:0}.sp .st img{height:26px;width:auto}
+.sp .pc{white-space:nowrap;text-align:right;line-height:1.15}.sp .pc small{display:block;color:var(--muted);font-size:14px;font-weight:600}
+.sp .go{flex:none;width:22px;height:22px}
+@media(max-width:380px){.sp{gap:7px;padding:4px 9px}.sp .st img{height:22px}.sp .chip{width:80px}}
+.sp:disabled{cursor:default;color:var(--muted);background:transparent}
+.row1{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 14px;font-size:16px;color:var(--fg);text-decoration:none}
+.row1 .ic{flex:none;width:42px;height:42px;display:grid;place-items:center;font-size:36px;line-height:1}.row1 .ic svg{max-width:100%;max-height:100%}
+.row1 b{font-family:var(--head);font-weight:900;font-size:18px;display:block;line-height:1.2}
+.row1 .m{flex:1;min-width:0}.row1 .m span{color:var(--muted);font-weight:600}
+.row1.shut{border:3px dashed #B9B1A2;color:var(--muted)}
+.sect{margin:18px 2px 0;font-size:20px}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:12px}
 .seg{display:flex;border:2px solid var(--line);border-radius:999px;background:#fff;padding:3px;gap:2px}
-.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted);min-height:38px}
-.seg button[aria-pressed=true]{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg);color:var(--fg)}
-.seg button:disabled{opacity:.4}
-.viewpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-weight:700;font-size:15px}
+.seg button{border:3px solid transparent;background:none;border-radius:999px;padding:5px 13px;font-weight:700;color:var(--muted);min-height:44px;font-size:16px}
+.seg button[aria-pressed=true]{border-color:var(--fg);background:#fff;color:var(--fg)}
+.viewpick{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-weight:700;font-size:16px;margin-top:14px}
 
-/* 3. the player */
-#top{display:flex;align-items:center;gap:10px}
-#top h2{flex:1;margin:0;font-family:var(--head);font-weight:900;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#score{font-family:var(--head);font-weight:900;color:var(--good);font-size:19px;white-space:nowrap}
-#stage{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;user-select:none;-webkit-user-select:none}
-#cv{display:block;width:100%;height:270px}
-#count{position:absolute;left:0;right:0;top:18%;text-align:center;font-family:var(--head);font-size:clamp(56px,16vw,110px);font-weight:900;color:var(--accent);-webkit-text-stroke:3px var(--fg);opacity:0;pointer-events:none}
-#combo{position:absolute;right:12px;top:8px;font-family:var(--head);font-weight:900;font-size:20px;opacity:0;transition:opacity .2s;pointer-events:none}
+/* the player */
+#top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#top h2{flex:1;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#score{font-family:var(--head);font-weight:900;color:var(--good);font-size:18px;white-space:nowrap}
+#stage{position:relative;border-radius:0 0 22px 22px;overflow:hidden;border:4px solid var(--fg);border-top:0;background:var(--card);user-select:none;-webkit-user-select:none}
+#cv{display:block;width:100%}
+#count{position:absolute;left:0;right:0;top:12%;text-align:center;font-family:var(--head);font-size:clamp(56px,16vw,96px);font-weight:900;color:var(--fg);-webkit-text-stroke:8px var(--card);paint-order:stroke fill;opacity:0;pointer-events:none}
+#breath{position:absolute;inset:0;background:var(--card);display:grid;place-content:center;text-align:center;font-family:var(--head);font-weight:900;font-size:34px;line-height:1.15}
+#breath span{font-size:18px;font-weight:800;color:var(--muted)}
 /* the little piano under the staff (piano players without a keyboard plugged in) */
-#pkeys{position:relative;height:96px;margin-top:10px;touch-action:none}
+#pkeys{position:relative;height:84px;margin-top:8px;touch-action:none}
 #pkeys button{position:absolute;top:0;border:1.5px solid var(--fg);border-radius:0 0 8px 8px;background:#fff;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font:700 12px var(--ui);color:var(--muted)}
 #pkeys button.b{background:var(--fg);height:58%;z-index:2;color:#fff}
-#pkeys button.on{background:#FFD66B}
-#pkeys button.glow{box-shadow:inset 0 -26px 0 rgba(255,184,5,.55)}
-.row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
-.opt{border:2px solid var(--line);border-radius:999px;background:#fff;padding:7px 14px;font-weight:700;min-height:44px}
-.opt[aria-pressed=true]{border-color:var(--fg);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--fg);color:var(--fg)}
-#hint{margin:8px 0 0;color:var(--muted);font-size:15px;min-height:1.4em}
-#heard{font-weight:700;color:var(--muted);font-size:15px}
+#pkeys button.on{background:var(--sky)}
+#pkeys button.glow{box-shadow:inset 0 -26px 0 #F2A9D6}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+#ctl .steps{flex:1 0 100%}#go{flex:2;min-height:58px;width:auto}#hear{flex:1;min-height:58px;white-space:nowrap;padding:0 10px;font-size:16px}
+.optRow{text-align:center;margin-top:4px}
+.opt{border:3px solid var(--line);border-radius:999px;background:#fff;padding:5px 14px;font-weight:700;min-height:46px;font-size:16px}
+.opt[aria-pressed=true]{border-color:var(--fg)}
+#hint{margin:8px 0 0;font-size:16px;font-weight:600;min-height:1.4em;text-align:center}
+#heard{font-weight:700;color:var(--muted);font-size:16px;white-space:nowrap}
 #lvl{flex:1;min-width:60px;max-width:180px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
-#lvl i{display:block;height:100%;width:0;background:var(--accent)}
-#latBox{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px;font-weight:600}
-#latBox button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:800}
-#err{color:var(--bad);font-weight:700}
+#lvl i{display:block;height:100%;width:0;background:#4FA04A}
+#latBox{color:var(--muted);font-size:16px;font-weight:600}
+#latBox button{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:800}
+#opts{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:4px 14px 14px;margin-top:6px}
+#err,#listErr{color:var(--bad);font-weight:700}
+@media(min-width:700px) and (min-height:700px){#place{height:clamp(260px,34vh,380px)}body.playing #place{height:clamp(250px,37vh,400px)}}
+@media(max-height:520px){
+  .slim{margin-bottom:6px;padding-top:0;padding-bottom:0}#place{height:128px}#playCard{padding:8px 14px 14px;margin-top:8px}#playCard .big{margin-top:6px;min-height:50px}
+  body.playing #place{height:96px}body.playing.keys #place{height:78px}#pkeys{height:56px;margin-top:6px}body.playing #top{margin-bottom:2px}#ctl,.row{margin-top:6px}#hint{margin-top:3px}#go,#hear{min-height:48px!important}#who{height:92%}
+  #ctl{flex-wrap:nowrap}#ctl .steps{flex:none}.optRow{margin-top:0}
+  body.ready #place{height:70px!important}body.ready.keys #place{height:52px!important}
+  body.scores #place,body.scores.keys #place{height:84px}#panel{padding:6px 14px}#panel h3{font-size:21px;display:inline}#panel p{display:inline;margin-left:10px}.rows{flex-direction:row;margin-top:6px}.sp{flex:1;gap:6px;padding:4px 8px;min-height:50px;flex-wrap:nowrap}.sp .chip{width:74px;font-size:15px}.sp .st img{height:19px}.sp .pc{font-size:15px}.sp .go{display:none}
+  #panel .stars{display:inline-flex;margin:0 0 0 10px;vertical-align:middle}#panel .stars img{height:34px}#panel .pct{display:inline;font-size:28px;margin-left:10px;vertical-align:middle}
+  #panel .act{display:flex;align-items:center;gap:14px;margin-top:8px}#panel .act .steps{display:flex;margin:0;flex:none;gap:7px}#panel .act .big{margin:0;flex:2;min-height:48px;width:auto}#panel .act .ghost{margin:0;flex:1;width:auto;white-space:nowrap;padding:0 10px;font-size:16px}
+}
+@media(min-width:700px) and (min-height:700px) and (max-height:860px){body.playing.keys #place{height:236px}}
+@media(max-height:700px) and (min-height:521px){#place{height:180px}body.playing #place{height:150px}body.playing.keys #place{height:128px}body.scores #place,body.scores.keys #place{height:116px}}
 
-/* end of a run, and the pack trophy */
-.pop{position:fixed;inset:0;background:rgba(35,35,31,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;animation:fade .25s}
-.pop .box{background:#fff;border-radius:26px;padding:22px 24px;text-align:center;max-width:380px;width:100%;animation:rise .35s ease-out;max-height:calc(100dvh - 32px);overflow:auto}
-.pop .box h3{margin:0 0 4px;font-family:var(--head);font-weight:900;font-size:26px}
-.pop .box p{color:var(--muted);margin:8px 0}
-.pop .big{margin-top:10px}
-/* the result: one big button, huge stars and score, few words (Dave, 8 Nov 2026) */
-.pop .pct{font-family:var(--head);font-weight:900;font-size:84px;line-height:1;margin-top:4px;color:var(--fg)}
-.pop .pct.won{color:var(--good)}
-.pop .stars{display:flex;justify-content:center;gap:4px;margin-top:6px}
-.pop .stars img{height:76px;width:auto}
-.pop .stars img.off{opacity:.3}
-.pop .stars img.new{animation:spop .7s cubic-bezier(.2,1.6,.4,1) both .2s}
-@keyframes spop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
-.pop .sub{font-weight:700;font-size:17px;color:var(--muted);margin:4px 0 0}
-.pop .need{display:inline-block;margin-top:12px;background:#F6F1E4;border-radius:999px;padding:8px 18px;font-weight:700;font-size:17px;color:var(--fg)}
+/* the end of a run, and prizes: one reward, one next step, few words */
+.pop{position:fixed;inset:0;background:rgba(38,33,31,.62);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px;animation:fade .25s}
+.pop .box{background:var(--card);border:4px solid var(--fg);border-radius:26px;padding:16px 20px 14px;text-align:center;max-width:390px;width:100%;animation:rise .35s ease-out;max-height:calc(100dvh - 24px);overflow:auto}
+.pop h3{font-size:28px}
+.pop p{color:var(--muted);margin:8px 0 0;font-weight:600}
+@keyframes spop{0%{transform:scale(0)}100%{transform:scale(1)}}
 .pop .big{margin-top:16px}
-.pop .ghost{width:100%;min-height:50px;margin-top:10px;font-size:17px}
-.pop .textlink{border:0;background:none;color:var(--muted);font-weight:700;text-decoration:underline;margin-top:12px;padding:6px;font-size:15px}
-.pop .trophy{width:120px;height:120px;margin:0 auto}
-.pop .prizepic{width:110px;height:110px;margin:4px auto 0}
-.pop .prizepic svg{width:100%;height:100%}
+.pop .ghost{width:100%;min-height:50px;margin-top:10px;font-size:17px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.pop .prizepic{width:130px;height:130px;margin:6px auto 0}.pop .prizepic svg{width:100%;height:100%}
+.pop .many{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.pop .many .prizepic{width:72px;height:72px;margin:0}
+@media(max-height:520px){.pop .box{max-width:620px}.pop .box>div[style*="124px"]{display:none}.pop .big{margin-top:8px;min-height:50px}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.spst{display:block;font-size:11px;line-height:1;color:#CFC6B2;letter-spacing:1px;margin-top:2px}.spst.won{color:#B07D00}.spst img{height:11px;width:auto;vertical-align:-1px;margin-left:2px}.spst.nost{color:var(--muted);letter-spacing:0;font-weight:600}
 </style>
 </head>
 <body class="fma">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Song Packs</h1><a class="fma-back" href="./">&larr; All games</a></div></div>
+<header class="slim"><div><a class="bk home" href="./">Games</a><h1>Song Packs</h1></div></header>
 <div id="app">
+  <div id="top" hidden><button class="bk" id="back">Back</button><h2 id="title"></h2><span id="score"></span></div>
+  <div id="place"><div id="warm"></div><div id="who"></div><div id="meter"></div></div>
 
-  <!-- 1. the packs -->
-  <section id="packsView">
-    <div class="card" style="margin-bottom:14px">
-      <h2>Pick a pack</h2>
-      <p id="introLine">3 stars a song. Get them all for the trophy.</p>
-      <div id="midiSlot" style="margin-top:6px"></div>
-    </div>
-    <div class="packs" id="packs"></div>
-    <p id="listErr" style="color:var(--bad);font-weight:700" hidden></p>
+  <!-- 1. your place: one level at a time -->
+  <section id="home">
+    <div id="playCard"></div>
+    <div class="list" id="songList"></div>
+    <div class="foot"><button class="quiet" id="allBtn">All levels</button></div>
   </section>
 
-  <!-- 2. one pack -->
-  <section id="packView" hidden>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div><button class="ghost" id="toPacks">← All packs</button></div>
-      <div id="packHead"></div>
-      <div class="viewpick" id="viewPick" hidden><span>Piano view:</span><div class="seg" role="group" aria-label="Piano view"><button id="vStaff" aria-pressed="true">Notes on a staff</button><button id="vFall" aria-pressed="false">Falling Notes</button></div></div>
-      <div class="list" id="songList"></div>
-    </div>
+  <!-- 2. every level you've reached -->
+  <section id="levels" hidden>
+    <div class="row"><h2>All levels</h2></div>
+    <div class="list" id="levelList"></div>
+    <div class="viewpick" id="viewPick" hidden><span>Show piano songs as</span><div class="seg" role="group" aria-label="Piano view"><button id="vStaff" aria-pressed="true">Notes on a staff</button><button id="vFall" aria-pressed="false">Falling Notes</button></div></div>
+    <div id="midiSlot"></div>
   </section>
 
   <!-- 3. one song -->
-  <section id="player" class="card" hidden>
-    <div id="top"><button class="ghost" id="back">← Pack</button><h2 id="title"></h2><span id="score"></span></div>
-    <div id="stage"><canvas id="cv"></canvas><div id="count"></div><div id="combo"></div></div>
+  <section id="player" hidden>
+    <div id="stage"><canvas id="cv"></canvas><div id="count"></div><div id="breath" hidden></div></div>
     <div id="pkeys" hidden></div>
-    <div class="row">
-      <div id="buddy" style="width:72px;height:72px;flex:none;margin:-10px -4px -6px -8px"></div>
-      <button class="big play" id="go" style="flex:2">Start</button>
-      <button class="ghost" id="hear" style="flex:1;min-height:56px;border-radius:16px;white-space:nowrap">► Hear it</button>
-    </div>
-    <p id="hint"></p>
-    <div class="row">
-      <div class="seg" role="group" aria-label="How to play"><button id="mLearn" aria-pressed="true">Learn</button><button id="mPlay" aria-pressed="false">Play along</button></div>
-      <div class="seg" id="speeds" role="group" aria-label="Speed"></div>
-    </div>
-    <div class="row">
-      <button class="opt" id="names" aria-pressed="true">Note names</button>
-      <button class="opt" id="backing" aria-pressed="true">Backing music</button>
-      <button class="opt" id="mic" aria-pressed="false" hidden>Real piano (mic)</button>
-    </div>
-    <div class="row" id="micRow" hidden><span id="heard">Hearing: –</span><span id="lvl"><i></i></span></div>
-    <div class="row" id="latBox" hidden><span>Timing delay (raise it if notes land late)</span> <button id="lm">−</button> <b id="lat"></b> <button id="lp">+</button></div>
     <p id="err" hidden></p>
+    <div id="panel" hidden></div>
+    <div class="row" id="ctl"><p class="steps" id="stepsAt"></p><button class="big play" id="go">Start</button><button class="ghost" id="hear">Hear it</button></div>
+    <p id="hint" aria-live="polite"></p>
+    <div class="row" id="micRow" hidden><span id="heard">Hearing: –</span><span id="lvl"><i></i></span></div>
+    <div class="optRow" id="optRow"><button class="quiet" id="optBtn" aria-expanded="false">Options</button></div>
+    <div id="opts" hidden>
+      <div class="row"><button class="opt" id="names">Note names</button><button class="opt" id="backing">Backing music</button><button class="opt" id="tick">Soft tick</button><button class="ghost" id="hear2" style="min-height:46px">Hear it</button></div>
+      <div class="row" id="latBox"><span>Timing delay</span><button id="lm" aria-label="Less delay">−</button><b id="lat"></b><button id="lp" aria-label="More delay">+</button></div>
+    </div>
   </section>
+  <p id="listErr" hidden></p>
 </div>
 
-<div class="pop" id="pop" hidden><div class="box" id="popBox"></div></div>
+<div class="pop" id="pop" hidden><div class="box" id="popBox" role="dialog" aria-modal="true"></div></div>
 
-<script src="fma-student.js?v=14"></script>
+<script src="fma-student.js?v=22"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=1"></script>
 <script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=37"></script>
+<script src="player-art.js?v=39"></script>
 <script src="fma-picks.js?v=13"></script>
+<script src="fma-world.js?v=1"></script>
+<script src="fma-streak.js?v=1"></script>
+<script src="fma-hear.js?v=1"></script>
+<script src="fma-chords.js?v=6"></script>
+<script src="fma-boss-songs.js?v=2"></script>
+<script src="fma-tour.js?v=1"></script>
 <script>
 /* ============================================================
-   Song Packs (home). Wave 1 of the games site: projects/games-slow-release-plan.md in Dave's workspace.
-   Every song comes from the one royalty-free song bank (piano-songs.json, the same 48 Falling Notes uses), so guitar and
-   piano share the packs. No lyrics anywhere, ever.
+   Song Packs. Every song comes from the one royalty-free song bank (piano-songs.json, the same 48 Falling Notes uses), so
+   guitar and piano share it. No lyrics anywhere, ever.
      GUITAR  the melody becomes single-note tab automatically (lowest sensible frets, first position where it fits) and
              scrolls past a play line. Played through the microphone (or a MIDI keyboard).
      PIANO   coloured notes on a staff with the note name in each head, plus a little piano under it; or Falling Notes
-             (keys.html, which keeps the same stars, so both views fill the same packs).
-   LEARN waits for the right note; PLAY ALONG keeps time at Slow / Medium / Full with a count-in and soft backing.
-   Stars per song (as Falling Notes) = the speeds beaten in Play along (9 Nov 2026): 75% on Slow, Medium, Fast wins 1, 2, 3; every note on Fast wins the diamond.
+             (keys.html, which keeps the same badges, so both views fill the same levels).
+   How it flows (24 Dec 2026, "your place")
+     The page opens on your place with one big button: the next song. One level shows at a time.
+     LEARN      the song waits for you once through, a breath, then Slow with a count-in and a soft tick: no taps in between.
+                75% wins the Slow badge.
+     CHALLENGE  climbs Slow, Medium, Fast in one go (a long song starts at the first speed not won yet). A speed missed gets
+                one more try, then it ends on the score card: a row for each speed. Tapping a row plays just that speed.
+     The path is Learn, Challenge, next song. `chal` on a song's record: 0 = learnt, Challenge still to come; 1 = had a go.
+     Coming back to a learnt song opens its score card. There is no speed picker anywhere else.
+     BADGES  Slow, Medium, Fast: 75% at that speed. Saved as `stars` (1, 2, 3 = the hardest speed beaten), the field Falling
+             Notes and the skill map (fma-road.js) also read, so old stars simply are badges. A Slow badge opens the next
+             song and that song's Medium; Medium opens Fast.
+     STARS   how well you played, on the result: 50% one, 70% two, 85% three, 100% the diamond. Saved per speed as `acc`.
+     POINTS  the streak score (fma-streak.js), best kept per speed as `pts`, only ever against yourself.
+     LEVELS  all of a level's songs on Slow wins its prize and opens the next level. All on Fast turns its trophy gold.
+             Encore songs are extras and never count. Whatever a player had open under the old rules stays open (openedBefore).
    Only the note NAME has to match (any octave): phone mics jump octaves, and home keyboards are small.
-   Your character hops from note to note on the same canvas; if the device drops frames it stops hopping by itself.
-   A pack at 100% of its stars wins a trophy and a character item (Spooky Season: the pumpkin hat, only won here).
-   The first two packs are open from day one; the rest open as stars are earned, easiest first. Christmas appears in December.
    Add ?sim to test with no instrument: Start plays the song for you, with a couple of mistakes.
    ============================================================ */
 const $ = id => document.getElementById(id);
@@ -213,9 +240,8 @@ const INST = (window.fmaInstrument && fmaInstrument.get()) === "piano" ? "piano"
 
 /* ---------- the catalogue ----------
    Two separate sections share this page (Dave, 12 Oct):
-     SONG PACKS (songs.html)        ten levels of melody playing, one new skill per pack, each pack mixing in songs from up
-                                    to three levels before it (projects/games-melody-progression.md in Dave's workspace),
-                                    plus the seasonal packs (Spooky Season, Christmas).
+     SONG PACKS (songs.html)        ten levels of melody playing, one new skill per level, easiest song first, plus the
+                                    seasonal packs (Spooky Season, Christmas).
      RIFF LAB   (songs.html?lab)    ten labs of FMA original riffs (riff-lab.json, built by tools/build-riff-lab.py): plain
                                     notes on the low E first, then palm mutes, slides, hammer-ons, pull-offs, bends, vibrato,
                                     then the A and D strings, the G and B strings, and the pentatonic box. Guitar only.
@@ -223,59 +249,105 @@ const INST = (window.fmaInstrument && fmaInstrument.get()) === "piano" ? "piano"
    (finding every fret comes before changing strings), and the game picks the frets with the least hand movement. A song
    can appear in more than one pack at different levels; its stars are kept per pack. Riffs carry their own tab. */
 const LAB = q.has("lab");
-const R1e = [1, 12, [0]], R1E = [1, 12, [5]], R2 = [1, 12, [1, 2, 3, 4]], R3 = [2, 12], R4 = [2, 5], R5 = [3, 12];
-// a pack's songs: [id, rule] (rule null = all six strings, first position)
+const R1e = [1, 12, [0]], R1E = [1, 12, [5]], R2 = [1, 12, [1, 2, 3, 4]], R3 = [2, 12], R4 = [2, 5], R5 = [3, 12], R6 = [3, 5];
+// a pack's songs: [id, rule, opts] (rule null = all six strings, first position). opts:
+//   bars: n      only the first n bars (a long or hard song's opening)
+//   double: true written out in quavers instead of semiquavers (the same music, easier to read, and slow enough for its level)
+//   twice: true  a two-bar riff played twice through
+// songs = what the level is; more = encore songs: extras from earlier levels, or the whole of a long song. They never count
+// towards the level. A song that has moved level brings its badges with it (MOVED).
+// ids like "bach-prelude-in-c@8" are a song's opening, kept apart from the whole song
 const SONG_PACKS = [
   { id: "first", ic: "sprout", lv: 1, name: "First Notes", col: "#3E9A57", col2: "#7CC36B", open: true,
-    skill: "One string: the high E or the low E. Find every fret from 0 to 12.",
-    songs: [["hot-cross-buns", R1e], ["mary-had-a-little-lamb", R1E], ["lightly-row", R1e], ["twinkle-twinkle", R1E], ["this-old-man", R1e]],
+    skill: "One string",
+    songs: [["hot-cross-buns", R1e], ["this-old-man", R1e], ["twinkle-twinkle", R1E], ["mary-had-a-little-lamb", R1E], ["lightly-row", R1e]],
     prize: { part: "acc", value: "party", label: "Party hat" } },
   { id: "explorer", ic: "compass", lv: 2, name: "String Explorer", col: "#2E7DA8", col2: "#8ECAE6",
-    skill: "One string at a time, now on the B, G, D and A strings.",
-    songs: [["london-bridge", R2], ["riff-robot-stomp", R2], ["riff-skateboard-sun", R2], ["riff-gravel-road", R2], ["frere-jacques", R2]],
+    skill: "One string at a time: B, G, D and A",
+    songs: [["riff-robot-stomp", R2, { twice: true }], ["frere-jacques", R2], ["riff-skateboard-sun", R2, { twice: true }], ["riff-gravel-road", R2, { twice: true }], ["london-bridge", R2]],
     prize: { part: "eyewear", value: "round", label: "Round glasses" } },
   { id: "crossing", ic: "bridge", lv: 3, name: "Crossing Over", col: "#7A4EA8", col2: "#C9A7F0",
-    skill: "Two strings: the tune steps from one string to the next.",
-    songs: [["row-row-row-your-boat", R3], ["when-the-saints", R3], ["pop-goes-the-weasel", R3], ["hot-cross-buns", R2], ["this-old-man", R1E]],
+    skill: "Two strings: step from one to the next",
+    songs: [["spooky-zombie-march", R3], ["ode-to-joy", R3], ["row-row-row-your-boat", R3], ["when-the-saints", R3], ["pop-goes-the-weasel", R3]],
+    more: [["hot-cross-buns", R2], ["this-old-man", R1E]],
     prize: { part: "neck", value: "beads", label: "Beads" } },
   { id: "backforth", ic: "arrows", lv: 4, name: "Back and Forth", col: "#C2501B", col2: "#FFB805",
-    skill: "Two strings, picking back and forth between them.",
-    songs: [["spooky-zombie-march", R3], ["spooky-witchs-cauldron", R3], ["old-macdonald", R4], ["frere-jacques", R3], ["mary-had-a-little-lamb", R2], ["lightly-row", R1E]],
+    skill: "Two strings, back and forth",
+    songs: [["oh-susanna", R4], ["old-macdonald", R4], ["frere-jacques", R3], ["spooky-witchs-cauldron", R3, { bars: 2 }]],
+    more: [["mary-had-a-little-lamb", R2], ["lightly-row", R1E]],
     prize: { part: "acc", value: "visor", label: "Visor" } },
   { id: "three", ic: "strings", lv: 5, name: "Three Strings", col: "#1F7A6B", col2: "#7FD1C2",
-    skill: "Three strings side by side.",
-    songs: [["ode-to-joy", R5], ["amazing-grace", R5], ["drunken-sailor", R5], ["oh-susanna", R4], ["london-bridge", R3], ["twinkle-twinkle", R2]],
+    skill: "Three strings side by side",
+    songs: [["london-bridge", R6], ["drunken-sailor", R5], ["amazing-grace", R5]],
+    more: [["twinkle-twinkle", R2]],
     prize: { part: "acc", value: "bucket", label: "Bucket hat" } },
   { id: "sharps", ic: "target", lv: 6, name: "Sharp Shooter", col: "#B8322C", col2: "#FF8A6B",
-    skill: "Sharps and flats: the notes in between.",
-    songs: [["greensleeves", R5], ["spring-vivaldi", R5], ["yankee-doodle", R5], ["when-the-saints", R4], ["mary-had-a-little-lamb", R3]],
+    skill: "Sharps and flats: the notes in between",
+    songs: [["spring-vivaldi", R5], ["greensleeves", R5], ["fur-elise", R5, { double: true }]],
+    more: [["mary-had-a-little-lamb", R3], ["when-the-saints", R4], ["yankee-doodle", R5]],
     prize: { part: "neck", value: "bowtie", label: "Bow tie" } },
   { id: "neck", ic: "neck", lv: 7, name: "Whole Neck", col: "#26211F", col2: "#FFB805",
-    skill: "All six strings.",
-    songs: [["beethoven-5-riff", null], ["minuet-in-g", null], ["hall-of-the-mountain-king", null], ["fur-elise", null], ["frere-jacques", R5], ["twinkle-twinkle", R4]],
+    skill: "All six strings",
+    songs: [["beethoven-5-riff", null], ["twinkle-twinkle", null], ["minuet-in-g", null], ["hall-of-the-mountain-king", null]],
+    more: [["frere-jacques", R5]],
     prize: { part: "top", value: "jacket", label: "Jacket" } },
   { id: "groove", ic: "record", lv: 8, name: "Groove", col: "#C23B7A", col2: "#FF9BC8",
-    skill: "Tricky rhythms: dotted notes, swing, 3/4 and 6/8.",
-    songs: [["twelve-bar-shuffle-in-a", null], ["riff-space-gallop", R4], ["riff-thunder-chug", R4], ["brahms-lullaby", null], ["happy-birthday", null], ["yankee-doodle", null], ["greensleeves", R5], ["drunken-sailor", R5]],
+    skill: "Tricky rhythms",
+    songs: [["happy-birthday", null], ["brahms-lullaby", null], ["riff-space-gallop", R4], ["riff-thunder-chug", R4], ["twelve-bar-shuffle-in-a", null]],
+    more: [["yankee-doodle", null], ["greensleeves", R5], ["drunken-sailor", R5]],
     prize: { part: "acc", value: "phones", label: "Headphones" } },
   { id: "speed", ic: "bolt", lv: 9, name: "Speed Run", col: "#2D5C9A", col2: "#FFD34D",
-    skill: "Faster notes. Can you do them at Full speed?",
-    songs: [["korobeiniki", null], ["eine-kleine-nachtmusik", null], ["can-can", null], ["toccata-d-minor", null], ["mars-riff", null], ["happy-birthday", null], ["minuet-in-g", null]],
+    skill: "Faster notes",
+    songs: [["toccata-d-minor", null], ["eine-kleine-nachtmusik", null], ["korobeiniki", null], ["mars-riff", null], ["can-can", null]],
+    more: [["happy-birthday", null], ["minuet-in-g", null]],
     prize: { part: "extra", value: "sweatbands", label: "Sweatbands" } },
   { id: "picking", ic: "pick", lv: 10, name: "Picking Patterns", col: "#8A6A1F", col2: "#FFC42B",
-    skill: "Long picking patterns across all six strings.",
-    songs: [["house-of-the-rising-sun", null], ["bach-prelude-in-c", null], ["canon-in-d", null], ["korobeiniki", null], ["brahms-lullaby", null]],
+    skill: "Picking patterns across all six strings",
+    songs: [["canon-in-d", null], ["house-of-the-rising-sun", null], ["bach-prelude-in-c@8", null]],
+    more: [["bach-prelude-in-c", null], ["korobeiniki", null], ["brahms-lullaby", null]],
     prize: { part: "acc", value: "crown", label: "Crown" } },
   // seasonal packs, separate from the ladder
   { id: "spooky", ic: "pumpkin", name: "Spooky Season", col: "#5B3A8C", col2: "#FF8A1C", open: true, seasonal: true,
-    skill: "One string, then two.",
-    songs: [["spooky-creaky-staircase", [1, 12]], ["spooky-haunted-music-box", [1, 12]], ["spooky-ghost-in-the-hallway", [1, 12]], ["spooky-zombie-march", [2, 12]], ["spooky-witchs-cauldron", [2, 12]]],
+    skill: "One string, then two",
+    songs: [["spooky-creaky-staircase", [1, 12]], ["spooky-haunted-music-box", [1, 12]], ["spooky-ghost-in-the-hallway", [1, 12]], ["spooky-zombie-march", [2, 12]], ["spooky-witchs-cauldron", [2, 12], { bars: 2 }]],
     prize: { part: "acc", value: "pumpkin", label: "Pumpkin hat", only: true } },
   { id: "christmas", ic: "tree", name: "Christmas", col: "#1F7A45", col2: "#E8433F", december: true, seasonal: true,
-    skill: "One string, then two and three.",
+    skill: "One string, then two and three",
     songs: [["jingle-bells", [1, 12]], ["joy-to-the-world", [2, 12]], ["silent-night", [3, 12]], ["deck-the-halls", [3, 12]], ["we-wish-you-a-merry-christmas", [3, 12]]],
     prize: { part: "acc", value: "santa", label: "Santa hat" } }
 ];
+/* Before 24 Dec 2026 the levels held these songs (order aside). Kept so that anything a player had open, or had won, under the
+   old rules can be worked out from their saved stars. Piano still uses these lists, apart from its own first two levels. */
+const OLD = {
+  first: ["hot-cross-buns", "mary-had-a-little-lamb", "lightly-row", "twinkle-twinkle", "this-old-man"],
+  explorer: ["london-bridge", "riff-robot-stomp", "riff-skateboard-sun", "riff-gravel-road", "frere-jacques"],
+  crossing: ["row-row-row-your-boat", "when-the-saints", "pop-goes-the-weasel", "hot-cross-buns", "this-old-man"],
+  backforth: ["spooky-zombie-march", "spooky-witchs-cauldron", "old-macdonald", "frere-jacques", "mary-had-a-little-lamb", "lightly-row"],
+  three: ["ode-to-joy", "amazing-grace", "drunken-sailor", "oh-susanna", "london-bridge", "twinkle-twinkle"],
+  sharps: ["greensleeves", "spring-vivaldi", "yankee-doodle", "when-the-saints", "mary-had-a-little-lamb"],
+  neck: ["beethoven-5-riff", "minuet-in-g", "hall-of-the-mountain-king", "fur-elise", "frere-jacques", "twinkle-twinkle"],
+  groove: ["twelve-bar-shuffle-in-a", "riff-space-gallop", "riff-thunder-chug", "brahms-lullaby", "happy-birthday", "yankee-doodle", "greensleeves", "drunken-sailor"],
+  speed: ["korobeiniki", "eine-kleine-nachtmusik", "can-can", "toccata-d-minor", "mars-riff", "happy-birthday", "minuet-in-g"],
+  picking: ["house-of-the-rising-sun", "bach-prelude-in-c", "canon-in-d", "korobeiniki", "brahms-lullaby"]
+};
+// guitar keeps badges per level ("pack:song"), so a song that moved level is looked up here: new place <- old place. The old
+// record is never touched (the skill map still reads it); its badges are copied across each time the page opens.
+const MOVED = {
+  "crossing:spooky-zombie-march": "backforth:spooky-zombie-march", "crossing:ode-to-joy": "three:ode-to-joy",
+  "backforth:oh-susanna": "three:oh-susanna", "sharps:fur-elise": "neck:fur-elise", "picking:bach-prelude-in-c@8": "picking:bach-prelude-in-c"
+};
+/* Piano's own way in: by how many different notes a tune has. Three, four, five, then six. After that the levels are the old
+   ones, and a song that has already come up is an encore (piano keeps one record per song, wherever it appears). */
+const PIANO = { first: ["hot-cross-buns", "mary-had-a-little-lamb", "lightly-row", "this-old-man", "ode-to-joy"],
+  explorer: ["twinkle-twinkle", "london-bridge", "frere-jacques", "riff-gravel-road", "riff-robot-stomp", "riff-skateboard-sun"],
+  picking: ["canon-in-d", "house-of-the-rising-sun", "bach-prelude-in-c@8", "bach-prelude-in-c", "korobeiniki", "brahms-lullaby"] };
+if (INST === "piano") {
+  const had = new Set();
+  SONG_PACKS.forEach(p => { if (p.seasonal) { p.songs = p.songs.map(e => [e[0], null]); return; }
+    const all = PIANO[p.id] || OLD[p.id], fresh = all.filter(id => !had.has(id) && id !== "bach-prelude-in-c"); fresh.forEach(id => had.add(id));
+    p.songs = fresh.map(id => [id, null]); p.more = all.filter(id => !fresh.includes(id)).map(id => [id, null]); });
+  SONG_PACKS[1].name = "Six Notes";
+}
 // each lab's look and prize (its riffs and skill line come from riff-lab.json)
 const LAB_LOOK = [
   { ic: "note", col: "#3E9A57", col2: "#7CC36B", prize: { part: "acc", value: "band", label: "Headband" } },
@@ -293,7 +365,7 @@ const LAB_LOOK = [
    Each level sets the fastest "Full" speed can be (bpm), how busy a song can be (notes a second on average, nps) and how long
    it can run (notes). A song over the length plays its opening phrases (whole 4-bar chunks up to the limit), and a song
    faster than the level allows is slowed to fit (never below 50 bpm, never faster than the song itself). Slow and Medium are
-   still 60% and 80% of that. Each lab lists its riffs easiest first. Levels 9 and 10 are the full songs.
+   still 60% and 80% of that. Each lab lists its riffs easiest first. Level 9 tops out at 120 bpm; Level 10 is the full songs.
    Note lengths count too (Dave, 13 Oct): "rate" caps how fast the QUICKEST notes in a song come (notes a second at Full),
    so a song can't hide a fast run inside a slow average, and nothing shorter than a quaver goes in Levels 1-6, the
    seasonal packs or Riff Lab (no semiquavers or triplets; checkNoteLengths() warns in the console if one slips in). */
@@ -301,16 +373,25 @@ const PACE = {
   1: { bpm: 72, nps: 1.4, rate: 2.0, notes: 26 }, 2: { bpm: 76, nps: 1.6, rate: 2.2, notes: 28 }, 3: { bpm: 80, nps: 1.8, rate: 2.4, notes: 32 },
   4: { bpm: 84, nps: 2.0, rate: 2.6, notes: 36 }, 5: { bpm: 90, nps: 2.2, rate: 2.8, notes: 44 }, 6: { bpm: 96, nps: 2.4, rate: 3.0, notes: 52 },
   7: { bpm: 100, nps: 2.6, rate: 3.4, notes: 64 }, 8: { bpm: 108, nps: 3.0, rate: 4.0, notes: 80 },
-  9: { bpm: 999, nps: 99, rate: 99, notes: 999 }, 10: { bpm: 999, nps: 99, rate: 99, notes: 999 } };
+  9: { bpm: 120, nps: 99, rate: 5, notes: 999 }, 10: { bpm: 999, nps: 99, rate: 99, notes: 999 } };
 const SEASON_PACE = { bpm: 80, nps: 1.8, rate: 2.4, notes: 32 };
 const LAB_PACE = { 1: { bpm: 72, nps: 1.6, rate: 2.0 }, 2: { bpm: 76, nps: 1.8, rate: 2.2 }, 3: { bpm: 80, nps: 2.0, rate: 2.4 }, 4: { bpm: 84, nps: 2.1, rate: 2.6 },
   5: { bpm: 84, nps: 2.2, rate: 2.6 }, 6: { bpm: 84, nps: 2.2, rate: 2.6 }, 7: { bpm: 88, nps: 2.4, rate: 2.8 }, 8: { bpm: 92, nps: 2.6, rate: 3.0 },
   9: { bpm: 96, nps: 2.8, rate: 3.2 }, 10: { bpm: 100, nps: 3.0, rate: 3.4 } };
 const paceOf = p => !p ? null : LAB ? LAB_PACE[p.lv] : p.seasonal ? SEASON_PACE : PACE[p.lv];
+const entry = (p, id) => p && (p.songs.find(x => x[0] === id) || (p.more || []).find(x => x[0] === id));
 const pacedCache = {};
+function reshape(s, o){
+  const bb = s.ts[0] * 4 / s.ts[1], ch = s.chords || [];
+  if (o.bars && o.bars < s.bars) return Object.assign({}, s, { bars: o.bars, cutAt: o.bars, notes: s.notes.filter(n => n.t < o.bars * bb - 1e-6), chords: ch.filter(([b]) => b < o.bars * bb - 1e-6) });
+  if (o.twice) return Object.assign({}, s, { bars: s.bars * 2, notes: s.notes.concat(s.notes.map(n => Object.assign({}, n, { t: n.t + s.bars * bb }))), chords: ch.concat(ch.map(([b, c]) => [b + s.bars * bb, c])) });
+  if (o.double) return Object.assign({}, s, { tempo: s.tempo * 2, ts: [s.ts[0], s.ts[1] / 2], notes: s.notes.map(n => Object.assign({}, n, { t: n.t * 2, d: n.d * 2 })), chords: ch.map(([b, c]) => [b * 2, c]) });
+  return s;
+}
 function paced(s, p){
   const pc = paceOf(p); if (!pc || !s || !s.notes || !s.notes.length) return s;
   const ck = p.id + ":" + s.id; if (pacedCache[ck]) return pacedCache[ck];
+  s = reshape(s, (entry(p, s.id) || [])[2] || {});
   const bb = s.ts[0] * 4 / s.ts[1]; let n = s.notes, bars = s.bars, cut = 0;
   if (pc.notes && n.length > pc.notes) {
     let best = 0;
@@ -329,25 +410,29 @@ function paced(s, p){
 const hardness = (p, id) => { const s = SONGS[id] && paced(SONGS[id], p); if (!s) return 0; const beats = s.notes[s.notes.length - 1].t + s.notes[s.notes.length - 1].d;
   return (s.notes.length / (beats * 60 / s.tempo)) * Math.sqrt(s.notes.length) * (1 + 0.15 * new Set(s.notes.map(x => x.s === undefined ? 0 : x.s)).size)
     * (0.6 + 0.1 * new Set(s.notes.map(x => x.m)).size); };      // more different notes to find is harder too (Hot Cross Buns has 3)
-// Riff Lab's riffs go easiest first. Song Packs keep their chosen order (Hot Cross Buns first, new songs before reviews).
 // no note shorter than a quaver below Level 7 (and in the seasonal packs and Riff Lab): a warning for whoever edits the packs
-function checkNoteLengths(){ PACKS.forEach(p => { if (p.lv >= 7 && !LAB) return; p.songs.forEach(([id]) => { const s = SONGS[id];
+function checkNoteLengths(){ PACKS.forEach(p => { if (p.lv >= 7 && !LAB) return; p.songs.forEach(([id]) => { const s = SONGS[id] && paced(SONGS[id], p);
   if (s && s.notes.some(x => x.d < 0.5 - 1e-6)) console.warn("Note shorter than a quaver in " + p.name + ": " + id); }); }); }
+// Riff Lab's riffs go easiest first. Song Packs keep their chosen order.
 function easiestFirst(){ if (!LAB) return; PACKS.forEach(p => { if (p.sorted) return; p.songs = p.songs.slice().sort((a, b) => hardness(p, a[0]) - hardness(p, b[0])); p.sorted = true; }); }
 
 let PACKS = LAB ? [] : SONG_PACKS;
-const NEED = LAB ? 4 : 5;            // stars in the pack before it that open the next one
-const tabRule = (p, id) => { const e = p && p.songs.find(x => x[0] === id); return e ? e[1] : null; };
-const ids = p => p.songs.map(x => x[0]);
-// Christmas: there in December and January, and kept for good by anyone who's earned a star in it. Out of season it's simply
-// not on the shelf (never a greyed "opens in X days" card: the framework's red lines rule out locks by time and countdowns).
-const xmas = p => { const m = new Date().getMonth(); return m === 11 || m === 0 || packStars(p) > 0 ? "open" : "hidden"; };
+const OLD_NEED = LAB ? 4 : 5;            // the old rule: stars in the pack before that opened the next one
+const tabRule = (p, id) => { const e = entry(p, id); return e ? e[1] : null; };
+const ids = p => p.songs.map(x => x[0]), moreIds = p => (p.more || []).map(x => x[0]);
+// Christmas: there in December and January, and kept for good by anyone who's earned a badge in it. Out of season it's simply
+// not on the shelf (the framework's red lines rule out locks by time and countdowns). Spooky Season works the same way: out
+// in October and early November.
+const inSpooky = () => { const d = new Date(); return d.getMonth() === 9 || (d.getMonth() === 10 && d.getDate() <= 7); };
+const inSeason = p => p.december ? [11, 0].includes(new Date().getMonth()) : inSpooky();
 
 /* ---------- progress ----------
-   Song Packs on guitar: fma-tabs-v2, stars per pack ("pack:song"), since a song comes back at a higher level laid out a new
+   Song Packs on guitar: fma-tabs-v2, badges per pack ("pack:song"), since a song comes back at a higher level laid out a new
    way. Piano: Falling Notes' own store (fma-keys-v1), per song, so both piano views fill the same packs. Riff Lab:
    fma-riffs-v1, per riff. Trophies (and the piano view choice) in fma-packs-v1. All via fmaKey, so each player on a device
-   has their own, and they follow the player when tracking is on. */
+   has their own, and they follow the player when tracking is on. Nothing is written until the player does something: a save
+   made just by opening the page on a new device would look newer than the real one still on its way from the cloud. */
+const SLOT = LAB ? "lab" : INST;
 const STORE = fmaKey(LAB ? "fma-riffs-v1" : INST === "piano" ? "fma-keys-v1" : "fma-tabs-v2"), PKEY = fmaKey("fma-packs-v1");
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -356,30 +441,83 @@ let PK = Object.assign({ won: {}, view: "staff", seen: {} }, readJSON(PKEY) || {
 // merge into whatever is saved (Falling Notes shares the piano store and keeps its own settings in it)
 const save = () => { const fresh = readJSON(STORE) || {}; fresh.songs = Object.assign(fresh.songs || {}, P.songs); fresh.packOpts = P.packOpts; if (!fresh.opts) fresh.opts = {}; P = fresh; writeJSON(STORE, fresh); };
 const savePK = () => writeJSON(PKEY, PK);
-const rk = (p, id) => LAB || INST === "piano" ? id : p.id + ":" + id;          // where a song's stars are kept
+const rk = (p, id) => LAB || INST === "piano" ? id : p.id + ":" + id;          // where a song's badges are kept
 const rec = key => P.songs[key] || (P.songs[key] = { stars: 0, learn: 0, best: {}, runs: 0 });
-const starsOf = (p, id) => (P.songs[rk(p, id)] || {}).stars || 0;
-const O = Object.assign({ mode: "learn", speed: "slow", names: true, backing: true, mic: INST === "guitar", lat: 0.08, hop: true }, P.packOpts || {});
+const look = (p, id) => P.songs[rk(p, id)] || {};
+const starsOf = (p, id) => look(p, id).stars || 0;          // badges: 1 Slow, 2 Medium, 3 Fast
+const O = Object.assign({ names: true, backing: true, tick: true, lat: 0.08, hop: true }, P.packOpts || {});
 O.mic = true;      // the real instrument only: the mic, or a MIDI keyboard when one is plugged in (Dave, 14 Oct 2026)
 const saveOpts = () => { P.packOpts = O; save(); };
 
-let SONGS = {}, pack = null, cur = null;
-const starImgs = (n, dia) => [1, 2, 3].map(i => `<img class="${n >= i ? "" : "off"}" src="${n >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (dia ? `<img src="diamond.svg" alt="diamond">` : "");
-const packStars = p => ids(p).reduce((b, id) => b + starsOf(p, id), 0);
-const prevPack = p => { const ladder = PACKS.filter(x => !x.seasonal), i = ladder.indexOf(p); return i > 0 ? ladder[i - 1] : null; };
-function packState(p){
-  if (p.december) return xmas(p);
-  const pv = prevPack(p);
-  if (window.FMA_UNLOCK_ALL || p.open || PK.won[(LAB ? "lab:" : "") + p.id] || !pv || packStars(pv) >= NEED) return "open";
-  return "locked";
+// a song's badges come with it when it moves level (guitar), and the whole Prelude covers its opening
+const top2 = (a, b) => { const o = Object.assign({}, a); for (const k in b || {}) o[k] = Math.max(o[k] || 0, b[k] || 0); return o; };
+function carry(){
+  const m = LAB ? {} : INST === "piano" ? { "bach-prelude-in-c@8": "bach-prelude-in-c" } : MOVED;
+  for (const to in m) { const a = P.songs[m[to]], b = P.songs[to]; if (!a || !((a.stars || 0) > ((b && b.stars) || 0) || (a.runs && !b))) continue;
+    P.songs[to] = Object.assign({}, a, b, { stars: Math.max(a.stars || 0, (b && b.stars) || 0), learn: Math.max(a.learn || 0, (b && b.learn) || 0), runs: Math.max(a.runs || 0, (b && b.runs) || 0),
+      best: top2(a.best, b && b.best), diamond: !!(a.diamond || (b && b.diamond)) }); }
 }
+carry();
+
+let SONGS = {}, pack = null, cur = null;
 const wonKey = p => (LAB ? "lab:" : "") + p.id;
-// a trophy cup in the pack's colours (gold once won, an outline before)
-function trophy(p, won, size){
-  const s = size || 40, c = won ? "#FFC42B" : "#E8E1D2", ink = won ? "#23231F" : "#B9B1A2";
-  return `<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="${c}" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M14 9H8a6 6 0 0 0 7 8M34 9h6a6 6 0 0 1-7 8" fill="none" stroke="${ink}" stroke-width="2.6"/><path d="M21 26h6v7h-6z" fill="${c}" stroke="${ink}" stroke-width="2.4"/>
-    <path d="M15 34h18v6H15z" rx="2" fill="${won ? p.col : "#F1EDE4"}" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>${won ? `<path d="M19 10q2-2 4 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>` : ""}</svg>`;
+const every = (p, n) => p.songs.length > 0 && ids(p).every(id => starsOf(p, id) >= n);
+const slowDone = p => every(p, 1);
+const oldIds = p => LAB || p.seasonal ? ids(p) : OLD[p.id];
+const oldStars = p => oldIds(p).reduce((b, id) => b + starsOf(p, id), 0);          // guitar: under this pack's own keys, where they were earned
+const isWon = p => !!PK.won[wonKey(p)] || slowDone(p);
+const isGold = p => every(p, 3) || (!!PK.won[wonKey(p)] && oldIds(p).every(id => starsOf(p, id) >= 3));
+const ladder = () => PACKS.filter(x => !x.seasonal);
+const prevPack = p => { const l = ladder(), i = l.indexOf(p); return i > 0 ? l[i - 1] : null; };
+/* What was open under the old rules, worked out from the saved stars and written down just before the first new round is saved.
+   In those levels every song and every speed was open, so they all stay open. A brand-new player has an empty list. */
+let before = null;
+function openedBefore(){
+  if (before) return before;
+  if (PK.opened && PK.opened[SLOT]) return before = PK.opened[SLOT];
+  before = {}; if (!PACKS.length) { const b = before; before = null; return b; }
+  if (!Object.values(P.songs).some(r => r && (r.runs > 0 || r.stars > 0))) return before;
+  const kept = !LAB && (PK.kept || {})[INST] || {};
+  PACKS.forEach(p => { const pv = p.seasonal ? null : prevPack(p); if (!pv || PK.won[wonKey(p)] || kept[p.id] || oldStars(pv) >= OLD_NEED) before[p.id] = 1; });
+  return before;
+}
+const keepOpened = () => { if (PK.opened && PK.opened[SLOT]) return; PK.opened = Object.assign({}, PK.opened, { [SLOT]: openedBefore() }); savePK(); };
+// Riff Lab opens lab by lab, or as the riff stop after the song level with the same number
+const TABS = LAB ? ((readJSON(fmaKey("fma-tabs-v2")) || {}).songs || {}) : null;
+const songLevelDone = n => { const p = SONG_PACKS.find(x => x.lv === n); return !!p && INST !== "piano" && (!!PK.won[p.id] || ids(p).every(id => ((TABS[p.id + ":" + id] || TABS[MOVED[p.id + ":" + id]] || {}).stars || 0) >= 1)); };
+function packState(p){
+  if (p.seasonal) return inSeason(p) || ids(p).some(id => starsOf(p, id) > 0) || (p.id === "spooky" && window.FMA_UNLOCK_ALL) ? "open" : "hidden";
+  const pv = prevPack(p);
+  if (window.FMA_UNLOCK_ALL || p.open || !pv || PK.won[wonKey(p)] || openedBefore()[p.id] || (LAB && songLevelDone(p.lv))) return "open";
+  return slowDone(pv) && packState(pv) === "open" ? "open" : "locked";          // the levels open in order
+}
+function songOpen(p, id){
+  const l = ids(p), i = l.indexOf(id), r = look(p, id);
+  return !!window.FMA_UNLOCK_ALL || i <= 0 || !!openedBefore()[p.id] || r.stars > 0 || r.runs > 0 || starsOf(p, l[i - 1]) >= 1;
+}
+const speedOpen = (p, id, k) => { const st = starsOf(p, id); return !!window.FMA_UNLOCK_ALL || !!openedBefore()[p.id] || k === "slow" || st >= SPEED_STARS[k] - 1 || (look(p, id).best || {})[k] > 0; };
+// the next thing to play in a level: the Challenge of a song they've just learnt, then the songs still to learn, then Challenges
+// with badges left. skip = the song they've just played, so "Next" always goes somewhere new
+function nextIn(p, skip){
+  const l = ids(p).filter(id => id !== skip && songOpen(p, id)), at = l.find(id => look(p, id).chal === 0 && starsOf(p, id) > 0 && starsOf(p, id) < 3) || [1, 2, 3].map(n => l.find(id => starsOf(p, id) < n)).find(Boolean);
+  return at ? { p, id: at, stage: stageOf(p, at) } : null;
+}
+const learnt = (p, id) => starsOf(p, id) > 0, stageOf = (p, id) => learnt(p, id) ? "challenge" : "learn";
+const TICK = `<svg viewBox="0 0 20 20" aria-label="done"><path d="M3 10.5l5 5L17 5" fill="none" stroke="#3E7D4C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const steps = (st, done) => (done || st === "challenge" ? TICK : "") + (st === "learn" ? "<b>Learn</b>" : "<span>Learn</span>") + "<span>&middot;</span>" + (st === "challenge" ? "<b>Challenge</b>" : "<span>Challenge</span>");
+// where they're up to: the furthest open level with a Slow badge still to win, then any level with badges left
+function currentPack(){
+  const open = ladder().filter(p => packState(p) === "open");
+  return open.slice().reverse().find(p => !slowDone(p) && (!window.FMA_UNLOCK_ALL || ids(p).some(id => starsOf(p, id)))) || open.find(p => !slowDone(p)) || open.find(p => !every(p, 2)) || open.find(p => !every(p, 3)) || open[open.length - 1];
+}
+const accStars = pct => pct >= 100 ? 4 : pct >= 85 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+
+// a trophy cup in the pack's colours: silver for every Slow badge, gold for every Fast
+function trophy(p, gold, size){
+  const s = size || 40, c = gold ? "#FFC42B" : "#D5DEE6";
+  return `<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="${c}" stroke="#26211f" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M14 9H8a6 6 0 0 0 6 8M34 9h6a6 6 0 0 1-6 8" fill="none" stroke="#26211f" stroke-width="2.6"/><path d="M21 26h6v7h-6z" fill="${c}" stroke="#26211f" stroke-width="2.4"/>
+    <path d="M15 34h18v6H15z" fill="${p.col}" stroke="#26211f" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 10q2-2 4 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></svg>`;
 }
 function prizePic(p){
   const pz = p.prize, me = Player.get();
@@ -388,100 +526,138 @@ function prizePic(p){
   return PlayerArt.svg(Object.assign({}, me, { acc: "none", eyewear: "none", neck: "none", gear: "none", [pz.part]: pz.value }), ["acc", "eyewear", "hair"].includes(pz.part) ? "head" : "chest");
 }
 
-/* ---------- 1. the packs ---------- */
-function drawPacks(){
-  // the seasonal packs (Spooky Season, Christmas) sit on top while they're out, then the ladder of levels
-  let html = "", head = t => `<h3 style="grid-column:1/-1;margin:6px 0 -4px;font-family:var(--head);font-weight:900;font-size:20px">${t}</h3>`;
-  const order = PACKS.map((p, i) => i).sort((a, b) => (PACKS[b].seasonal ? 1 : 0) - (PACKS[a].seasonal ? 1 : 0));
-  const anySeason = PACKS.some(p => p.seasonal && packState(p) !== "hidden");
-  order.forEach(i => { const p = PACKS[i];
-    const st = packState(p); if (st === "hidden") return;
-    if (anySeason && p.seasonal && !html.includes("This season")) html += head("This season");
-    if (anySeason && !p.seasonal && !html.includes("Levels")) html += head(LAB ? "Labs" : "Levels");
-    const got = packStars(p), tot = p.songs.length * 3, won = !!PK.won[wonKey(p)], pct = Math.round(100 * got / tot), pv = prevPack(p);
-    const lockLine = st === "locked" ? `<div class="lockline"><svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg> Opens at ${NEED} stars in ${esc(pv.name)} <small>(you have ${packStars(pv)})</small></div>` : "";
-    html += `<button class="pack ${st === "open" ? "" : "locked"} ${won ? "won" : ""}" data-i="${i}" ${st === "open" ? "" : 'aria-disabled="true"'}>
-      <div class="cover" style="background:linear-gradient(135deg,${p.col} 0%,${p.col} 55%,${p.col2} 140%)"><b>${p.lv ? `<small style="display:block;font-size:14px;opacity:.85">${LAB ? "Lab" : "Level"} ${p.lv}</small>` : ""}${esc(p.name)}</b><span class="emo">${p.ic ? FMAIcon(p.ic) : (p.lv || "")}</span><span class="tro">${won ? trophy(p, true) : ""}</span></div>
-      <div class="body">${lockLine || `<div class="bar"><i style="width:${pct}%"></i></div><div class="nums"><span><img src="star-on.png" alt=""> ${got} of ${tot} stars</span><span>${won ? "Trophy won!" : pct + "%"}</span></div>`}
-        ${INST === "guitar" && p.skill ? `<small>${esc(p.skill)}</small>` : ""}
-        <div class="prize"><span class="pic">${prizePic(p)}</span><span>${won ? "You won the" : "Finish it to win the"} <b>${esc(p.prize.label)}</b></span></div></div></button>`;
-  });
-  $("packs").innerHTML = html;
-  checkTrophies();
+/* ---------- your place: the scene for a level ----------
+   Levels 1 to 3 the bedroom, 4 and 5 the garage (it fills up as Slow badges come in), 6 to 8 your own stage with whatever
+   you've won for it in Boss Battle, 9 and 10 the big night. A streak lifts the lights a little. */
+let scene = null, buddy = null, placeNow = "";
+const drawBuddy = () => { if (!buddy) buddy = PlayerArt.buddy($("who"), { tap: false }); };
+function drawPlace(p){
+  const lv = p.lv || 1, el = $("place"), all = [4, 5].map(n => ladder()[n - 1]).filter(Boolean).flatMap(x => ids(x).map(id => starsOf(x, id) > 0)), n = 1 + Math.round(4 * all.filter(Boolean).length / Math.max(1, all.length));
+  const key = lv <= 3 ? "bed" : lv <= 5 ? "garage" + n : lv <= 8 ? "stage" : "night"; if (key === placeNow) return; placeNow = key;
+  let pieces = []; if (key === "stage") try { pieces = FMATour.pieces(); } catch (e) {}
+  if (lv <= 3) scene = FMAWorld.bedroom(el);
+  else if (lv <= 5) scene = FMAWorld.garage(el, { n });
+  else scene = FMAWorld.stage(el, key === "night" ? { pieces: [1, 2, 3, 4, 5, 6, 7, 8], sky: "night" } : { pieces, sky: "dusk" });
 }
-$("packs").onclick = e => { const b = e.target.closest(".pack"); if (!b) return; const p = PACKS[Number(b.dataset.i)];
-  if (packState(p) !== "open") { b.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 300 }); return; }
-  openPack(p); };
-// any pack at 100% that hasn't had its trophy yet gets it now (stars can come from Falling Notes too)
+const whoStands = () => { $("who").hidden = !!cur && O.hop && view !== "scores"; };      // one character at a time: hopping on the notes, or standing in the place
+const lift = n => { $("place").style.setProperty("--lift", Math.max(0, Math.min(4, n))); };
+
+/* ---------- 1. home: one level at a time ---------- */
+const lockIcon = `<svg viewBox="0 0 24 24" width="17" height="17" aria-label="not open yet"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`;
+const BCOL = ["#BFE3C4", "#8ECAE6", "#F2A9D6"];
+// the badges a song has won, as little rosettes (none won, nothing drawn)
+const badges = (st, dia) => st ? `<span class="got" role="img" aria-label="${st} of 3 badges${dia ? " and the diamond" : ""}">${BCOL.slice(0, st).map(c => `<svg viewBox="0 0 26 30"><path d="M8 16l-3 12 8-4 8 4-3-12z" fill="${c}" stroke="#26211f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13" cy="11" r="9" fill="${c}" stroke="#26211f" stroke-width="2.4"/><circle cx="13" cy="11" r="3.4" fill="#fff"/></svg>`).join("")}${dia ? `<img src="diamond.svg" alt="">` : ""}</span>` : "";
+const cleanTitle = t => t.replace(/ \((Halloween|original riff|picking pattern|bars [^)]*|chorus|sea shanty|Are You Sleeping\?|Galop Infernal|Wiegenlied)\)$/, "").replace(/ – (opening|theme|rhythm riff|opening riff|opening theme).*$/, "");
+const nameOf = id => cleanTitle(SONGS[id].title) + (id.includes("@") ? " (opening)" : "");
+const word = LAB ? "Lab" : "Level", things = LAB ? "riff" : "song";
+let encores = false;
+function drawHome(p){
+  if (!PACKS.length) return;
+  pack = p = p || pack || currentPack();
+  const nx = nextIn(p), list = ids(p), done = slowDone(p), gold = isGold(p), later = ladder()[ladder().indexOf(p) + 1];
+  drawPlace(p); drawBuddy(); cur = null; whoStands(); lift(0);
+  document.body.classList.remove("playing", "scores", "ready"); view = ""; ["levels", "player", "top"].forEach(x => $(x).hidden = true); $("home").hidden = false; homeBk.textContent = homeWord; $("meter").innerHTML = "";
+  $("playCard").innerHTML = `<div class="t"><h2>${p.lv ? word + " " + p.lv + ": " : ""}${esc(p.name)}</h2>${INST === "guitar" && p.skill ? `<span>${esc(p.skill)}</span>` : ""}</div>
+    ${nx ? `<p class="steps" style="margin-top:12px">${steps(nx.stage)}</p>` : ""}<button class="big play" id="playNext">Play ${esc(nameOf(nx ? nx.id : list[0]))}</button>`;
+  $("playNext").onclick = () => launch(nx ? nx.id : list[0], true);
+  const row = (id, i, extra) => { const st = starsOf(p, id), open = extra || songOpen(p, id), me = nx && nx.id === id;
+    return `<button class="song${st ? " done" : ""}${me ? " next" : ""}${open ? "" : " shut"}" data-id="${id}" ${open ? "" : 'aria-disabled="true"'}><span class="no">${open ? (extra ? "+" : i + 1) : lockIcon}</span><b>${esc(nameOf(id))}</b>${open ? badges(st, look(p, id).diamond) : ""}</button>`; };
+  let h = list.map((id, i) => row(id, i)).join("");
+  // the prize, the riff stop, and what's next: one row each
+  h += `<div class="row1"><span class="ic">${done || isWon(p) ? trophy(p, gold, 40) : prizePic(p)}</span><span class="m"><b>${esc(p.prize.label)}</b><span>${gold ? "Yours, with the gold trophy" : isWon(p) ? "Yours. Win every badge for the gold trophy" : "Learn every " + things + " to win it"}</span></span></div>`;
+  const stop = LAB || INST !== "guitar" || !p.lv ? null : ladder().slice(0, p.lv).reverse().find(x => PK.won[x.id] || slowDone(x));      // the latest finished level's riff stop
+  if (stop) { const n = stop.lv, L = LAB_LOOK[n - 1];
+    h += `<a class="row1" href="songs.html?lab#lab${n}"><span class="ic">${FMAIcon(L.ic)}</span><span class="m"><b>Riff stop ${n}: ${LAB_NAMES[n - 1]}</b><span>An extra for rock guitar</span></span></a>`; }
+  const mo = moreIds(p);
+  if (mo.length) { h += `<button class="quiet" id="moreBtn" aria-expanded="${encores}">${encores ? "Hide encore songs" : "Encore songs"}</button>`; if (encores) h += mo.map((id, i) => row(id, i, true)).join(""); }
+  if (later && packState(later) === "locked") h += `<div class="row1 shut"><span class="ic">${lockIcon}</span><span class="m"><b>${word} ${later.lv}: ${esc(later.name)}</b><span>Learn every ${things} to open it</span></span></div>`;
+  const xm = LAB ? null : PACKS.find(x => x.seasonal && x !== p && inSeason(x));
+  if (xm) h += `<button class="row1" data-pack="${xm.id}"><span class="ic">${FMAIcon(xm.ic)}</span><span class="m"><b>${esc(xm.name)}</b><span>Five songs for the season</span></span></button>`;
+  $("songList").innerHTML = h;
+}
+const drawView = () => { $("viewPick").hidden = INST !== "piano" || LAB; $("vStaff").setAttribute("aria-pressed", PK.view !== "falling"); $("vFall").setAttribute("aria-pressed", PK.view === "falling"); };
+const LAB_NAMES = ["Straight Notes", "Palm Mutes", "Slides", "Hammer-ons", "Pull-offs", "Bends", "Vibrato", "Power Zone", "Lead Zone", "The Box"];
+const setHash = p => history.replaceState(null, "", location.pathname + location.search + (p ? "#" + p.id : ""));
+function openPack(p){ stopRun(); cur = null; encores = false; $("pop").hidden = true; setHash(p === currentPack() ? null : p); drawHome(p); window.scrollTo(0, 0); }
+$("songList").onclick = e => {
+  if (e.target.closest("#moreBtn")) { encores = !encores; drawHome(); return; }
+  const g = e.target.closest("[data-pack]"); if (g) { openPack(PACKS.find(p => p.id === g.dataset.pack)); return; }
+  const b = e.target.closest(".song"); if (!b || b.classList.contains("shut")) return;
+  launch(b.dataset.id, false); };
+$("vStaff").onclick = () => { PK.view = "staff"; savePK(); drawView(); };
+$("vFall").onclick = () => { PK.view = "falling"; savePK(); drawView(); };
+// open a song from this level; go = start straight away
+function launch(id, go){
+  const ps = paced(SONGS[id], pack);
+  if (INST === "piano" && PK.view === "falling" && !id.includes("@")) { keepOpened();
+    location.href = "keys.html?song=" + encodeURIComponent(id) + "&pack=" + pack.id + (ps && ps.paced ? "&bpm=" + ps.tempo + (ps.paced.cut ? "&bars=" + ps.bars : "") : ""); return; }
+  openSong(ps); if (go) begin(stageOf(pack, id));
+}
+
+/* ---------- 2. every level they've reached, and the next one ---------- */
+function drawLevels(){
+  drawView(); $("home").hidden = true; $("levels").hidden = false; homeBk.textContent = "Back"; const l = ladder(), first = l.find(p => packState(p) === "locked");
+  const card = p => { const st = packState(p); if (st === "hidden" || (st === "locked" && p !== first)) return "";
+    const n = ids(p).filter(id => starsOf(p, id)).length, nm = (p.lv ? word + " " + p.lv + ": " : "") + esc(p.name);
+    return st === "locked" ? `<div class="row1 shut"><span class="ic">${lockIcon}</span><span class="m"><b>${nm}</b></span></div>`
+      : `<button class="row1" data-pack="${p.id}"><span class="ic">${FMAIcon(p.ic)}</span><span class="m"><b>${nm}</b><span>${n} of ${p.songs.length} ${things}s</span></span>${isWon(p) ? trophy(p, isGold(p), 40) : ""}</button>`; };
+  const sea = PACKS.filter(p => p.seasonal).map(card).join("");
+  $("levelList").innerHTML = l.map(card).join("") + (sea ? `<h3 class="sect">Seasonal</h3>` + sea : "")
+    + (INST === "guitar" ? `<h3 class="sect">${LAB ? "Songs" : "Extra"}</h3><a class="row1" href="songs.html${LAB ? "" : "?lab"}"><span class="ic">${FMAIcon(LAB ? "sprout" : "bolt")}</span><span class="m"><b>${LAB ? "Song Packs" : "Riff Lab"}</b><span>${LAB ? "Ten levels of songs" : "Ten riff stops for rock guitar"}</span></span></a>` : "");
+  window.scrollTo(0, 0);
+}
+$("allBtn").onclick = drawLevels; $("allBtn").textContent = LAB ? "All labs" : INST === "piano" ? "Levels and options" : "All levels";
+// on this page the header button goes back up to the level
+const homeBk = document.querySelector(".slim .home"), homeWord = LAB ? "Back" : "Games";
+homeBk.addEventListener("click", e => { if (!$("levels").hidden) { e.preventDefault(); drawHome(); } });
+$("levelList").onclick = e => { const b = e.target.closest("[data-pack]"); if (b) openPack(PACKS.find(p => p.id === b.dataset.pack)); };
+
+/* ---------- prizes ----------
+   Every Slow badge in a level wins its prize. Worked out from the badges each time; PK.won only remembers it's been shown. */
+const GAME = LAB ? "riff-lab" : "song-packs";
+const newPrizes = () => PACKS.filter(p => !PK.won[wonKey(p)] && slowDone(p));
 function checkTrophies(){
-  const p = PACKS.find(p => !PK.won[wonKey(p)] && packStars(p) >= p.songs.length * 3);
-  if (!p) return false;
-  PK.won[wonKey(p)] = new Date().toISOString().slice(0, 10); savePK();
-  const g = FMAPicks.grant(p.prize.part, p.prize.value, (LAB ? "lab:" : "pack:") + p.id, "finishing " + p.name, 50) || {};
-  $("popBox").innerHTML = `<div class="trophy">${trophy(p, true, 120)}</div><h3>${esc(p.name)} complete!</h3>
-    ${g.picks ? `<p><b>+${g.picks} picks</b></p>` : `<div class="prizepic">${prizePic(p)}</div><p>You won the <b>${esc(p.prize.label)}</b>!</p>`}
-    <a class="big" href="./#character" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--fg)">Dress up my player</a><button class="ghost" id="pOk" style="margin-top:8px;width:100%">Keep playing</button>`;
-  $("pop").hidden = false; PlayerArt.popIn($("popBox"), "win");
-  $("pOk").onclick = () => { $("pop").hidden = true; drawPacks(); if (pack) drawPack(); };
-  if (!SIM) FMAStudent.send(GAME, { detail: p.name + " trophy", mode: "pack", level: p.id, score: 100, right: 1, total: 1, improved: false });
+  const got = newPrizes(); if (!got.length) return false;
+  keepOpened();
+  let picks = 0; const items = [];
+  got.forEach(p => { PK.won[wonKey(p)] = new Date().toISOString().slice(0, 10);
+    const g = FMAPicks.grant(p.prize.part, p.prize.value, (LAB ? "lab:" : "pack:") + p.id, "finishing " + p.name, 50) || {}; if (g.picks) picks += g.picks; else items.push(p); });
+  savePK();
+  const last = got[got.length - 1], later = last.seasonal ? null : ladder()[ladder().indexOf(last) + 1];
+  $("popBox").innerHTML = `<h3>${got.length > 1 ? "You've won prizes!" : esc(last.name) + " complete!"}</h3>
+    <div class="${items.length > 1 ? "many" : ""}">${(items.length ? items : got.slice(-1)).map(p => `<div class="prizepic">${items.length ? prizePic(p) : trophy(p, false, 120)}</div>`).join("")}</div>
+    ${items.length ? `<p>${esc(items.map(p => p.prize.label).join(", "))}</p>` : ""}${picks ? `<p>+${picks} picks</p>` : ""}
+    <button class="big" id="pOk">${later && got.length === 1 ? "On to " + word + " " + later.lv : "Keep playing"}</button><a class="ghost" href="./#character">Wear it</a>`;
+  if (!items.length) $("popBox").querySelector("a.ghost").remove();
+  $("pop").hidden = false; victory(); PlayerArt.popIn($("popBox"), "win");
+  $("pOk").onclick = () => openPack(currentPack());
+  if (!SIM) got.forEach(p => FMAStudent.send(GAME, { detail: p.name + " trophy", mode: "pack", level: p.id, score: 100, right: 1, total: 1, improved: false }));
   return true;
 }
-const GAME = LAB ? "riff-lab" : "song-packs";
+function goldPop(p){
+  $("popBox").innerHTML = `<h3>Gold trophy!</h3><div class="prizepic">${trophy(p, true, 124)}</div><p>Every badge in ${esc(p.name)}</p><button class="big" id="pOk">Keep playing</button>`;
+  $("pop").hidden = false; victory(); PlayerArt.popIn($("popBox"), "win"); $("pOk").onclick = () => openPack(currentPack());
+}
 
-/* ---------- 2. one pack ---------- */
-function openPack(p){
-  pack = p; $("packsView").hidden = true; $("packView").hidden = false; $("player").hidden = true; drawPack(); window.scrollTo(0, 0);
-  history.replaceState(null, "", location.pathname + location.search + "#" + p.id);
-}
-function drawPack(){
-  const p = pack, got = packStars(p), tot = p.songs.length * 3;
-  $("packHead").innerHTML = `<div class="cover" style="background:linear-gradient(135deg,${p.col} 0%,${p.col} 55%,${p.col2} 140%)"><span class="emo">${p.ic ? FMAIcon(p.ic) : (p.lv || "")}</span><div><b>${esc(p.name)}</b>
-    <div style="font-weight:700;opacity:.9">${p.lv ? (LAB ? "Lab " : "Level ") + p.lv + " · " : ""}${got} of ${tot} stars${PK.won[wonKey(p)] ? " · trophy won" : ""}</div></div><span style="margin-left:auto">${trophy(p, !!PK.won[wonKey(p)], 54)}</span></div>
-    <div class="bar" style="margin-top:10px"><i style="width:${Math.round(100 * got / tot)}%"></i></div>${INST === "guitar" && p.skill ? `<p style="margin:8px 2px 0;color:var(--muted);font-weight:600">${esc(p.skill)}</p>` : ""}`;
-  $("viewPick").hidden = INST !== "piano";
-  $("vStaff").setAttribute("aria-pressed", PK.view !== "falling"); $("vFall").setAttribute("aria-pressed", PK.view === "falling");
-  const list = ids(p), nextId = list.find(id => !starsOf(p, id)) || list.find(id => starsOf(p, id) < 3);
-  $("songList").innerHTML = list.map(id => { const s = SONGS[id]; if (!s) return ""; const st = starsOf(p, id), nx = id === nextId;
-    const lvl = !LAB && p.lv && INST === "guitar" ? levelOf(p, id) : "";
-    const ps = paced(s, p), part = ps && ps.paced && ps.paced.cut ? `<span class="fma-info" style="margin-right:6px">First ${ps.bars} bars</span>` : "";
-    return `<button class="song${nx ? " next" : ""}" data-id="${id}"><span class="meta"><b>${esc(cleanTitle(s.title))}${nx ? '<span class="here">TRY THIS</span>' : ""}</b><small>${lvl ? `<span class="fma-info" style="margin-right:6px">${lvl}</span>` : ""}${part}${esc(s.hook || "")}</small></span><span class="rew" aria-label="${st} stars">${starImgs(st, (P.songs[rk(p, id)] || {}).diamond)}</span></button>`; }).join("");
-}
-// a review song's label: which earlier level it comes from (new songs at this pack's own level get "New")
-function levelOf(p, id){
-  const r = tabRule(p, id), key = JSON.stringify(r);
-  const own = JSON.stringify(tabRule(p, ids(p)[0]));
-  if (key === own) return "New";
-  const L = { [JSON.stringify(R1e)]: 1, [JSON.stringify(R1E)]: 1, [JSON.stringify(R2)]: 2, [JSON.stringify(R3)]: 3, [JSON.stringify(R4)]: 4, [JSON.stringify(R5)]: 5 }[key];
-  return L ? "Level " + L + " review" : "Review";
-}
-const cleanTitle = t => t.replace(/ \((Halloween|original riff)\)$/, "");
-$("songList").onclick = e => { const b = e.target.closest(".song"); if (!b) return;
-  if (INST === "piano" && PK.view === "falling") { const ps = paced(SONGS[b.dataset.id], pack);
-    location.href = "keys.html?song=" + encodeURIComponent(b.dataset.id) + "&pack=" + pack.id + (ps && ps.paced ? "&bpm=" + ps.tempo + (ps.paced.cut ? "&bars=" + ps.bars : "") : ""); return; }
-  openSong(paced(SONGS[b.dataset.id], pack)); };
-$("vStaff").onclick = () => { PK.view = "staff"; savePK(); drawPack(); };
-$("vFall").onclick = () => { PK.view = "falling"; savePK(); drawPack(); };
-$("toPacks").onclick = goPacks;
-function goPacks(){ stopRun(); pack = null; $("pop").hidden = true; $("player").hidden = true; $("packView").hidden = true; $("packsView").hidden = false; drawPacks(); history.replaceState(null, "", location.pathname + location.search); window.scrollTo(0, 0); }
-
-if (LAB) {
-  document.title = "Riff Lab"; document.querySelector(".fma-band h1").textContent = "Riff Lab";
-  document.querySelector("#packsView h2").textContent = "Learn the moves of rock guitar";
-  $("introLine").textContent = "Ten labs, one new move each. 3 stars a riff. Get them all for the trophy.";
-  $("toPacks").textContent = "← All labs"; $("back").textContent = "← Lab";
-}
+/* ---------- loading ---------- */
+if (LAB) { document.title = "Riff Lab"; document.querySelector(".slim h1").textContent = "Riff Lab"; $("levels").querySelector("h2").textContent = "All labs";
+  const a = document.querySelector(".slim .home"); a.href = "songs.html"; a.textContent = "Back"; }
 if (LAB && INST === "piano") {
-  $("packs").innerHTML = `<div class="card" style="grid-column:1/-1"><h2>Riff Lab is for guitar</h2><p>Every riff here is guitar tab. Piano players: Song Packs has the same songs for you.</p><a class="big" href="songs.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--fg)">Go to Song Packs</a></div>`;
+  $("place").hidden = true; $("allBtn").hidden = true;
+  $("playCard").innerHTML = `<h2>Riff Lab is for guitar</h2><a class="big" href="songs.html">Go to Song Packs</a>`;
 } else fetch(LAB ? "riff-lab.json" : "piano-songs.json", { cache: "no-store" }).then(r => r.json()).then(j => {
   if (LAB) PACKS = j.labs.map((l, i) => Object.assign({ id: "lab" + l.lab, lv: l.lab, name: l.name, skill: l.skill, open: i === 0,
     songs: l.riffs.map(r => { SONGS[r.id] = r; return [r.id, null]; }) }, LAB_LOOK[i]));
-  else j.forEach(s => SONGS[s.id] = s);
+  else { j.forEach(s => SONGS[s.id] = s);
+    PACKS.forEach(p => p.songs.concat(p.more || []).forEach(([id]) => { const [b, n] = id.split("@"); if (n) SONGS[id] = Object.assign(reshape(SONGS[b], { bars: Number(n) }), { id }); })); }
   easiestFirst(); checkNoteLengths();
-  drawPacks();
   const p = PACKS.find(p => p.id === location.hash.slice(1));
-  if (p && packState(p) === "open") openPack(p);
-}).catch(() => { $("listErr").hidden = false; $("listErr").textContent = "Couldn't load the songs. Check your connection and refresh."; });
-if (INST === "piano" && !LAB) $("introLine").textContent = "3 stars a song, in either view. Get them all for the trophy.";
+  drawHome(p && packState(p) === "open" ? p : currentPack());
+  // back from Falling Notes with "Next song": any prize first, otherwise straight on (?next=the song just played)
+  if (q.has("next")) { const nx = nextIn(pack, q.get("next")), u = new URLSearchParams(q); u.delete("next"); history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : "") + location.hash);
+    if (nx && !newPrizes().length && !(slowDone(pack) && currentPack() !== pack)) { launch(nx.id, false); return; } if (slowDone(pack)) drawHome(currentPack()); }
+  checkTrophies();      // badges can come from Falling Notes too, or from before the prize moved to the Slow badges
+}).catch(e => { console.error(e); $("listErr").hidden = false; $("listErr").textContent = "Couldn't load the songs. Check your connection and refresh."; });
 
 /* ---------- melody to guitar tab ----------
    With a pack rule [strings, highest fret]: try every group of that many neighbouring strings, in every octave (the key
@@ -618,6 +794,15 @@ function click(when, accent){
   o.frequency.value = accent ? 1800 : 1200; g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(accent ? 0.22 : 0.14, when + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
   o.connect(g); g.connect(out); o.start(when); o.stop(when + 0.06); scheduled.push(o);
 }
+// the soft tick on each beat at Slow. Very quiet, very short and very high (6.5 kHz): the listener only names notes between
+// 70 and 1400 Hz, and it's too small a jump in loudness to pass for a pick, so the microphone lets it go by
+function softTick(when){
+  const c = audio(), o = c.createOscillator(), g = c.createGain();
+  o.frequency.value = 6500; g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(0.05, when + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.03);
+  o.connect(g); g.connect(out); o.start(when); o.stop(when + 0.035); scheduled.push(o);
+}
+// the one victory sound: a new badge or a prize
+function victory(){ const t = audio().currentTime + 0.1; [60, 64, 67, 72].forEach((m, i) => tone(m, t + i * 0.11, i === 3 ? 1.3 : 0.5, 0.2)); }
 function hush(){ const t = ac ? ac.currentTime : 0; scheduled.splice(0).forEach(o => { try { o.stop(t); } catch (e) {} }); }
 const PCS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 function chordTones(name){
@@ -633,21 +818,22 @@ let W = 0, H = 0, DPR = 1, PXB = 90, PLAYX = 100, TOP = 100, GAP = 22, shift = 0
 let clefOK = false;
 function layout(){
   DPR = Math.min(2, window.devicePixelRatio || 1);
-  const isTab = INST === "guitar";
-  cv.style.height = (isTab ? 250 : 270) + "px";
+  const isTab = INST === "guitar", low = innerHeight <= 520;
+  GAP = isTab ? (low ? 20 : 24) : (low ? 14 : 19);
+  TOP = isTab ? (low ? 62 : 92) : (low ? 58 : 104);                    // room above for the character's hops
+  cv.style.height = (isTab ? TOP + 5 * GAP + (O.names ? 38 : low ? 22 : 30) : TOP + 4 * GAP + (low ? 44 : 74)) + "px";
   const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  GAP = isTab ? 24 : 20;
-  TOP = isTab ? 92 : 108;                     // room above for the character's hops
   PLAYX = Math.max(80, Math.min(170, W * 0.24));
   // tight enough to see what's coming, wide enough that the shortest notes don't crowd
   const minD = cur ? Math.min(...cur.notes.slice(1).map((n, i) => n.t - cur.notes[i].t).filter(d => d > 0)) : 1;
   PXB = Math.max(34 / Math.max(0.25, minD), Math.min(130, W / 7));
   g2.font = "64px serif"; const a = g2.measureText("\u{1D11E}").width, b = g2.measureText("\u{1D127}").width; clefOK = a > 8 && Math.abs(a - b) > 1;
 }
-addEventListener("resize", () => { if (cur) layout(); });
+addEventListener("resize", () => { if (cur && !$("stage").hidden) layout(); });
 
 /* the character, drawn onto the canvas from its own SVG (no extra layers on top of the notes) */
+const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;      // less motion: they step from note to note, no leaping
 let charImg = null, charAspect = 0.8;
 function makeChar(){
   // give the SVG a real size from its viewBox, or browsers treat it as 300x150 and squash the aspect
@@ -660,68 +846,80 @@ function makeChar(){
 }
 
 /* ---------- a run ---------- */
-let mode = O.mode, speed = O.speed, running = false, demo = false, finished = false;
+let mode = "learn", speed = "slow", running = false, demo = false, finished = false, starting = 0, breathT = 0;
 let notes = [], idx = 0, pos = -4, t0 = 0, spb = 0.6, countBeats = 4, countUnit = 1, endBeat = 0, lastFrame = 0;
-let hopFrom = -1, hopTo = 0, hopAt = 0, trans = 0, LEG = false;
-const LEGATO = ["hammer", "pull", "slide", "slidedown"];      // learn mode: the character's last hop (note indices)
+let stage = "learn", climb = [], at = 0, tries = 0, went = {}, fresh = 0, again = false, before0 = "", lastCard = {};      // where they are: learn, challenge (climb[at] is the speed now) or solo (one speed)
+let hopFrom = -1, hopTo = -1, hopAt = 0;      // Learn: the character's last hop (note indices)
+let trans = 0, LEG = false, meter = null, phrases = [], watcher = null;
+const LEGATO = ["hammer", "pull", "slide", "slidedown"];
 const pops = [];
 const stats = { hit: 0, first: 0, perfect: 0, miss: 0, combo: 0, maxCombo: 0 };
-const SPEED_STARS = { slow: 1, med: 2, full: 3 };      // Play along at PLAY_PCT% or better wins that speed's star; Learn wins none (Dave, 14 Oct 2026)
-// Stars mean one thing only: the speeds you've beaten (Dave, 9 Nov 2026). 75% on Slow = 1st star, Medium = 2nd, Fast = 3rd;
-// every note at Fast wins the diamond. The % is just that run's score. Each speed button lights its stars once they're won,
-// so the stars on the buttons are the same stars as on the result and in the song list.
-function drawSpeedStars(r){
-  $("speeds").querySelectorAll("button").forEach(b => { const n = SPEED_STARS[b.dataset.k], st = b.querySelector(".spst"); if (!st) return;
-    st.className = "spst" + (r && r.stars >= n ? " won" : "");
-    st.innerHTML = "★".repeat(n) + (b.dataset.k === "full" && r && r.diamond ? '<img src="diamond.svg" alt="diamond">' : ""); });
-}
+const SPEED_STARS = { slow: 1, med: 2, full: 3 };      // the badge each speed wins (saved as `stars`)
 const speedF = () => (SPEEDS.find(s => s.k === speed) || SPEEDS[0]).f;
 function resetRun(){
-  hush(); clearTimeout(simT); simTs.forEach(clearTimeout); simTs.length = 0;
-  running = false; demo = false; finished = false; idx = 0;
+  hush(); clearTimeout(simT); simTs.forEach(clearTimeout); simTs.length = 0; starting++;
+  if (watcher) { watcher.off(); watcher.stop(); watcher = null; }
+  running = false; demo = false; finished = false; idx = 0; hopFrom = -1; hopTo = -1; hopAt = 0;
   if (cur) {
     const tab = INST !== "guitar" ? null : cur.notes[0].s !== undefined ? cur.notes.map(n => ({ s: n.s, f: n.f, sounding: n.m })) : toTab(cur.notes, tabRule(pack, cur.id));
     shift = INST === "piano" ? staffShift(cur.notes) : 0;
     notes = cur.notes.map((n, i) => ({ i, t: n.t, d: n.d, m: tab ? tab[i].sounding : n.m, res: null, tries: 0, tab: tab && tab[i], tech: n.tech || [], bend: n.bend || 0 }));
     LEG = notes.some(n => n.bend || n.tech.some(x => LEGATO.includes(x)));
     trans = tab && tab.length ? (((tab[0].sounding - cur.notes[0].m) % 12) + 12) % 12 : 0;      // a key change for guitar, in semitones
+    if (mode === "play") {      // star phrases: shorter and closer together in a short song, so there's still an Encore to win
+      const n = notes.length;
+      phrases = (n < 40 ? FMAStreak.phrases(n, 4, Math.max(5, Math.floor((n - 12) / 2))) : FMAStreak.phrases(n)).map(([a, b]) => ({ a, b, left: b - a + 1, lost: false }));
+      phrases.forEach(f => { for (let i = f.a; i <= f.b; i++) notes[i].star = f; });
+    }
   } else notes = [];
   endBeat = notes.length ? notes[notes.length - 1].t + notes[notes.length - 1].d : 0;
   pos = mode === "learn" ? -1.5 : -countBeats;
-  hopFrom = -1; hopTo = -1; hopAt = 0;
   Object.assign(stats, { hit: 0, first: 0, perfect: 0, miss: 0, combo: 0, maxCombo: 0 });
-  pops.length = 0;
-  $("go").textContent = INST === "guitar" && !micOn && !SIM ? "Start (allow microphone)" : "Start"; $("hear").textContent = "► Hear it"; $("score").textContent = ""; $("count").style.opacity = 0; $("combo").style.opacity = 0;
-  $("latBox").hidden = !(O.mic && mode === "play");
-  hint(); glowKey();
+  pops.length = 0; $("score").textContent = ""; $("count").style.opacity = 0; lift(0);
+    hint(); glowKey();
 }
+/* What the song screen shows: "ready" (the notes and Start), "run" (the notes, and Stop where Back was) or "scores" */
+let view = "";
+function show(v){
+  view = v; const sc = v === "scores", run = v === "run";
+  $("stage").hidden = sc; $("panel").hidden = !sc; $("ctl").hidden = v !== "ready"; $("hint").hidden = sc; $("optRow").hidden = run; if (run) closeOpts(); if (!run) $("micRow").hidden = true; else if (micOn) $("micRow").hidden = false;
+  document.body.classList.toggle("scores", sc); document.body.classList.toggle("ready", v === "ready"); $("back").textContent = run ? "Stop" : "Back"; $("hear2").hidden = !sc;
+  $("stepsAt").innerHTML = steps(stage === "learn" ? "learn" : "challenge", learnt(pack, cur.id));
+  if (sc) { $("meter").innerHTML = ""; $("score").textContent = ""; lift(0); }
+  drawPianoKeys(); if (sc) $("pkeys").hidden = true; else layout(); whoStands();
+}
+// nothing playing: a song still to learn waits with Start; a learnt one shows its score card. (Where every speed was already open,
+// under the old rules or for a teacher, the card shows straight away, so no speed that was open is out of reach.)
+const allOpen = () => !!window.FMA_UNLOCK_ALL || !!openedBefore()[pack.id];
+function idle(){ stage = stageOf(pack, cur.id); again = false; setMode(stage === "learn" && !(look(pack, cur.id).learn > 0) ? "learn" : "play", "slow"); if (stage === "learn" && !allOpen()) show("ready"); else scoreCard({}); }
 function hint(text){
   if (text !== undefined) { $("hint").textContent = text; return; }
   if (!cur) return;
-  const r = rec(rk(pack, cur.id));
-  $("hint").textContent = mode === "learn"
-    ? (techTip(notes[0]) || (INST === "guitar" ? "Number = fret, line = string. It waits for you." : "The notes wait for you.") + (r.stars ? "" : " Stars are in Play along."))
-    : r.diamond ? "Every speed beaten, and the diamond." : r.stars >= 3 ? "Every note on Fast wins the diamond." : `${PLAY_PCT}% on ${["Slow", "Medium", "Fast"][r.stars]} wins the next star.`;
-  drawSpeedStars(r);
+  $("hint").textContent = mode === "learn" ? (techTip(notes[0]) || (INST === "guitar" ? "Number = fret, line = string. It waits for you." : "The notes wait for you."))
+    : stage === "learn" ? PLAY_PCT + "% opens the Challenge" : stage === "challenge" ? "It speeds up by itself" : "Beat your best";
 }
 async function startRun(asDemo){
-  $("err").hidden = true;
   if (!cur) return;
-  audio();
-  if (O.mic && !asDemo && !SIM && !(window.FMAMidi && FMAMidi.active())) {
-    try { await openMic(); } catch (e) { $("err").hidden = false; $("err").textContent = (e && e.name === "NotAllowedError") ? "The microphone was blocked. Allow it in your browser settings, then try again." : "Couldn't start the microphone."; return; }
+  $("err").hidden = true; $("pop").hidden = true; clearTimeout(breathT); $("breath").hidden = true;
+  audio(); resetRun(); const me = starting; $("back").textContent = "Stop";
+  if (!asDemo && !SIM && !(window.FMAMidi && FMAMidi.active())) {
+    try { await openMic(); } catch (e) { if (me !== starting) return; idle(); $("err").hidden = false; $("err").textContent = (e && e.name === "NotAllowedError") ? "The microphone was blocked. Allow it in your browser settings, then try again." : "Couldn't start the microphone."; return; }
+    if (me !== starting || $("player").hidden) return;      // they went somewhere else while the microphone was opening
   }
-  resetRun(); running = true; demo = !!asDemo;
+  running = true; demo = !!asDemo; show("run"); hint(demo ? "Listen" : undefined);
   spb = 60 / (cur.tempo * (mode === "learn" && !demo ? LEARN_F : speedF()));
-  if (demo) spb = 60 / (cur.tempo * (mode === "play" ? speedF() : 1));
+  if (demo) spb = 60 / cur.tempo;      // "Hear it" is always the real speed
   countIn();
-  $("go").textContent = demo ? "Start" : "Stop"; if (demo) $("hear").textContent = "■ Stop";
+  $("meter").innerHTML = ""; meter = null;
+  if (mode === "play" && !demo) meter = FMAStreak($("meter"), { steps: notes.length < 40 ? [5, 10, 15] : [10, 20, 30], under: true,
+    onMult(m, base){ lift(base - 1 + (m > base ? 1 : 0)); if (base > 1 && buddy && running) buddy.moment("streak", 1200); } });
   if (buddy && !demo) buddy.moment("start", 1500);
-  lastFrame = performance.now(); fps.length = 0;
-  const sr = $("stage").getBoundingClientRect(); if (sr.top < 0 || sr.bottom > innerHeight) $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  lastFrame = performance.now(); fps.length = 0; quietFrom = lastFrame;
+  const sr = $("stage").getBoundingClientRect(); if ($("place").getBoundingClientRect().top < 0 || sr.bottom > innerHeight) $("top").scrollIntoView({ block: "start" });
   if (mode === "play" || demo) {
     t0 = ac.currentTime + 0.3 + countBeats * spb;
     for (let b = 0; b < countBeats - 1e-6; b += countUnit) click(t0 - (countBeats - b) * spb, b === 0);
+    if (!demo && speed === "slow" && O.tick) for (let b = 0; b < endBeat - 1e-6; b += countUnit) softTick(t0 + b * spb);
     if (demo) notes.forEach((n, i) => {
       const when = t0 + n.t * spb, prev = notes[i - 1], pm = n.tech.includes("pm");
       let fx = null, vol = 0.3, len = n.d * spb + 0.2;
@@ -732,15 +930,21 @@ async function startRun(asDemo){
       if (pm) { vol = 0.22; len = 0.14; }
       if (INST === "guitar") pluck(soundOf(n), when, len, vol, fx, pm); else tone(soundOf(n), when, len, vol, null, fx);
     });
-    if (O.backing || demo) cur.chords.forEach(([b, name], i) => {
+    if (O.backing || demo) (cur.chords || []).forEach(([b, name], i) => {
       const next = i + 1 < cur.chords.length ? cur.chords[i + 1][0] : endBeat, len = Math.max(0.3, (next - b) * spb);
       chordTones(name).forEach((m, k) => { m += trans > 6 ? trans - 12 : trans; tone(m, t0 + b * spb, len, k ? 0.07 : 0.11, "sine"); });
     });
   }
+  if (mode === "play" && !demo && !SIM && det && !(window.FMAMidi && FMAMidi.active())) {
+    // true silence for longer than the song itself ever asks for: say so, then start the song again
+    const rest = Math.max(...notes.map((n, i) => ((notes[i + 1] || { t: endBeat }).t - n.t) * spb));
+    watcher = FMAHear.watch(det, { inst: INST, quiet: Math.max(8, rest + 5), onPause(){ running = false; hush(); }, onResume(){ startRun(false); } });
+    setTimeout(() => { if (me === starting && watcher) watcher.on(); }, (countBeats * spb + 0.3) * 1000);
+  }
   if (SIM && !demo) sim();
 }
 const soundOf = n => n.tab ? n.tab.sounding : n.m + shift;
-function stopRun(){ resetRun(); }
+function stopRun(){ clearTimeout(breathT); $("breath").hidden = true; resetRun(); }
 /* one bar of count-in, counted up in the song's own beat (1 2 3 4 in 4/4, 1 2 3 in 3/4, 1 2 3 4 5 in 5/4) */
 function countIn(){
   const [n, d] = cur.ts;
@@ -794,8 +998,8 @@ function learnPress(pc, legato){
     stats.combo = n.tries ? 0 : stats.combo + 1; stats.maxCombo = Math.max(stats.maxCombo, stats.combo);
     hopFrom = idx - 1; hopTo = idx; hopAt = performance.now();
     idx++;
+    if (n.tries) hint();
     if (n.t > pos) pos = Math.max(pos, n.t - 0.25);
-    if (buddy && stats.combo && stats.combo % 10 === 0) buddy.moment("streak", 1200);
     score(); glowKey();
     const tip = techTip(notes[idx]); if (tip) hint(tip);
     if (idx >= notes.length) setTimeout(finish, 450);
@@ -818,17 +1022,17 @@ function playPress(pc, when, legato){
     n.res = "hit"; stats.hit++; if (perfect) stats.perfect++;
     stats.combo++; stats.maxCombo = Math.max(stats.maxCombo, stats.combo);
     pops.push({ n, text: perfect ? "Perfect!" : best.dt < 0 ? "Early" : "Late", born: performance.now() });
-    if (buddy && stats.combo % 15 === 0) buddy.moment("streak", 1200);
+    if (meter) { meter.hit(); if (n.star && !n.star.lost && !--n.star.left) meter.phrase(); }
+    if (watcher) watcher.heard();
     score();
   } else {
     const due = notes.find(n => !n.res && Math.abs((at - n.t) * spb) <= GOOD);
-    if (due && !legato && !preBend(due, pc)) { stats.combo = 0; due.wrong = performance.now(); score(); }
+    if (due && !legato && !preBend(due, pc)) { due.wrong = performance.now(); broke(due); if (watcher) watcher.heard(); }
   }
 }
-function score(){
-  $("score").textContent = "✓ " + stats.hit + " / " + notes.length;
-  const c = $("combo"); c.textContent = stats.combo >= 5 ? stats.combo + " in a row!" : ""; c.style.opacity = stats.combo >= 5 ? 1 : 0;
-}
+// a miss: the streak goes quietly back to the start, and a star phrase it was part of is over
+function broke(n){ stats.combo = 0; if (n.star) n.star.lost = true; if (meter) meter.miss(); score(); }
+function score(){ $("score").textContent = stats.hit + " / " + notes.length; }
 
 /* ---------- inputs: the mic or a MIDI keyboard (the screen piano only plays a key's sound) ---------- */
 if (window.FMAMidi) FMAMidi.onNote(ev => { if (ev.on && FMAMidi.active() && !$("player").hidden) { press(ev.note, null); flashKey(ev.note); } });
@@ -856,25 +1060,31 @@ function glowKey(){ $("pkeys").querySelectorAll(".glow").forEach(b => b.classLis
   const b = $("pkeys").querySelector(`button[data-m="${n.m + shift}"]`); if (b) b.classList.add("glow"); }
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || $("player").hidden) return;
-  if (e.key === " " && !e.repeat) { e.preventDefault(); $("go").click(); return; }
+  if (e.key === " " && !e.repeat) { e.preventDefault(); $($("back").textContent === "Stop" ? "back" : view === "scores" ? "pMain" : "go").click(); return; }
 });      // (computer-keyboard playing removed 14 Oct 2026: the real instrument only)
 
 /* The microphone: a note starts when the level jumps, and its pitch is read just after (the same listener as Falling Notes). */
-let det = null, tracker = null, micOn = false, heardAt = 0;      // the shared listener (fma-listen.js)
-async function openMic(){
+let det = null, tracker = null, micOn = false, heardAt = 0, quietFrom = 0, quietAt = 0;      // the shared listener (fma-listen.js)
+let opening = null;
+const openMic = () => opening || (opening = openMic1().finally(() => { opening = null; }));
+async function openMic1(){
   if (micOn) return;
   audio();
-  det = FMAListen.create(); await det.start({ ctx: ac });
-  tracker = FMAListen.notes(det, { legato: () => LEG || INST === "guitar",      // guitar: a first reading that was wrong (the overtone) can still be put right while the string rings
+  if (!det) det = FMAListen.create();
+  await FMAHear.start(det, { inst: INST, start: () => det.start({ ctx: ac }) });      // Allow, a listen to the room, then "Strum any strings"
+  if (!tracker) tracker = FMAListen.notes(det, { legato: () => LEG || INST === "guitar",      // guitar: a first reading that was wrong (the overtone) can still be put right while the string rings
     onLevel: rms => { $("lvl").firstChild.style.width = Math.min(100, rms * 600) + "%"; },
     onHeard: m => { if (m != null) { $("heard").textContent = "Hearing: " + noteName(m); heardAt = performance.now(); } else if (performance.now() - heardAt > 600) $("heard").textContent = "Hearing: –"; },
     onNote: (m, t, leg) => { press(m, mode === "play" ? t - O.lat : null, leg); flashKey(m); } });
   micOn = true; $("micRow").hidden = false;
 }
 function listen(){
-  if (!tracker || !O.mic || $("player").hidden) return;
+  if (!tracker || $("player").hidden) return;
   if (window.FMAMidi && FMAMidi.active()) return;
   tracker.step();
+  // Learn has no clock, so nobody is ever stopped there: after a long silence, just a line under the notes
+  if (running && !demo && mode === "learn") { const now = performance.now(); if (now - quietAt > 250) { quietAt = now;
+    if (det.level() > det.gateDb + 4) quietFrom = now; else if (now - quietFrom > 14000) { quietFrom = now; hint("I can't hear you yet. Play a bit louder, or move closer."); } } }
 }
 setInterval(listen, 12);
 
@@ -890,7 +1100,7 @@ function sim(){
 /* ---------- drawing ---------- */
 function rr(x, y, w, h, r){ g2.beginPath(); g2.roundRect ? g2.roundRect(x, y, w, h, r) : g2.rect(x, y, w, h); }
 const noteX = (t, p) => PLAYX + (t - p) * PXB;
-// where a note sits (its centre), and the top of its glyph, for the character to land on
+// where a note sits (its centre)
 function noteY(n){
   if (INST === "guitar") return TOP + n.tab.s * GAP;
   return TOP + 4 * GAP - (dia(n.m + shift) - E4) * GAP / 2;
@@ -924,10 +1134,15 @@ const headR = () => INST === "guitar" ? 13 : GAP * 0.78;
 // a note's pill: as long as the note (its value in beats x pixels a beat) less a 3 px gap, never shorter than its label needs
 const pillW = (n, R) => Math.max(INST === "guitar" ? 26 : R * 2, n.d * PXB - 3);
 const headHalf = R => INST === "guitar" ? 14 : R;          // from a pill's front edge to the centre of its label
+// a small star on every note of a star phrase (it goes if the phrase is broken)
+function star(c, x, y, r){
+  c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.48 : r; c.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); }
+  c.closePath(); c.fillStyle = "#CD499D"; c.strokeStyle = "#26211f"; c.lineWidth = 2; c.lineJoin = "round"; c.stroke(); c.fill();
+}
 function draw(now){
   const c = g2; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
   const p = songPos(), guitar = INST === "guitar";
-  c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+  c.fillStyle = "#FBF7EF"; c.fillRect(0, 0, W, H);
   // the lines: six strings or five staff lines
   const nLines = guitar ? 6 : 5;
   // on tab, the strings this song uses are drawn darker, so a one-string song shows its one string clearly
@@ -936,21 +1151,20 @@ function draw(now){
     c.strokeStyle = guitar ? (used.has(i) ? "#6B6558" : "#E2DCCF") : "#8C8576"; c.lineWidth = guitar ? (used.has(i) ? 1.6 : 1) + i * 0.35 : 1.4;
     c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
   c.textAlign = "center"; c.textBaseline = "middle";
-  if (guitar) { c.font = "900 15px Nunito, system-ui, sans-serif"; c.fillStyle = "rgba(255,255,255,.92)"; c.fillRect(0, TOP - 12, 30, 5 * GAP + 24);
-    ["e", "B", "G", "D", "A", "E"].forEach((ch, i) => { c.fillStyle = used.has(i) ? "#23231F" : "#C9C1B2"; c.fillText(ch, 14, TOP + GAP * i); }); }
-  else if (clefOK) { c.fillStyle = "#23231F"; c.font = Math.round(GAP * 6.4) + "px serif"; c.textBaseline = "alphabetic"; c.fillText("\u{1D11E}", 26, TOP + 4 * GAP + GAP * 1.05); c.textBaseline = "middle"; }
+  if (!guitar && clefOK) { c.fillStyle = "#23231F"; c.font = Math.round(GAP * 6.4) + "px serif"; c.textBaseline = "alphabetic"; c.fillText("\u{1D11E}", 26, TOP + 4 * GAP + GAP * 1.05); c.textBaseline = "middle"; }
   // bar lines
   const bb = cur.ts[0] * 4 / cur.ts[1];
   c.strokeStyle = "rgba(35,35,31,.18)"; c.lineWidth = 1.5;
   for (let b = Math.max(0, Math.ceil((p - PLAYX / PXB) / bb) * bb); noteX(b, p) < W; b += bb) { const x = Math.round(noteX(b, p)) + .5; if (x < 40) continue; c.beginPath(); c.moveTo(x, TOP); c.lineTo(x, TOP + (nLines - 1) * GAP); c.stroke(); }
   // the play line
-  c.fillStyle = "rgba(255,184,5,.22)"; c.fillRect(PLAYX - 16, TOP - 26, 32, (nLines - 1) * GAP + 52);
-  c.fillStyle = "#FFB805"; c.fillRect(PLAYX - 1.5, TOP - 26, 3, (nLines - 1) * GAP + 52);
+  c.fillStyle = "rgba(142,202,230,.35)"; c.fillRect(PLAYX - 16, TOP - 26, 32, (nLines - 1) * GAP + 52);
+  c.fillStyle = "#4AA8E0"; c.fillRect(PLAYX - 1.5, TOP - 26, 3, (nLines - 1) * GAP + 52);
+  drawChar(now, p);      // behind the notes, so frets, note names and stars always stay readable
   // the notes
   const next = mode === "learn" && running && !demo ? notes[idx] : null, R = headR();
   // Each note is a pill as long as its value (Dave, 2 Nov 2026): it starts where the note starts and runs for its length,
   // less a hairline gap, so continuous crotchets sit end to end and a minim is twice a crotchet. The fret or note name sits
-  // at the front, which is what reaches the play line first. hx is the front's centre (marks, ledger lines, the hop).
+  // at the front, which is what reaches the play line first. hx is the front's centre (marks, ledger lines).
   for (const n of notes) {
     const x = noteX(n.t, p), pw = pillW(n, R); if (x + pw < -20 || x > W + 60) continue;
     const y = noteY(n), hx = x + headHalf(R);
@@ -976,44 +1190,48 @@ function draw(now){
       if (O.names) { const nm = noteName(n.m).replace("#", "♯"); c.fillStyle = miss ? "#6B6558" : NINK[letter]; c.font = "900 " + (nm.length > 1 ? Math.round(R * 0.82) : Math.round(R * 1.05)) + "px Nunito, system-ui, sans-serif"; c.fillText(nm, hx, y + 1); }
       else if (SHARP[((n.m % 12) + 12) % 12]) { c.fillStyle = "#23231F"; c.font = "900 " + Math.round(R) + "px Nunito, system-ui, sans-serif"; c.fillText("♯", x - 9, y); }
     }
-    if (n === next) { const hr = guitar ? 13 : R; c.globalAlpha = 0.5 + 0.4 * Math.sin(now / 160); c.lineWidth = 4; c.strokeStyle = "#FFB805"; rr(x - 7, y - hr - 7, pw + 14, hr * 2 + 14, hr + 7); c.stroke(); }
+    if (n === next) { const hr = guitar ? 13 : R; c.globalAlpha = 0.5 + 0.4 * Math.sin(now / 160); c.lineWidth = 4; c.strokeStyle = "#CD499D"; rr(x - 7, y - hr - 7, pw + 14, hr * 2 + 14, hr + 7); c.stroke(); }
     c.globalAlpha = 1;
+    if (n.star && !n.star.lost && !(n.res === "miss")) star(c, hx + (guitar ? 17 : R + 4), y - (guitar ? 14 : R + 3), 8);
   }
+  if (guitar) { c.font = "900 15px Nunito, system-ui, sans-serif"; c.fillStyle = "rgba(251,247,239,.92)"; c.fillRect(0, TOP - 16, 28, 5 * GAP + 32);
+    ["e", "B", "G", "D", "A", "E"].forEach((ch, i) => { c.fillStyle = used.has(i) ? "#23231F" : "#C9C1B2"; c.fillText(ch, 14, TOP + GAP * i); }); }
   // "Perfect!" words
   c.font = "900 16px Nunito, system-ui, sans-serif";
   for (let i = pops.length - 1; i >= 0; i--) { const w = pops[i], age = (now - w.born) / 600; if (age > 1) { pops.splice(i, 1); continue; }
     c.globalAlpha = 1 - age; c.fillStyle = w.text === "Perfect!" ? "#3E7D4C" : "#6B6558"; c.fillText(w.text, Math.max(40, noteX(w.n.t, p)), noteY(w.n) + 34 + age * 16); }
   c.globalAlpha = 1;
-  drawChar(now, p);
 }
 /* The character leaps from note to note: a short arc that lands on each note as it's played. */
 function drawChar(now, p){
   if (!charImg || !notes.length) return;
-  const ch = INST === "guitar" ? 66 : 62, cw = ch * charAspect;
+  const ch = innerHeight <= 520 ? 46 : INST === "guitar" ? 66 : 62, cw = ch * charAspect;
   const R = headR();
   const at = i => { const n = notes[Math.max(0, Math.min(notes.length - 1, i))]; return { x: noteX(n.t, p) + headHalf(R), y: noteY(n) - R - 2 }; };
   let x, y;
-  if (!O.hop) { const a = at(Math.max(0, idx)); x = PLAYX - cw * 0.9; y = Math.min(a.y, TOP - 8); }
-  else if (running && (mode === "play" || demo)) {
+  if (!O.hop) return;      // a slow device: they stand in the scenery instead
+  if (running && (mode === "play" || demo)) {
     let j = -1; while (j + 1 < notes.length && notes[j + 1].t <= p) j++;
     if (j < 0) { const a = at(0); x = a.x - 30; y = a.y; }
     else if (j >= notes.length - 1) { const a = at(notes.length - 1); x = a.x; y = a.y; }
-    else { const a = at(j), b = at(j + 1), u = Math.max(0, Math.min(1, (p - notes[j].t) / (notes[j + 1].t - notes[j].t)));
+    else { const a = at(j), b = at(j + 1), u = STILL ? 0 : Math.max(0, Math.min(1, (p - notes[j].t) / (notes[j + 1].t - notes[j].t)));
       const hh = Math.min(46, 16 + Math.abs(b.x - a.x) * 0.25 + Math.abs(b.y - a.y) * 0.3);
       x = a.x + (b.x - a.x) * u; y = a.y + (b.y - a.y) * u - hh * Math.sin(Math.PI * u); }
   } else {
     // learn: stands on the last note played; hops onto each new one as you play it
     if (hopTo < 0) { const a = at(0); x = a.x - 34; y = a.y; }
-    else { const b = at(hopTo), a = hopFrom >= 0 ? at(hopFrom) : { x: b.x - 34, y: b.y }, u = Math.min(1, (now - hopAt) / 260);
+    else { const b = at(hopTo), a = hopFrom >= 0 ? at(hopFrom) : { x: b.x - 34, y: b.y }, u = STILL ? 1 : Math.min(1, (now - hopAt) / 260);
       x = a.x + (b.x - a.x) * u; y = a.y + (b.y - a.y) * u - 30 * Math.sin(Math.PI * u); }
   }
+  y = Math.max(ch + 2, y);      // very high notes: the head stays in the picture
   g2.drawImage(charImg, x - cw / 2, y - ch, cw, ch);
 }
 /* frame watch: if the device can't keep up (under ~30 frames a second for a couple of seconds), the hopping stops by itself */
 const fps = [];
+let slowDevice = false;
 function frame(now){
   const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
-  if (running && O.hop) { fps.push(dt); if (fps.length > 120) { const avg = fps.reduce((a, b) => a + b, 0) / fps.length; fps.length = 0; if (avg > 0.034) { O.hop = false; slowDevice = true; } } }
+  if (running && O.hop) { fps.push(dt); if (fps.length > 120) { const avg = fps.reduce((a, b) => a + b, 0) / fps.length; fps.length = 0; if (avg > 0.034) { O.hop = false; slowDevice = true; whoStands(); } } }
   if (running && mode === "learn" && !demo) {
     const n = notes[idx], stopAt = n ? n.t : endBeat + 1;
     pos = Math.min(stopAt, pos + dt / spb);
@@ -1026,93 +1244,123 @@ function frame(now){
     // marked missed before the listener, which names a note about 0.12 s after it starts, could say it was played; so a
     // note played a little late never counted, and a player who drifts behind lost more and more of the song).
     const wait = GOOD + O.lat + HEAR_DELAY;
-    if (!demo) for (const n of notes) { if (n.res) continue; if ((p - n.t) * spb > wait) { n.res = "miss"; stats.miss++; stats.combo = 0; score(); } else break; }
-    if (p > endBeat + 1 && (demo || notes.every(n => n.res))) { if (demo) resetRun(); else finish(); }
+    if (!demo) for (const n of notes) { if (n.res) continue; if ((p - n.t) * spb > wait) { n.res = "miss"; stats.miss++; broke(n); } else break; }
+    if (p > endBeat + 1 && (demo || notes.every(n => n.res))) { if (demo) { const v = before0; resetRun(); if (v === "scores") scoreCard(lastCard); else { idle(); } } else finish(); }
   }
   if (!$("player").hidden && W && cur) draw(now);
   requestAnimationFrame(frame);
 }
-let slowDevice = false;
 requestAnimationFrame(frame);
 
-/* ---------- end of a run: stars ---------- */
+/* ---------- end of a run ---------- */
+const report = (pct, improved) => { if (!SIM) FMAStudent.send(GAME, { detail: nameOf(cur.id), mode, level: mode === "play" ? speed : "learn", score: pct, right: stats.hit, total: notes.length, improved, instrument: INST }); };
+/* begin a stage. Learn: the song waits for them once through, then Slow (straight to Slow if they've been through it before).
+   Challenge: Slow, Medium, Fast by itself; a song over LONG seconds at Slow starts at the first speed not won yet. solo: one speed. */
+const LONG = 40;
+const slowSecs = () => { const n = cur.notes[cur.notes.length - 1]; return (n.t + n.d) * 60 / (cur.tempo * SPEEDS[0].f); };
+function begin(what, k){
+  stage = what; tries = 0; went = {}; fresh = starsOf(pack, cur.id); at = 0;
+  climb = what === "challenge" ? SPEEDS.map(s => s.k).slice(slowSecs() > LONG ? Math.min(2, fresh) : 0) : [k || "slow"];
+  const first = what === "learn" && (again || !(look(pack, cur.id).learn > 0)); again = false;
+  setMode(first ? "learn" : "play", climb[0]); startRun(false);
+}
+// a short breath between two goes, then on by itself
+function breathe(big, small, then){ $("breath").innerHTML = big + `<span>${small}</span>`; $("breath").hidden = false; $("score").textContent = ""; breathT = setTimeout(() => { $("breath").hidden = true; then(); }, 2400); }
 function finish(){
   if (finished || !running || demo) return;
-  finished = true; running = false; hush();
-  const r = rec(rk(pack, cur.id)), before = r.stars, total = notes.length;
-  const i = ids(pack).indexOf(cur.id), nextSong = SONGS[ids(pack)[i + 1]];
-  // one big button and at most one quiet one (Dave, 8 Nov 2026): main = the obvious next step
-  let pct, improved = false, mom = "done", head, sub, need = "", won, main, alt = null, newDia = false;
-  const again = { t: "Play again", f: () => { resetRun(); startRun(); } }, next = nextSong ? { t: "Next song", f: () => openSong(paced(nextSong, pack)) } : null;
-  r.runs++;
+  finished = true; running = false; hush(); if (watcher) { watcher.off(); watcher.stop(); watcher = null; }
+  keepOpened();
+  const r = rec(rk(pack, cur.id)), was = r.stars || 0, total = notes.length;
+  r.runs = (r.runs || 0) + 1; r.best = r.best || {};
   if (mode === "learn") {
-    pct = Math.round(100 * stats.first / Math.max(1, total));
-    improved = pct > (r.learn || 0); r.learn = Math.max(r.learn || 0, pct); won = true;
-    head = pct >= 100 ? "Every note first time!" : "Song learnt!"; sub = stats.first + "/" + total + " first time";
-    if (!r.stars) need = "Stars are in Play along";
-    main = { t: "Play along", f: () => setMode("play") }; alt = { t: "Learn again", f: again.f };
-    mom = pct >= 100 ? "win" : improved ? "best" : "done";
-  } else {
-    pct = Math.round(100 * stats.hit / Math.max(1, total));
-    const old = r.best[speed] || 0; improved = pct > old; r.best[speed] = Math.max(old, pct);
-    if (pct >= PLAY_PCT) r.stars = Math.max(r.stars, SPEED_STARS[speed] || 1);
-    if (pct >= 100 && speed === "full" && !r.diamond) { r.diamond = true; newDia = true; }
-    won = pct >= PLAY_PCT;
-    const sp = SPEEDS.find(s => s.k === speed).n, nk = ["slow", "med", "full"][r.stars];
-    head = newDia ? "Diamond! Every note on Fast!" : r.stars > before ? (r.stars === 3 ? "Three stars!" : "New star!") : improved && old ? "New best!" : won ? "You did it again!" : pct >= 50 ? "Getting there!" : "Have another go";
-    sub = stats.hit + "/" + total + " notes · " + sp;
-    if (!won) need = "Star at " + PLAY_PCT + "%";
-    else if (r.stars >= 3 && !r.diamond) need = "Every note on Fast for the diamond";
-    if (won && r.stars < 3 && nk !== speed) { main = { t: "Try " + SPEEDS.find(s => s.k === nk).n, f: () => { const b = $("speeds").querySelector(`[data-k="${nk}"]`); if (b) b.click(); startRun(); } }; alt = again; }
-    else if (r.stars >= 3 && next) { main = next; alt = again; }
-    else { main = again; alt = next; }
-    mom = newDia || r.stars > before ? "win" : improved ? "best" : "done";
+    // learnt: a breath, then straight into it with the count-in
+    const pct = Math.round(100 * stats.first / Math.max(1, total)), improved = pct > (r.learn || 0);
+    r.learn = Math.max(r.learn || 0, pct); save(); report(pct, improved);
+    if (buddy) buddy.moment(pct >= 100 ? "win" : "done", 2000);
+    breathe("Now in time", `${stats.first} of ${total} right first go`, () => { setMode("play", "slow"); startRun(false); });
+    return;
   }
-  const html = `<h3>${head}</h3><div class="stars">${[1, 2, 3].map(i => `<img class="${r.stars >= i ? (i > before ? "new" : "") : "off"}" src="${r.stars >= i ? "star-on.png" : "star-off.png"}" alt="${r.stars >= i ? "star" : "no star yet"}">`).join("")}${r.diamond ? `<img class="${newDia ? "new" : ""}" src="diamond.svg" alt="diamond">` : ""}</div>
-    <div class="pct ${won ? "won" : ""}">${pct}%</div><p class="sub">${sub}</p>${need ? `<div class="need">${need}</div>` : ""}
-    <button class="big play" id="pMain">${main.t}</button>${alt ? `<button class="ghost" id="pAlt">${alt.t}</button>` : ""}
-    <div><button class="textlink" id="pSongs">${"Back to " + esc(pack.name)}</button></div>`
-    + (slowDevice ? `<p style="font-size:13px">This device was working hard, so your player stopped hopping to keep the notes smooth.</p>` : "");
-  save(); hint(); $("go").textContent = "Start"; $("combo").style.opacity = 0;
-  $("popBox").innerHTML = html; $("pop").hidden = false;
-  PlayerArt.popIn($("popBox"), mom); if (buddy) buddy.moment(mom, 2500);
-  if (!SIM) FMAStudent.send(GAME, { detail: cleanTitle(cur.title), mode, level: mode === "play" ? speed : "learn", score: pct, right: stats.hit, total, improved, instrument: INST });
-  const on = (id, fn) => { const b = $(id); if (b) b.onclick = () => { $("pop").hidden = true; fn(); }; };
-  on("pMain", main.f); if (alt) on("pAlt", alt.f);
-  on("pSongs", backToPack);
+  const pct = Math.round(100 * stats.hit / Math.max(1, total)), old = r.best[speed] || 0, improved = pct > old, st = accStars(pct), won = pct >= PLAY_PCT, goldWas = isGold(pack);
+  r.best[speed] = Math.max(old, pct);
+  if (won) r.stars = Math.max(was, SPEED_STARS[speed] || 1);
+  if (pct >= 100 && speed === "full") r.diamond = true;      // every note on Fast: the song's own diamond, shown in the list
+  r.acc = Object.assign({}, r.acc); r.acc[speed] = Math.max(r.acc[speed] || accStars(old), st);
+  const pts = meter ? meter.score : 0; r.pts = Object.assign({}, r.pts, { [speed]: Math.max((r.pts || {})[speed] || 0, pts) });
+  if (stage === "challenge") r.chal = 1; else if (stage === "learn" && won && !was) r.chal = 0;      // the Challenge is what's next
+  save(); report(pct, improved);
+  went[speed] = Math.max(went[speed] || 0, pct); went.pts = (went.pts || 0) + pts; if (!goldWas && isGold(pack)) went.gold = true;
+  if (stage === "challenge") {
+    if (won && at < climb.length - 1) { at++; tries = 0; if (buddy) buddy.moment("win", 2000); breathe("Yes! Now faster", pct + "%", () => { setMode("play", climb[at]); startRun(false); }); return; }
+    if (!won && !tries) { tries = 1; breathe("One more try", pct + "%", () => { setMode("play", climb[at]); startRun(false); }); return; }
+  }
+  const badge = r.stars > fresh;
+  scoreCard({ done: true, won, pct, st, badge, was: fresh, went }); if (badge) victory();
+  if (buddy) buddy.moment(badge ? "win" : improved ? "best" : "done", 2500);
 }
+/* The card under the scenery. Straight after Learn: stars and one next step. Otherwise a row for each speed with their best
+   (and this go, if it was different). d = {} when they've only opened the song. */
+const starRow = n => [1, 2, 3].map(i => `<img class="${n >= i ? "" : "off"}" src="${n >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (n >= 4 ? `<img src="diamond.svg" alt="">` : "");
+function scoreCard(d){
+  lastCard = d; const id = cur.id, r = look(pack, id), st = r.stars || 0, prize = newPrizes().includes(pack), w = d.went || {};
+  const nx = nextIn(pack, id), moveOn = pack.lv && slowDone(pack) && currentPack() !== pack && currentPack().lv > (pack.lv || 0);
+  const goOn = moveOn ? { t: "On to " + word + " " + currentPack().lv, f: () => openPack(currentPack()) }
+    : nx ? { t: "Next: " + nameOf(nx.id), f: () => launch(nx.id, true) } : { t: "Keep playing", f: () => openPack(currentPack()) };
+  const chal = { t: "Challenge", f: () => begin("challenge") }, redo = { t: "Learn it again", f: () => { again = true; begin("learn"); } };
+  let head, line = "", main, alt = null, rows = true;
+  if (!d.done) { head = st ? "Your scores" : "Learn it first"; main = st ? chal : { t: "Learn", f: () => begin("learn") }; if (st) alt = redo; }
+  else if (stage === "learn") {
+    rows = false; head = d.won ? "You've learnt it!" : d.pct >= 50 ? "Getting there!" : "Have another go"; if (!d.won) line = PLAY_PCT + "% opens the Challenge";
+    main = d.won ? chal : { t: "Try again", f: () => begin("learn") }; if (!d.won) alt = redo;
+  } else {
+    head = r.diamond && w.full >= 100 ? "Every note!" : stage === "challenge" && w.full >= PLAY_PCT ? "You climbed it all!" : d.badge ? "New badge!" : d.won ? "You did it again!" : d.pct >= 50 ? "Good climbing!" : "Good try!";
+    if (w.pts) line = w.pts.toLocaleString("en-AU") + " points";
+    if (stage === "challenge") { main = goOn; alt = { t: "Play it again", f: () => begin("challenge") }; }
+    else { const k = speed, back = r.chal === 0 || !st ? (st ? chal : { t: "Learn", f: () => begin("learn") }) : goOn, more = { t: "Try again", f: () => begin("solo", k) };
+      if (!d.won) head = d.pct >= 50 ? "Getting there!" : "Have another go"; main = d.won ? back : more; alt = d.won ? Object.assign(more, { t: "Play it again" }) : back; }
+  }
+  if (prize) { alt = stage === "learn" && d.done ? chal : alt; main = { t: "Open your prize", f: checkTrophies }; }
+  else if (w.gold) main = { t: "See your trophy", f: () => { w.gold = false; goldPop(pack); } };
+  const row = (s, i) => { const best = (r.best || {})[s.k] || 0, has = st > i, open = speedOpen(pack, id, s.k), n = Math.max((r.acc || {})[s.k] || 0, accStars(best)), now = w[s.k];
+    return `<button class="sp" data-k="${s.k}" ${open ? "" : "disabled"} aria-label="${s.n}: ${best || has ? (best ? best + "%" : "won") : "not yet"}${open ? ". Play just this speed" : ""}"><span class="chip${has ? " on " + s.k : ""}${d.done && has && i >= d.was ? " new" : ""}">${s.n}</span>`
+      + (best ? `<span class="st">${starRow(n)}</span><span class="pc">${best}%${now !== undefined && now < best ? `<small>${now}% now</small>` : ""}</span>` : `<span class="st">${has ? "Won" : "Not yet"}</span>`)
+      + (open ? `<svg class="go" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3.5v15l12-7.5z" fill="none" stroke="#26211f" stroke-width="2.6" stroke-linejoin="round"/></svg>` : "") + `</button>`; };
+  $("panel").innerHTML = `<h3>${head}</h3>${rows ? "" : `<div class="stars" role="img" aria-label="${d.st >= 4 ? "Diamond" : d.st + " of 3 stars"}">${starRow(d.st)}</div><div class="pct">${d.pct}%</div>`}${line ? `<p>${line}</p>` : ""}
+    ${rows ? `<div class="rows">${SPEEDS.map(row).join("")}</div>` : ""}
+    <div class="act"><p class="steps">${steps(st ? "challenge" : "learn")}</p><button class="big play" id="pMain">${esc(main.t)}</button>${alt ? `<button class="ghost" id="pAlt">${esc(alt.t)}</button>` : ""}</div>`;
+  show("scores"); window.scrollTo(0, 0);
+  $("pMain").onclick = main.f; if (alt) $("pAlt").onclick = alt.f;
+}
+$("panel").onclick = e => { const b = e.target.closest(".sp"); if (b && !b.disabled) begin("solo", b.dataset.k); };
 
 /* ---------- controls ---------- */
-let buddy = null;
-function setMode(m){
-  mode = m; O.mode = m; saveOpts();
-  $("mLearn").setAttribute("aria-pressed", m === "learn"); $("mPlay").setAttribute("aria-pressed", m === "play");
-  $("speeds").querySelectorAll("button").forEach(b => b.disabled = m === "learn");
-  $("backing").hidden = m === "learn";
-  resetRun();
-}
-$("speeds").innerHTML = SPEEDS.map(s => `<button data-k="${s.k}" aria-pressed="${s.k === speed}">${s.n}<small class="spst">${"★".repeat(SPEED_STARS[s.k])}</small></button>`).join("");
-$("speeds").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; speed = b.dataset.k; O.speed = speed; saveOpts();
-  $("speeds").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); resetRun(); };
-$("mLearn").onclick = () => setMode("learn"); $("mPlay").onclick = () => setMode("play");
-const toggle = (id, k, after) => { const b = $(id); b.setAttribute("aria-pressed", O[k]); b.onclick = () => { O[k] = !O[k]; saveOpts(); b.setAttribute("aria-pressed", O[k]); if (after) after(); }; };
-toggle("names", "names", () => drawPianoKeys()); toggle("backing", "backing");
+function setMode(m, k){ mode = m; if (k) speed = k; resetRun(); }
+const toggle = (id, k, after) => { const b = $(id); b.setAttribute("aria-pressed", !!O[k]); b.onclick = () => { O[k] = !O[k]; saveOpts(); b.setAttribute("aria-pressed", !!O[k]); if (after) after(); }; };
+toggle("names", "names", () => { layout(); drawPianoKeys(); }); toggle("backing", "backing"); toggle("tick", "tick");
 $("lm").onclick = () => setLat(O.lat - 0.01); $("lp").onclick = () => setLat(O.lat + 0.01);
-function setLat(v){ O.lat = Math.max(0, Math.min(0.4, Math.round(v * 100) / 100)); $("lat").textContent = Math.round(O.lat * 1000) + " ms"; saveOpts(); }
-setLat(O.lat);
-$("go").onclick = () => { if (running && !demo) stopRun(); else startRun(false); };
-$("hear").onclick = () => { if (running && demo) stopRun(); else { if (running) stopRun(); startRun(true); } };
-$("back").onclick = backToPack;
-function backToPack(){ stopRun(); $("pop").hidden = true; $("player").hidden = true; $("packView").hidden = false; cur = null; checkTrophies(); drawPack(); window.scrollTo(0, 0); }
+const showLat = () => { $("lat").textContent = Math.round(O.lat * 1000) + " ms"; };
+function setLat(v){ O.lat = Math.max(0, Math.min(0.4, Math.round(v * 100) / 100)); showLat(); saveOpts(); }
+showLat();
+const closeOpts = () => { $("opts").hidden = true; $("optBtn").setAttribute("aria-expanded", false); };
+$("optBtn").onclick = () => { const o = $("opts"); o.hidden = !o.hidden; $("optBtn").setAttribute("aria-expanded", !o.hidden); if (!o.hidden) o.scrollIntoView({ block: "nearest" }); };
+$("go").onclick = () => begin("learn");
+$("hear").onclick = $("hear2").onclick = () => { before0 = view; stopRun(); startRun(true); };
+$("back").onclick = () => { if ($("back").textContent === "Stop") { stopRun(); idle(); window.scrollTo(0, 0); } else backToPack(); };
+function backToPack(){ stopRun(); $("pop").hidden = true; cur = null; drawHome(); checkTrophies(); window.scrollTo(0, 0); }
+// a song they haven't learnt yet waits with Start; a learnt one opens on its score card
 function openSong(s){
-  cur = s; $("pop").hidden = true; $("packView").hidden = true; $("player").hidden = false; $("title").textContent = cleanTitle(s.title);
-  if (!buddy) buddy = PlayerArt.buddy($("buddy"));
+  clearTimeout(breathT); $("breath").hidden = true;
+  cur = s; lastCard = {};
+  $("pop").hidden = true; $("home").hidden = true; $("levels").hidden = true; $("player").hidden = false; $("top").hidden = false; $("title").textContent = nameOf(s.id);
+  closeOpts(); $("err").hidden = true; $("meter").innerHTML = "";
+  document.body.classList.add("playing"); document.body.classList.toggle("keys", INST === "piano"); drawPlace(pack); drawBuddy();
   if (!charImg) makeChar();
   O.hop = !slowDevice;
-  layout(); setMode(mode); drawPianoKeys(); glowKey(); window.scrollTo(0, 0);
+  idle(); glowKey(); window.scrollTo(0, 0);
 }
-if (window.FMAMidi) FMAMidi.mount($("midiSlot"));
-window.__packs = { get notes(){ return notes; }, get PACKS(){ return PACKS; }, openPack, openSong, stats, press, tabRule, ruledTab, get pos(){ return songPos(); }, get P(){ return P; }, get PK(){ return PK; }, toTab, staffShift, SONGS, checkTrophies, drawPacks };
+if (window.FMAMidi) { FMAMidi.mount($("midiSlot")); }
+window.__packs = { get notes(){ return notes; }, get PACKS(){ return PACKS; }, openPack, openSong, launch, paced, stats, press, tabRule, ruledTab, get pos(){ return songPos(); }, get P(){ return P; }, get PK(){ return PK; }, get det(){ return det; }, get meter(){ return meter; },
+  begin, get stage(){ return stage; }, get view(){ return view; }, get climb(){ return climb.join(); }, finish,
+  get mode(){ return mode + ":" + speed; }, get running(){ return running; }, toTab, staffShift, SONGS, checkTrophies, drawHome, drawPacks: drawHome, packState, songOpen, speedOpen, isGold, isWon, currentPack, nextIn };
 </script>
 </body>
 </html>
