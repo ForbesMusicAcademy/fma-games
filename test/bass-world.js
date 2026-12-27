@@ -1,6 +1,7 @@
 /* The places in Bass Along (27 Dec 2026): one for each set, to suit its song. It's where the band rehearses. You're there from the start with your
    amp; each line you learn brings the next player in (drums, guitar, keys, singer), and the fifth puts the lights up. Then it's the gig.
      BassWorld.room(el, set, n)     .go(spb) the players move in time   .rest()        n = lines learned in the set, 0 to 5, or -1 for the empty place (a locked set)
+                                    hero = the character busy in the place (bass-hero.js, for the menu), instead of holding a bass beside the amp
      BassWorld.icon(id)             a small picture of what a line is called
      BassWorld.gig(n, won)          the gig's stage: a light for each part learned, the curtain opens at five, the band's on it once it's won
      BassWorld.TINT[set] */
@@ -48,10 +49,10 @@ function band(y, k, n, cheer){                                      // from the 
 const bassist = (x, y, w) => `<g class="bm" style="--i:0">${at(PlayerArt.svg(me(), "full"), x, y, w)}</g>`;
 const css = `.bw{position:absolute;overflow:hidden}.bw>svg{position:absolute;inset:0;width:100%;height:100%;display:block}.bw .bm{transform-box:fill-box;transform-origin:50% 100%}.bw.go .bm{animation:bwb calc(var(--spb)*1s) ease-in-out infinite alternate}@keyframes bwb{from{transform:none}to{transform:scaleY(.965) translateY(2px)}}.bw .up{animation:bwin .6s cubic-bezier(.3,1.4,.5,1) both}@keyframes bwin{from{transform:translateY(-60px);opacity:0}}@media (prefers-reduced-motion:reduce){.bw *{animation:none!important}}`;
 let styled = false;
-function room(el, set, n){
+function room(el, set, n, hero){
   if(!styled){ styled = true; const s = document.createElement("style"); s.textContent = css; document.head.append(s); } const u = "bw" + ++uid; el.classList.add("bw"); el.classList.remove("go");
   const lights = n >= 5 ? `<g>${P("M0 10Q300 70 600 26T1200 10", "", 3)}${each(25, i => { const x = 12 + i * 49, y = 40 + 15 * Math.sin(i / 12.5 * 6.283 - 1.2); return `<circle cx="${x}" cy="${y}" r="17" fill="#FFE9A8" opacity=".4"/>` + C(x, y, 8, ["#FFF3C4", "#F7A8D3", "#A9DDF3"][i % 3], 3); })}</g>` : "";
-  el.innerHTML = `<svg viewBox="${n < 0 ? "0 74 1200 130" : "0 0 1200 300"}" preserveAspectRatio="xMidY${n < 0 ? "Mid" : "Max"} slice" aria-hidden="true">${PLACES[set].art(u)}${n < 0 ? "" : lights + FMAWorld.amp(412, 168, 84, 84) + band(276, 1, n) + bassist(490, 288, 200)}</svg>`;
+  el.innerHTML = `<svg viewBox="${n < 0 ? "0 74 1200 130" : "0 0 1200 300"}" preserveAspectRatio="xMidY${n < 0 ? "Mid" : "Max"} slice" aria-hidden="true">${PLACES[set].art(u)}${n < 0 ? "" : lights + (hero ? `<g transform="translate(367 0)">${band(280, .78, n)}</g>${hero}` : FMAWorld.amp(412, 168, 84, 84) + band(276, 1, n) + bassist(490, 288, 200))}</svg>`;
   return { go(spb){ el.style.setProperty("--spb", spb); el.classList.add("go"); }, rest(){ el.classList.remove("go"); } };
 }
 

@@ -176,8 +176,9 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 <script src="band-sounds.js?v=4"></script>
 <script src="bass-band.js?v=4"></script>
 <script src="bass-draw.js?v=4"></script>
-<script src="bass-world.js?v=3"></script>
-<script src="bass-diamond.js?v=1"></script>
+<script src="bass-world.js?v=4"></script>
+<script src="bass-hero.js?v=3"></script>
+<script src="bass-diamond.js?v=4"></script>
 <script>
 (function(){
 "use strict";
@@ -374,7 +375,7 @@ function map(){
     return `<div class="set ${open ? "" : "shut"}" style="--tint:${BassWorld.TINT[i]}"><div class="place" data-room="${i}"></div><div class="sh"><div><b>${st.name}</b><i>${st.idea}</i></div>${open ? `<span class="${n === 5 ? "full" : ""}">${n === 5 ? "\u2713 " : ""}${n} / 5</span>` : ""}</div>` + (open ? `<div class="gs">`
     + st.lines.map(l => { const on = lineOpen(l.id), d = did(l.id); return `<button class="g ${s.id === l.id ? "here" : ""} ${d ? "done" : ""}" data-id="${l.id}" ${on ? "" : "disabled"} aria-label="${esc(l.name)}, the ${l.part}. ${d ? "Learned" : on ? "Not learned yet" : "Opens after the line before it"}"><div class="pic">${BassWorld.icon(l.id)}</div><div class="n"><div>${esc(l.name)}<small>${l.part}</small></div><span>${top(l.id) || !rec(l.id).w ? starRow(top(l.id)) : "<em>Played</em>"}</span></div></button>`; }).join("")
     + `<button class="g gig ${s.kind === "gig" && s.set === i ? "here" : ""} ${wonIt ? "won" : can ? "can" : ""}" data-gig="${i}" ${can ? "" : "disabled"} aria-label="The gig, ${esc(st.song.name)}. ${won(i) ? "Won, best " + pct + "%" : wonIt ? "Played" : can ? "Ready to play" : n + " of 5 parts learned"}"><div class="pic">${BassWorld.gig(n, wonIt)}${won(i) ? `<strong>${pct}%</strong>` : ""}</div><div class="n"><div>${won(i) ? "\u2713 Gig won" : wonIt ? "\u2713 Gig played" : can ? "Play the gig" : "The gig"}<small>${esc(st.song.name)}</small></div><span>${won(i) ? starRow(starsOf(pct)) : wonIt || can ? "" : `<u>${n} / 5</u>`}</span></div></button></div>` : "") + "</div>"; }).join("");
-  document.querySelectorAll("[data-room]").forEach(e => { const i = +e.dataset.room; BassWorld.room(e, i, setOpen(i) ? ids(i).filter(did).length : -1); });
+  document.querySelectorAll("[data-room]").forEach(e => { const i = +e.dataset.room; BassHero.banner(e, i, setOpen(i) ? ids(i).filter(did).length : -1); });
   document.querySelectorAll(".g[data-id]").forEach(b => { b.onclick = () => { sel = pick(b.dataset.id); ready(openSel); }; });
   document.querySelectorAll("[data-gig]").forEach(b => { b.onclick = () => { sel = { kind: "gig", set: +b.dataset.gig }; ready(openSel); }; });
 }
