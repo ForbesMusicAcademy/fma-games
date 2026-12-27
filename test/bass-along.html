@@ -145,7 +145,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
   <section id="mapView">
     <div class="card next"><div class="me" id="me"></div><div class="t"><h2 id="nextName"></h2><p id="nextSub" style="margin:2px 0 0"></p><button class="big play" id="playNext">Play</button></div><div class="of" id="of"></div></div>
     <div id="sets"></div>
-    <div class="foot"><button id="optBtn">Options</button></div>
+    <div class="foot"><button id="ampBtn" hidden>Play through the amp</button><button id="optBtn">Options</button></div>
   </section>
 
   <section id="optView" hidden><div class="card setup"><h2>Options</h2><div class="opts"><button class="ghost" id="hearBtn"></button><button class="ghost" id="warmBtn">Warm-up</button></div></div></section>
@@ -202,7 +202,9 @@ const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3]
 /* ---------- progress ---------- */
 const KEY = fmaKey("fma-bass-along-v1"), read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 const P = Object.assign({ r: {}, gb: {}, gw: {} }, TRY ? {} : read(KEY)), save = () => { if(!TRY) write(KEY, P); };
-const DEVKEY = "fma-bass-dev-v1", DEV = read(DEVKEY); if(DEV.ear !== 2) delete DEV.lat;                 // belongs to the device: loud 1 or 0, lat = its delay in seconds, ear = 2: measured since the listener began timing the pluck itself (27 Dec 2026), so older ones are measured again
+/* Inside the amp page (amp.html holds this one in a frame): headphones are on, and the delay is measured separately, as the sound takes another road */
+const AMP = (() => { try { return parent !== window && /\/amp\.html$/.test(parent.location.pathname); } catch(e){ return false; } })();
+const DEVKEY = "fma-bass-dev-v1" + (AMP ? "-amp" : ""), DEV = read(DEVKEY); if(DEV.ear !== 2) delete DEV.lat;                 // belongs to the device: loud 1 or 0, lat = its delay in seconds, ear = 2: measured since the listener began timing the pluck itself (27 Dec 2026), so older ones are measured again
 const rec = id => Object.assign({ b: [0, 0, 0], n: 0 }, P.r[id]), beaten = id => fastest(P.r[id]), learned = id => beaten(id) > 0, did = id => learned(id) || !!rec(id).w;
 const ids = i => SETS[i].lines.map(l => l.id), won = i => (P.gb[i] || 0) >= PASS, gigDone = i => won(i) || !!P.gw[i];
 const lineOpen = id => { const k = LIST.indexOf(id); return OPEN || k === 0 || did(id) || did(LIST[k - 1]); }, setOpen = i => lineOpen(ids(i)[0]), gigOpen = i => OPEN || ids(i).every(did);
@@ -223,14 +225,14 @@ const hush = () => { voices.forEach(v => { try { v.stop(); } catch(e){} }); voic
 var src = null;                                                    // mic, midi, keys (testing) or watch (no microphone: nothing is marked)
 const speaker = () => ac ? (ac.outputLatency || ac.baseLatency || 0) : 0, lat = () => src === "mic" ? (DEV.lat != null ? DEV.lat : speaker() + .015) : speaker(), late = () => src === "mic" ? LATE + .02 : .01;
 const det = FMAListen.create(), hearing = ear(det, FMAListen, h => onHit(h.t, h.m, h.rung), null, at => { if(!plan || !J || sel.kind === "warm") return []; const t = at - lat() - plan.t0; return piece.notes.filter(n => !n.off && !n.done && t > n.t - .2 && t < n.t + Math.max(.3, n.win)); });
-const LOUD = () => src === "mic" && !!DEV.loud;
+const LOUD = () => src === "mic" && !AMP && !!DEV.loud;
 if(window.FMAMidi) FMAMidi.onNote(e => { if(e.on && ac && src === "midi" && FMAMidi.active()) onHit(ac.currentTime, e.note); });
 const setupSay = (a, b, go, f, more) => { show("setupView"); $("setTitle").textContent = a; $("setText").textContent = b || ""; $("setGo").textContent = go; $("setGo").onclick = f; $("setMore").innerHTML = ""; (more || []).forEach(([s, g]) => { const e = document.createElement("button"); e.className = "ghost"; e.textContent = s; e.onclick = g; $("setMore").append(e); }); };
 const watchOnly = then => ["Play along, no score", () => { src = "watch"; then(); }];
 async function ready(then){
   audio(); if(window.FMAMidi && FMAMidi.active()){ src = "midi"; return then(); } if(src && src !== "midi") return then();
   if(TRY){ src = "keys"; return then(); }
-  if(DEV.loud == null) return askEars(() => ready(then));
+  if(DEV.loud == null && !AMP) return askEars(() => ready(then));
   try { await FMAHear.start(det, { inst: "bass", start: () => det.start({ ctx: ac, bass: true }) }); }
   catch(e){ return setupSay("We can't hear your bass", "Allow the microphone for this page, then try again.", "Try again", () => ready(then), [watchOnly(then)]); }
   src = "mic"; if(DEV.lat == null){ sel = { kind: "warm" }; openSel(); return begin(); } then();
@@ -371,7 +373,10 @@ function map(){
   document.querySelectorAll(".g[data-id]").forEach(b => { b.onclick = () => { sel = pick(b.dataset.id); ready(openSel); }; });
   document.querySelectorAll("[data-gig]").forEach(b => { b.onclick = () => { sel = { kind: "gig", set: +b.dataset.gig }; ready(openSel); }; });
 }
-$("optBtn").onclick = () => { show("optView"); $("hearBtn").textContent = DEV.loud ? "Change to headphones" : "Change to out loud"; $("warmBtn").hidden = TRY; };
+// your own bass through the browser amp (amp.html), with this game in the same tab. Teachers only for now; it needs Chrome on a computer and an audio interface
+if(Q.has("teacher") && !AMP && window.AudioContext && "setSinkId" in AudioContext.prototype && matchMedia("(pointer:fine)").matches) fetch("amp.html", { method: "HEAD" }).then(r => { if(r.ok) $("ampBtn").hidden = false; }).catch(() => {});
+$("ampBtn").onclick = () => { location.href = "amp.html?game=bass-along.html&teacher"; };
+$("optBtn").onclick = () => { show("optView"); $("hearBtn").hidden = AMP; $("hearBtn").textContent = DEV.loud ? "Change to headphones" : "Change to out loud"; $("warmBtn").hidden = TRY; };
 $("hearBtn").onclick = () => { DEV.loud = DEV.loud ? 0 : 1; delete DEV.lat; write(DEVKEY, DEV); $("optBtn").onclick(); };
 $("warmBtn").onclick = () => ready(() => { sel = { kind: "warm" }; openSel(); begin(); });
 

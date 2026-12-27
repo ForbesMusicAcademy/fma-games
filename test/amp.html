@@ -99,6 +99,11 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--charcoal)}
 "use strict";
 const $ = id => document.getElementById(id);
 
+/* Opened from a game: amp.html?game=bass-along.html&teacher starts that game under the amp as soon as the amp is set up; anything after the game's
+   name is passed on to it. A bass game (or ?bass) gets the bass tones, with its own level and settings. */
+const Q = new URLSearchParams(location.search), GAME = /^[a-z0-9-]+\.html$/.test(Q.get("game") || "") && Q.get("game") !== "amp.html" ? Q.get("game") : null, BASS = Q.has("bass") || GAME === "bass-along.html";
+const HOME = (() => { if(!GAME) return "index.html"; Q.delete("game"); Q.delete("bass"); const q = Q.toString(); return GAME + (q ? "?" + q : ""); })();
+
 /* ---- which devices are allowed ---- */
 const OK_GEAR = /umc ?\d+|\bum2\b|u-phoria|scarlett|focusrite|clarett|audiobox|studio ?(24|26|68|18)c?\b|m-track|fast ?track|\bur ?(12|22|24|44|28)|\bid(4|14|22|24|44)\b|audient|\bevo ?(4|8|16)\b|\bssl ?2|minifuse|audiofuse|komplete audio|\bvolt ?\d|apollo|rubix|quad-capture|duo-capture|\bmotu\b|\bm[246]\b|babyface|fireface|us-\d+x\d+|irig (hd|stream|solo)|onyx/i;
 const NOT_GEAR = /aggregate|virtual|blackhole|loopback|soundflower|multi-output|webcam|camera|headset|airpods|bluetooth|built-in/i;
@@ -109,7 +114,11 @@ function outputFor(inp, outs){          // the same box's own output, or nothing
 }
 
 /* ---- the tones. cut: lows out before the valve. pre: how hard it's driven. fuzz: square-ish instead of valve. top: where the speaker rolls off. ---- */
-const TONES = {
+const TONES = BASS ? {                    // lows, box, honk: how deep the speaker goes, and its two bumps. A bass needs its bottom left in (low E is 41 Hz)
+  Clean:  {cut:28,  pre:.6,  thr:.12, ratio:2.5, body:-2, bite:[900,2],   top:3800, gate:.001, lows:32, box:0, honk:0, knobs:{Gain:4,Bass:5,Mid:5,Treble:5,Reverb:0}},
+  Warm:   {cut:28,  pre:1.4, thr:.10, ratio:3,   body:1,  bite:[1500,-4], top:1800, gate:.001, lows:32, box:1, honk:0, knobs:{Gain:5,Bass:5,Mid:5,Treble:4,Reverb:0}},
+  Grit:   {cut:40,  pre:6,   thr:.3,  ratio:2,   body:0,  bite:[1100,3],  top:3000, gate:.002, lows:36, box:0, honk:1, knobs:{Gain:5,Bass:6,Mid:5,Treble:5,Reverb:0}}
+} : {
   Clean:  {cut:70,  pre:.7,  thr:.14, ratio:2.2, body:-2, bite:[3000,2],  top:5600, gate:.0012, knobs:{Gain:4,Bass:5,Mid:5,Treble:5,Reverb:3}},
   Soul:   {cut:85,  pre:1.8, thr:.10, ratio:2.6, body:1,  bite:[2600,-4], top:3500, gate:.0012, knobs:{Gain:5,Bass:5,Mid:5,Treble:5,Reverb:5}},
   Country:{cut:115, pre:1.1, thr:.06, ratio:3.5, body:-2, bite:[2600,4],  top:5800, gate:.0012, knobs:{Gain:4,Bass:4,Mid:5,Treble:6,Reverb:3}},
@@ -117,7 +126,7 @@ const TONES = {
   Fuzz:   {cut:120, pre:60,  thr:.5,  ratio:1,   body:3,  bite:[1200,2],  top:3200, gate:.005,  fuzz:1, knobs:{Gain:5,Bass:6,Mid:5,Treble:5,Reverb:2}}
 };
 const KNOBS = ["Gain", "Bass", "Mid", "Treble", "Reverb", "Volume"];
-const LEVELS = {Clean:1.096, Soul:1.205, Country:1.324, Crunch:.678, Fuzz:.443};   // measured on real guitar notes so every tone is equally loud: see README
+const LEVELS = BASS ? {Clean:1.23, Warm:1.16, Grit:.89} : {Clean:1.096, Soul:1.205, Country:1.324, Crunch:.678, Fuzz:.443};   // measured on real guitar notes so every tone is equally loud: see README
 
 /* ---- audio thread ---- */
 const WORKLET = `
@@ -178,13 +187,13 @@ function buildAmp(ctx, dest){
   const to = (p, v) => p.setTargetAtTime(v, ctx.currentTime, .015);
   return {input, vol, set(name, k){ const T = TONES[name];
     valve.port.postMessage({pre: T.pre*Math.pow(10, (k.Gain-5)*.12), thr: T.thr, ratio: T.ratio, gate: T.gate, fuzz: T.fuzz || 0});
-    to(cut.frequency, T.cut); to(body.gain, T.body); to(bite.frequency, T.bite[0]); to(bite.gain, T.bite[1]); to(sp[3].frequency, T.top); to(sp[4].frequency, T.top*1.12);
+    to(cut.frequency, T.cut); to(body.gain, T.body); to(bite.frequency, T.bite[0]); to(bite.gain, T.bite[1]); to(sp[3].frequency, T.top); to(sp[4].frequency, T.top*1.12); to(sp[0].frequency, T.lows || 70); to(sp[1].gain, T.box ?? 2.5); to(sp[2].gain, T.honk ?? 3);
     to(bass.gain, (k.Bass-5)*2.4); to(mid.gain, (k.Mid-5)*2.2); to(treble.gain, (k.Treble-5)*2.2); to(level.gain, LEVELS[name]); to(wet.gain, Math.pow(k.Reverb/10, 1.4)*1.1); }};
 }
 const volGain = v => Math.pow(v/5, 1.7);
 
 /* ---- what we remember on this computer ---- */
-const KEY = "fma-guitar-amp"; let mem = {tone: "Clean", vol: 4, knobs: {}, gear: {}};
+const KEY = BASS ? "fma-bass-amp" : "fma-guitar-amp"; let mem = {tone: "Clean", vol: 4, knobs: {}, gear: {}};
 try{ mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || "{}")); }catch(e){}
 if(!TONES[mem.tone]) mem.tone = "Clean"; mem.vol = Math.min(5, +mem.vol || 4);          // never opens louder than halfway
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} };
@@ -230,7 +239,7 @@ async function start(){
     ctx.onstatechange = () => { if(ctx && ctx.state !== "running") setLive(false); };
     amp.set(mem.tone, knobs());
     const g = mem.gear[inp.label];
-    if(g){ useLevel(g.chan, g.trim); view(3); } else { hard = []; level.t = 0; view(2); }
+    if(g){ useLevel(g.chan, g.trim); view(3); if(GAME) gaming(true); } else { hard = []; level.t = 0; view(2); }
   }catch(e){
     await shut(e.say || (e.name === "NotAllowedError" ? "Chrome wasn't allowed to hear the interface. Click the icon left of the web address, allow the microphone, and press Start again." : e.name === "NotFoundError" ? "No guitar interface found, so the sound stays off. Plug it in and press Start again." : "Couldn't start: " + (e.message || e)));
   }
@@ -255,13 +264,13 @@ function level(pk){                      // four seconds of hard playing, then s
   if(top > .97){ hard = []; level.t = 0; $("lvlSaid").textContent = "Too hot: turn the input knob on the interface down a little, then keep playing."; return; }
   if(top < .02){ $("lvlSaid").textContent = "Waiting for the guitar. Check the cable, and turn the input knob up."; return; }
   level.t = level.t || performance.now(); const left = 4-(performance.now()-level.t)/1000; $("lvlSaid").textContent = "Got you. Keep going: " + Math.max(1, Math.ceil(left));
-  if(left <= 0){ const c = hard.indexOf(top), t = Math.max(.5, Math.min(12, .5/top)); mem.gear[inp.label] = {chan: c, trim: t}; save(); useLevel(c, t); view(3); say(""); }
+  if(left <= 0){ const c = hard.indexOf(top), t = Math.max(.5, Math.min(12, .5/top)); mem.gear[inp.label] = {chan: c, trim: t}; save(); useLevel(c, t); view(3); say(""); if(GAME) gaming(true); }
 }
 
 /* ---- the games, in this same page ----
    They run unchanged in a frame, so the amp keeps playing while the player moves between them. Each game opens its own feed of the
    CLEAN guitar (never the amped sound); we only make sure it's the interface's, and that game sound comes out of the interface too. */
-function gaming(on){ $("play").hidden = !on; document.querySelector("main").hidden = document.querySelector("header").hidden = on; if(on && !$("frame").src) $("frame").src = "index.html"; if(on) $("frame").focus(); }
+function gaming(on){ $("play").hidden = !on; document.querySelector("main").hidden = document.querySelector("header").hidden = on; if(on && !$("frame").src) $("frame").src = HOME; if(on) $("frame").focus(); }
 function hook(){
   let w; try{ w = $("frame").contentWindow; if(!w || !w.document || w.fmaAmp || w.location.href === "about:blank") return; }catch(e){ return; }
   w.fmaAmp = true;
@@ -307,6 +316,8 @@ function tune(){
   seen = performance.now(); const m = 69+12*Math.log2(f/440), n = Math.round(m), c = Math.round((m-n)*100);
   $("note").textContent = NAMES[(n+1200)%12]; $("pin").style.left = (50+c)+"%"; $("cents").textContent = Math.abs(c) <= 4 ? "In tune" : c < 0 ? "Too low: tighten" : "Too high: loosen"; $("cents").style.color = Math.abs(c) <= 4 ? "var(--go-green)" : "";
 }
+if(BASS){ document.title = document.querySelector("h1").textContent = "Bass amp"; $("s1").querySelector("li").firstChild.textContent = "Bass into "; $("s1").querySelectorAll("li")[2].lastChild.textContent = ", or you'll hear the bass twice."; $("s2").querySelector("p").textContent = "Pluck every string as hard as you ever would, for a few seconds. You won't hear anything yet."; $("bVol").previousSibling.textContent = "Bass "; $("bVol").setAttribute("aria-label", "Bass volume"); $("tones").style.gridTemplateColumns = "repeat(3,1fr)"; }
+if(GAME) $("gamesBtn").textContent = "Back to the game";
 draw();
 </script>
 </body>
