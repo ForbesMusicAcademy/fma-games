@@ -53,6 +53,15 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--charcoal)}
 #rail i{position:absolute;left:46%;width:8%;top:0;bottom:0;background:#cfe3d3}
 #rail b{position:absolute;left:50%;top:-4px;bottom:-4px;width:6px;margin-left:-3px;border-radius:4px;background:var(--charcoal)}
 #cents{text-align:center;font-weight:800;margin-top:8px;min-height:24px}
+/* games mode: a slim amp bar on top, the games underneath, all in this one page */
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--cream)}
+#bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:6px 12px;background:var(--white);border-bottom:1px solid var(--sand-line)}
+#bar select{min-height:44px;border:2px solid var(--sand-line);border-radius:10px;background:var(--white);color:inherit;font:800 15px Nunito,system-ui,sans-serif;padding:4px 10px}
+#bar label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;flex:1;min-width:150px;max-width:280px}
+#bMute{min-width:96px;margin-left:auto}
+#bMute.live{background:var(--charcoal);color:var(--white);border-color:var(--charcoal)}
+#bMsg{flex-basis:100%}
+#frame{flex:1;width:100%;border:0;min-height:0}
 @media(max-width:480px){.tones{grid-template-columns:repeat(3,1fr)}.knobs{grid-template-columns:1fr}}
 </style>
 </head>
@@ -78,10 +87,14 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--charcoal)}
     <div class="tones" id="tones"></div>
     <div class="knobs" id="knobs"></div>
     <div class="meter" style="margin-top:14px"><b id="lvl3"></b></div><div class="said" id="said3"></div>
-    <div class="row" style="margin-top:8px"><button class="ghost" id="tuneBtn" aria-expanded="false">Tuner</button><button class="ghost" id="again">Set level again</button><button class="ghost" id="reset">Reset this tone</button></div>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="gamesBtn">Play the games</button><button class="ghost" id="tuneBtn" aria-expanded="false">Tuner</button><button class="ghost" id="again">Set level again</button><button class="ghost" id="reset">Reset this tone</button></div>
     <div id="tuner" hidden style="margin-top:16px"><div id="note">–</div><div id="rail"><i></i><b id="pin"></b></div><div id="cents">Play one string</div></div>
   </section>
 </main>
+<div id="play" hidden>
+  <div id="bar"><button class="ghost" id="bAmp">Amp settings</button><select id="bTone" aria-label="Tone"></select><label>Guitar <input type="range" id="bVol" min="0" max="10" step="0.5" aria-label="Guitar volume"></label><button class="ghost" id="bMute"></button><div class="warn" id="bMsg" role="alert" hidden></div></div>
+  <iframe id="frame" title="Practice games" allow="microphone; autoplay; midi; fullscreen; speaker-selection"></iframe>
+</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -179,8 +192,8 @@ const knobs = () => Object.assign({}, TONES[mem.tone].knobs, mem.knobs[mem.tone]
 
 /* ---- running it ---- */
 let ctx, stream, guard, amp, look, inp, out, live = false, stage = 1, busy = false, hard = [], chan = 0, trim = 1;
-const say = t => { $("msg").hidden = !t; $("msg").textContent = t || ""; };
-function view(n){ stage = n; $("s1").hidden = n !== 1; $("s2").hidden = n !== 2; $("s3").hidden = n !== 3; $("main").disabled = n === 2; $("main").textContent = n === 1 ? "Start" : n === 2 ? "Listening…" : live ? "Mute" : "Unmute and play"; $("main").classList.toggle("live", n === 3 && live); }
+const say = t => { for(const id of ["msg", "bMsg"]){ $(id).hidden = !t; $(id).textContent = t || ""; } };
+function view(n){ stage = n; $("s1").hidden = n !== 1; $("s2").hidden = n !== 2; $("s3").hidden = n !== 3; $("main").disabled = n === 2; $("main").textContent = n === 1 ? "Start" : n === 2 ? "Listening…" : live ? "Mute" : "Unmute and play"; $("main").classList.toggle("live", n === 3 && live); if(n === 2) gaming(false); bars(); }
 
 function setLive(on){
   live = on && !!ctx && stage === 3;
@@ -224,7 +237,7 @@ async function start(){
   busy = false; if(stage !== 2) $("main").disabled = false;
 }
 // if either half of the interface disappears, stop
-if(navigator.mediaDevices) navigator.mediaDevices.addEventListener("devicechange", async () => { if(!ctx) return; const d = await navigator.mediaDevices.enumerateDevices(); if(ctx && !busy && !(d.some(x => x.deviceId === inp.deviceId) && d.some(x => x.deviceId === out.deviceId))) shut("The interface was unplugged, so the sound is off. Plug it back in and press Start."); });
+if(navigator.mediaDevices) navigator.mediaDevices.addEventListener("devicechange", async () => { if(!ctx) return; const d = await navigator.mediaDevices.enumerateDevices(); if(ctx && !busy && ![inp, out].every(w => d.some(x => x.kind === w.kind && x.deviceId === w.deviceId))) shut("The interface was unplugged, so the sound is off. Plug it back in and press Start."); });
 
 function useLevel(c, t){ chan = c; trim = t; guard.port.postMessage({ch: c, trim: t}); }
 let holdPk = 0;
@@ -245,12 +258,34 @@ function level(pk){                      // four seconds of hard playing, then s
   if(left <= 0){ const c = hard.indexOf(top), t = Math.max(.5, Math.min(12, .5/top)); mem.gear[inp.label] = {chan: c, trim: t}; save(); useLevel(c, t); view(3); say(""); }
 }
 
+/* ---- the games, in this same page ----
+   They run unchanged in a frame, so the amp keeps playing while the player moves between them. Each game opens its own feed of the
+   CLEAN guitar (never the amped sound); we only make sure it's the interface's, and that game sound comes out of the interface too. */
+function gaming(on){ $("play").hidden = !on; document.querySelector("main").hidden = document.querySelector("header").hidden = on; if(on && !$("frame").src) $("frame").src = "index.html"; if(on) $("frame").focus(); }
+function hook(){
+  let w; try{ w = $("frame").contentWindow; if(!w || !w.document || w.fmaAmp || w.location.href === "about:blank") return; }catch(e){ return; }
+  w.fmaAmp = true;
+  const md = w.navigator.mediaDevices, ask = md && md.getUserMedia.bind(md), AC = w.AudioContext;
+  if(ask) md.getUserMedia = c => ask(ctx && c && c.audio && !c.video ? {audio: Object.assign({}, c.audio === true ? {} : c.audio, {deviceId: {exact: inp.deviceId}})} : c);
+  if(AC) w.AudioContext = class extends AC{ constructor(o){ super(ctx ? Object.assign({sinkId: out.deviceId}, o) : o); } };
+}
+setInterval(hook, 30); $("frame").addEventListener("load", hook);
+function bars(){ $("bMute").textContent = stage === 1 ? "Start amp" : live ? "Mute" : "Unmute"; $("bMute").classList.toggle("live", live); $("bTone").value = mem.tone; $("bVol").value = mem.vol; }
+$("gamesBtn").onclick = () => gaming(true);
+$("bAmp").onclick = () => gaming(false);
+$("bMute").onclick = async () => { await $("main").onclick(); $("frame").focus(); };
+$("bTone").replaceChildren(...Object.keys(TONES).map(n => new Option(n)));
+$("bTone").onchange = () => { mem.tone = $("bTone").value; save(); if(amp) amp.set(mem.tone, knobs()); draw(); $("frame").focus(); };
+$("bVol").oninput = () => { mem.vol = +$("bVol").value; if(live) amp.vol.gain.setTargetAtTime(volGain(mem.vol), ctx.currentTime, .05); save(); };
+$("bVol").onchange = () => { draw(); $("frame").focus(); };
+
 /* ---- screen three ---- */
 function draw(){
   $("tones").replaceChildren(...Object.keys(TONES).map(n => { const b = document.createElement("button"); b.className = "tone"; b.textContent = n; b.setAttribute("aria-pressed", n === mem.tone); b.onclick = () => { mem.tone = n; save(); if(amp) amp.set(n, knobs()); draw(); }; return b; }));
   const k = knobs(); k.Volume = mem.vol;
   $("knobs").replaceChildren(...KNOBS.map(n => { const l = document.createElement("label"), o = document.createElement("output"), r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = 10; r.step = .5; r.value = k[n]; r.id = "k" + n; o.textContent = k[n]; l.append(n, o, r);
     r.oninput = () => { o.textContent = r.value; if(n === "Volume"){ mem.vol = +r.value; if(live) amp.vol.gain.setTargetAtTime(volGain(mem.vol), ctx.currentTime, .05); } else { (mem.knobs[mem.tone] = mem.knobs[mem.tone] || {})[n] = +r.value; if(amp) amp.set(mem.tone, knobs()); } save(); }; return l; }));
+  bars();
 }
 $("reset").onclick = () => { delete mem.knobs[mem.tone]; save(); if(amp) amp.set(mem.tone, knobs()); draw(); };
 $("again").onclick = () => { setLive(false); hard = []; level.t = 0; view(2); };
