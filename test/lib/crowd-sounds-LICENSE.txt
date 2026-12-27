@@ -1,0 +1,10 @@
+crowd-sounds-data.js holds three recordings of real crowds from Freesound, trimmed, levelled and packed as MP3 by tools/make-crowd-sounds.mjs.
+
+wait: "Large_crowd_medium_distance_stereo.wav" by eguobyte. CC0 1.0 (public domain). About a thousand people talking in a big hall.
+  https://freesound.org/s/360703/
+
+roar: "Crowd Cheer" by FoolBoyMedia. CC0 1.0 (public domain). A crowd cheering a win at a match.
+  https://freesound.org/s/397434/
+
+cheer: "R4_00358_FR_EnthusiasticCheering.wav" by kevp888. Creative Commons Attribution 4.0. An audience at the end of a show, near Paris.
+  https://freesound.org/s/662272/    https://creativecommons.org/licenses/by/4.0/    Changed: trimmed to 26 seconds, levelled, and layered when it plays.

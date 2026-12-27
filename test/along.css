@@ -109,3 +109,23 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .g.gig.can{background:var(--sun,#F5B83D)}.g.gig.can .n small{color:var(--fg)}.g.gig.won{background:var(--good);border-color:var(--good);color:#fff}.g.gig.won .n small{color:#fff}.g.gig strong{position:absolute;right:8px;top:8px;background:#fff;color:var(--good);border:3px solid var(--fg);border-radius:12px;padding:2px 9px;font-family:var(--head);font-weight:900;font-size:21px}
 @media (max-width:760px){.g.gig .n{align-items:flex-start}.g .pic{height:88px}.g .pic svg{height:68px}.set .sh i{display:block;margin:0}}
 .tip{max-width:660px;margin:14px auto 0;background:#EAF5FA;border-radius:14px;padding:10px 16px;font-weight:700}.tip b{font-family:var(--head);font-weight:900;margin-right:6px}
+/* the gig films (gig-film.js), full screen over the game */
+.gigfilm{position:fixed;inset:0;z-index:60;background:#0B0A18;visibility:hidden;container-type:size;overflow:hidden;cursor:pointer}.gigfilm.on{visibility:visible}
+.gigfilm canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gigfilm button{position:absolute;z-index:9;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:12px;background:rgba(11,10,24,.6);color:#fff;font-family:var(--head);font-weight:900;font-size:17px}
+.gf{position:absolute;inset:0;pointer-events:none;color:#fff;overflow:hidden}
+.gf .b{position:absolute;left:0;right:0;height:9cqh;background:#0B0A18;z-index:3}.gf .t{top:0;transform:translateY(calc((var(--bar,0) - 1)*100%))}.gf .u{bottom:0;transform:translateY(calc((1 - var(--bar,0))*100%))}
+.gf .wash{position:absolute;inset:0;opacity:0}
+.gf .txt{position:absolute;z-index:4;left:5cqw;right:5cqw;text-align:center;opacity:0}
+.gf .txt b{display:block;font-weight:900;font-size:clamp(22px,5.2cqw,64px);line-height:1.05;text-shadow:0 3px 0 #26211f,0 0 18px rgba(11,10,24,.7)}.gf .txt small{display:block;font-weight:900;font-size:clamp(14px,2.1cqw,26px);margin-bottom:.35em;color:#FFE3A6;text-shadow:0 2px 0 #26211f,0 0 12px rgba(11,10,24,.8)}
+.gf .low{bottom:13cqh}.gf .mid{top:42cqh}.gf .top{top:14cqh}
+.gf .slab{text-align:left;bottom:15cqh}.gf .slab.r{text-align:right}.gf .slab b{display:inline-block;background:#FEAA00;color:#26211f;border:4px solid #26211f;border-radius:.25em;padding:.08em .4em;text-shadow:none;transform:rotate(-3deg);animation:gfin .22s cubic-bezier(.2,1.5,.4,1) both}.gf .slab.r b{background:#8ECAE6;transform:rotate(3deg)}
+@keyframes gfin{from{translate:-40px 0;opacity:0}}
+.gf .huge{bottom:10cqh}.gf .huge b{font-size:clamp(60px,17cqw,210px);color:#FEAA00;-webkit-text-stroke:.03em #26211f;paint-order:stroke fill;text-shadow:0 .04em 0 #26211f;animation:gfbig .3s cubic-bezier(.2,1.4,.4,1) both}@keyframes gfbig{from{scale:1.7;opacity:0}}
+.gf .cap{bottom:8.5cqh}.gf .cap b{color:#26211f;text-shadow:none;font-size:clamp(11px,2.5cqw,32px);transform:rotate(-3deg)}
+.gf.photo .b{display:none}
+.gf .poster{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#241c3d}
+.poster .sheet{position:relative;--u:min(1cqh,1.25cqw);height:calc(88*var(--u));aspect-ratio:3/4;background:#FBF7EE;border:calc(1.1*var(--u)) solid #FBF7EE;outline:calc(.6*var(--u)) solid #26211f;display:grid;grid-template-rows:1fr auto;color:#26211f;text-align:center}
+.poster .art{position:relative;overflow:hidden;background:#3A2470;min-height:0}.poster .art>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}.poster .fig{position:absolute;inset:-4% -12% -9%}.poster .fig svg{width:100%;height:100%;display:block}
+.poster .words{padding:calc(1.6*var(--u)) calc(1*var(--u)) calc(1*var(--u));line-height:1.05}.poster small{display:block;font-weight:900;font-size:calc(2.7*var(--u));color:#A23A7C}.poster b{display:block;font-weight:900;font-size:calc(5.4*var(--u));margin:calc(.6*var(--u)) 0}.poster span{font-weight:900;font-size:calc(3.1*var(--u))}
+.poster em{position:absolute;right:calc(-5*var(--u));top:43%;font:900 calc(7.4*var(--u)) Nunito,sans-serif;color:#fff;background:#C93A34;border:calc(.7*var(--u)) solid #fff;outline:calc(.6*var(--u)) solid #26211f;padding:.2em .45em;opacity:0}

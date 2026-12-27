@@ -111,9 +111,10 @@ function make(ac, keep, vol, dest){
     if(b.last) b.chords.forEach(c => { add(t + c.beat * s, a => { P.strum(TONE[f], a, shape(c), c.len * s, .6); notesOf(c).forEach(m => P.organ(a, m, c.len * s, .2)); }); });      // everyone lands together and lets it ring
     else b.chords.forEach(c => comp(P, f, A, c, s, sw).forEach(([x, go]) => add(t + x * s, go)));
   }
-  return { click, desk: out, bass(t, m, len, v){ const B = band(false); if(B) B.p.bass(t, m, len, v); else bass(t, m, len, v); }, hush(){ if(real) Object.values(real).forEach(b => { b.p.stop(); b.d.stop(); }); },
+  let realCrowd = null;                                              // a recorded crowd (crowd-sounds.js) if it has loaded
+  return { click, desk: out, bass(t, m, len, v){ const B = band(false); if(B) B.p.bass(t, m, len, v); else bass(t, m, len, v); }, hush(){ if(realCrowd) realCrowd.stop(); if(real) Object.values(real).forEach(b => { b.p.stop(); b.d.stop(); }); },
     fanfare(){ const t = ac.currentTime + .06; [64, 67, 71, 76, 79].forEach((m, i) => tone(t + i * .1, .2, .34, hz(m), hz(m), "triangle", .008)); },
-    cheer(t, len, v){ const n = ac.createBufferSource(), a = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = nz; n.loop = true; a.type = "bandpass"; a.frequency.value = 1150; a.Q.value = .55; n.connect(a); a.connect(g); g.connect(out); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v || .2, t + Math.min(.5, len * .25)); g.gain.exponentialRampToValueAtTime(.0002, t + len); n.start(t, Math.random()); n.stop(t + len); keep(n); },
+    cheer(t, len, v){ v = v || .2; if(window.CrowdSounds && CrowdSounds.loaded){ realCrowd = realCrowd || CrowdSounds.make(ac, out); return realCrowd.roar(t, len, Math.min(.6, v * 2.4)); } const n = ac.createBufferSource(), a = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = nz; n.loop = true; a.type = "bandpass"; a.frequency.value = 1150; a.Q.value = .55; n.connect(a); a.connect(g); g.connect(out); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v || .2, t + Math.min(.5, len * .25)); g.gain.exponentialRampToValueAtTime(.0002, t + len); n.start(t, Math.random()); n.stop(t + len); keep(n); },
     events(piece, o){
       const ev = [], s = piece.spb, add = (t, go) => ev.push({ t, go });
       const B = band(o.loud), f = FEEL[o.set] || "rock";

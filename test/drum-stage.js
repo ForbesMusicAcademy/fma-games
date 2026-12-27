@@ -5,14 +5,14 @@
      s.update({ beat, on, hype, clap, calm })   beat = song position in beats, on = a round is playing, hype 0 to 1 (how well it's
                                                 going: more hands go up; nobody ever boos), clap = seconds since the song ended, or
                                                 null, calm = the device asks for less movement
-   The crowd is drawn on the graphics chip: one big picture of everybody (arms down, arms up), a row at a time, so hundreds cost little.
+   The crowd is drawn on the graphics chip a row at a time, so thousands cost little. crowd-art.js makes sure nobody is a copy.
    Camera flashes are small, scattered and never fill the screen, and there are none at all with calm on: kids can be photosensitive. */
 (function(){
 "use strict";
-const T = THREE, FIG = 400, CELL = 128, COLS = 16, FLOOR = -.35, PIT = -1.2;      // the kit is on a riser, so the stage is a step down and the crowd further still
+const T = THREE, FIG = 400, { CELL, COLS } = CrowdArt, FLOOR = -.35, PIT = -1.2;      // the kit is on a riser, so the stage is a step down and the crowd further still
 const pickr = seed => { let s = seed; const n = () => s = (s * 16807) % 2147483647; const p = l => l[n() % l.length]; p.r = () => n() / 2147483647; return p; };
 const SKIN = ["#ffe2c9", "#f6c9a2", "#e5ab7f", "#c98c5e", "#9b6a45", "#6d4730"], COL = ["#e8433f", "#ff6fa3", "#ff8a1c", "#ffc42b", "#4fb86a", "#4fd0c0", "#4aa8ff", "#5470f0", "#a070e8", "#f7f4ee"], HC = ["#2b2623", "#5b3a1e", "#8b5a2b", "#8e3b1f", "#c8761f", "#e3a35a", "#ffd34d", "#ff6fa3", "#4aa8ff"];
-const HAIR = ["crop", "sweep", "quiff", "mop", "curly", "afro", "spiky", "mohawk", "bun", "spacebuns", "ponytail", "pigtails", "bob", "long", "wavy"], UP = ["cheer", "rock", "star", "wave", "peace"], FMA = [0xcd499d, 0xfeaa00, 0x8ecae6];
+const HAIR = ["crop", "sweep", "quiff", "mop", "curly", "afro", "spiky", "mohawk", "bun", "spacebuns", "ponytail", "pigtails", "bob", "long", "wavy"], FMA = [0xcd499d, 0xfeaa00, 0x8ecae6];
 const TALL = { kid: 1.3, teen: 1.55, adult: 1.74 };
 // everyone different, everyone happy
 function fan(i, p){ const body = ["teen", "adult", "teen", "kid", "adult", "teen"][i % 6];
@@ -30,17 +30,8 @@ const canvas = (w, h, f) => { const c = document.createElement("canvas"); c.widt
 const tex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; return t; };
 const load = (svg, w, h, then) => { const i = new Image(); i.onload = () => then(i); i.onerror = () => then(null); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<svg [^>]*>/, m => m.replace(/ (width|height)="[^"]*"/g, "").replace("<svg ", `<svg width="${w}" height="${h}" `))); };
 
-/* everybody in the crowd on one picture, drawn once and shared by all six gigs: person i has two cells, arms down then arms up */
-let sheet = null;
-function crowdSheet(){
-  if(sheet) return sheet; const small = Math.min(innerWidth, innerHeight) < 600, n = small ? 96 : 160, rows = Math.ceil(n * 2 / COLS), c = canvas(COLS * CELL, rows * CELL), x = c.getContext("2d"), t = tex(c), p = pickr(4242), folk = Array.from({ length: n }, (_, i) => fan(i, p));
-  sheet = { t, n, rows, folk, done: 0 }; let next = 0, live = 0;
-  const go = () => { while(live < 6 && next < n * 2){ const k = next++, f = folk[k >> 1]; live++; load(art(f, k % 2 ? UP[(k >> 1) % 5] : "relax"), CELL, CELL, i => { if(i) x.drawImage(i, k % COLS * CELL, (k / COLS | 0) * CELL, CELL, CELL); live--; sheet.done++; if(sheet.done % 40 === 0 || sheet.done === n * 2) t.needsUpdate = true; setTimeout(go, 0); }); } };
-  go(); return sheet;
-}
-
 const NL = 6;                                                                              // moving lights
-const CROWD_V = `
+const CROWD_V = CrowdArt.V + `
 attribute vec4 aWho; attribute vec4 aHow; attribute float aTall;                           // who: x, y, z, person. how: timing, bounce, move, keenness
 uniform float uB, uH, uWild, uOn, uCalm, uRows; uniform vec3 uSurf; varying vec2 vUv; varying vec3 vP;
 float hop(float x){ float u = fract(x); return 4. * u * (1. - u); }
@@ -49,15 +40,15 @@ void main(){
   up = max(up, step(length(vec2(aWho.x - uSurf.x, (aWho.z - uSurf.y) * 1.2)), 1.5) * uSurf.z);                   // hands go up under a crowd surfer
   float a = aHow.y * (uOn > .5 || uWild > .5 ? .6 + uH : .2) * uCalm, y, x = 0.;
   if(aHow.z < .5) y = a * hop(p); else if(aHow.z < 1.5){ x = .07 * sin(p * 3.1416) * uCalm; y = a * .4 * hop(p); } else if(aHow.z < 2.5) y = a * 1.4 * hop(p * .5 + .25); else { x = .05 * sin(p * 3.1416) * uCalm; y = a * .5 * hop(p); }
-  float k = aWho.w * 2. + up; vUv = (vec2(mod(k, ${COLS}.), floor(k / ${COLS}.)) + vec2(uv.x, 1. - uv.y)) / vec2(${COLS}., uRows); vUv.y = 1. - vUv.y;
+  float k = aWho.w * 2. + up; ${CrowdArt.PASS} vUv = (vec2(mod(k, ${COLS}.), floor(k / ${COLS}.)) + vec2(aFlip > 0. ? uv.x : 1. - uv.x, 1. - uv.y)) / vec2(${COLS}., uRows); vUv.y = 1. - vUv.y;
   vP = vec3(aWho.x + x, aWho.y + y, aWho.z); gl_Position = projectionMatrix * viewMatrix * vec4(vP + position * aTall, 1.);
 }`;
-const CROWD_F = `
+const CROWD_F = CrowdArt.F + `
 uniform sampler2D uT; uniform vec3 uL[${NL}]; uniform vec3 uC[${NL}]; uniform float uGlow; varying vec2 vUv; varying vec3 vP;
 void main(){ vec4 c = texture2D(uT, vUv); if(c.a < .05) discard; float far = clamp((-vP.z - 6.) / 16., 0., 1.);
   vec3 l = mix(vec3(.62, .56, .72), vec3(.13, .14, .3), sqrt(far)) * uGlow;                 // spill from the stage, fading into the night
   for(int i = 0; i < ${NL}; i++){ vec2 d = vec2(vP.x - uL[i].x, (vP.z - uL[i].y) * .7); l += uC[i] * uL[i].z * exp(-dot(d, d) / 3.2); }
-  gl_FragColor = vec4(c.rgb * l + vec3(.004, .005, .022) * far, c.a);
+  gl_FragColor = vec4(dress(c.rgb) * l + vec3(.004, .005, .022) * far, c.a);
   #include <colorspace_fragment>
 }`;
 // dots of light: stars, phones held up, confetti and fireworks
@@ -103,17 +94,17 @@ function make(scene, set, without){
   const bar = new T.InstancedMesh(new T.BoxGeometry(.03, .95, .03), flat(0x8f8aa5), 90), M = new T.Matrix4(); for(let i = 0; i < 90; i++) bar.setMatrixAt(i, M.makeTranslation(-9 + i * .2, PIT + .5, -5.55)); S.add(bar); [.04, .97].forEach(y => put(new T.BoxGeometry(18, .05, .05), flat(0xb5b0c8), 0, PIT + y, -5.55));
 
   /* ---------- the crowd ---------- */
-  const sh = crowdSheet(), rows = 18 + set * 2, L = Array.from({ length: NL }, () => new T.Vector3(0, -10, 0)), C = Array.from({ length: NL }, (_, i) => new T.Color(FMA[i % 3]));
+  const sh = CrowdArt.sheet("front"), next = CrowdArt.dress(sh, 5150 + set * 77), rows = 18 + set * 2, L = Array.from({ length: NL }, () => new T.Vector3(0, -10, 0)), C = Array.from({ length: NL }, (_, i) => new T.Color(FMA[i % 3]));
   const U = { uT: { value: sh.t }, uRows: { value: sh.rows }, uB: { value: 0 }, uH: { value: 0 }, uWild: { value: 0 }, uOn: { value: 0 }, uCalm: { value: 1 }, uSurf: { value: new T.Vector3() }, uL: { value: L }, uC: { value: C }, uGlow: { value: 1 } };
   const quad = new T.PlaneGeometry(1, 1); quad.translate(0, .5 - 30 / FIG, 0);                // feet at the origin
   const crowdM = new T.ShaderMaterial({ uniforms: U, vertexShader: CROWD_V, fragmentShader: CROWD_F, transparent: true, depthWrite: false }), rowZ = r => -6.15 - r * .74 - r * r * .012, rowY = r => PIT + r * .078;
-  let who = 0; const heads = [];
+  const heads = [];
   for(let r = 0; r < rows; r++){
-    const z = rowZ(r), half = (-z + .62) * 1.2, n = Math.round(half * 2 / .68), W = new Float32Array(n * 4), H = new Float32Array(n * 4), A = new Float32Array(n);
-    for(let i = 0; i < n; i++){ const k = who++ % sh.n, x = (i - (n - 1) / 2) * .68 + (r % 2 ? .34 : 0) + (rnd.r() - .5) * .26, y = rowY(r) + (rnd.r() - .5) * .05, tall = TALL[sh.folk[k].body];
-      W.set([x, y, z, k], i * 4); H.set([rnd.r() * .24, .06 + rnd.r() * .1, Math.floor(rnd.r() * 4), rnd.r()], i * 4); A[i] = tall * FIG / 300; heads.push([x, y + tall, z]); }
+    const z = rowZ(r), half = (-z + .62) * 1.2, n = Math.round(half * 2 / .68), W = new Float32Array(n * 4), H = new Float32Array(n * 4), folk = next(n);
+    for(let i = 0; i < n; i++){ const x = (i - (n - 1) / 2) * .68 + (r % 2 ? .34 : 0) + (rnd.r() - .5) * .4, y = rowY(r) + (rnd.r() - .5) * .09, tall = folk.high[i];
+      W.set([x, y, z + (rnd.r() - .5) * .3, folk.look[i]], i * 4); H.set([rnd.r() * .24, .06 + rnd.r() * .1, Math.floor(rnd.r() * 4), rnd.r()], i * 4); heads.push([x, y + tall, z]); }
     const g = new T.InstancedBufferGeometry(); g.index = quad.index; g.setAttribute("position", quad.attributes.position); g.setAttribute("uv", quad.attributes.uv); g.instanceCount = n;
-    g.setAttribute("aWho", new T.InstancedBufferAttribute(W, 4)); g.setAttribute("aHow", new T.InstancedBufferAttribute(H, 4)); g.setAttribute("aTall", new T.InstancedBufferAttribute(A, 1));
+    g.setAttribute("aWho", new T.InstancedBufferAttribute(W, 4)); g.setAttribute("aHow", new T.InstancedBufferAttribute(H, 4)); g.setAttribute("aTall", new T.InstancedBufferAttribute(folk.tall, 1)); CrowdArt.wear(g, folk);
     const m = new T.Mesh(g, crowdM); m.frustumCulled = false; m.renderOrder = z; S.add(m);
   }
 
@@ -164,9 +155,9 @@ function make(scene, set, without){
 
   const hop = x => { const u = x - Math.floor(x); return 4 * u * (1 - u); }, DOWN = new T.Vector3(0, -1, 0), UPV = new T.Vector3(0, 1, 0), v = new T.Vector3(), col = new T.Color(); let last = 0, nextFlash = 0;
   const aimAt = (m, x, y, z, wide) => { v.set(x - m.position.x, y - m.position.y, z - m.position.z); const len = v.length(); m.quaternion.setFromUnitVectors(DOWN, v.normalize()); m.scale.set(len * wide, len, len * wide); };
-  return { show(on){ S.visible = on; }, free(){ live = false; scene.remove(S); bin.forEach(t => t.dispose()); S.traverse(o => { if(o.geometry && o.geometry !== quad) o.geometry.dispose(); }); },
-    ready: () => sh.done >= sh.n * 2,
-    update({ beat, on, hype, clap, calm }){
+  return { group: S, band: P, show(on){ S.visible = on; }, free(){ live = false; scene.remove(S); bin.forEach(t => t.dispose()); S.traverse(o => { if(o.geometry && o.geometry !== quad) o.geometry.dispose(); }); },
+    ready: sh.ready,
+    update({ beat, on, hype, clap, calm, surf }){                       // surf = where along the front rows somebody else is crowd surfing (gig-film.js), in place of ours
       const now = performance.now() / 1000, wild = clap != null, k = calm ? .25 : 1, b = on ? beat : now * 1.1, h = wild ? 1 : on ? hype : 0, bar = Math.floor(b / 4), go = on || wild ? 1 : .25, pulse = Math.exp(-3.2 * (b - Math.floor(b)));
       U.uB.value = b; U.uH.value = h; U.uWild.value = wild ? 1 : 0; U.uOn.value = on ? 1 : 0; U.uCalm.value = k; U.uGlow.value = go < 1 ? .8 : 1 + .16 * pulse * k;
       // the band
@@ -178,8 +169,9 @@ function make(scene, set, without){
       guards.forEach((o, i) => { sway(o, .05 * Math.sin(now * .5 + i * 2) * k, 0, .015 * Math.sin(now * .7 + i) * k); o.use("rest"); });
       rides.forEach((o, i) => { sway(o, .06 * Math.sin((b + o.off) * Math.PI / 2) * k, .05 * go * k * hop(b + o.off), .04 * Math.sin((b + o.off) * Math.PI / 2) * go * k); o.use(wild || (on && (Math.floor(b / 2) + i) % 3 !== 0) ? "up" : "rest"); });
       // a surfer sets off every 12 bars or so and takes 8 to cross
-      const s = on ? (b - 14) / 40 : -1, n = Math.floor(s), u = (s - n) / .8, going = on && s >= 0 && u < 1; surfers.forEach(o => o.use(null)); U.uSurf.value.z = 0;
+      const s = on ? (b - 14) / 40 : -1, n = Math.floor(s), u = (s - n) / .8, going = surf == null && on && s >= 0 && u < 1; surfers.forEach(o => o.use(null)); U.uSurf.value.z = 0;
       if(going){ const o = surfers[n % 2], dir = n % 2 ? -1 : 1, x = dir * (-7.5 + 15 * u); o.g.position.set(x, rowY(2) + 2.6 + .09 * hop(b) * k, o.z); o.g.rotation.z = dir * (Math.PI / 2 - .12 + .1 * Math.sin(b * Math.PI / 2) * k); o.use("rest"); U.uSurf.value.set(x - dir * .7, rowZ(2), 1); }
+      if(surf != null) U.uSurf.value.set(surf, rowZ(2), 1);
       // beach balls: up on one beat, down on another, always into somebody's hands
       for(const o of balls){ const t = (on ? b : b * .6) / o.beats + o.i * .37, m = Math.floor(t), f = t - m, a = spot(o.i, m), c = spot(o.i, m + 1); o.g.position.set(a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f + 1.15 * 4 * f * (1 - f), a[2] + (c[2] - a[2]) * f); o.g.rotation.set(t * 2.2, t * 3.1, .4); }
       // lights
@@ -196,5 +188,5 @@ function make(scene, set, without){
       confetti.visible = wild && !calm; if(wild) confetti.material.uniforms.uTime.value = clap;
     } };
 }
-window.DrumStage = { make };
+window.DrumStage = { make, surfAt: [PIT + 2 * .078, -6.15 - 2 * .74 - 4 * .012] };
 })();

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fma-style.css?v=7">
-<link rel="stylesheet" href="along.css?v=1">
+<link rel="stylesheet" href="along.css?v=2">
 <style>
 /* Drum Along (23 Dec 2026): real drum notation scrolls along while two sticks play the kit from your own seat, and you play with them.
    Six sets of five grooves in the order of the Drum Skills Ladder. Each set is one song, the same six as Bass Along: its five grooves are the song's
@@ -44,7 +44,7 @@
     <div class="foot"><button id="optBtn">Options</button></div>
   </section>
 
-  <section id="optView" hidden><div class="card setup"><h2>Options</h2><div class="opts"><button class="ghost" id="setBtn">Set up my kit</button><button class="ghost" id="warmBtn">Warm-up</button><button class="ghost" id="guideBtn"></button><button class="ghost" id="ownBtn">Make your own beat</button></div></div></section>
+  <section id="optView" hidden><div class="card setup"><h2>Options</h2><div class="opts"><button class="ghost" id="setBtn">Set up my kit</button><button class="ghost" id="warmBtn">Warm-up</button><button class="ghost" id="guideBtn"></button><button class="ghost" id="ownBtn">Make your own beat</button></div><p style="margin:22px 0 0;font-size:13px">Crowd recordings from <a href="https://freesound.org/s/662272/">kevp888</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, trimmed and layered), FoolBoyMedia and eguobyte.</p></div></section>
 
   <section id="setupView" hidden><div class="card setup">
     <h2 id="setTitle"></h2><p id="setText"></p><div class="pads" id="pads"></div>
@@ -76,18 +76,21 @@
 <script src="drum-motion.js?v=1"></script>
 <script src="drum-notation.js?v=2"></script>
 <script src="drum-kit3d.js?v=3"></script>
-<script src="drum-stage.js?v=3"></script>
-<script src="drum-gig.js?v=3"></script>
+<script src="crowd-art.js?v=1"></script>
+<script src="crowd-sounds.js?v=1"></script>
+<script src="drum-stage.js?v=4"></script>
+<script src="drum-gig.js?v=4"></script>
 <script src="drum-sounds.js?v=1"></script>
 <script src="band-sounds.js?v=4"></script>
 <script src="bass-along-data.js?v=8"></script>
-<script src="bass-band.js?v=4"></script>
+<script src="bass-band.js?v=5"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="bass-world.js?v=5"></script>
 <script src="drum-icons.js?v=1"></script>
 <script src="bass-hero.js?v=6"></script>
 <script src="bass-diamond.js?v=6"></script>
 <script src="along.js?v=1"></script>
+<script src="gig-film.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -145,7 +148,7 @@ function audio(){
   if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); drums.clock(ac); out = ac.createDynamicsCompressor(); real = DrumSounds.kit(ac); const under = ac.createGain(); under.gain.value = BAND; out.connect(under); under.connect(real.out); }
   if(ac.state === "suspended") ac.resume().catch(() => {}); return ac;
 }
-const keep = v => { voices.push(v); if(voices.length > 700) voices = voices.slice(-450); }, hush = () => { voices.forEach(v => { try { v.stop(); } catch(e){} }); voices = []; if(real) real.stop(); if(band) band.hush(); };
+const keep = v => { voices.push(v); if(voices.length > 700) voices = voices.slice(-450); }, hush = () => { voices.forEach(v => { try { v.stop(); } catch(e){} }); voices = []; if(real) real.stop(); if(crowd) crowd.hush(); if(band) band.hush(); };
 const env = (t, v, d, a) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v), t + (a || .001)); g.gain.exponentialRampToValueAtTime(.0001, t + d); g.connect(out); return g; };
 const tone = (t, v, d, f0, f1, type, a) => { const o = ac.createOscillator(); o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); if(f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(d, .12)); o.connect(env(t, v, d, a)); o.start(t); o.stop(t + d); keep(o); };
 // the drums are real recordings (drum-sounds.js). A player's own hit sounds at once. A drum the game plays waits DESK seconds, because the
@@ -203,6 +206,11 @@ const poke = (dr, ts) => { const t = drums.now() - cl((performance.now() - (ts |
 addEventListener("keydown", e => { const dr = KEYS[e.key.toLowerCase()]; if(src !== "keys" || !plan || !dr || e.repeat) return; e.preventDefault(); poke(dr, e.timeStamp); });
 $("kit").addEventListener("pointerdown", e => { if(src !== "keys" || !plan || !kit) return; const r = $("kit").getBoundingClientRect(), dr = kit.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if(dr){ e.preventDefault(); poke(dr, e.timeStamp); } });
 
+/* ---------- the gig's films (gig-film.js): the start before the count-in, in full the first time, and the end if they passed ---------- */
+const films = GigFilm.show({ game: "drums", audio: () => ac, pose: k => k.update(R.pose(0), L.pose(0), F.back(0), {}, {}, H.open(0)) }), isGig = () => sel.kind === "gig" && !sel.taste;
+function opening(){ if(!isGig() || !films.wants) return false; const s = sel, b = $("nx"), stay = () => sel === s && !$("playView").hidden; if(b){ $("under").querySelectorAll("button").forEach(x => { x.disabled = true; }); b.textContent = "Setting up the stage"; } hush();
+  films.start((P.film || {})[s.set], () => { if(!stay()) return; P.film = Object.assign({}, P.film, { [s.set]: 1 }); save(); begin(false, true); }, () => { if(stay()) idle(); }); return true; }
+
 /* ---------- a round ---------- */
 let sel = suggest(), plan = null, J = null, piece = null, R = null, L = null, F = null, H = null, you = {}, tier = 0;
 const WARM = { bars: [{ R: [1, "sn . sn ."], L: [1, ". sn . sn"] }] };
@@ -220,9 +228,10 @@ function load(){                                                   // the piece 
   const bpm = bpmOf(sel); piece = compile(barsOf(sel, bpm), bpm); piece.notes.forEach(n => { n.off = !!sel.only && n.dr !== sel.only; });
   R = new Motion.Hand(piece.hits, piece.len, "R"); L = new Motion.Hand(piece.hits, piece.len, "L"); F = new Motion.Foot(piece.hits, piece.len); H = new Motion.HatFoot(piece.hits, piece.len); staff.load(piece); you = {};
 }
-function begin(demo){
+function begin(demo, seen){
   audio();
   if(!(DrumSounds.settled && BandSounds.settled)){ const s = sel, b = $("nx"); if(b){ b.disabled = true; b.textContent = "The band's tuning up"; } Promise.all([DrumSounds.ready.catch(() => {}), BandSounds.ready]).then(() => setTimeout(() => { if(sel === s && !$("playView").hidden && !plan) begin(demo); }, 0)); return; }      // no round starts until every player is in
+  if(!seen && !demo && opening()) return;
   face("play"); title(); hush(); load(); const lead = 4 * piece.spb, t0 = drums.now() + .25 + lead, watch = demo || src === "watch";
   plan = { t0, end: t0 + piece.end, watch, demo, key: sel.kind === "gig" ? sel.set : sel.id ? G[sel.id].set : 2, beat: -4, i: 0, song: sel.kind === "gig" };
   if(!band){ band = BassBand.make(ac, keep, .3, real.out); crowd = DrumGig.make(ac, out, keep); } backing(watch);
@@ -248,7 +257,7 @@ setInterval(() => {
     if(sel.kind === "warm" && !plan.demo) continue;
     if(plan.watch || e.off) written(e, t, .8); else if(guide && src === "midi") written(e, t, .4); }
   if(J){ J.sweep(n - lat()); const s = J.score(); if(n > plan.t0 + spb * 2 && sel.kind !== "warm") $("live").textContent = s + "%"; }
-  if(n - (J ? lat() : speaker()) > plan.end + .16 + (plan.song ? CHEER : 0)) finish();
+  if(films.done(plan, n - (J ? lat() : speaker()) - plan.end - .16, isGig() && !plan.demo && (!J || J.score() >= 70), plan.song ? CHEER : 0)) finish();
 }, 8);
 const hitT = e => e.at0 !== undefined ? e.at0 : e.t;                 // notes carry clock time during a round; grace notes stay in song time
 
@@ -278,7 +287,7 @@ function warmDone(ds, med){
 }
 
 /* ---------- screens ---------- */
-function show(v){ ["mapView", "playView", "setupView", "ownView", "optView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
+function show(v){ ["mapView", "playView", "setupView", "ownView", "optView"].forEach(x => { $(x).hidden = x !== v; }); if(v !== "playView") films.close(); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
 $("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); onPad = null; waiting = null; if(plan) endRound(); if(FROM) return goHome(); if(!$("ownView").hidden) return options(); map(); };
 function openSel(keepOne){ show("playView"); face("ready"); kitUp(); venue(); load(); size(); if(!keepOne) idle(); }
 function options(){ show("optView"); $("setBtn").hidden = $("warmBtn").hidden = TRY; $("ownBtn").hidden = !(OPEN || did("rock")); $("guideBtn").hidden = noKit() || TRY; $("guideBtn").textContent = guide ? "Turn our drums off" : "Turn our drums on"; }
@@ -302,7 +311,7 @@ function kitUp(){ if(kit || gl === false) return; try { gl = new THREE.WebGLRend
 let stage = null, stageOf = -1, ended = null;
 // the room the band rehearses in, behind the kit, filling up as the grooves are learned (bass-world.js: the same six places as Bass Along)
 let room = null; const FLOORS = BassDiamond.ACTS.map(a => new THREE.Color(a.floor)), WARMTH = new THREE.Color(0xFFD98A);
-function venue(){ const on = sel.kind === "gig", set = setOf(sel); room = on ? null : BassWorld.room($("room"), set, sel.kind === "warm" ? -1 : ids(set).filter(did).length); $("stage").classList.toggle("room", !!room); if(!kit) return; gl.setClearColor(0xFDF3DC, on ? 1 : 0); if(on && stageOf !== sel.set){ if(stage) stage.free(); stage = DrumStage.make(kit.scene, sel.set); stageOf = sel.set; } if(stage) stage.show(on); $("stage").classList.toggle("gig", on); kit.gig(on); ended = null; }
+function venue(){ const on = sel.kind === "gig", set = setOf(sel); if(isGig()) films.open(sel.set); else films.close(); room = on ? null : BassWorld.room($("room"), set, sel.kind === "warm" ? -1 : ids(set).filter(did).length); $("stage").classList.toggle("room", !!room); if(!kit) return; gl.setClearColor(0xFDF3DC, on ? 1 : 0); if(on && stageOf !== sel.set){ if(stage) stage.free(); stage = DrumStage.make(kit.scene, sel.set); stageOf = sel.set; } if(stage) stage.show(on); $("stage").classList.toggle("gig", on); kit.gig(on); ended = null; }
 function gigUpdate(t){
   if(!plan) ended = null; else if(t >= piece.end - .1 && !ended){ ended = performance.now(); if(plan.song) crowd.cheer(ac.currentTime + .02, CHEER, .2); }
   stage.update({ beat: t / piece.spb, on: !!plan, hype: plan ? (J ? cl(.12 + J.streak / 34, 0, 1) : .6) : 0, clap: ended ? (performance.now() - ended) / 1000 : null, calm: RM });

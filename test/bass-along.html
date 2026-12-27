@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fma-style.css?v=7">
-<link rel="stylesheet" href="along.css?v=1">
+<link rel="stylesheet" href="along.css?v=2">
 <style>
 /* Bass Along (27 Dec 2026): bass tab scrolls over the drummer's kick while a neck shows where the finger goes, and the student plays with the band.
    Six sets of five bass lines. Each set is one song: its five lines are the song's five parts, and the gig joins them up. The look is along.css. */
@@ -29,7 +29,7 @@
     <div class="foot"><button id="ampBtn" hidden>Play through the amp</button><button id="optBtn">Options</button></div>
   </section>
 
-  <section id="optView" hidden><div class="card setup"><h2>Options</h2><div class="opts"><button class="ghost" id="hearBtn"></button><button class="ghost" id="warmBtn">Warm-up</button></div></div></section>
+  <section id="optView" hidden><div class="card setup"><h2>Options</h2><div class="opts"><button class="ghost" id="hearBtn"></button><button class="ghost" id="warmBtn">Warm-up</button></div><p style="margin:22px 0 0;font-size:13px">Crowd recordings from <a href="https://freesound.org/s/662272/">kevp888</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, trimmed and layered), FoolBoyMedia and eguobyte.</p></div></section>
 
   <section id="setupView" hidden><div class="card setup"><h2 id="setTitle"></h2><p id="setText"></p><button class="big" id="setGo" style="margin-top:18px"></button><div class="row" id="setMore"></div></div></section>
 
@@ -50,17 +50,20 @@
 <script src="fma-streak.js?v=1"></script>
 <script src="rudiments-data.js?v=2"></script>
 <script src="lib/three.min.js?v=158"></script>
-<script src="drum-stage.js?v=3"></script>
+<script src="crowd-art.js?v=1"></script>
+<script src="crowd-sounds.js?v=1"></script>
+<script src="drum-stage.js?v=4"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="bass-along-data.js?v=8"></script>
 <script src="drum-sounds.js?v=1"></script>
 <script src="band-sounds.js?v=4"></script>
-<script src="bass-band.js?v=4"></script>
+<script src="bass-band.js?v=5"></script>
 <script src="bass-draw.js?v=4"></script>
 <script src="bass-world.js?v=5"></script>
 <script src="bass-hero.js?v=6"></script>
 <script src="bass-diamond.js?v=6"></script>
 <script src="along.js?v=1"></script>
+<script src="gig-film.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -115,6 +118,11 @@ function askEars(then){ const set = v => () => { DEV.loud = v; write(DEVKEY, DEV
 addEventListener("keydown", e => { if(src !== "keys" || !plan || !J || e.repeat || ![" ", "x", "X"].includes(e.key)) return; e.preventDefault(); const t = ac.currentTime - cl((performance.now() - e.timeStamp) / 1000, 0, .25), s = t - plan.t0 - lat();
   const n = piece.notes.filter(n => !n.done).sort((a, b) => Math.abs(a.t - s) - Math.abs(b.t - s))[0]; if(!n) return; const m = n.m + (e.key === " " ? 0 : 1); band.bass(ac.currentTime, m, .4, .6); onHit(t, m); });
 
+/* ---------- the gig's films (gig-film.js): the start before the count-in, in full the first time, and the end if they passed ---------- */
+const films = GigFilm.show({ game: "bass", audio }), isGig = () => sel.kind === "gig" && !sel.taste;
+function opening(){ if(!isGig() || !films.wants) return false; const s = sel, b = $("nx"), stay = () => sel === s && !$("playView").hidden; if(b){ $("under").querySelectorAll("button").forEach(x => { x.disabled = true; }); b.textContent = "Setting up the stage"; } hush();
+  films.start((P.film || {})[s.set], () => { if(!stay()) return; P.film = Object.assign({}, P.film, { [s.set]: 1 }); save(); begin(false, true); }, () => { if(stay()) idle(); }); return true; }
+
 /* ---------- a round ---------- */
 let rings = {}, sel = suggest(), plan = null, J = null, piece = null, lift = 0; const CHEER = 2.8;
 const meter = FMAStreak($("streak"), { steps: [8, 16, 24], under: true, onMult: (m, base) => { lift = base - 1; } });
@@ -123,9 +131,10 @@ const bpmOf = s => s.kind === "warm" ? 72 : s.kind === "gig" && !s.taste ? gigBp
 // about 35 seconds of the line
 const barsOf = (s, bpm) => s.kind === "warm" ? Array(5).fill(WARM) : s.taste ? line(s.taste, 4) : s.kind === "gig" ? gig(s.set) : line(s.id, Math.max(8, bpm * 35 / 240));
 function load(){ const bpm = bpmOf(sel); piece = compile(barsOf(sel, bpm), bpm); piece.notes.forEach(n => { n.off = !!sel.roots && !n.first; }); tab.load(piece); neck.load(piece); }
-function begin(demo){
+function begin(demo, seen){
   face("play"); title();
   audio(); if(!(BandSounds.settled && DrumSounds.settled)){ const s = sel, b = $("nx"); if(b){ b.disabled = true; b.textContent = "The band's tuning up"; } Promise.all([BandSounds.ready, DrumSounds.ready.catch(() => {})]).then(() => setTimeout(() => { if(sel === s && !$("playView").hidden && !plan) begin(demo); })); return; }      // no round starts until every recording is in
+  if(!seen && !demo && opening()) return;
   hush(); load(); rings = {}; const watch = demo || src === "watch", warm = sel.kind === "warm", loud = !watch && LOUD();
   // the band's own bass plays when the student is only listening, and fills in round "just the root notes" (never into a live microphone)
   plan = { t0: ac.currentTime + .25 + 4 * piece.spb, end: piece.end, watch, demo, beat: -4, i: 0, ev: band.events(piece, { loud, set: setOf(sel), bass: n => !warm && (watch || (n.off && !loud)) }) };
@@ -147,7 +156,7 @@ setInterval(() => {
   while(plan.beat < piece.beats && plan.t0 + plan.beat * spb < to){ const b = plan.beat++; if(b < 0) band.click(at(plan.t0 + b * spb), b % 4 === 0); }
   while(plan.i < plan.ev.length && plan.t0 + plan.ev[plan.i].t < to){ const e = plan.ev[plan.i++]; e.go(at(plan.t0 + e.t)); }
   if(J){ J.sweep(n - plan.t0 - lat() - late()); if(n > plan.t0 + spb * 2 && sel.kind !== "warm") $("live").textContent = J.score() + "%"; }
-  if(n - plan.t0 - (J ? lat() + late() : speaker()) > plan.end + .16 + (sel.kind === "gig" ? CHEER : 0)) finish();
+  if(films.done(plan, n - plan.t0 - (J ? lat() + late() : speaker()) - plan.end - .16, isGig() && !plan.demo && (!J || J.score() >= 70), sel.kind === "gig" ? CHEER : 0)) finish();
 }, 8);
 
 /* ---------- the result ---------- */
@@ -177,7 +186,7 @@ function warmDone(ds, med){
 }
 
 /* ---------- screens ---------- */
-function show(v){ ["mapView", "playView", "setupView", "optView"].forEach(x => { $(x).hidden = x !== v; }); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
+function show(v){ ["mapView", "playView", "setupView", "optView"].forEach(x => { $(x).hidden = x !== v; }); if(v !== "playView") films.close(); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
 $("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); halt(); map(); };
 function openSel(keepOne){ show("playView"); face("ready"); venue(); load(); size(); if(!keepOne) idle(); }
 // your own bass through the browser amp (amp.html), with this game in the same tab. Teachers only for now; it needs Chrome on a computer and an audio interface
@@ -192,7 +201,7 @@ const tab = new BassDraw.Tab($("tab")), neck = new BassDraw.Neck($("neck")); let
 // the room the band rehearses in, filling up as the lines are learned. The band on stage and the crowd, for a gig only, from the bass player's spot on the stage
 let room = null;
 function venue(){
-  const on = sel.kind === "gig"; room = on || sel.kind === "warm" ? null : BassWorld.room($("room"), setOf(sel), ids(setOf(sel)).filter(did).length); $("stage").classList.toggle("room", !!room); ended = null; if(on && !gl && gl !== false) try { gl = new THREE.WebGLRenderer({ canvas: $("gig"), antialias: true }); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(58, 1, .05, 60); } catch(e){ gl = false; }
+  const on = sel.kind === "gig"; if(isGig()) films.open(sel.set); else films.close(); room = on || sel.kind === "warm" ? null : BassWorld.room($("room"), setOf(sel), ids(setOf(sel)).filter(did).length); $("stage").classList.toggle("room", !!room); ended = null; if(on && !gl && gl !== false) try { gl = new THREE.WebGLRenderer({ canvas: $("gig"), antialias: true }); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(58, 1, .05, 60); } catch(e){ gl = false; }
   if(on && gl && stageOf !== sel.set){ if(stage) stage.free(); stage = DrumStage.make(scene, sel.set, "bass"); stage.show(true); stageOf = sel.set; } $("stage").classList.toggle("gig", on && !!gl);
 }
 function size(){ if($("playView").hidden || !$("stage").clientWidth) return; tab.size($("tab").clientWidth, $("tab").clientHeight); neck.size($("neck").clientWidth, $("neck").clientHeight);
