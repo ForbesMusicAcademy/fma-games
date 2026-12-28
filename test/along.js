@@ -9,8 +9,8 @@
      sets           [{ name, idea, song: { name }, items: [{ id, name, idea }] }]: five items a set, one for each part of the song. The first six are
                     the songs at Beginner, then the same six at Intermediate (6 to 11) and Advanced (12 to 17). One card a song, with a level switch:
                     3 stars on a song's gig opens its next level (Dave, 28 Dec 2026)
-                    An open song or level is open all at once, the gig too, so nobody gets stuck on one part (Dave, 28 Dec 2026). The next song
-                    opens only by winning this one's gig (or playing it right through, where nothing can listen and so nothing can be won)
+                    All six songs are open at Beginner from the start,
+                    every part and the gig, so when one gets hard there's always another to play (Dave, 28 Dec 2026)
      noun, all30, unheard, warm      words: "line", "bass lines", "We didn't hear your bass", the line under Warm-up
      sel, plan, src                  what's chosen, the round being played, and what's listening ("watch" = nothing is marked)
      bpmOf(s), isPart(s), partText(s), hard(s, res)     hard -> [label, selection]: the easier piece to offer when it's too hard, or null
@@ -18,8 +18,7 @@
      ownAlt         the quieter choice after a piece the student wrote themself (kind "own")
      hint, home     a line above Play when testing; home = where "next" goes when a teacher set this one
    Kept: r[id] = { b: best % at each speed, n: rounds, w: 1 played along with no score }, sp = the last speed picked, gb[set] = best % at the gig,
-   gw[set] = 1 gig played along with no score, gt = the taste of the gig has been offered, o = every set up to this one stays open whatever the
-   rules say. Learned, and which speeds are beaten, are always worked out from b, never stored. */
+   gw[set] = 1 gig played along with no score, gt = the taste of the gig has been offered, last = the song last played (its set), o = not used any more. Learned, and which speeds are beaten, are always worked out from b, never stored. */
 (function(){
 "use strict";
 const PARTS = ["Intro", "Verse", "Lift", "Chorus", "Ending"], SPEEDS = ["Slow", "Medium", "Fast"], RATE = [.62, .8, 1], LEVELS = ["Beginner", "Intermediate", "Advanced"], N = 6, UP = 85, STUCK = 3;      // UP = 3 stars. STUCK = misses in a row before it offers to move on
@@ -41,13 +40,15 @@ function make(h){
   const rec = id => Object.assign({ b: [0, 0, 0], n: 0 }, P.r[id]), beaten = id => fastest(P.r[id]), learned = id => beaten(id) > 0, did = id => learned(id) || !!rec(id).w;
   const ids = i => SETS[i].items.map(l => l.id), won = i => (P.gb[i] || 0) >= PASS, gigDone = i => won(i) || !!P.gw[i];
   const lvl = i => Math.floor(i / N), lvlOpen = i => i < N || OPEN || (P.gb[i - N] || 0) >= UP;
-  const setOpen = i => OPEN || (i >= N ? lvlOpen(i) : i === 0 || P.o >= i || gigDone(i) || ids(i).some(did) || gigDone(i - 1));      // everything in it opens together
+  const setOpen = lvlOpen;      // everything in it opens together
   const count = () => LIST.slice(0, FIRST).filter(did).length, pick = (id, sp) => ({ kind: "line", id, sp: sp != null ? sp : P.sp || 0 });
-  // the one next thing: the next new one (not one they've just missed three times), then the gig the five make. A song is finished with its gig,
-  // learned or not. All of Beginner first, then the levels they've opened, then a gig that would
-  // open another with 3 stars, then any speed not beaten yet
+  // the one next thing: carry on with the song they last played (its next new part, then its gig), then the others at that level, then the rest. A
+  // song is finished with its gig, learned or not. If they've just missed something three times running, a different song comes first. When it's all
+  // played: a gig that would open another level with 3 stars, then any speed not beaten yet
+  const stuck = i => (fails["gig" + i] || 0) >= STUCK || ids(i).some(x => (fails[x] || 0) >= STUCK);
   function suggest(){
-    for(let i = 0; i < SETS.length; i++){ if(!setOpen(i) || gigDone(i)) continue; const id = ids(i).find(x => !did(x) && (fails[x] || 0) < STUCK); return id ? pick(id) : { kind: "gig", set: i }; }
+    const c = P.last || 0, l = lvl(c) * N, near = Array.from({ length: N }, (_, k) => l + (c - l + k) % N), todo = near.concat(SETS.map((_, i) => i).filter(i => !near.includes(i))).filter(i => setOpen(i) && !gigDone(i)), i = todo.find(x => !stuck(x)) ?? todo[0];
+    if(i != null){ const id = ids(i).find(x => !did(x) && (fails[x] || 0) < STUCK); return id ? pick(id) : { kind: "gig", set: i }; }
     const g = SETS.findIndex((_, i) => i + N < SETS.length && lvlOpen(i) && won(i) && !lvlOpen(i + N)); if(g >= 0) return { kind: "gig", set: g };
     const id = LIST.find(x => setOpen(L[x].set) && beaten(x) < 3 && (fails[x] || 0) < STUCK) || LIST[LIST.length - 1]; return pick(id, Math.max(0, SPEEDS.findIndex((_, i) => rec(id).b[i] < PASS)));
   }
@@ -106,7 +107,7 @@ function make(h){
   // played right through with nothing listening: no marks, but it's done
   function watched(){
     const s = h.sel; if(s.taste) return tasted(); const now = Object.assign({}, s); if(s.kind === "line" && !h.isPart(s)){ const r = P.r[s.id] = rec(s.id); r.n++; if(!s.easy || s.bpm) r.w = 1; } else if(s.kind === "gig") P.gw[s.set] = 1; else return idle();
-    save(); const f = forward(suggest()), t = taste(now);
+    P.last = setOf(s); save(); const f = forward(suggest()), t = taste(now);
     under(`<h2 style="margin-bottom:12px">${s.kind === "gig" ? "You played the whole gig" : "You played it right through"}</h2>`, f[0], f[1], t || ["Play it again", () => { h.sel = now; h.begin(); }]);
   }
   /* A round is over. res = { ns, hits, pct, med, bpm, heard, better?: facts, tip }: facts and tip are the game's own lines for the result */
@@ -114,7 +115,8 @@ function make(h){
     const sel = h.sel, k = sel.kind, pct = res.pct, pass = pct >= PASS, was = k === "gig" ? P.gb[sel.set] || 0 : 0, wasLearned = k === "line" && learned(sel.id), wasFast = k === "line" ? beaten(sel.id) : 0; let first = false, better = false, dia = false;
     if(k === "line"){ const r = P.r[sel.id] = rec(sel.id); r.b = r.b.slice(); r.n++;
       if(!sel.easy && !h.isPart(sel)){ better = pct > r.b[sel.sp]; dia = pct >= DIAMOND && r.b[sel.sp] < DIAMOND; r.b[sel.sp] = Math.max(r.b[sel.sp], pct); first = beaten(sel.id) > wasFast; fails[sel.id] = pass ? 0 : (fails[sel.id] || 0) + 1; } }
-    else if(k === "gig"){ better = pct > was; dia = pct >= DIAMOND && was < DIAMOND; first = pass && was < PASS; if(better) P.gb[sel.set] = pct; }
+    else if(k === "gig"){ better = pct > was; dia = pct >= DIAMOND && was < DIAMOND; first = pass && was < PASS; if(better) P.gb[sel.set] = pct; fails["gig" + sel.set] = pass ? 0 : (fails["gig" + sel.set] || 0) + 1; }
+    if(k === "line" || k === "gig") P.last = setOf(sel);
     save(); if(first && !dia) h.fanfare();                          // one sound, for a milestone only
     if(!TRY && res.heard){
       if(first && window.FMAPicks){ if(k === "gig") FMAPicks.milestone(h.name + ":gig" + sel.set, 100, "the " + SETS[sel.set].name + " gig"); if(k === "line" && !wasLearned && L[sel.id].set < N && LIST.slice(0, FIRST).every(learned)) FMAPicks.milestone(h.name + ":all30", 500, "learning all 30 " + h.all30); }
@@ -137,12 +139,12 @@ function make(h){
     }
     // one next step, and at most one quieter choice beside it
     const again = () => { h.sel = now; h.begin(); }, at = sp => ["Try " + SPEEDS[sp], () => start(pick(now.id, sp))], full = h.full(now), next = forward(suggest()), more = ["Play it again", again], hard = res.heard ? h.hard(now, res) : null, slow = ["Slow it down", () => start(Object.assign({}, now, { easy: 1 }))]; let big, alt = null;
-    const go = l => [l[0], () => start(l[1])], left = k === "gig" && ids(now.set).find(x => !did(x) && (fails[x] || 0) < STUCK);      // a part they haven't tried, not one they're stuck on
+    const go = l => [l[0], () => start(l[1])], left = k === "gig" && ids(now.set).find(x => !did(x) && (fails[x] || 0) < STUCK), other = setOf(suggest()) !== setOf(now) ? ["Try another song", next[1]] : next;      // left = a part they haven't tried, not one they're stuck on
     if(!res.heard) big = h.check ? [h.checkText, h.check] : ["Try again", again], alt = h.check ? ["Try again", again] : null;
     else if(k === "own") big = more, alt = h.ownAlt;
     else if(practice && now.easy !== 2) big = o.pass ? [part ? "Now the whole " + h.noun : "Now a bit faster", () => start(full)] : ["Try again", again], alt = o.pass ? more : part ? ["The whole " + h.noun, () => start(full)] : hard && go(hard);
-    else if(k === "gig") big = o.pass ? next : ["Try again", again], alt = !o.pass ? (left ? ["Learn " + L[left].name, () => goTo(pick(left))] : null) : o.up > 1 ? ["Play " + LEVELS[lvl(now.set) + 1], () => start(pick(ids(now.set + N)[0]))] : more;
-    else if(!o.pass) big = ["Try again", again], alt = (fails[now.id] || 0) >= STUCK && !h.home ? next : (fails[now.id] || 0) > 1 && hard ? go(hard) : now.sp && !now.bpm ? at(now.sp - 1) : slow;
+    else if(k === "gig") big = o.pass ? next : ["Try again", again], alt = !o.pass ? (stuck(now.set) ? other : left ? ["Learn " + L[left].name, () => goTo(pick(left))] : null) : o.up > 1 ? ["Play " + LEVELS[lvl(now.set) + 1], () => start(pick(ids(now.set + N)[0]))] : more;
+    else if(!o.pass) big = ["Try again", again], alt = (fails[now.id] || 0) >= STUCK && !h.home ? other : (fails[now.id] || 0) > 1 && hard ? go(hard) : now.sp && !now.bpm ? at(now.sp - 1) : slow;
     else big = next, alt = (o.first && taste(now)) || (now.sp < 2 && !now.bpm ? at(now.sp + 1) : more);
     under(top, big[0], big[1], alt, facts);
   }
