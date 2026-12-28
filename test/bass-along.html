@@ -194,9 +194,9 @@ function warmDone(ds, med){
 function show(v){ ["mapView", "playView", "setupView", "optView"].forEach(x => { $(x).hidden = x !== v; }); if(v !== "playView") films.close(); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
 $("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); halt(); map(); };
 function openSel(keepOne){ show("playView"); face("ready"); venue(); load(); size(); if(!keepOne) idle(); }
-// your own bass through the browser amp (amp.html), with this game in the same tab. Teachers only for now; it needs Chrome on a computer and an audio interface
-if(Q.has("teacher") && !AMP && window.AudioContext && "setSinkId" in AudioContext.prototype && matchMedia("(pointer:fine)").matches) fetch("amp.html", { method: "HEAD" }).then(r => { if(r.ok) $("ampBtn").hidden = false; }).catch(() => {});
-$("ampBtn").onclick = () => { location.href = "amp.html?game=bass-along.html&teacher"; };
+// your own bass through the browser amp (amp.html), with this game in the same tab. On the live site it is for teachers only; the test copy shows it to everyone (Dave, 28 Dec 2026). It needs Chrome on a computer and an audio interface
+if((Q.has("teacher") || /\/test\//.test(location.pathname)) && !AMP && window.AudioContext && "setSinkId" in AudioContext.prototype && matchMedia("(pointer:fine)").matches) fetch("amp.html", { method: "HEAD" }).then(r => { if(r.ok) $("ampBtn").hidden = false; }).catch(() => {});
+$("ampBtn").onclick = () => { location.href = "amp.html?game=bass-along.html" + (Q.has("teacher") ? "&teacher" : ""); };
 // the tuner, and straight back here. Not inside the amp page, which has the microphone
 $("tuneBtn").hidden = AMP; $("tuneBtn").onclick = () => { location.href = "tuner.html?next=bass-along.html"; };
 $("optBtn").onclick = () => { show("optView"); $("hearBtn").hidden = AMP; $("hearBtn").textContent = DEV.loud ? "Change to headphones" : "Change to out loud"; $("warmBtn").hidden = TRY; };
