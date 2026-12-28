@@ -16,6 +16,7 @@
 (function(){
 "use strict";
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const FILL = ["fill", "final", "i55", "a15", "a35", "a55"];      // bass lines that end in a fill of their own
 function make(ac, keep, vol, dest){
   const desk = ac.createDynamicsCompressor(), out = ac.createGain(); out.gain.value = vol || .85; out.connect(desk); desk.connect(dest || ac.destination);
   const nz = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nz.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -117,14 +118,15 @@ function make(ac, keep, vol, dest){
     cheer(t, len, v){ v = v || .2; if(window.CrowdSounds && CrowdSounds.loaded){ realCrowd = realCrowd || CrowdSounds.make(ac, out); return realCrowd.roar(t, len, Math.min(.6, v * 2.4)); } const n = ac.createBufferSource(), a = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = nz; n.loop = true; a.type = "bandpass"; a.frequency.value = 1150; a.Q.value = .55; n.connect(a); a.connect(g); g.connect(out); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v || .2, t + Math.min(.5, len * .25)); g.gain.exponentialRampToValueAtTime(.0002, t + len); n.start(t, Math.random()); n.stop(t + len); keep(n); },
     events(piece, o){
       const ev = [], s = piece.spb, add = (t, go) => ev.push({ t, go });
-      const B = band(o.loud), f = FEEL[o.set] || "rock";
+      o = Object.assign({}, o, { set: o.set % 6 }); const B = band(o.loud), f = FEEL[o.set] || "rock";
       piece.bars.forEach((b, i) => { b.last = i === piece.bars.length - 1 && b.part === 4; });
       if(B){
         piece.drums.forEach(x => add(x.t, at => beatOf(B, x, at, o.loud, f)));
         piece.bars.forEach((b, i) => { if(b.part == null) return; const t = i * 4 * s; barOf(B.p, add, b, t, s, f, o.loud);
-          if(!piece.drums.length || b.last) return; const mine = b.line === "fill" || b.line === "final", x = b.k === 3 && !mine ? FILLS[f] : GHOST[f] || [];      // where the student has a fill, the drummer keeps out of it
+          if(!piece.drums.length || b.last) return; const mine = FILL.includes(b.line), x = b.k === 3 && !mine ? FILLS[f] : GHOST[f] || [];      // where the student has a fill, the drummer keeps out of it
           x.forEach(([q, n, v, m]) => add(t + q * s, a => B.d.hit(n, a + late(4, 3), v, m))); });
-        piece.notes.forEach(n => { if(o.bass(n)) add(n.t, a => B.p.bass(a, n.m, n.len * s * (n.len >= 2 ? .85 : .76), (n.v || (n.first ? .85 : n.beat % 1 ? .62 : .72)) * (.95 + Math.random() * .1))); });
+        (piece.dead || []).forEach(n => { if(o.bass(n)) add(n.t, a => B.p.dead(a, n.m, .5)); });
+        piece.notes.forEach(n => { if(o.bass(n)) add(n.t, a => n.tech === "s" ? B.p.slide(a, n.m, n.len * s * .8, .75, n.m - n.from.m) : B.p.bass(a, n.m, n.len * s * (n.len >= 2 ? .85 : .76), (n.v || (n.first ? .85 : n.beat % 1 ? .62 : .72)) * (.95 + Math.random() * .1))); });
         return ev.sort((a, b) => a.t - b.t);
       }
       piece.drums.forEach(x => add(x.t, at => drum(x.d, at, o.loud)));
@@ -136,7 +138,7 @@ function make(ac, keep, vol, dest){
 }
 /* A song for a drummer. drums = a compiled groove (DrumAlong.compile), set = which song, part = where in it to start (0 to 4), whole = a gig: the
    song once through, so it ends properly. The bass plays on every kick, because locking with it is the bass player's job. */
-function drumPiece(drums, set, part, whole){
+function drumPiece(drums, set, part, whole){ set %= 6;
   const S = BassAlong.SETS[set].song, NB = Math.round(drums.beats / 4), T = drums.TICKS, notes = [], spb = drums.spb;
   const at = i => { let k = part * 4 + i; if(!whole) while(k >= 20) k -= 16; return Math.min(19, k); }, three = drums.notes.map(n => n.hand !== "F" && n.tick % T % (T / 4) !== 0 ? Math.floor(n.tick / T / 4) : -1);
   const bars = Array.from({ length: NB }, (_, i) => { const k = at(i); return { chords: S.bars[k], tune: S.tune[k], reply: S.reply[k], part: Math.floor(k / 4), k: k % 4, go: 0, swing: three.includes(i) }; });

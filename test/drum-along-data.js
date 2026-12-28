@@ -12,6 +12,7 @@ const MARK = { ">": "accent", g: "ghost", x: "cross", "!": "rim", f: "flam", d: 
 const DRUMS = { hh: "Hi-hat", cr: "Crash", rd: "Ride", hi: "High tom", mi: "Mid tom", fl: "Floor tom", sn: "Snare", k: "Kick" };
 const X8 = "hh hh hh hh hh hh hh hh", C8 = "cr hh hh hh hh hh hh hh", RIDE = "rd rd rd rd rd rd rd rd", BACK = [2, ". . sn . . . sn ."], K13 = [2, "k . . . k . . ."];
 const beat = (R, F, L) => ({ R: [2, R || X8], L: L || BACK, F: F || K13 });
+const STOP = { say: { 0: "Crash" }, R: [1, "cr . . ."], L: [1, ". . . ."], F: [1, "k . . ."] };      // the last hit of a song
 // g: id, name, bpm at full speed, bars. stick shows R and L under the notes, stroke shows D T U, soft = unmarked notes are low taps
 const SETS = [
   { name: "First beats", idea: "Kick, snare and hi-hat", grooves: [
@@ -28,30 +29,30 @@ const SETS = [
     { id: "tomfill", name: "Tom fill", idea: "End the fill on the toms", bpm: 96, bars: [beat(C8), beat(), beat(), { say: { 2: "Fill" }, R: [2, "hh hh hh hh sn . hi ."], L: [2, ". . sn . . sn . fl"], F: [2, "k . . . . . . ."] }] } ] },
   { name: "Loud and soft", idea: "Stick height sets the volume", grooves: [
     { id: "accents", name: "Accents", idea: "Loud on the beat, soft between", bpm: 116, bars: [{ stick: 1, soft: 1, say: { 0: "Accents" }, R: [2, "sn> . sn> . sn> . sn> ."], L: [2, ". sn . sn . sn . sn"], F: [1, "k . k ."] }] },
-    { id: "semis", name: "Semiquavers", idea: "Four even notes a beat", bpm: 88, bars: [{ stick: 1, R: [4, "sn . sn . sn . sn . sn . sn . sn . sn ."], L: [4, ". sn . sn . sn . sn . sn . sn . sn . sn"], F: [1, "k . k ."] }] },
-    { id: "semifill", name: "Semiquaver fill", idea: "Quick notes to end the fill", bpm: 88, bars: [beat(C8), beat(), beat(), { say: { 3: "Fill" }, R: [4, "hh . hh . hh . hh . hh . hh . sn . sn ."], L: [4, ". . . . sn . . . . . . . . sn . sn"], F: K13 }] },
-    { id: "ghosts", name: "Ghost notes", idea: "Tiny snares you almost can't hear", bpm: 88, bars: [{ R: [2, X8], L: [4, ". . . . sn . . sng . sng . . sn . . ."], F: [2, "k . . . k k . ."] }] },
-    { id: "cross", name: "Cross-stick", idea: "Lay the stick across the rim", bpm: 104, bars: [{ R: [2, X8], L: [2, "snx . . snx . . snx ."], F: [2, "k . . k k . . k"] }, { R: [2, X8], L: [2, ". . snx . snx . . ."], F: [2, "k . . k k . . k"] }] } ] },
-  { name: "Rudiments on the kit", idea: "Doubles, paradiddles, flams, drags", grooves: [
-    { id: "doubles", name: "Double strokes", idea: "Two taps from each hand", bpm: 84, bars: [{ stick: 1, say: { 0: "Double strokes" }, R: [4, "sn sn2 . . sn sn2 . . sn sn2 . . sn sn2 . ."], L: [4, ". . sn sn2 . . sn sn2 . . sn sn2 . . sn sn2"], F: [1, "k . k ."] }] },
-    { id: "paradiddle", name: "Paradiddle", idea: "Right left right right, then swap", bpm: 84, bars: [{ stick: 1, soft: 1, say: { 0: "Paradiddle" }, R: [4, "sn> . sn sn . sn . . sn> . sn sn . sn . ."], L: [4, ". sn . . sn> . sn sn . sn . . sn> . sn sn"], F: [1, "k . k ."] }] },
-    { id: "parakit", name: "Paradiddle around the kit", idea: "Move the loud notes to the toms", bpm: 80, bars: [{ stick: 1, soft: 1, say: { 0: "Accents on the toms" }, R: [4, "fl> . sn sn . sn . . fl> . sn sn . sn . ."], L: [4, ". sn . . hi> . sn sn . sn . . hi> . sn sn"], F: [1, "k . k ."] }] },
-    { id: "flams", name: "Flams", idea: "A tiny note just before", bpm: 88, bars: [{ stick: 1, R: [1, "snf . snf ."], L: [1, ". snf . snf"], F: [1, "k . k ."] }] },
-    { id: "drags", name: "Drags", idea: "Two tiny notes just before", bpm: 80, bars: [{ stick: 1, R: [2, "snd . sn . . sn . ."], L: [2, ". sn . . snd . sn ."], F: [1, "k . k ."] }] } ] },
-  { name: "New feels", idea: "Ride, open hats and new grooves", grooves: [
-    { id: "half", name: "Half-time", idea: "One big snare on 3", bpm: 120, bars: [Object.assign({ say: { 0: "Ride" } }, beat(RIDE, [2, "k . . . . . . ."], [2, ". . . . sn . . ."]))] },
-    { id: "four", name: "Four on the floor", idea: "Kick on every beat, hats on top", bpm: 116, bars: [beat(X8, [1, "k k k k"])] },
-    { id: "offbeat", name: "Off-beats", idea: "Open hats between the beats", bpm: 112, bars: [beat(". hho . hho . hho . hho", [1, "k k k k"])] },
-    { id: "dotted", name: "Dotted kick", idea: "The kick skips ahead", bpm: 100, bars: [beat(X8, [2, "k . . k . . k ."])] },
-    { id: "shuffle", name: "Shuffle", idea: "A long-short bounce on the ride", bpm: 104, bars: [{ R: [3, "rd . rd rd . rd rd . rd rd . rd"], L: [1, ". sn . sn"], F: [1, "k . k ."] }] } ] },
-  { name: "Show time", idea: "Everything you've got", grooves: [
-    { id: "rim", name: "Rimshot and bell", idea: "Hit rim and head together", bpm: 100, bars: [{ R: [2, "rd rdb rd rdb rd rdb rd rdb"], L: [1, ". sn! . sn!"], F: [1, "k k k k"] }] },
-    { id: "moeller", name: "Moeller accents", idea: "A whip on every beat", bpm: 88, bars: [{ stroke: 1, soft: 1, R: [3, "rdm rd rd rdm rd rd rdm rd rd rdm rd rd"], L: [1, ". sn . sn"], F: [1, "k . k ."] }] },
-    { id: "buzz", name: "Buzz roll", idea: "Press for one long sound", bpm: 80, bars: [{ stick: 1, R: [2, "snz . snz . snz . snz ."], L: [2, ". snz . snz . snz . snz"], F: [1, "k . k ."] }, { R: [1, "cr . . ."], L: [1, ". . . ."], F: [1, "k . . ."] }] },
-    { id: "down", name: "Down the kit", idea: "Four on every drum, going down", bpm: 88, bars: [beat(C8), { stick: 1, say: { 0: "Fill" }, R: [4, "sn . sn . hi . hi . mi . mi . fl . fl ."], L: [4, ". sn . sn . hi . hi . mi . mi . fl . fl"], F: [1, "k k k k"] }] },
-    { id: "big", name: "The big one", idea: "Every trick in one groove", bpm: 92, bars: [
-      { R: [2, C8], L: BACK, F: [2, "k . . . k k . ."] }, { R: [2, X8], L: [4, ". . . . sn . . sng . sng . . sn . . ."], F: [2, "k . . . k k . ."] }, { say: { 0: "Ride" }, R: [2, RIDE], L: BACK, F: [2, "k . . k k . . ."] },
-      { say: { 2: "Fill" }, R: [4, "hh . hh . hh . hh . hi . hi . mi . fl ."], L: [4, ". . . . sn . . . . hi . hi . mi . fl"], F: [1, "k . k k"] } ] } ] } ];
+    { id: "ride", name: "On the ride", idea: "Your right hand moves to the ride", bpm: 88, bars: [Object.assign({ say: { 0: "Ride" } }, beat(RIDE))] },
+    { id: "grow", name: "Get louder", idea: "A fill that starts soft and ends loud", bpm: 88, bars: [beat(C8), beat(), beat(), { stick: 1, soft: 1, say: { 0: "Soft", 2: "Loud" }, R: [2, "sn . sn . sn> . sn> ."], L: [2, ". sn . sn . sn> . sn>"], F: K13 }] },
+    { id: "crash1", name: "Crash on one", idea: "Crash and kick land together", bpm: 88, bars: [beat("cr rd rd rd rd rd rd rd"), beat(RIDE)] },
+    { id: "hold", name: "Let it ring", idea: "Fill, crash, and leave it ringing", bpm: 88, bars: [beat(RIDE), beat(RIDE), { say: { 2: "Fill" }, R: [2, "rd rd rd rd sn . fl ."], L: [2, ". . sn . . sn . fl"], F: K13 }, STOP] } ] },
+  { name: "Round the kit", idea: "Dance beats and tom patterns", grooves: [
+    { id: "boots", name: "Boots down", idea: "Kick and hats, every beat", bpm: 90, bars: [{ R: [1, "hh hh hh hh"], L: BACK, F: [1, "k k k k"] }] },
+    { id: "four", name: "Four on the floor", idea: "Kick on every beat, quick hats on top", bpm: 90, bars: [beat(X8, [1, "k k k k"])] },
+    { id: "oneeach", name: "One on each drum", idea: "Snare, high, mid, floor", bpm: 90, bars: [{ stick: 1, R: [1, "sn . mi ."], L: [1, ". hi . fl"], F: [1, "k . k ."] }] },
+    { id: "claps", name: "Two claps", idea: "Two quick snares to end the bar", bpm: 90, bars: [beat(X8, [1, "k . k ."], [2, ". . sn . . . sn sn"])] },
+    { id: "lastdance", name: "Last dance", idea: "Down the drums, then one big crash", bpm: 90, bars: [beat(X8, [1, "k k k k"]), beat(X8, [1, "k k k k"]), { stick: 1, say: { 0: "Fill" }, R: [2, "sn . hi . mi . fl ."], L: [2, ". sn . hi . mi . fl"], F: K13 }, STOP] } ] },
+  { name: "Easy blues", idea: "Ride on the beat, and count the gaps", grooves: [      // the song swings, so nothing here is written between the beats: it fits everybody else's shuffle
+    { id: "walkride", name: "Walk the ride", idea: "One ride note on every beat", bpm: 108, bars: [{ R: [1, "rd rd rd rd"], F: [1, "k . k ."] }] },
+    { id: "joinin", name: "Snare joins in", idea: "Add the snare on 2 and 4", bpm: 108, bars: [{ R: [1, "rd rd rd rd"], L: [1, ". sn . sn"], F: [1, "k . k ."] }] },
+    { id: "kickfour", name: "Walk with the bass", idea: "Your kick walks too, on every beat", bpm: 108, bars: [{ R: [1, "rd rd rd rd"], L: [1, ". sn . sn"], F: [1, "k k k k"] }] },
+    { id: "biggap", name: "Count the gap", idea: "Hit 1, count 2 and 3, hit 4", bpm: 108, bars: [{ R: [1, "cr . . ."], L: [1, ". . . sn"], F: [1, "k . . ."] }] },
+    { id: "slowfill", name: "Four slow ones", idea: "One note a beat, down the drums", bpm: 108, bars: [{ R: [1, "rd rd rd rd"], L: [1, ". sn . sn"], F: [1, "k . k ."] }, { R: [1, "rd rd rd rd"], L: [1, ". sn . sn"], F: [1, "k . k ."] }, { stick: 1, say: { 0: "Fill" }, R: [1, "sn . mi ."], L: [1, ". hi . fl"], F: [1, "k . k ."] }, STOP] } ] },
+  { name: "Show time", idea: "New places for the kick and snare", grooves: [
+    { id: "half", name: "Half-time", idea: "One big snare on 3", bpm: 88, bars: [beat(X8, [2, "k . . . . . . ."], [2, ". . . . sn . . ."])] },
+    { id: "skip", name: "Skip beat 3", idea: "The kick lands just after 3", bpm: 88, bars: [beat(X8, [2, "k . . . . k . ."])] },
+    { id: "twostart", name: "Two to start", idea: "Two quick kicks on beat 1", bpm: 88, bars: [beat(X8, [2, "k k . . . . . ."])] },
+    { id: "soul", name: "Soul clap", idea: "Snare on every beat", bpm: 88, bars: [beat(X8, [1, "k . k ."], [1, "sn sn sn sn"])] },
+    { id: "finale", name: "The big finish", idea: "Groove, fill, one last crash", bpm: 88, bars: [beat(X8, [2, "k k . . . k . ."]), beat(X8, [2, "k k . . . k . ."]), { stick: 1, say: { 0: "Fill" }, R: [2, "sn . hi . mi . fl ."], L: [2, ". sn . hi . mi . fl"], F: K13 }, STOP] } ] } ];
+// Intermediate and Advanced (song-levels.js): sets 6 to 11 and 12 to 17, the same six songs again
+if(root.SongLevels) SETS.push(...root.SongLevels.sets(1, (s, grooves) => Object.assign(s, { grooves })));
 const G = {}; SETS.forEach((s, i) => s.grooves.forEach(g => { g.set = i; G[g.id] = g; }));
 
 // how high the stick lifts first, in metres: 3 inches soft, 9 loud, 15 loudest; ghost and grace notes just off the head

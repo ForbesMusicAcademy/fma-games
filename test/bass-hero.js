@@ -158,7 +158,7 @@ function tick(now){ raf = 0; live = live.filter(b => b.el.isConnected || (seen &
 const go = () => { if(!raf && !document.hidden){ last = performance.now(); raf = requestAnimationFrame(tick); } };
 document.addEventListener("visibilitychange", go);
 const parts = svg => { const e = {}; svg.querySelectorAll("[data-e]").forEach(q => { e[q.dataset.e] = q; }); return e; };
-function banner(el, set, n){
+function banner(el, set, n){ set %= 6;
   if(n < 0) return BassWorld.room(el, set, n); const S = SCENES[set], cfg = Player.get(), h = make(cfg, .5), [a, b, c] = S.art(cfg);
   BassWorld.room(el, set, n, `${a}${h.back}${b}${h.front}${c}`); const svg = el.querySelector("svg"), B = { el, S, h: h.bind(svg), e: parts(svg), t: set * .4, turn: 0, on: false }; S.step(B.t, B.h, B.e, 0); el.hero = B;
   if(matchMedia("(prefers-reduced-motion:reduce)").matches) return; live.push(B); if(!window.IntersectionObserver){ B.on = true; return go(); }

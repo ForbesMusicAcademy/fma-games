@@ -77,7 +77,7 @@ const CSS = `.bd{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:poin
 .bd.end :is([data-e=claw],[data-e=line]){transform:translateY(-1200px);transition:transform .7s ease-in}.bd.end :is([data-e=pow],[data-e=notes],[data-e=bolt],[data-e=star],[data-c],[data-e=ring],[data-e=spl]){display:none}
 .a5 .gem{visibility:hidden}.a5.end .gem{visibility:visible}.a5 .tw{animation:bdtw .5s var(--d) infinite alternate}@keyframes bdtw{from{opacity:.1}}.a5 .ray{opacity:0;animation:bdray .6s calc(.8s + var(--d)) infinite alternate}@keyframes bdray{to{opacity:.4}}.a5.end .ray{animation:none}.a5.end .hl{transform:translate(-900px,200px) rotate(-120deg);transition:transform .8s ease-in}.a5.end .hr{transform:translate(900px,200px) rotate(120deg);transition:transform .8s ease-in}
 .bd.still *{animation:none!important;transition:none!important}`;
-function play(set, onDiamond){ return new Promise(resolve => {
+function play(set, onDiamond){ set %= 6; return new Promise(resolve => {
   if(!document.getElementById("bd-css")){ const s = document.createElement("style"); s.id = "bd-css"; s.textContent = CSS; document.head.append(s); }
   const A = ACTS[set], W = BassWorld, RM = matchMedia("(prefers-reduced-motion:reduce)").matches, me = Player.get(), glad = Object.assign({}, me, { eyes: "happy", mouth: "grin", gear: "none" }), mate = Object.assign({}, W.BAND[A.mate], { gear: "none", eyes: "happy" }), h = BassHero.make(me, .54), [mx, my] = typeof A.me === "function" ? A.me(h) : A.me;
   const el = document.createElement("div"); el.className = `bd a${set}` + (RM ? " still" : ""); el.style.setProperty("--w", A.wall); el.setAttribute("role", "img"); el.setAttribute("aria-label", "Diamond!");

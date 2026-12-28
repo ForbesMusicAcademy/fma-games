@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fma-style.css?v=7">
-<link rel="stylesheet" href="along.css?v=2">
+<link rel="stylesheet" href="along.css?v=3">
+<link rel="stylesheet" href="gig-cards.css?v=1">
 <style>
 /* Bass Along (27 Dec 2026): bass tab scrolls over the drummer's kick while a neck shows where the finger goes, and the student plays with the band.
    Six sets of five bass lines. Each set is one song: its five lines are the song's five parts, and the gig joins them up. The look is along.css. */
@@ -25,6 +26,7 @@
 <div id="app">
   <section id="mapView">
     <div class="card next"><div class="me" id="me"></div><div class="t"><h2 id="nextName"></h2><p id="nextSub" style="margin:2px 0 0"></p><button class="big play" id="playNext">Play</button></div><div class="of" id="of"></div></div>
+    <button class="cards" id="cardsBtn" hidden></button>
     <div id="sets"></div>
     <div class="foot"><button id="ampBtn" hidden>Play through the amp</button><button id="optBtn">Options</button></div>
   </section>
@@ -52,18 +54,21 @@
 <script src="lib/three.min.js?v=158"></script>
 <script src="crowd-art.js?v=1"></script>
 <script src="crowd-sounds.js?v=1"></script>
-<script src="drum-stage.js?v=4"></script>
+<script src="drum-stage.js?v=5"></script>
 <script src="fma-world.js?v=1"></script>
-<script src="bass-along-data.js?v=8"></script>
+<script src="song-levels.js?v=1"></script>
+<script src="bass-along-data.js?v=9"></script>
 <script src="drum-sounds.js?v=1"></script>
-<script src="band-sounds.js?v=4"></script>
-<script src="bass-band.js?v=5"></script>
-<script src="bass-draw.js?v=4"></script>
-<script src="bass-world.js?v=5"></script>
-<script src="bass-hero.js?v=6"></script>
-<script src="bass-diamond.js?v=6"></script>
-<script src="along.js?v=1"></script>
-<script src="gig-film.js?v=1"></script>
+<script src="band-sounds.js?v=5"></script>
+<script src="bass-band.js?v=6"></script>
+<script src="bass-draw.js?v=5"></script>
+<script src="bass-world.js?v=6"></script>
+<script src="level-icons.js?v=1"></script>
+<script src="bass-hero.js?v=7"></script>
+<script src="bass-diamond.js?v=7"></script>
+<script src="gig-cards.js?v=1"></script>
+<script src="along.js?v=2"></script>
+<script src="gig-film.js?v=2"></script>
 <script>
 (function(){
 "use strict";

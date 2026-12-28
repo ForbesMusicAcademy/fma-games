@@ -23,12 +23,15 @@ class Tab extends Pic {
       const C = c.bars[b >> 2].chords.find(k => k.beat === b % 4); if(C && X(b) > lab - 10){ F(x, small || low ? 17 : 21); x.textAlign = "left"; x.fillStyle = INK; x.fillText(C.name, X(b) - 7, low ? 11 : Math.max(12, top - r - 36)); } }
     x.strokeStyle = still ? "#CFC7B6" : "#A8A294"; for(let s = 0; s < 4; s++){ x.lineWidth = still ? 1 : 1.2 + s * .7; x.beginPath(); x.moveTo(lab, Y(s)); x.lineTo(w, Y(s)); x.stroke(); }
     if(!still){ for(const k of c.drums){ if(k.d !== "k") continue; const a = X(k.beat); if(a < lab - 20 || a > w + 20) continue; const age = t - k.t, hot = age >= 0 && age < .18 ? 1 - age / .18 : 0; x.fillStyle = age > .02 && !hot ? "#CFC7B6" : INK; x.beginPath(); x.arc(a, ky, (small ? 7 : 9) + hot * 5, 0, 7); x.fill(); } }
+    // a cross = dead note. A curve = hammer on or pull off, a line = slide, with the word under it
+    if(!still) for(const n of c.dead || []){ const a = X(n.beat); if(a < lab || a > w + 20) continue; const q = r * .5; x.strokeStyle = t > n.t + .1 ? "#CFC7B6" : MUTED; x.lineWidth = 4; x.beginPath(); x.moveTo(a - q, Y(n.s) - q); x.lineTo(a + q, Y(n.s) + q); x.moveTo(a + q, Y(n.s) - q); x.lineTo(a - q, Y(n.s) + q); x.stroke(); }
+    const marks = () => { for(const n of c.notes){ if(!n.tech || still) continue; const a = X(n.from.beat), b = X(n.beat), y = Y(n.s), m = (a + b) / 2; if(b < lab || a > w) continue; x.strokeStyle = x.fillStyle = INK; x.lineWidth = 3; x.beginPath(); if(n.tech === "s"){ x.moveTo(a + r + 2, y + 6); x.lineTo(b - r - 2, y - 6); } else { x.moveTo(a, y - r - 1); x.quadraticCurveTo(m, y - r - 13, b, y - r - 1); } x.stroke(); F(x, 13, 800); x.textAlign = "center"; x.fillText(n.tech === "s" ? "slide" : n.m < n.from.m ? "pull" : "hammer", m, y + r + 9); } };
     for(const n of c.notes){ if(still && n.beat >= 8) break; const a = X(n.beat); if(a > w + 20 || a + n.len * px < lab - 30) continue; const got = n.g && n.g !== "miss", past = !still && !got && (n.g === "miss" || n.wrong && t > n.t + .2), y = Y(n.s), pop = n.pop != null ? Math.max(0, 1 - (t - n.pop) / .25) : 0;
       x.globalAlpha = n.off || past ? .3 : 1; const col = got ? GOOD : PINK, tail = n.len * px - r - (still ? 2 : 7);
       if(n.len >= .5 && tail > r){ x.fillStyle = got ? "#CFE3D3" : "#F3D9E8"; const q = r * .5; pill(x, a, y - q, tail, q * 2, q); x.fill(); }
       const R = r + pop * 5; x.fillStyle = col; pill(x, a - R, y - R, R * 2, R * 2, R * .62); x.fill(); if(!still){ F(x, Math.max(13, r * 1.25)); x.textAlign = "center"; x.fillStyle = "#fff"; x.fillText(n.f, a, y + 1); }
       if(!still && got && Math.abs(n.d) > .06 && t - n.t < 2.4){ F(x, 13, 800); x.textAlign = "center"; x.fillStyle = n.d < 0 ? "#1f6f96" : "#a34f00"; x.fillText(n.d < 0 ? "early" : "late", a, y + r + 9); } x.globalAlpha = 1; }
-    if(still) return;
+    marks(); if(still) return;
     x.fillStyle = "#fff"; x.fillRect(0, 0, lab, h); F(x, small ? 15 : 18); x.textAlign = "right"; x.fillStyle = INK; A.STR.forEach((s, i) => x.fillText(s, lab - 12, Y(i) + 1)); F(x, small ? 12 : 15, 800); x.fillText("Kick", lab - 5, ky);
     x.strokeStyle = PINK; x.lineWidth = 4; x.globalAlpha = .75; x.beginPath(); x.moveTo(play, Y(0) - r - 2); x.lineTo(play, ky + 14); x.stroke(); x.globalAlpha = 1; } }
 

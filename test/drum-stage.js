@@ -64,7 +64,7 @@ const DOT_F = `varying vec3 vC; varying float vA; uniform float uSoft; void main
   #include <colorspace_fragment>
 }`;
 
-function make(scene, set, without){
+function make(scene, set, without){ set %= 6;
   const S = new T.Group(); scene.add(S); S.visible = false; let live = true; const rnd = pickr(977 + set), bin = [];
   const flat = (c, o) => new T.MeshBasicMaterial(Object.assign({ color: c }, o)), put = (g, m, x, y, z, p) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); (p || S).add(q); return q; };
   const own = t => { bin.push(t); return t; }, ink = flat(0x17131c), ADD = { transparent: true, depthWrite: false, blending: T.AdditiveBlending };

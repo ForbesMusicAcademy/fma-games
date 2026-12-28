@@ -27,7 +27,7 @@ const MATES = {
 const CREW = M({ body: "adult", skin: "#9b6a45", hair: "buzz", hairColor: "#2b2623", top: "tee", color: "#3f3737", bottom: "cargo", pants: "#3a3a3d", shoes: "boots", accent: "#2b2623", acc: "phones", accColor: "#feaa00" });
 
 function make(o){
-  const cv = o.canvas, drums = o.game === "drums", set = o.set || 0, over = o.over, wait = [], bin = [], SONG = BassAlong.SETS[set].song.name, PLACE = BassWorld.PLACES[set].name;
+  const cv = o.canvas, drums = o.game === "drums", set = (o.set || 0) % 6, over = o.over, wait = [], bin = [], SONG = BassAlong.SETS[set].song.name, PLACE = BassWorld.PLACES[set].name;
   const gl = new T.WebGLRenderer({ canvas: o.canvas, antialias: true, preserveDrawingBuffer: !!o.still }); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); const cam = new T.PerspectiveCamera(50, 1, .05, 90);
   const me = Object.assign({}, o.hero || Player.get(), { gear: drums ? "none" : "bass" }), tall = TALL[me.body] || 1.55, joy = { eyes: "happy", mouth: "grin" };
 
@@ -296,14 +296,14 @@ function show(o){
   function close(){ clearTimeout(timer); finish(false); if(film) film.free(); if(box) box.remove(); box = film = ready = null; can = false; set = -1; }
   async function run(part, from, done, off){
     if(!ready || after) return done(); after = done; stopped = off; const mine = set, ok = await Promise.race([ready, new Promise(r => setTimeout(r, 9000))]); if(!after || mine !== set) return; if(!ok || !film) return finish(true);
-    film.audio(o.audio()); document.documentElement.style.overflow = "hidden"; box.classList.add("on"); film.play(OF[set], part, () => finish(true), from(film.FILMS[OF[set]][part])); }
+    film.audio(o.audio()); document.documentElement.style.overflow = "hidden"; box.classList.add("on"); film.play(OF[set % 6], part, () => finish(true), from(film.FILMS[OF[set % 6]][part])); }
   const end = done => run("end", () => 0, done, done);
   return { close, end, get on(){ return !!after; }, get wants(){ return !!ready; },
     // the page asks this from its timer once a gig's music is over: is it time for the result? over = seconds since the end, won = play the end film
     done(plan, over, won, cheer){ if(over <= 0 || plan.film === 1) return false; if(won && can && !plan.film){ plan.film = 1; end(() => { plan.film = 2; }); return false; } return plan.film === 2 || over > cheer; }, get film(){ return film; },
     open(n){ if(n === set || calm) return; close(); set = n;
       ready = new Promise(ok => { timer = setTimeout(async () => { try { box = document.createElement("div"); box.className = "gigfilm"; box.innerHTML = '<canvas></canvas><div></div><button type="button">Skip</button>'; box.onclick = () => finish(true); document.body.append(box); const l = BassAlong.gig(n).pop().chords[0];
-        const f = film = make({ canvas: box.firstChild, over: box.children[1], game: o.game, set: n, root: l.root, pose: o.pose }); await f.ready; if(film === f) await f.warm(OF[n]); if(film !== f) return ok(false); can = true; ok(true); } catch(e){ console.warn("No film for this gig", e); film = null; ok(false); } }, 250); }); },
+        const f = film = make({ canvas: box.firstChild, over: box.children[1], game: o.game, set: n, root: l.root, pose: o.pose }); await f.ready; if(film === f) await f.warm(OF[n % 6]); if(film !== f) return ok(false); can = true; ok(true); } catch(e){ console.warn("No film for this gig", e); film = null; ok(false); } }, 250); }); },
     start(seen, done, off){ run("start", F => seen ? F.len - F.shots.slice(-3).reduce((a, s) => a + s.d, 0) : 0, done, off); } };
 }
 window.GigFilm = { make, sound, show, OF };

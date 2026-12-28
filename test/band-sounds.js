@@ -45,7 +45,9 @@ function players(ac, dest){
     if(o.attack){ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + o.attack); } else g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, Math.max(end, t + (o.attack || 0))); g.gain.setTargetAtTime(0, Math.max(end, t + (o.attack || 0)), r);
     s.connect(g); g.connect(into); s.start(t, x.at); s.stop(end + r * 7); live.push(s); s.onended = () => { live = live.filter(y => y !== s); }; }
   const sway = (at, w, hz) => x => x < at ? 0 : w * Math.min(1, (x - at) / .35) * Math.sin((x - at) * hz * 6.283);
-  const api = { bass: (t, m, len, v) => note("bass", t, m, len, v, low, { release: .06 }), organ: (t, m, len, v) => note("organ", t, m, len, v, keys, { attack: .03, release: .05 }),
+  const api = { slide: (t, m, len, v, k) => note("bass", t, m, len, v, low, { release: .06, bend: x => x < .07 ? -k * (1 - x / .07) : 0 }),      // from k semitones away
+    dead: (t, m, v) => note("bass", t, m, .018, v, low, { release: .012 }),      // a muted string: just the click
+    bass: (t, m, len, v) => note("bass", t, m, len, v, low, { release: .06 }), organ: (t, m, len, v) => note("organ", t, m, len, v, keys, { attack: .03, release: .05 }),
     guitar: (tone, t, m, len, v, soft) => note(soft ? "soft" : "guitar", t, m, len, v, amp(tone, .25), { bend: len > .7 ? sway(.3, .1, 5) : null }),
     strum: (tone, t, ms, len, v, up) => (up ? ms.slice().reverse() : ms).forEach((m, i) => note("soft", t + i * .009, m, len, v * (1 - i * .05), amp(tone, -.35), { release: .035 })),
     cluck: (tone, t, ms, v) => ms.forEach((m, i) => note("soft", t + i * .002, m, .02, v, amp(tone, -.35), { release: .008 })),
