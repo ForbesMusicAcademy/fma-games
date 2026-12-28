@@ -198,7 +198,7 @@ function openSel(keepOne){ show("playView"); face("ready"); venue(); load(); siz
 if(Q.has("teacher") && !AMP && window.AudioContext && "setSinkId" in AudioContext.prototype && matchMedia("(pointer:fine)").matches) fetch("amp.html", { method: "HEAD" }).then(r => { if(r.ok) $("ampBtn").hidden = false; }).catch(() => {});
 $("ampBtn").onclick = () => { location.href = "amp.html?game=bass-along.html&teacher"; };
 // the tuner, and straight back here. Not inside the amp page, which has the microphone
-$("tuneBtn").hidden = AMP || fmaInstrument.get() !== "bass"; $("tuneBtn").onclick = () => { location.href = "tuner.html?next=bass-along.html"; };
+$("tuneBtn").hidden = AMP; $("tuneBtn").onclick = () => { location.href = "tuner.html?next=bass-along.html"; };
 $("optBtn").onclick = () => { show("optView"); $("hearBtn").hidden = AMP; $("hearBtn").textContent = DEV.loud ? "Change to headphones" : "Change to out loud"; $("warmBtn").hidden = TRY; };
 $("hearBtn").onclick = () => { DEV.loud = DEV.loud ? 0 : 1; delete DEV.lat; write(DEVKEY, DEV); $("optBtn").onclick(); };
 $("warmBtn").onclick = () => ready(() => { sel = { kind: "warm" }; openSel(); begin(); });

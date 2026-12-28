@@ -103,7 +103,7 @@ const NEXT = (() => {
 })();
 $("on").href = $("skip").href = NEXT.href; $("on").textContent = NEXT.label;
 // a piano or a drum kit is never asked to tune
-const INST = fmaInstrument.get(), BASS = INST === "bass";
+const INST = NEXT.href === "bass-along.html" ? "bass" : fmaInstrument.get(), BASS = INST === "bass";
 if(["piano", "drums"].includes(INST)) location.replace(NEXT.href);
 
 /* ---------- the strings, thickest first (guitarists count from the thinnest: low E is the 6th) ---------- */
