@@ -120,30 +120,41 @@ function compile(bars, bpm){
     // a finger for each fret: the hand sits at fret 1 until the bar goes past fret 4
     const mine = notes.slice(from).filter(n => n.f), hi = Math.max(0, ...mine.map(n => n.f)), pos = hi > 4 ? Math.min(...mine.map(n => n.f)) : 1; notes.slice(from).forEach(n => { n.finger = n.f ? n.f - pos + 1 : 0; });
     ["k", "s", "h"].forEach(d => D[d].forEach(x => drums.push({ d, beat: bi * 4 + x, t: (bi * 4 + x) * spb }))); if(bar.first) drums.push({ d: "c", beat: bi * 4, t: bi * 4 * spb }); });
+  // near = how far from its beat a quick pluck may be and still belong to this note: under half way to whatever comes before or after it, dead notes too
+  const all = [...notes, ...dead].sort((a, b) => a.t - b.t); all.forEach((n, i) => { n.near = Math.min(.1, .45 * Math.min(i ? n.t - all[i - 1].t : 9, i < all.length - 1 ? all[i + 1].t - n.t : 9)); });
   drums.sort((a, b) => a.t - b.t); return { bars, bpm, spb, notes, dead, drums, beats: bars.length * 4, end: bars.length * 4 * spb };
 }
 
 /* Marking. A note counts when the right letter (any octave: a microphone can mistake it) starts close enough to its beat. Credit for how close
    comes from the drum games (Rudiments.BANDS), so the three games feel the same. A note played at the right time on the wrong fret counts as that note, missed.
-   on(what, note or hit): "hit", "miss", "wrong", "extra" */
-const NEAR = .2, RING = .65;
-function Judge(notes, on, Rud){
-  const J = { streak: 0, best: 0, extras: 0 }; let next = 0;
+   on(what, note or hit): "hit", "miss", "wrong", "extra", "dead", "string" (the wrong string, see below)
+   dead = the dead notes. They're never marked, so a click where one is written costs nothing (Dave, 28 Dec 2026). If the click reads as the note next to
+   it, it's kept, and only counts for that note if nothing better turns up.
+   "string" is only said when it's sure: a real pluck, not an overtone of the right note, and the right note hasn't followed within WAIT. */
+const NEAR = .2, RING = .65, WAIT = .12;
+function Judge(notes, on, Rud, dead){
+  const J = { streak: 0, best: 0, extras: 0 }, D = (dead || []).map(n => ({ t: n.t })), doubt = []; let next = 0;
   /* A long note is still ringing after its beat has gone, so a late one counts while there's plenty of it left (Dave, 27 Dec 2026): up to a beat
      late on a note of two beats or more, up to half a beat on a crotchet. Such a note is worth RING, just short of a pass, so a line played late
      all the way through isn't learned yet, but a few late ones don't sink it. Long notes also get a wider "close enough", early and late (NEAR). */
   notes.forEach((n, i) => { const gap = i ? n.t - notes[i - 1].t : 9; n.win = n.early = Rud.winOf(gap, i < notes.length - 1 ? notes[i + 1].t - n.t : 9);
     if(n.len >= 1){ const b = n.spb || .6; n.early = Math.max(n.win, Math.min(NEAR, gap * .4)); n.win = Math.max(n.win, b * (n.len >= 2 ? 1.1 : .5)); } });
   const band = (d, n) => Rud.BANDS.slice(0, n.len >= 1 ? 3 : 4).find(b => Math.abs(d) <= b[0]) || (n.len < 1 ? Rud.BANDS[Rud.BANDS.length - 1] : Math.abs(d) <= NEAR ? [NEAR, "near", .8] : [n.win, "ring", RING]);
-  J.sweep = t => { while(next < notes.length){ const n = notes[next]; if(!n.done){ if(t <= n.t + n.win) break; n.done = true; n.g = "miss"; n.pts = 0; J.streak = 0; on("miss", n); } next++; } };
+  const count = (n, h) => { n.d = h.t - n.t; const b = band(n.d, n); n.g = b[1]; n.pts = b[2]; n.done = true; J.streak++; J.best = Math.max(J.best, J.streak); on("hit", n); };
+  J.sweep = t => { while(doubt.length && t > doubt[0].t + WAIT){ const q = doubt.shift(); if(!q.n.done || q.n.g === "miss") on("string", q); }
+    while(next < notes.length){ const n = notes[next]; if(!n.done && t > n.t + n.win && n.held) count(n, n.held); if(!n.done){ if(t <= n.t + n.win) break; n.done = true; n.g = "miss"; n.pts = 0; J.streak = 0; on("miss", n); } next++; } };
   J.hit = h => {
     J.sweep(h.t); let best = null, near = null; const off = n => Math.abs(h.t - n.t);
     for(let i = next; i < notes.length && notes[i].t - notes[i].early <= h.t; i++){ const n = notes[i]; if(n.done || off(n) > (h.t < n.t ? n.early : n.win)) continue; if(pc(n.m) === pc(h.m)){ if(!best || off(n) < off(best)) best = n; } else if(!near || off(n) < off(near)) near = n; }
-    if(best){ best.d = h.t - best.t; const b = band(best.d, best); best.g = b[1]; best.pts = b[2]; best.done = true; J.streak++; J.best = Math.max(J.best, J.streak); on("hit", best); }
-    else if(near && !near.wrong){ near.wrong = h.m; on("wrong", near); }                     // still open: the right note can follow it
+    const click = D.reduce((a, q) => off(q) <= .1 && (!a || off(q) < off(a)) ? q : a, null);
+    if(click && (best ? !click.used && off(click) < off(best) : !near || off(click) < off(near))){ click.used = true; if(best && !best.held) best.held = h; return on("dead", h); }
+    if(best) return count(best, h);
+    const due = near || J.near(h.t); if(h.soft || (due && h.m > due.m && (h.m - due.m) % 12 === 7)) return;      // a string humming after another was plucked, or an overtone of the right note: not something they played
+    if(near && !near.wrong){ near.wrong = h.m; on("wrong", near); const s = stringOf(h.m, near); if(s !== near.s) doubt.push({ n: near, s, t: h.t }); }                     // still open: the right note can follow it
     else { J.extras++; on("extra", h); } };
   J.near = t => notes.reduce((a, n) => !a || Math.abs(n.t - t) < Math.abs(a.t - t) ? n : a, null);
   const done = () => notes.filter(n => n.done), pct = (a, b) => b ? Math.max(0, Math.min(100, Math.round(100 * a / b))) : 0, sum = l => l.reduce((a, n) => a + n.pts, 0);
+  J.notes = () => notes;
   J.score = () => { const l = done(); return pct(sum(l) - Math.max(0, J.extras - Math.ceil(l.length * .06)) * .5, l.length); };
   J.right = () => { const l = done(); return pct(l.filter(n => n.g !== "miss").length, l.length); };
   J.kick = () => { const l = done().filter(n => n.kick); return l.length ? pct(sum(l), l.length) : null; };
@@ -169,7 +180,8 @@ function ear(det, listen, note, onLevel, want){
   const now = () => det.ctx ? det.ctx.currentTime : 0, N = 8192, D = 8, hz = m => 440 * Math.pow(2, (m - 69) / 12), hist = [], buf = new Float32Array(16384), win = Float32Array.from({ length: N / D }, (_, i) => .5 - .5 * Math.cos(6.28318 * (i + .5) / (N / D))), x = new Float32Array(N / D);
   let slid = [], out = [], tick = 0, sent = []; const used = new WeakSet(), open = t => want(t).filter(n => !used.has(n));
   const level = f => { const w = 6.28318 * f * D / det.ctx.sampleRate, c = 2 * Math.cos(w); let a = 0, b = 0; for(let i = 0; i < x.length; i++){ const y = x[i] + c * a - b; b = a; a = y; } return Math.sqrt(Math.max(0, a * a + b * b - c * a * b)) / x.length * 4; };
-  const send = (m, t, rung) => { sent = sent.filter(q => t - q.t < 2.5); sent.push({ m, t, over: rung != null }); if(want){ const n = open(t).find(n => pc(n.m) === pc(m)); if(n) used.add(n); } note(rung != null ? { m, t, rung } : { m, t }); };
+  const send = (m, t, rung, soft) => { if(want && sent.some(q => pc(q.m) === pc(m) && Math.abs(q.t - t) < .09)) return;      // one pluck, heard two ways
+    sent = sent.filter(q => t - q.t < 2.5); sent.push({ m, t, over: rung != null }); if(want){ const n = open(t).filter(n => pc(n.m) === pc(m)).sort((a, b) => Math.abs((a.at || t) - t) - Math.abs((b.at || t) - t))[0]; if(n && !(n.at - t > n.near)) used.add(n); } const h = { m, t }; if(rung != null) h.rung = rung; if(soft) h.soft = true; note(h); };
   const ringing = (m, t) => sent.filter(q => t - q.t > .1 && pc(q.m) === pc(m)).length > 0;
   function look(){                                                 // the overtones of every note that's due soon, and of the semitones beside it
     const due = want(now()); if(!due.length || !det.an || !det.an.getFloatTimeDomainData) return; det.an.getFloatTimeDomainData(buf); const L = buf.length - N; for(let i = 0; i < x.length; i++) x[i] = buf[L + i * D] * win[i];
@@ -191,12 +203,26 @@ function ear(det, listen, note, onLevel, want){
     const mean = (i, j) => { let q = 0; for(let k = i; k < j; k++) q += e[k]; return q / (j - i); }, top = Math.max(...e) * .002 + 1e-12; let best = 0, at = -1;
     for(let k = 26; k < 104; k++){ const r = mean(k, k + 12) / (mean(k - 24, k) + top); if(r > best){ best = r; at = k; } }
     return best > 1.6 ? t - .1 + at / 1000 : t - SLOW; }
-  const T = listen.notes(det, { onLevel, legato: () => true, onNote(m, t, legato){ if(!legato) t = pluckedAt(t); if(legato) return void slid.push({ m, t }); slid = slid.filter(q => Math.abs(q.t - t) > .2 || pc(q.m) !== pc(m)); out = out.filter(q => pc(q.m) !== pc(m));
+  /* Quick notes (Dave, 28 Dec 2026): a semiquaver on a string that's still ringing hardly gets any louder, so the listener misses it. So watch for the
+     string's brightness jumping, and if that happens where a note is due (n.at) and the due note is what's sounding, it was played. */
+  let en = [], enTo = 0, ticks = [];
+  function brighten(){
+    if(!det.an || !det.an.getFloatTimeDomainData) return; const sr = det.ctx.sampleRate, n = now(), to = Math.floor(n * 1000) - 1; if(enTo < to - 200){ enTo = to - 200; en = []; } if(to <= enTo) return; det.an.getFloatTimeDomainData(buf); const H = Math.floor(sr / 1000);
+    for(let k = enTo + 1; k <= to; k++){ const i0 = Math.max(1, Math.round(buf.length - (n - k / 1000) * sr)); let q = 0; for(let i = i0; i < i0 + H && i < buf.length; i++){ const d = buf[i] - buf[i - 1]; q += d * d; } en.push(q / H); } enTo = to; if(en.length > 700) en = en.slice(-500);
+    const base = enTo - en.length + 1, mean = (a, b) => { let q = 0; for(let i = a; i < b; i++) q += en[i]; return q / (b - a); }, top = Math.max(...en) * .002 + 1e-12, last = ticks.length ? ticks[ticks.length - 1].k : -1e9;
+    let best = 0, at = -1; for(let i = Math.max(24, en.length - 90); i < en.length - 24; i++){ const r = mean(i, i + 24) / (mean(i - 24, i) + top); if(r > best){ best = r; at = i; } }
+    if(best > 1.6 && at < en.length - 45 && base + at - last > 60) ticks.push({ k: base + at, t: (base + at) / 1000 }); ticks = ticks.filter(q => n - q.t < 1); }
+  function quick(){ for(const q of ticks){ const age = now() - q.t; if(q.done || age < .235) continue; q.done = true;
+    const near = sent.filter(y => Math.abs(y.t - q.t) < .06), n = want(q.t).filter(n => !used.has(n) && n.at != null && Math.abs(n.at - q.t) < n.near).sort((a, b) => Math.abs(a.at - q.t) - Math.abs(b.at - q.t))[0]; if(!n || near.some(y => pc(y.m) === pc(n.m))) continue;
+    const h = hist.filter(y => y.f[n.m] && y.f[n.m - 1] && y.f[n.m + 1]).sort((a, b) => Math.abs(a.t - q.t - .15) - Math.abs(b.t - q.t - .15))[0]; if(!h || Math.abs(h.t - q.t - .15) > .06) continue;
+    const over = near[0] && near[0].m, own = [1, 2, 3, 4, 5, 6].filter(k => k * hz(n.m) > 75 && (over == null || ![1, 2, 3, 4, 5, 6, 7, 8].some(j => Math.abs(hz(n.m) * k - hz(over) * j) < 9))), sum = m => own.reduce((a, k) => a + h.f[m][k - 1], 0);
+    if(own.length >= 2 && sum(n.m) > .0015 && sum(n.m) > 1.15 * Math.max(sum(n.m - 1), sum(n.m + 1)) && (over == null || !h.f[over] || sum(n.m) > .25 * Math.max(...h.f[over]))) send(n.m, q.t); } }
+  const T = listen.notes(det, { onLevel, legato: () => true, split: true, onNote(m, t, legato){ if(!legato) t = pluckedAt(t); if(legato) return void slid.push({ m, t }); slid = slid.filter(q => Math.abs(q.t - t) > .2 || pc(q.m) !== pc(m)); out = out.filter(q => pc(q.m) !== pc(m));
     if(want && sent.some(q => q.over && pc(q.m) === pc(m) && Math.abs(q.t - t) < .2)) return;
     if(want && ringing(m, t) && sent.some(q => pc(q.m) !== pc(m) && Math.abs(q.t - t) < .2)) return;      // the same pluck, already counted as the note that was due
     if(want && ringing(m, t) && hist.length){ const due = open(t).filter(n => pc(n.m) !== pc(m)), same = open(t).some(n => pc(n.m) === pc(m)); if(due.length && !same) for(const n of due) if(jump(n.m, m, t - .01, hist[hist.length - 1]) > 1.25){ out = out.filter(q => q.m !== n.m); return send(n.m, t, m); } }
     send(m, t); } });
-  return { step(){ if(want && det.ready && tick++ % 2 === 0) look(); T.step(); const n = now(); slid = slid.filter(q => n < q.t + .2 || void (want && ringing(q.m, q.t) && !open(q.t).some(y => pc(y.m) === pc(q.m)) || send(q.m, q.t - .03))); if(want){ rescue(); out = out.filter(q => n < Math.max(q.at + .06, q.t + .27) || void (sent.some(y => pc(y.m) === pc(q.m) && Math.abs(y.t - q.t) < .25) || send(q.m, q.t, q.over))); } } };
+  return { step(){ if(want && det.ready && tick++ % 2 === 0) look(); T.step(); if(want){ brighten(); quick(); } const n = now(); slid = slid.filter(q => n < q.t + .2 || void (want && ringing(q.m, q.t) && !open(q.t).some(y => pc(y.m) === pc(q.m)) || send(q.m, q.t - .03, null, true))); if(want){ rescue(); out = out.filter(q => n < Math.max(q.at + .06, q.t + .27) || void (sent.some(y => pc(y.m) === pc(q.m) && Math.abs(y.t - q.t) < .25) || send(q.m, q.t, q.over))); } } };
 }
 
 /* The warm-up's answer: how much delay to allow this device (Dave, 27 Dec 2026). A warm-up can't tell a slow device from a player who drags, and an

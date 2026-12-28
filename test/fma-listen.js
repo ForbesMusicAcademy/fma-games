@@ -63,7 +63,7 @@
         this.an = this.ctx.createAnalyser(); this.an.fftSize = CHROMA_FFT; this.an.smoothingTimeConstant = 0;
         this.tan = this.ctx.createAnalyser(); this.tan.fftSize = TIME; this.tan.smoothingTimeConstant = 0;
         this.buf = new Float32Array(this.an.frequencyBinCount);
-        const into = this.ctx.createGain(); let head = into;
+        const into = this.input = this.ctx.createGain(); let head = into;      // input: the sound as it comes in, for a page that lets a teacher save a take (fma-take.js)
         if(opts.bass){           // two gentle low-pass stages: a bass's notes and their first overtones pass, drums' sizzle doesn't
           this.bass = true;
           for(let i = 0; i < 2; i++){ const lp = this.ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 600; lp.Q.value = 0.7; head.connect(lp); head = lp; }
@@ -279,7 +279,7 @@
   // note-by-note listening for melodies (Song Packs, Riff Lab, Falling Notes)
   function notes(det, h){
     h = h || {};
-    const frames = [], pending = [], rmsWin = [];
+    const frames = [], pending = [], rmsWin = [], onsets = [];
     let lastOnset = -9, stab = { m: null, c: 0 }, lastEmit = null;
     // a bass's low notes need a longer look before their pitch is sure (a 41 Hz cycle is 24 ms), so its readings run later.
     // (Read on every step: a page makes its tracker before det.start() says it's a bass.)
@@ -304,11 +304,13 @@
         }else if(midi == null) stab = { m: null, c: 0 };
         if(h.onHeard) h.onHeard(midi);
         let prevMin = Infinity; for(const f of frames) if(f.t >= now - 0.08 && f.t <= now - 0.02) prevMin = Math.min(prevMin, f.rms);
-        if(prevMin < Infinity && rms > floor && rms > prevMin * RISE + 0.004 && now - lastOnset > 0.12){ lastOnset = now; pending.push(now); }
+        if(prevMin < Infinity && rms > floor && rms > prevMin * RISE + 0.004 && now - lastOnset > 0.12){ lastOnset = now; pending.push(now); onsets.push(now); if(onsets.length > 12) onsets.shift(); }
         for(let k = pending.length - 1; k >= 0; k--){
           const t = pending[k]; if(now < t + R1) continue;
           pending.splice(k, 1);
-          const ms = frames.filter(f => f.midi != null && f.t >= t + R0 && f.t <= t + R1).map(f => f.midi).sort((a, b) => a - b);
+          // split (Bass Along, 28 Dec 2026): in quick notes the next one starts inside this window, so stop there, and skip the readings that still hold the note before
+          let a = R0, b = R1; if(h.split){ const nx = onsets.find(o => o > t + 0.05); if(nx && nx < t + R1){ b = nx - t; a = Math.min(0.06, b - 0.05); } }
+          const ms = frames.filter(f => f.midi != null && f.t >= t + a && f.t <= t + b).map(f => f.midi).sort((a, b) => a - b);
           // two readings, or one clean one (a palm mute can be gone in 50 ms)
           if(ms.length >= 2 || (ms.length === 1 && Math.abs(ms[0] - Math.round(ms[0])) < 0.3)){ const m = Math.round(ms[ms.length >> 1]); lastEmit = m; if(h.onNote) h.onNote(m, t, false); }
         }
