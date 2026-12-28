@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fma-style.css?v=7">
-<link rel="stylesheet" href="along.css?v=4">
+<link rel="stylesheet" href="along.css?v=5">
 <link rel="stylesheet" href="gig-cards.css?v=2">
 <style>
 /* Bass Along (27 Dec 2026): bass tab scrolls over the drummer's kick, and the student plays with the band.
@@ -69,7 +69,7 @@
 <script src="bass-hero.js?v=8"></script>
 <script src="bass-diamond.js?v=8"></script>
 <script src="gig-cards.js?v=3"></script>
-<script src="along.js?v=7"></script>
+<script src="along.js?v=8"></script>
 <script src="gig-film.js?v=2"></script>
 <script>
 (function(){
@@ -240,7 +240,7 @@ function frame(){ requestAnimationFrame(frame); if($("playView").hidden || !$("s
 requestAnimationFrame(frame);
 addEventListener("visibilitychange", () => { if(document.hidden && plan){ halt(); load(); idle(); } });       // leaving the page stops the round, nothing lost
 map(); document.fonts.load("900 20px Nunito").then(() => { if(!$("mapView").hidden) map(); });
-if(TRY || Q.has("debug")) window.__ba = { get plan(){ return plan; }, get piece(){ return piece; }, get src(){ return src; }, set src(v){ src = v; }, get ac(){ return ac; }, get J(){ return J; }, get sel(){ return sel; }, get cam(){ return cam; }, still(t){ window.__still = 1; draw(t); hud(t); }, open(s){ sel = s; openSel(); }, begin, onHit, suggest, map, P, DEV, det };       // for tests
+if(TRY || Q.has("debug")) window.__ba = { get plan(){ return plan; }, get piece(){ return piece; }, get src(){ return src; }, set src(v){ src = v; }, get ac(){ return ac; }, get J(){ return J; }, get sel(){ return sel; }, get cam(){ return cam; }, still(t){ window.__still = 1; draw(t); hud(t); }, open(s){ sel = s; openSel(); }, begin, onHit, suggest, map, P, DEV, det, A };       // for tests
 })();
 </script>
 </body>

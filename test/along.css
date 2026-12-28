@@ -135,3 +135,7 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .set .hint{margin:10px 14px 0;font-weight:700;color:var(--fg);text-align:center}
 .cards{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;margin-top:12px;padding:7px 18px;background:#fff;border:3px solid var(--fg);border-radius:18px;font-family:var(--head);font-weight:900;font-size:19px;text-align:left}.cards svg{width:34px;height:46px;flex:none}.cards span{margin-left:auto;color:var(--muted)}
 @media (max-width:480px){.lv{gap:5px;margin:0 8px 12px}.lv button{font-size:14px;gap:4px}.lv svg{width:11px;height:13px}}
+/* the next part, when they come back to the menu having passed the last one */
+.g.glow{border-color:var(--fg);animation:glow 1.3s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 0 3px #F5B83D}to{box-shadow:0 0 0 5px #F5B83D,0 0 14px 7px rgba(245,184,61,.75)}}
+.g .nxt{position:absolute;left:8px;top:8px;background:var(--fg);color:#fff;border-radius:99px;padding:4px 12px;font-family:var(--head);font-weight:900;font-size:15px;line-height:1.2}
+@media (prefers-reduced-motion:reduce){.g.glow{animation:none;box-shadow:0 0 0 5px #F5B83D}}
