@@ -31,7 +31,7 @@ function timeStrip(l){                                             // every note
     + l.slice(-200).map((n, i) => `<circle cx="${X(n.d).toFixed(1)}" cy="${23 + ((i * 7) % 5 - 2) * 5}" r="5" fill="#8ECAE6" stroke="#26211f" stroke-width="1.5"/>`).join("") + T(30, "", "Early") + T(570, 'text-anchor="end"', "Late") + "</svg>";
 }
 function make(h){
-  const { PASS, DIAMOND, stars: starsOf, fastest } = BassAlong, Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = !Q.has("locks") && (TRY || Q.has("teacher") || !!window.FMA_UNLOCK_ALL), SETS = h.sets, FIRST = N * 5;      // ?locks = see it the way a student does
+  const { PASS, DIAMOND, stars: starsOf, fastest } = BassAlong, Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = (!Q.has("locks") || Q.get("locks") === "0") && (TRY || Q.has("teacher") || !!window.FMA_UNLOCK_ALL), SETS = h.sets, FIRST = N * 5;      // ?locks = see it the way a student does
   const L = {}, LIST = []; SETS.forEach((s, i) => s.items.forEach((l, k) => { L[l.id] = { id: l.id, name: l.name, idea: l.idea, part: PARTS[k], set: i }; LIST.push(l.id); }));
 
   /* ---------- progress ---------- */
@@ -75,7 +75,7 @@ function make(h){
     $("playNext").onclick = () => { h.sel = s; h.ready(h.open); }; PlayerArt($("me"), Player.get()); $("sets").innerHTML = html(s); wire($("sets"), s); cards.button();
   }
   // the characters they've won: one for each gig, at each level (gig-cards.js)
-  const cards = window.GigCards && $("cardsBtn") ? GigCards.make({ gb: () => P.gb, places: BassWorld.PLACES.map(p => p.name), button: $("cardsBtn"), all: Q.has("cards") }) : { button(){}, after: () => Promise.resolve() };
+  const cards = window.GigCards && $("cardsBtn") ? GigCards.make({ gb: () => TRY ? P.gb : GigCards.both(P.gb, (read(fmaKey(h.key === "fma-bass-along-v1" ? "fma-drum-along-v1" : "fma-bass-along-v1")) || {}).gb), places: BassWorld.PLACES.map(p => p.name), button: $("cardsBtn"), all: Q.has("cards") }) : { button(){}, after: () => Promise.resolve() };
 
   /* ---------- before and after a round ---------- */
   const face = st => { $("playView").dataset.st = st; };

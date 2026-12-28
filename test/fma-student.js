@@ -18,6 +18,8 @@
 /* Unlock everything (15 Dec 2026): every game, level, pack, rank, boss song and road skill open, for Dave testing the test copy.
    Off on the live site; tools/make-test-copy.sh switches it on in test/ only. It only opens things: no progress is saved or changed. */
 window.FMA_UNLOCK_ALL = true;   // TEST COPY: everything open (tools/make-test-copy.sh)
+// ?locks on any page of the test copy shows the site the way a student will see it, and carries on from page to page in that tab (?locks=0 ends it)
+try{ const l = new URLSearchParams(location.search).get("locks"); if(l === "0") sessionStorage.removeItem("fma-locks"); else if(l !== null) sessionStorage.setItem("fma-locks", "1"); if(sessionStorage.getItem("fma-locks")) window.FMA_UNLOCK_ALL = false; }catch(e){}
 (function(){
   // Paste the portal web app's /exec URL here (Apps Script > Deploy > Manage deployments). Blank = tracking off.
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwDh58yTpXxjpP6Hz4fw54NUjLbap1jrBeyXleTNLf9kBCTEsJt7PIflR5PQHZ5jOgd/exec";   // TEST COPY ONLY (tools/make-test-copy.sh)

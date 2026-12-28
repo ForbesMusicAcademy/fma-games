@@ -117,9 +117,9 @@
 .gc .mini b{display:block;font-weight:900;font-size:17px;line-height:1.1;margin-top:5px}
 .gc .mini small{font:600 14px/1.2 var(--ui)}
 .gc .mini[aria-pressed=true]{box-shadow:0 0 0 4px var(--bg),0 0 0 8px #CD499D}
-.gc .mini.lock{cursor:default;border-color:#B9AF9E}
-.gc .mini.lock .mp{background:#E8E1D2}
-.gc .mini.lock .mp>*{filter:brightness(0);opacity:.4}
+.gc .mini.shadow{cursor:default;border-color:#B9AF9E}
+.gc .mini.shadow .mp{background:#E8E1D2}
+.gc .mini.shadow .mp>*{filter:brightness(0);opacity:.4}
 .gc .cd.t1{background:linear-gradient(135deg,#8E97A3,#3B3F4C 30%,#C9CEDA 52%,#3B3F4C 72%,#8E97A3);padding:7px}
 .gc .cd.t2{background:conic-gradient(from var(--a),#5CF2FF,#6D3FD1,#FF2D6F,#FFC800,#5CF2FF);padding:7px;animation:gc-edge 6s linear infinite}
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -190,3 +190,4 @@
 @media (max-width:760px){.gc .minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px){.gc .in{padding:16px 10px 20px}.gc .minis .mini{padding:5px 3px}.gc .minis .mini b{font-size:13px}.gc .minis .mini small{font-size:12px}.gc .tabs{gap:4px}.gc .tabs button{padding:0 6px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.gc,.gc *{animation:none!important;transition:none!important}}
+.gc .mini[aria-pressed=true]{box-shadow:0 0 0 4px var(--bg),0 0 0 8px #CD499D}
