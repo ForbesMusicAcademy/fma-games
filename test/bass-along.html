@@ -59,7 +59,7 @@
 <script src="drum-stage.js?v=5"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="song-levels.js?v=2"></script>
-<script src="bass-along-data.js?v=11"></script>
+<script src="bass-along-data.js?v=12"></script>
 <script src="drum-sounds.js?v=1"></script>
 <script src="band-sounds.js?v=5"></script>
 <script src="bass-band.js?v=7"></script>
@@ -108,7 +108,7 @@ function audio(){ if(!ac){ ac = new (window.AudioContext || window.webkitAudioCo
 const hush = () => { voices.forEach(v => { try { v.stop(); } catch(e){} }); voices = []; if(band) band.hush(); };
 var src = null;                                                    // mic, midi, keys (testing) or watch (no microphone: nothing is marked)
 const speaker = () => ac ? (ac.outputLatency || ac.baseLatency || 0) : 0, lat = () => src === "mic" ? (DEV.lat != null ? DEV.lat : speaker() + .015) : speaker(), late = () => src === "mic" ? LATE + .02 : .01;
-const det = FMAListen.create(), hearing = ear(det, FMAListen, h => onHit(h.t, h.m, h.rung, h.soft), null, at => { if(!plan || !J || sel.kind === "warm") return []; const t = at - lat() - plan.t0; return piece.notes.filter(n => { n.at = plan.t0 + lat() + n.t; return !n.off && !n.done && t > n.t - .2 && t < n.t + Math.max(.3, n.win); }); });
+const det = FMAListen.create(), hearing = ear(det, FMAListen, h => onHit(h.t, h.m, h.rung, h.soft, h.touch), null, at => { if(!plan || !J || sel.kind === "warm") return []; const t = at - lat() - plan.t0; return piece.notes.filter(n => { n.at = plan.t0 + lat() + n.t; return !n.off && !n.done && t > n.t - .2 && t < n.t + Math.max(.3, n.win); }); });
 // a teacher can save the round just played, to track down a mistake in the marking (fma-take.js). Never on a student's page
 const take = Q.has("teacher") ? FMATake.make(det) : null; let log = null;
 const LOUD = () => src === "mic" && !AMP && !!DEV.loud;
@@ -152,8 +152,8 @@ function begin(demo, seen){
   $("under").hidden = true; $("stop").hidden = false; $("back").hidden = true; $("live").textContent = ""; meter.reset(); $("streak").classList.toggle("on", !!J && !warm); $("prog").firstChild.style.width = 0; size(); window.scrollTo(0, 0); if(room) room.go(piece.spb);
 }
 const heard = () => ac.currentTime - speaker(), song = () => plan ? heard() - plan.t0 : 0;
-function onHit(at, m, rung, soft){ if(!plan || !J) return; const t = at - lat() - plan.t0; if(log) log.heard.push([+t.toFixed(4), m, rung == null ? 0 : rung, soft ? 1 : 0]); if(t < -.3 || m > 60) return;      // above a bass: the band's tune, not the student
-  if(sel.kind === "warm"){ m = 33; soft = false; } if(sel.roots && piece.notes.some(n => n.off && Math.abs(n.t - t) < .15 && !piece.notes.some(q => !q.off && Math.abs(q.t - t) < Math.abs(n.t - t)))) return; const was = J.streak; J.hit({ t, m, soft }); if(rung != null && J.streak > was) rings[rung] = (rings[rung] || 0) + 1; }
+function onHit(at, m, rung, soft, touch){ if(!plan || !J) return; const t = at - lat() - plan.t0; if(log) log.heard.push([+t.toFixed(4), m, rung == null ? 0 : rung, soft ? 1 : 0]); if(t < -.3 || m > 60) return;      // above a bass: the band's tune, not the student
+  if(sel.kind === "warm"){ m = 33; soft = false; } if(sel.roots && piece.notes.some(n => n.off && Math.abs(n.t - t) < .15 && !piece.notes.some(q => !q.off && Math.abs(q.t - t) < Math.abs(n.t - t)))) return; const was = J.streak; J.hit({ t, m, soft, touch: touch == null ? null : touch - lat() - plan.t0 }); if(rung != null && J.streak > was) rings[rung] = (rings[rung] || 0) + 1; }
 // played on the wrong string: that string lights up red, once the marking is sure. The right string but the wrong fret: a red ring on the note
 function judged(what, n){ if(log) log.said.push([what, +n.t.toFixed(3), what === "string" ? n.s : n.m]); if(sel.kind !== "warm"){ if(what === "string") tab.oops(n.s, song()); else if(what === "wrong" && stringOf(n.wrong, n) === n.s) n.fret = 1; }
   if(what === "hit") n.pop = song(); if(sel.kind !== "warm"){ if(what === "hit") meter.hit(); else if(what === "miss") meter.miss(); } }

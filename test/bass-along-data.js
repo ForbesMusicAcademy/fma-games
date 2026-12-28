@@ -133,7 +133,7 @@ function compile(bars, bpm){
    "string" is only said when it's sure: a real pluck, not an overtone of the right note, and the right note hasn't followed within WAIT. */
 const NEAR = .2, RING = .65, WAIT = .12;
 function Judge(notes, on, Rud, dead){
-  const J = { streak: 0, best: 0, extras: 0 }, D = (dead || []).map(n => ({ t: n.t })), doubt = []; let next = 0;
+  const J = { streak: 0, best: 0, extras: 0 }, D = (dead || []).map(n => ({ t: n.t })), doubt = [], strays = []; let next = 0;
   /* A long note is still ringing after its beat has gone, so a late one counts while there's plenty of it left (Dave, 27 Dec 2026): up to a beat
      late on a note of two beats or more, up to half a beat on a crotchet. Such a note is worth RING, just short of a pass, so a line played late
      all the way through isn't learned yet, but a few late ones don't sink it. Long notes also get a wider "close enough", early and late (NEAR). */
@@ -143,15 +143,20 @@ function Judge(notes, on, Rud, dead){
   const count = (n, h) => { n.d = h.t - n.t; const b = band(n.d, n); n.g = b[1]; n.pts = b[2]; n.done = true; J.streak++; J.best = Math.max(J.best, J.streak); on("hit", n); };
   J.sweep = t => { while(doubt.length && t > doubt[0].t + WAIT){ const q = doubt.shift(); if(!q.n.done || q.n.g === "miss") on("string", q); }
     while(next < notes.length){ const n = notes[next]; if(!n.done && t > n.t + n.win && n.held) count(n, n.held); if(!n.done){ if(t <= n.t + n.win) break; n.done = true; n.g = "miss"; n.pts = 0; J.streak = 0; on("miss", n); } next++; } };
+  /* A finger settling on the string just before it's plucked makes a small sound of its own (from Dave's own takes, 28 Dec 2026). The ear says so with
+     h.touch, the time of that small sound: if it was counted as the note, the note moves to the real pluck; if it was a stray, it's taken back. */
+  const touched = h => { const n = notes.find(n => n.done && n.g !== "miss" && Math.abs(n.t + n.d - h.touch) < .002);
+    if(n){ const d = h.t - n.t; if(d > n.win) return false; n.d = d; const b = band(d, n); n.g = b[1]; n.pts = b[2]; on("moved", n); return true; }
+    const i = strays.findIndex(t => Math.abs(t - h.touch) < .002); if(i >= 0){ strays.splice(i, 1); J.extras--; } return false; };
   J.hit = h => {
-    J.sweep(h.t); let best = null, near = null; const off = n => Math.abs(h.t - n.t);
+    if(h.touch != null && touched(h)) return; J.sweep(h.t); let best = null, near = null; const off = n => Math.abs(h.t - n.t);
     for(let i = next; i < notes.length && notes[i].t - notes[i].early <= h.t; i++){ const n = notes[i]; if(n.done || off(n) > (h.t < n.t ? n.early : n.win)) continue; if(pc(n.m) === pc(h.m)){ if(!best || off(n) < off(best)) best = n; } else if(!near || off(n) < off(near)) near = n; }
     const click = D.reduce((a, q) => off(q) <= .1 && (!a || off(q) < off(a)) ? q : a, null);
     if(click && (best ? !click.used && off(click) < off(best) : !near || off(click) < off(near))){ click.used = true; if(best && !best.held) best.held = h; return on("dead", h); }
     if(best) return count(best, h);
     const due = near || J.near(h.t); if(h.soft || (due && h.m > due.m && (h.m - due.m) % 12 === 7)) return;      // a string humming after another was plucked, or an overtone of the right note: not something they played
     if(near && !near.wrong){ near.wrong = h.m; on("wrong", near); const s = stringOf(h.m, near); if(s !== near.s) doubt.push({ n: near, s, t: h.t }); }                     // still open: the right note can follow it
-    else { J.extras++; on("extra", h); } };
+    else { J.extras++; strays.push(h.t); on("extra", h); } };
   J.near = t => notes.reduce((a, n) => !a || Math.abs(n.t - t) < Math.abs(a.t - t) ? n : a, null);
   const done = () => notes.filter(n => n.done), pct = (a, b) => b ? Math.max(0, Math.min(100, Math.round(100 * a / b))) : 0, sum = l => l.reduce((a, n) => a + n.pts, 0);
   J.notes = () => notes;
@@ -169,7 +174,7 @@ function stringOf(m, n){ const open = STR.findIndex(s => pc(OPENS[s]) === pc(m))
 /* The ear: the games' shared note listener, plus one more rule for a bass. A beginner lets notes run into each other, so a new note may have no
    clear pluck. A clean change of pitch counts too, unless a pluck for the same note turns up around it. Call step() about every 12 ms;
    note({ m, t }) comes up to LATE seconds after the note was played, so the marking waits that long. */
-const LATE = .34, SLOW = .018;                                      // SLOW: how far behind a pluck the listener usually is
+const TOUCH = .17, LEAP = 6, LATE = .34, SLOW = .018;                                      // SLOW: how far behind a pluck the listener usually is
 /* A string left ringing (Dave, 27 Dec 2026): with a loud open A still going, the listener hears the A and misses the low E just plucked. Muting
    comes later than playing the right string in time, so the note counts, and the game can give a tip about the ringing afterwards. How: the game
    knows which note is due, so it looks at that note's own overtones, leaving out any it shares with the string that's ringing. If they've
@@ -181,7 +186,8 @@ function ear(det, listen, note, onLevel, want){
   let slid = [], out = [], tick = 0, sent = []; const used = new WeakSet(), open = t => want(t).filter(n => !used.has(n));
   const level = f => { const w = 6.28318 * f * D / det.ctx.sampleRate, c = 2 * Math.cos(w); let a = 0, b = 0; for(let i = 0; i < x.length; i++){ const y = x[i] + c * a - b; b = a; a = y; } return Math.sqrt(Math.max(0, a * a + b * b - c * a * b)) / x.length * 4; };
   const send = (m, t, rung, soft) => { if(want && sent.some(q => pc(q.m) === pc(m) && Math.abs(q.t - t) < .09)) return;      // one pluck, heard two ways
-    sent = sent.filter(q => t - q.t < 2.5); sent.push({ m, t, over: rung != null }); if(want){ const n = open(t).filter(n => pc(n.m) === pc(m)).sort((a, b) => Math.abs((a.at || t) - t) - Math.abs((b.at || t) - t))[0]; if(n && !(n.at - t > n.near)) used.add(n); } const h = { m, t }; if(rung != null) h.rung = rung; if(soft) h.soft = true; note(h); };
+    const touch = want && !soft && rung == null ? [...sent].reverse().find(q => pc(q.m) === pc(m) && t - q.t >= .09 && t - q.t < TOUCH) : null, real = touch && !(open(t).some(n => pc(n.m) === pc(m) && Math.abs(n.at - t) < n.near)) ? leap(touch.t + .015, t + .012) : null;
+    sent = sent.filter(q => t - q.t < 2.5); sent.push({ m, t, over: rung != null }); if(want){ const n = open(t).filter(n => pc(n.m) === pc(m)).sort((a, b) => Math.abs((a.at || t) - t) - Math.abs((b.at || t) - t))[0]; if(n && !(n.at - t > n.near)) used.add(n); } const h = { m, t }; if(rung != null) h.rung = rung; if(soft) h.soft = true; if(real != null){ h.t = real; h.touch = touch.t; } note(h); };
   const ringing = (m, t) => sent.filter(q => t - q.t > .1 && pc(q.m) === pc(m)).length > 0;
   function look(){                                                 // the overtones of every note that's due soon, and of the semitones beside it
     const due = want(now()); if(!due.length || !det.an || !det.an.getFloatTimeDomainData) return; det.an.getFloatTimeDomainData(buf); const L = buf.length - N; for(let i = 0; i < x.length; i++) x[i] = buf[L + i * D] * win[i];
@@ -206,6 +212,10 @@ function ear(det, listen, note, onLevel, want){
   /* Quick notes (Dave, 28 Dec 2026): a semiquaver on a string that's still ringing hardly gets any louder, so the listener misses it. So watch for the
      string's brightness jumping, and if that happens where a note is due (n.at) and the due note is what's sounding, it was played. */
   let en = [], enTo = 0, ticks = [];
+  // the moment between two times when the string leapt from near silence to sounding, or null if it never did (it was ringing all along)
+  function leap(a, b){ const o = enTo - en.length + 1, mean = (i, j) => { let q = 0; for(let k = i; k < j; k++) q += en[k]; return q / (j - i); }; const l = []; let best = 0;
+    for(let i = Math.max(15, Math.round(a * 1000) - o), e = Math.min(en.length - 12, Math.round(b * 1000) - o); i <= e; i++){ const up = mean(i, i + 12); if(up / (mean(i - 15, i) + 1e-12) > LEAP){ l.push([i, up]); best = Math.max(best, up); } }
+    const f = l.find(q => q[1] > .3 * best); if(!f) return null; let k = f[0]; while(k < f[0] + 12 && en[k] < .15 * best) k++; return (k + o) / 1000; }
   function brighten(){
     if(!det.an || !det.an.getFloatTimeDomainData) return; const sr = det.ctx.sampleRate, n = now(), to = Math.floor(n * 1000) - 1; if(enTo < to - 200){ enTo = to - 200; en = []; } if(to <= enTo) return; det.an.getFloatTimeDomainData(buf); const H = Math.floor(sr / 1000);
     for(let k = enTo + 1; k <= to; k++){ const i0 = Math.max(1, Math.round(buf.length - (n - k / 1000) * sr)); let q = 0; for(let i = i0; i < i0 + H && i < buf.length; i++){ const d = buf[i] - buf[i - 1]; q += d * d; } en.push(q / H); } enTo = to; if(en.length > 700) en = en.slice(-500);
