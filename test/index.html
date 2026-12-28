@@ -293,7 +293,7 @@ html.editing,html.editing body{overflow:hidden}
 <script src="fma-world.js?v=1"></script>
 <script src="fma-tour.js?v=1"></script>
 <script>if(fmaInstrument.get() === "drums") window.ALONG = "drums";</script><!-- a drummer's band has no second drummer -->
-<script src="gig-cards.js?v=2"></script>
+<script src="gig-cards.js?v=3"></script>
 <script src="fma-band.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -499,7 +499,7 @@ function layout(){
   if(!INST) return;
   if(!band){ // the cards: worked out from the best score at each gig in both games. ?cards shows them all
     const gigs = k => { const p = read(k) || {}; return p.songs === 2 ? p.gb : Object.fromEntries(Object.entries(p.gb || {}).filter(e => e[0] % 6 > 1)); };      // two songs were swapped on 28 Dec 2026: see newSongs in along.js
-    const cards = GigCards.make({ gb: () => GigCards.both(gigs("fma-bass-along-v1"), gigs("fma-drum-along-v1")), places: ["Parade Street", "Boat Shed", "Town Hall", "The Arcade", "Blues Club", "Funk Palace"], button: $("cardsBtn"), all: new URLSearchParams(location.search).has("cards") });
+    const cards = GigCards.make({ gb: () => GigCards.both(gigs("fma-bass-along-v1"), gigs("fma-drum-along-v1")), places: ["Parade Street", "Mountain Hall", "Town Hall", "The Arcade", "Blues Club", "Funk Palace"], button: $("cardsBtn"), all: new URLSearchParams(location.search).has("cards") });
     cards.button(); const n = GigCards.EVERY().filter(GigCards.has).length; $("cardsBtn").textContent = `Your cards: ${n} of ${GigCards.EVERY().length}`; $("cardsBtn").hidden = !n && !["bass", "drums"].includes(INST);
     band = FMABand($("band"), { inst: INST, me: $("me"), onNew: () => card && card.pose("wave", 1500) }); }
   const at = band.layout(); if(!at) return; const mk = $("makeMe");      // up and to the left of them, clear of the drummer's face

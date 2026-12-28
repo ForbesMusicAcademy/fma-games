@@ -50,7 +50,7 @@ const LG = (() => {
       <circle cx="172" cy="118" r="21" fill="#fff" ${st(5)}/><circle cx="228" cy="118" r="21" fill="#fff" ${st(5)}/><path d="M193 116Q200 110 207 116" fill="none" ${st(5)}/><path d="M162 120Q172 108 182 120M218 120Q228 108 238 120" fill="none" ${st(6)}/><circle cx="150" cy="146" r="9" fill="#F3B6D7"/><circle cx="250" cy="146" r="9" fill="#F3B6D7"/><ellipse class="mouth" cx="200" cy="164" rx="17" ry="17" fill="#8A2566" ${st(5)} style="transform-origin:200px 164px"/></g></g>
     ${limb("M264 276Q300 262 288 226", "#E8A93A", 14)}<g transform="translate(286 214) rotate(-24)"><rect x="-8" y="0" width="16" height="44" rx="7" fill="#3B3240" ${st(5)}/><circle cy="-8" r="16" fill="#DDE3E8" ${st(5)}/></g>${hand(288, 236, "#FFE79A")}`);
 
-  // Boat Shed: an octopus skipper. Eight arms, so nobody else needs to help
+  // Mountain Hall: an octopus skipper. Eight arms, so nobody else needs to help
   const kraken = bass => { const c = "#7C5BC9", d = "#A98BEA", arm = (p, i) => `<g class="ten n${i % 4}" style="transform-origin:200px 236px">${limb(p, c, 22)}<path d="${p}" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15"/></g>`;
     const stick = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 14V-62" ${st(13)}/><path d="M0 14V-62" stroke="#F3D9A4" stroke-width="6" stroke-linecap="round"/></g>`;
     return wrap(`${arm("M160 250Q90 270 62 330Q50 362 84 362", 0)}${arm("M240 250Q310 270 338 330Q350 362 316 362", 1)}${arm("M176 256Q140 310 122 372", 2)}${arm("M224 256Q260 310 278 372", 3)}${arm("M188 260Q182 320 168 374", 1)}${arm("M212 260Q218 320 232 374", 0)}
@@ -209,7 +209,7 @@ const EDGY = {
   grim: { tier: 2, role: "keys", name: "Grim", art: EG.grim, bg: "#120E22", move: "The Last Chord", line: "Everyone hears him in the end." },
   storm: { tier: 2, role: "gtr", name: "Stormwing", art: EG.storm, bg: "#0C1230", move: "Thunderstrike", line: "Brings the storm inside." } };
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];
-// which gig wins which: Parade Street, Boat Shed, Town Hall, The Arcade, Blues Club, Funk Palace
+// which gig wins which: Parade Street, Mountain Hall, Town Hall, The Arcade, Blues Club, Funk Palace
 const TIERS = [null, ["riot", "frost", "medusa", "glitch", "onyx", "nova"], ["valk", "storm", "grim", "chrome", "howler", "phoenix"]];
 const GLINTS = [[8, 12], [84, 20], [14, 58], [88, 66]].map(([x, y], i) => `<svg class="glint" style="left:${x}%;top:${y}%;--d:${i * -.9}s" viewBox="-10 -10 20 20" ${NS}><path d="M0-10Q1.500-1.500 10 0Q1.500 1.500 0 10Q-1.500 1.500-10 0Q-1.500-1.500 0-10Z" fill="#fff"/></svg>`).join("");
 const edgyFace = id => { const c = CARDS[id]; return `<div class="cd t${c.tier}${shiny(id) ? " shine" : ""}" style="--c:${c.bg}"><div class="in2"><div class="hd"><b>${shiny(id) ? GEM : ""}${c.name}</b></div><div class="pic mv-${id}"><svg class="rays" viewBox="-100 -100 200 200" ${NS}>${Array.from({ length: 10 }, (_, i) => `<path d="M0 0L${220 * Math.cos(i * Math.PI / 5)} ${220 * Math.sin(i * Math.PI / 5)}L${220 * Math.cos((i + .5) * Math.PI / 5)} ${220 * Math.sin((i + .5) * Math.PI / 5)}Z" fill="#fff" opacity=".06"/>`).join("")}</svg><div class="hero"></div>${c.kit && roleOf(id) === "drums" ? `<svg class="kitp" viewBox="-190 -190 380 200" ${NS}>${FMAWorld.kit(0, 0, 1, c.kit)}</svg>` : ""}${shiny(id) ? GLINTS : ""}</div><div class="ft"><b>${LEVELS[c.tier]} ${JOB[roleOf(id)]}</b><span>${c.line}</span><em>${c.move}</em></div></div></div>`; };

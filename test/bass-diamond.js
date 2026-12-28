@@ -1,6 +1,6 @@
 /* The diamond (97% or more), a different one for each place in Bass Along. The student's own character wins it (Dave, 27 Dec 2026):
      0 Parade Street  hauls the float in on a rope, and beads rain down     3 The Arcade   works the claw machine
-     1 Boat Shed      fishes it out, with their bass as the rod             4 Blues Club   thumps the jukebox until it pops out
+     1 Mountain Hall  fishes it out, with their bass as the rod             4 Blues Club   thumps the jukebox until it pops out
      2 Town Hall      rings the bell, and the window glass flies together   5 Funk Palace  points at the mirror ball until it splits
    Five goes at it. A tap (or the space bar) does the next one straight away; without a tap they carry on by themselves, so nobody has to put
    their bass down. Then the diamond takes over, and a tap closes it. It keeps to real time, however slow the device draws.
@@ -28,9 +28,9 @@ const ACTS = [
     mid: () => ROPE("r"), over: () => each(34, i => `<g class="bead" style="--d:${(i * .37 % 1.5).toFixed(2)}s;--r:${i * 47}deg"><circle cx="${-120 + (i * 173) % 840}" cy="-40" r="11" fill="none" stroke="${["#B983E0", "#6FD08C", "#FFD45E"][i % 3]}" stroke-width="7" stroke-dasharray="1 8" stroke-linecap="round"/></g>`),
     step(p, u, t, h, e, gem){ const dx = 330 * (1 - p), k = tug(u), idle = sin(t * 5) * (1 - Math.abs(k)); h.pose({ x: 70, y: 592, sx: 5 - k * 15, t: 7 - k * 27 + idle * 1.5, lag: trail(u, 12), hd: k * 6, c: 8 + k * 15 + idle * 1.5, rF: mx2([.9, .1], [.5, .3], k), rB: mx2([.55, .28], [.12, .42], k), fF: [13 + k * 6, 0], fB: [-14, 0], look: [.9, -.3], blink: t % 2.4 > 2.3, joy: p > .5 }); const F = h.hand.F, B = h.hand.B;
       tr(e.ride, `translate(${n1(dx)} ${n1(-Math.abs(sin(p * 24)) * 3)})`); e.ride.querySelectorAll("[data-w]").forEach(w => tr(w, `translate(${w.dataset.w} 506) rotate(${n1(dx * 2)})`)); rope(e, "r", `M34 588Q4 592 22 574T${n1(B[0])} ${n1(B[1])}L${n1(F[0])} ${n1(F[1])}L${n1(154 + dx)} 482`); gem(dx, 168, .5, sin(p * 20) * 3); } },
-  { wall: "#A8764A", floor: "#C99A63", mate: "guitar", me: [84, 502], word: "Tap to reel it in!",
-    back: () => P("M150 474H460L500 556H110z", "#2F7F9F", 6) + `<path d="M210 496q14-9 28 0t28 0M350 504q14-9 28 0t28 0M250 532q14-9 28 0t28 0" fill="none" stroke="#BFE6F2" stroke-width="4"/>` + G("ring", `<ellipse rx="46" ry="12" fill="none" stroke="#fff" stroke-width="4"/>`),
-    front: () => P("M-900 502H182V530H-900z", "#A8764A", 5) + each(12, i => `<path d="M${-880 + i * 92} 504V528" stroke="#6E4A2B" stroke-width="3"/>`) + P("M140 530H166V640H140zM-20 530H6V640H-20z", "#8A5D38", 5) + `<path data-e="line" fill="none" stroke="${INK}" stroke-width="3.5"/>`,
+  { wall: "#232A4D", floor: "#6A6488", mate: "guitar", me: [84, 502], word: "Tap to reel it in!",
+    back: () => P("M128 500L160 474L250 468L372 475L452 470L482 508L500 556H110z", "#1F8A96", 6) + `<path d="M210 496q14-9 28 0t28 0M350 504q14-9 28 0t28 0M250 532q14-9 28 0t28 0" fill="none" stroke="#9FF0F0" stroke-width="4"/>` + G("ring", `<ellipse rx="46" ry="12" fill="none" stroke="#fff" stroke-width="4"/>`),
+    front: () => P("M-900 502H150L186 510L176 536L142 548L128 590L84 612L60 660H-900z", "#7F789F", 5) + P("M-40 540l34 10 40-8M70 536l28 14M-190 560l40 12 36-10M20 584l26-8", "", 4) + `<path data-e="line" fill="none" stroke="#FBF7EF" stroke-width="3.5"/>`,
     mid: c => G("rod", H().rod(c.gearColor || "#e8433f")), over: () => G("spl", H().splash), clip: 512,
     step(p, u, t, h, e, gem){ const k = tug(u), fight = (1 - p) * (1 - Math.abs(k)), q = sin(t * 7) * fight, pose = { x: 84, y: 502, sx: 5 - k * 13 + q * 3 - p * 3, t: 7 - k * 24 + q * 4 - p * 6, c: 10 + k * 13 + q * 2 }, S = h.shoulder(pose), a = -24 - k * 30 - p * 16 + q * 5 + sin(t * 40) * (p < .6 ? u * 1.5 : 0), r = H().rodAt(S[0] + h.r * .16, S[1] + h.r * .4, a, .68, h.r * .74 / .68);
       h.pose({ ...pose, lag: trail(u, 12), hd: k * 5 - p * 5, F: r.F, B: r.B, fF: [14 + k * 5, 0], fB: [-14, 0], look: [.9, p > .7 ? -.2 : .7], blink: t % 2.6 > 2.5, joy: p > .55 }); tr(e.rod, r.tr);
