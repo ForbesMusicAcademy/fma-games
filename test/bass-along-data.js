@@ -149,7 +149,7 @@ function Judge(notes, on, Rud, dead){
     if(n){ const d = h.t - n.t; if(d > n.win) return false; n.d = d; const b = band(d, n); n.g = b[1]; n.pts = b[2]; on("moved", n); return true; }
     const i = strays.findIndex(t => Math.abs(t - h.touch) < .002); if(i >= 0){ strays.splice(i, 1); J.extras--; } return false; };
   J.hit = h => {
-    if(h.touch != null && touched(h)) return; J.sweep(h.t); let best = null, near = null; const off = n => Math.abs(h.t - n.t);
+    if(over(h.t)) return; if(h.touch != null && touched(h)) return; J.sweep(h.t); let best = null, near = null; const off = n => Math.abs(h.t - n.t);
     for(let i = next; i < notes.length && notes[i].t - notes[i].early <= h.t; i++){ const n = notes[i]; if(n.done || off(n) > (h.t < n.t ? n.early : n.win)) continue; if(pc(n.m) === pc(h.m)){ if(!best || off(n) < off(best)) best = n; } else if(!near || off(n) < off(near)) near = n; }
     const click = D.reduce((a, q) => off(q) <= .1 && (!a || off(q) < off(a)) ? q : a, null);
     if(click && (best ? !click.used && off(click) < off(best) : !near || off(click) < off(near))){ click.used = true; if(best && !best.held) best.held = h; return on("dead", h); }
@@ -157,6 +157,8 @@ function Judge(notes, on, Rud, dead){
     const due = near || J.near(h.t); if(h.soft || (due && h.m > due.m && (h.m - due.m) % 12 === 7)) return;      // a string humming after another was plucked, or an overtone of the right note: not something they played
     if(near && !near.wrong){ near.wrong = h.m; on("wrong", near); const s = stringOf(h.m, near); if(s !== near.s) doubt.push({ n: near, s, t: h.t }); }                     // still open: the right note can follow it
     else { J.extras++; strays.push(h.t); on("extra", h); } };
+  // the song's over: whatever they play after the last note, over the end film too, costs nothing (Dave, 28 Dec 2026: the result came out lower than the score he'd just seen)
+  const end = notes[notes.length - 1], over = t => !!end && t > end.t + .3 && (end.done || t > end.t + end.win);
   J.near = t => notes.reduce((a, n) => !a || Math.abs(n.t - t) < Math.abs(a.t - t) ? n : a, null);
   const done = () => notes.filter(n => n.done), pct = (a, b) => b ? Math.max(0, Math.min(100, Math.round(100 * a / b))) : 0, sum = l => l.reduce((a, n) => a + n.pts, 0);
   J.notes = () => notes;

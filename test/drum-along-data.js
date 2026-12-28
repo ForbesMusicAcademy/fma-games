@@ -92,7 +92,8 @@ function KitJudge(notes, on, Rud){
   notes.forEach(n => { (lanes[n.dr] = lanes[n.dr] || { ns: [] }).ns.push(n); });
   for(const d in lanes){ const l = lanes[d]; l.ns.forEach((n, i) => { n.win = Rud.winOf(i ? n.t - l.ns[i - 1].t : 9, i < l.ns.length - 1 ? l.ns[i + 1].t - n.t : 9); });
     l.J = Rud.Judge(l.ns, (what, x) => { if(what === "hit") K.best = Math.max(K.best, ++K.streak); if(what === "miss") K.streak = 0; on(what, x); }); }
-  K.hit = h => { const l = lanes[h.dr]; if(l) l.J.hit(h); else { K.stray++; on("extra", h); } };
+  const over = Math.max(...notes.map(n => n.t)) + .3;      // the song's over: a last crash, or anything over the end film, costs nothing (Dave, 28 Dec 2026)
+  K.hit = h => { if(h.t > over) return; const l = lanes[h.dr]; if(l) l.J.hit(h); else { K.stray++; on("extra", h); } };
   K.sweep = t => { for(const d in lanes) lanes[d].J.sweep(t); };
   K.score = d => { const ls = d ? [lanes[d]] : Object.values(lanes), done = ls.flatMap(l => l.ns.filter(n => n.done)); if(!done.length) return 0;
     const extras = ls.reduce((a, l) => a + l.J.extras, 0) + (d ? 0 : K.stray), stray = Math.max(0, extras - Math.ceil(done.length * .06));
