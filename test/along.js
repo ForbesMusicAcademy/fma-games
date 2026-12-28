@@ -9,6 +9,8 @@
      sets           [{ name, idea, song: { name }, items: [{ id, name, idea }] }]: five items a set, one for each part of the song. The first six are
                     the songs at Beginner, then the same six at Intermediate (6 to 11) and Advanced (12 to 17). One card a song, with a level switch:
                     3 stars on a song's gig opens its next level (Dave, 28 Dec 2026)
+                    An open song or level is open all at once, the gig too, so nobody gets stuck on one part (Dave, 28 Dec 2026). The next song
+                    opens once this one's gig is done, or all five of its parts are learned
      noun, all30, unheard, warm      words: "line", "bass lines", "We didn't hear your bass", the line under Warm-up
      sel, plan, src                  what's chosen, the round being played, and what's listening ("watch" = nothing is marked)
      bpmOf(s), isPart(s), partText(s), hard(s, res)     hard -> [label, selection]: the easier piece to offer when it's too hard, or null
@@ -20,7 +22,7 @@
    rules say. Learned, and which speeds are beaten, are always worked out from b, never stored. */
 (function(){
 "use strict";
-const PARTS = ["Intro", "Verse", "Lift", "Chorus", "Ending"], SPEEDS = ["Slow", "Medium", "Fast"], RATE = [.62, .8, 1], LEVELS = ["Beginner", "Intermediate", "Advanced"], N = 6, UP = 85;      // UP = 3 stars
+const PARTS = ["Intro", "Verse", "Lift", "Chorus", "Ending"], SPEEDS = ["Slow", "Medium", "Fast"], RATE = [.62, .8, 1], LEVELS = ["Beginner", "Intermediate", "Advanced"], N = 6, UP = 85, STUCK = 3;      // UP = 3 stars. STUCK = misses in a row before it offers to move on
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3].map(k => `<img src="${k <= n ? "star-on.png" : "star-off.png"}" alt="">`).join("");
 const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
@@ -39,14 +41,15 @@ function make(h){
   const rec = id => Object.assign({ b: [0, 0, 0], n: 0 }, P.r[id]), beaten = id => fastest(P.r[id]), learned = id => beaten(id) > 0, did = id => learned(id) || !!rec(id).w;
   const ids = i => SETS[i].items.map(l => l.id), won = i => (P.gb[i] || 0) >= PASS, gigDone = i => won(i) || !!P.gw[i];
   const lvl = i => Math.floor(i / N), lvlOpen = i => i < N || OPEN || (P.gb[i - N] || 0) >= UP;
-  const lineOpen = id => { const k = LIST.indexOf(id), i = L[id].set; return OPEN || (lvlOpen(i) && (k === 0 || did(id) || (i >= N && k % 5 === 0) || did(LIST[k - 1]) || (i < N && P.o >= i))); }, setOpen = i => lineOpen(ids(i)[0]), gigOpen = i => OPEN || (lvlOpen(i) && ids(i).every(did));
+  const setOpen = i => OPEN || (i >= N ? lvlOpen(i) : i === 0 || P.o >= i || gigDone(i) || ids(i).some(did) || gigDone(i - 1) || ids(i - 1).every(did));      // everything in it opens together
   const count = () => LIST.slice(0, FIRST).filter(did).length, pick = (id, sp) => ({ kind: "line", id, sp: sp != null ? sp : P.sp || 0 });
-  // the one next thing: the next new one, then the gig the five make. All of Beginner first, then the levels they've opened, then a gig that would
+  // the one next thing: the next new one (not one they've just missed three times), then the gig the five make. A song is finished with its gig,
+  // learned or not. All of Beginner first, then the levels they've opened, then a gig that would
   // open another with 3 stars, then any speed not beaten yet
   function suggest(){
-    for(let i = 0; i < SETS.length; i++){ if(!lvlOpen(i)) continue; const id = ids(i).find(x => !did(x)); if(id) return pick(id); if(!gigDone(i)) return { kind: "gig", set: i }; }
+    for(let i = 0; i < SETS.length; i++){ if(!setOpen(i) || gigDone(i)) continue; const id = ids(i).find(x => !did(x) && (fails[x] || 0) < STUCK); return id ? pick(id) : { kind: "gig", set: i }; }
     const g = SETS.findIndex((_, i) => i + N < SETS.length && lvlOpen(i) && won(i) && !lvlOpen(i + N)); if(g >= 0) return { kind: "gig", set: g };
-    const id = LIST.find(x => lvlOpen(L[x].set) && beaten(x) < 3) || LIST[LIST.length - 1]; return pick(id, Math.max(0, SPEEDS.findIndex((_, i) => rec(id).b[i] < PASS)));
+    const id = LIST.find(x => setOpen(L[x].set) && beaten(x) < 3 && (fails[x] || 0) < STUCK) || LIST[LIST.length - 1]; return pick(id, Math.max(0, SPEEDS.findIndex((_, i) => rec(id).b[i] < PASS)));
   }
   const setOf = s => s.kind === "gig" ? s.set : s.id ? L[s.id].set : 0, songOf = s => SETS[setOf(s)].song, inLevel = s => lvl(setOf(s)) ? ", " + LEVELS[lvl(setOf(s))] : "";
   const nameOf = s => s.taste ? "A taste of the gig" : s.kind === "gig" ? SETS[s.set].name + " gig" : s.kind === "warm" ? "Warm-up" : s.kind === "own" ? "My beat" : L[s.id].name;
@@ -57,10 +60,10 @@ function make(h){
   // which level a song's card shows: the one just played or picked, or else the first one open that isn't finished
   const showing = (k, s) => { const a = setOf(s || {}); if(at[k] == null) at[k] = s && s.kind !== "warm" && s.kind !== "own" && a % N === k && lvlOpen(a) ? a : [0, 1, 2].map(l => k + l * N).filter(lvlOpen).find((i, n, l) => !gigDone(i) || n === l.length - 1); return at[k]; };
   function card(i, s){
-    const top = id => Math.max(...rec(id).b.map(starsOf)), st = SETS[i], k = i % N, n = ids(i).filter(did).length, open = setOpen(i), pct = P.gb[i] || 0, wonIt = gigDone(i), can = gigOpen(i), more = LEVELS[lvl(i) + 1];
+    const top = id => Math.max(...rec(id).b.map(starsOf)), st = SETS[i], k = i % N, n = ids(i).filter(did).length, open = setOpen(i), pct = P.gb[i] || 0, wonIt = gigDone(i), can = n === 5, more = LEVELS[lvl(i) + 1];
     return `<div class="set ${open ? "" : "shut"}" data-song="${k}" style="--tint:${BassWorld.TINT[k]}"><div class="place" data-room="${i}"></div><div class="sh"><div><b>${st.name}</b><i>${st.idea}</i></div>${open ? `<span class="${n === 5 ? "full" : ""}">${n === 5 ? "\u2713 " : ""}${n} / 5</span>` : ""}</div>` + (open ? `<div class="lv" role="group" aria-label="Level">${LEVELS.map((x, l) => { const q = k + l * N, on = lvlOpen(q); return `<button data-lv="${q}" aria-pressed="${q === i}" ${on ? "" : "disabled"} aria-label="${x}${on ? "" : ". Opens with 3 stars on the " + LEVELS[l - 1] + " gig"}">${on ? "" : LOCK}${x}</button>`; }).join("")}</div><div class="gs">`
-      + ids(i).map(id => { const l = L[id], on = lineOpen(id), d = did(id); return `<button class="g ${s.id === id ? "here" : ""} ${d ? "done" : ""}" data-id="${id}" ${on ? "" : "disabled"} aria-label="${esc(l.name)}, the ${l.part}. ${d ? "Learned" : on ? "Not learned yet" : "Opens after the " + h.noun + " before it"}"><div class="pic">${BassWorld.icon(id)}</div><div class="n"><div>${esc(l.name)}<small>${l.part}</small></div><span>${top(id) || !rec(id).w ? starRow(top(id)) : "<em>Played</em>"}</span></div></button>`; }).join("")
-      + `<button class="g gig ${s.kind === "gig" && s.set === i ? "here" : ""} ${wonIt ? "won" : can ? "can" : ""}" data-gig="${i}" ${can ? "" : "disabled"} aria-label="The gig, ${esc(st.song.name)}. ${won(i) ? "Won, best " + pct + "%" : wonIt ? "Played" : can ? "Ready to play" : n + " of 5 parts learned"}"><div class="pic">${BassWorld.gig(n, wonIt)}${won(i) ? `<strong>${pct}%</strong>` : ""}</div><div class="n"><div>${won(i) ? "\u2713 Gig won" : wonIt ? "\u2713 Gig played" : can ? "Play the gig" : "The gig"}<small>${esc(st.song.name)}</small></div><span>${won(i) ? starRow(starsOf(pct)) : wonIt || can ? "" : `<u>${n} / 5</u>`}</span></div></button></div>${more && won(i) && !lvlOpen(i + N) ? `<p class="hint">3 stars on this gig opens ${more}</p>` : ""}` : "") + "</div>";
+      + ids(i).map(id => { const l = L[id], d = did(id); return `<button class="g ${s.id === id ? "here" : ""} ${d ? "done" : ""}" data-id="${id}" aria-label="${esc(l.name)}, the ${l.part}. ${d ? "Learned" : "Not learned yet"}"><div class="pic">${BassWorld.icon(id)}</div><div class="n"><div>${esc(l.name)}<small>${l.part}</small></div><span>${top(id) || !rec(id).w ? starRow(top(id)) : "<em>Played</em>"}</span></div></button>`; }).join("")
+      + `<button class="g gig ${s.kind === "gig" && s.set === i ? "here" : ""} ${wonIt ? "won" : can ? "can" : ""}" data-gig="${i}" aria-label="The gig, ${esc(st.song.name)}. ${won(i) ? "Won, best " + pct + "%" : wonIt ? "Played" : can ? "Ready to play" : n + " of 5 parts learned"}"><div class="pic">${BassWorld.gig(n, wonIt)}${won(i) ? `<strong>${pct}%</strong>` : ""}</div><div class="n"><div>${won(i) ? "\u2713 Gig won" : wonIt ? "\u2713 Gig played" : can ? "Play the gig" : "The gig"}<small>${esc(st.song.name)}</small></div><span>${won(i) ? starRow(starsOf(pct)) : wonIt || can ? "" : `<u>${n} / 5</u>`}</span></div></button></div>${more && won(i) && !lvlOpen(i + N) ? `<p class="hint">3 stars on this gig opens ${more}</p>` : ""}` : "") + "</div>";
   }
   const html = s => Array.from({ length: N }, (_, k) => card(showing(k, s), s)).join("");
   function wire(root, s){
@@ -99,8 +102,8 @@ function make(h){
   const songBar = i => `<div class="song" role="img" aria-label="${ids(i).filter(did).length} of 5 parts learned">${ids(i).map(id => `<i class="${did(id) ? "on" : ""}"></i>`).join("")}</div>`;
   // a short go on the stage, offered once, after the first one is learned. Nothing counts
   function taste(s){ if(P.gt || TRY || h.home || s.kind !== "line" || count() > 1) return null; P.gt = 1; save(); return ["Taste the gig", () => start({ kind: "gig", set: L[s.id].set, taste: s.id })]; }
-  function tasted(){ const set = h.sel.set, now = Object.assign({}, h.sel), f = forward(suggest()); under(`<h2 style="margin-bottom:4px">That's the first part!</h2><p style="margin:0 0 12px">Learn all five to play the whole song</p>${songBar(set)}<div style="height:14px"></div>`, f[0], f[1], ["Play it again", () => { h.sel = now; h.begin(); }]); }
-  // played right through with nothing listening: no marks, but it's done and the next one opens
+  function tasted(){ const set = h.sel.set, now = Object.assign({}, h.sel), f = forward(suggest()); under(`<h2 style="margin-bottom:4px">That's the first part!</h2><p style="margin:0 0 12px">Learn the others, then play the whole song</p>${songBar(set)}<div style="height:14px"></div>`, f[0], f[1], ["Play it again", () => { h.sel = now; h.begin(); }]); }
+  // played right through with nothing listening: no marks, but it's done
   function watched(){
     const s = h.sel; if(s.taste) return tasted(); const now = Object.assign({}, s); if(s.kind === "line" && !h.isPart(s)){ const r = P.r[s.id] = rec(s.id); r.n++; if(!s.easy || s.bpm) r.w = 1; } else if(s.kind === "gig") P.gw[s.set] = 1; else return idle();
     save(); const f = forward(suggest()), t = taste(now);
@@ -134,16 +137,16 @@ function make(h){
     }
     // one next step, and at most one quieter choice beside it
     const again = () => { h.sel = now; h.begin(); }, at = sp => ["Try " + SPEEDS[sp], () => start(pick(now.id, sp))], full = h.full(now), next = forward(suggest()), more = ["Play it again", again], hard = res.heard ? h.hard(now, res) : null, slow = ["Slow it down", () => start(Object.assign({}, now, { easy: 1 }))]; let big, alt = null;
-    const go = l => [l[0], () => start(l[1])];
+    const go = l => [l[0], () => start(l[1])], left = k === "gig" && ids(now.set).find(x => !did(x) && (fails[x] || 0) < STUCK);      // a part they haven't tried, not one they're stuck on
     if(!res.heard) big = h.check ? [h.checkText, h.check] : ["Try again", again], alt = h.check ? ["Try again", again] : null;
     else if(k === "own") big = more, alt = h.ownAlt;
     else if(practice && now.easy !== 2) big = o.pass ? [part ? "Now the whole " + h.noun : "Now a bit faster", () => start(full)] : ["Try again", again], alt = o.pass ? more : part ? ["The whole " + h.noun, () => start(full)] : hard && go(hard);
-    else if(k === "gig") big = o.pass ? next : ["Try again", again], alt = !o.pass ? null : o.up > 1 ? ["Play " + LEVELS[lvl(now.set) + 1], () => start(pick(ids(now.set + N)[0]))] : more;
-    else if(!o.pass) big = ["Try again", again], alt = (fails[now.id] || 0) > 1 && hard ? go(hard) : now.sp && !now.bpm ? at(now.sp - 1) : slow;
+    else if(k === "gig") big = o.pass ? next : ["Try again", again], alt = !o.pass ? (left ? ["Learn " + L[left].name, () => goTo(pick(left))] : null) : o.up > 1 ? ["Play " + LEVELS[lvl(now.set) + 1], () => start(pick(ids(now.set + N)[0]))] : more;
+    else if(!o.pass) big = ["Try again", again], alt = (fails[now.id] || 0) >= STUCK && !h.home ? next : (fails[now.id] || 0) > 1 && hard ? go(hard) : now.sp && !now.bpm ? at(now.sp - 1) : slow;
     else big = next, alt = (o.first && taste(now)) || (now.sp < 2 && !now.bpm ? at(now.sp + 1) : more);
     under(top, big[0], big[1], alt, facts);
   }
-  return { P, L, LIST, OPEN, TRY, save, rec, beaten, learned, did, ids, setOpen, gigOpen, lineOpen, gigDone, count, pick, suggest, setOf, songOf, nameOf, html, map, face, title, under, idle, tasted, watched, finished, bar };
+  return { P, L, LIST, OPEN, TRY, save, rec, beaten, learned, did, ids, setOpen, gigDone, count, pick, suggest, setOf, songOf, nameOf, html, map, face, title, under, idle, tasted, watched, finished, bar };
 }
 window.Along = { make, LEVELS, PARTS, SPEEDS, RATE, esc, cl, read, write, bar };
 })();

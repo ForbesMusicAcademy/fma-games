@@ -67,7 +67,7 @@
 <script src="bass-hero.js?v=7"></script>
 <script src="bass-diamond.js?v=7"></script>
 <script src="gig-cards.js?v=2"></script>
-<script src="along.js?v=3"></script>
+<script src="along.js?v=4"></script>
 <script src="gig-film.js?v=2"></script>
 <script>
 (function(){
@@ -75,9 +75,9 @@
 /* ============================================================
    One clock runs a round: the page's AudioContext. A piece (BassAlong.compile) starts at plan.t0, after a bar counted in, and song() is how far
    into it the player is hearing right now. The tab, the neck and the marking all read that.
-   Five lines, then the gig they make (bass-along-data.js says why). Lines open one at a time.
+   Five lines, then the gig they make (bass-along-data.js says why). A song's lines and its gig all open together.
    The player picks Slow, Medium or Fast before the first go and can change it any time (Dave, 27 Dec 2026; it used to start at Slow and climb by
-   itself). 70% at any speed learns the line and opens the next. The last speed picked is remembered.
+   itself). 70% at any speed learns the line. The last speed picked is remembered.
    What's kept, under fma-bass-along-v1: r[id] = { b: best % at each speed, n: rounds, w: 1 played along with no score }, sp = the last speed picked, gb[set] = best % at the gig, gw[set] = 1 gig played along with no score, gt = the taste of the gig has been offered. Whether a line is learned, and
    which speeds are beaten, are always worked out from b (BassAlong.fastest), never stored. Stars are only a picture of a score.
    The microphone hears a bass, or a cable into an audio interface does. A MIDI keyboard counts too (fma-midi.js).
