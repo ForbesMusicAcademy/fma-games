@@ -506,6 +506,12 @@
           + NECKS.map(([dy]) => `<g transform="translate(0 ${dy})"><rect x="-6" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="8" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="-22" y="-8" width="5" height="12" rx="1" fill="#c9ccd2" ${sw(1.6)}/>${strings(-19, 3)}</g>`).join("")
           + `<circle cx="-52" cy="24" r="3.4" fill="${dark}"/><circle cx="-42" cy="32" r="3.4" fill="${dark}"/><circle cx="-30" cy="38" r="3.4" fill="${dark}"/><circle cx="-54" cy="-30" r="3" fill="#fff" ${sw(1.6)}/>
           <path d="M-62 -30 C-70 -14 -70 14 -64 28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`; }
+      case "keytar": {                        // a keyboard on a strap: a slab of keys and a neck with buttons on it (Piano Along, 28 Dec 2026)
+        const w = i => -62 + i * 13.4;
+        return `<path d="M44 -15 L134 -11 Q158 -10 158 -2 Q158 7 134 7 L44 11Z" fill="${shade(c, 0.6)}" ${sw(5)}/>${["#ffd34d", "#9be04a", "#8ecae6", "#ff6fa3"].map((k, i) => `<circle cx="${70 + i * 12}" cy="-2" r="3.6" fill="${k}" ${sw(1.6)}/>`).join("")}<rect x="136" y="-6" width="14" height="8" rx="3" fill="#fff" ${sw(2)}/>
+          <path d="M-66 -34 L44 -30 Q58 -29 58 -16 L56 14 Q55 28 42 29 L-60 36 Q-74 37 -75 23 L-79 -20 Q-80 -34 -66 -34Z" fill="${c}" ${sw(5)}/><path d="M-66 -27 L40 -23" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="-58" cy="-17" r="4.4" fill="${dark}"/><circle cx="-46" cy="-17" r="4.4" fill="${dark}"/><circle cx="-34" cy="-17" r="4.4" fill="${dark}"/><rect x="-20" y="-21" width="30" height="9" rx="2" fill="#bff3ea" ${sw(2)}/>
+          <rect x="-66" y="-9" width="114" height="35" rx="3" fill="${dark}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${(w(i)).toFixed(1)}" y="-7" width="12" height="30" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`).join("")}${[0, 1, 3, 4, 5].map(i => `<rect x="${(w(i) + 8.6).toFixed(1)}" y="-8" width="8" height="18" rx="1.5" fill="${dark}"/>`).join("")}`; }
       case "bass": {                          // a long neck, four big tuners, one split pickup
         return neck(14) + `<path d="M${end - 2} -9 L${end + 34} -12 Q${end + 40} -10 ${end + 38} -2 L${end + 30} 6 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>${pegs(4, end + 4, -13, 9)}
           <path d="${STRAT}" fill="${c}" ${sw(5)}/><path d="M12 -12 C0 -16 -14 -18 -24 -12 L-30 4 C-24 18 -8 20 2 16 L12 8Z" fill="${guard}" ${sw(3)}/>
@@ -523,7 +529,7 @@
   function gearSvg(kind, g, c, solo){
     const x0 = 200 - g.tW / 2, x1 = 200 + g.tW / 2, tBot = g.tTop + g.tH, s = g.tW / 90;
     switch(kind){
-      case "guitar": case "bass": case "ukulele": case "acoustic": case "flyingv": case "doubleneck": case "violin": case "rustbucket": case "stickerbomb": case "glitter": case "lightning": case "goldv": case "diamondneck": {
+      case "guitar": case "bass": case "ukulele": case "acoustic": case "flyingv": case "doubleneck": case "violin": case "rustbucket": case "stickerbomb": case "glitter": case "lightning": case "goldv": case "diamondneck": case "keytar": {
         const ga = guitarAt(g, solo), k = ga.k * (INSTR_SIZE[kind] || 1), strap = `M${x0 + 6} ${g.tTop + 4} L${(ga.x + 4 * s).toFixed(1)} ${(ga.y + 6 * s).toFixed(1)}`;
         return { mid: `<path d="${strap}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${strap}" stroke="#a8723c" stroke-width="7" stroke-linecap="round"/>
         <g transform="translate(${ga.x.toFixed(1)} ${ga.y.toFixed(1)}) rotate(${ga.rot}) scale(${k.toFixed(3)})">${instrumentSvg(kind, c)}</g>` }; }
@@ -569,7 +575,7 @@
   /* ---- arms and hands ---- */
   const shoulder = (g, right) => [right ? 200 + g.tW / 2 - 6 : 200 - g.tW / 2 + 6, g.tTop + 16];
   // the guitar on its strap (also where its attack notes come from)
-  const INSTRUMENTS = ["acoustic", "guitar", "flyingv", "bass", "violin", "doubleneck", "ukulele", "rustbucket", "stickerbomb", "glitter", "lightning", "goldv", "diamondneck"];
+  const INSTRUMENTS = ["acoustic", "guitar", "flyingv", "bass", "violin", "doubleneck", "ukulele", "rustbucket", "stickerbomb", "glitter", "lightning", "goldv", "diamondneck", "keytar"];
   // solo = lifted high for a guitar solo, the neck pointing up at the sky
   const guitarAt = (g, solo) => { const s = g.tW / 90; return solo ? { x: 200 + 34 * s, y: g.tTop + g.tH * 0.56, rot: -46, k: s * 0.92 } : { x: 200 + 14 * s, y: g.tTop + g.tH * 0.64, rot: -30, k: s * 0.92 }; };
   const guitarPt = (g, lx, ly, solo) => { const t = guitarAt(g, solo), a = t.rot * Math.PI / 180;
@@ -991,9 +997,9 @@
       if(cfg._gear){
         const wood = cfg._gear === "acoustic" ? "#c98a4b" : cfg._gear === "rustbucket" ? "#b5562c" : cfg._gear === "stickerbomb" ? "#f7f4ee" : cfg._gear === "glitter" ? "#a070e8" : cfg._gear === "lightning" ? "#4fd0c0" : cfg._gearColor, s = cfg._gear === "ukulele" ? 0.62 : cfg._gear === "bass" ? 1.08 : 1;
         const bx = 200 - g.tW * 0.22, by = tBot - 4, ang = -38;
-        const bodyG = cfg._gear === "flyingv" ? `<path d="M0 -14 L-34 52 L-14 52 L0 18 L14 52 L34 52Z" fill="${wood}" ${sw(5)}/>`
+        const bodyG = cfg._gear === "keytar" ? `<rect x="-24" y="-52" width="48" height="112" rx="10" fill="${wood}" ${sw(5)}/>` : cfg._gear === "flyingv" ? `<path d="M0 -14 L-34 52 L-14 52 L0 18 L14 52 L34 52Z" fill="${wood}" ${sw(5)}/>`
           : `<circle cx="0" cy="22" r="${(34 * s).toFixed(1)}" fill="${wood}" ${sw(5)}/><circle cx="0" cy="${(-12 * s).toFixed(1)}" r="${(26 * s).toFixed(1)}" fill="${wood}" ${sw(5)}/><rect x="-14" y="16" width="28" height="7" rx="3" fill="${shade(wood, 0.6)}"/>`;
-        const neckG = `<rect x="-6" y="${(-150 * s).toFixed(1)}" width="12" height="${(130 * s).toFixed(1)}" rx="3" fill="#7a4e26" ${sw(4.5)}/><rect x="-10" y="${(-176 * s).toFixed(1)}" width="20" height="30" rx="5" fill="#2b2623" ${sw(4)}/>` + (cfg._gear === "doubleneck" ? `<rect x="10" y="-140" width="12" height="120" rx="3" fill="#7a4e26" ${sw(4.5)}/>` : "");
+        const neckG = `<rect x="-6" y="${(-150 * s).toFixed(1)}" width="12" height="${(130 * s).toFixed(1)}" rx="3" fill="${cfg._gear === "keytar" ? shade(wood, 0.6) : "#7a4e26"}" ${sw(4.5)}/>${cfg._gear === "keytar" ? "" : `<rect x="-10" y="${(-176 * s).toFixed(1)}" width="20" height="30" rx="5" fill="#2b2623" ${sw(4)}/>`}` + (cfg._gear === "doubleneck" ? `<rect x="10" y="-140" width="12" height="120" rx="3" fill="#7a4e26" ${sw(4.5)}/>` : "");
         slung = `<path d="M${200 + g.tW * 0.42} ${g.tTop + 4} L${200 - g.tW * 0.46} ${tBot - 8}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M${200 + g.tW * 0.42} ${g.tTop + 4} L${200 - g.tW * 0.46} ${tBot - 8}" stroke="#a8723c" stroke-width="6" stroke-linecap="round"/>`
           + `<g transform="translate(${bx.toFixed(1)} ${by}) rotate(${-ang})">${neckG}${bodyG}</g>`;
       }
@@ -1205,7 +1211,7 @@
     if(!inList(c.mark, OPTIONS.marks)) c.mark = "none";
     if(!inList(c.eyewear, OPTIONS.eyewear)) c.eyewear = "none";
     if(!inList(c.acc, OPTIONS.acc)) c.acc = "none";
-    if(!inList(c.gear, OPTIONS.gear)) c.gear = "none";
+    if(!inList(c.gear, OPTIONS.gear) && c.gear !== "keytar") c.gear = "none";      // the keytar is Piano Along's: held in its scenes, not in the editor
     if(!inList(c.shoes, OPTIONS.shoes)) c.shoes = "sneakers";
     if(!inList(c.neck, OPTIONS.neck)) c.neck = "none";
     ["skin", "hairColor", "color", "pants", "accent", "accColor", "gearColor", "neckColor", "extraColor"].forEach(k => { if(!isHex(c[k])) c[k] = DEFAULTS[k]; });
@@ -1446,7 +1452,7 @@
   // playing to the crowd, seen from behind: the instrument is in front of them, so its neck and the edge of its body show past
   // theirs, and it's the back of the neck you see (no frets or strings)
   PlayerArt.playing = (cfg, solo) => { cfg = norm(cfg); const g = AGES[cfg.body] || AGES.kid, t = guitarAt(g, solo), k = t.k * (INSTR_SIZE[cfg.gear] || 1), end = cfg.gear === "bass" ? 162 : 128;
-    const neck = `<g transform="translate(${(400 - t.x).toFixed(1)} ${t.y.toFixed(1)}) scale(-1 1) rotate(${t.rot}) scale(${k.toFixed(3)})">${instrumentSvg(cfg.gear, cfg.gearColor)}<rect x="18" y="-9" width="${end - 18}" height="14" rx="4" fill="#c98a4b" ${sw(5)}/></g>`;
+    const neck = `<g transform="translate(${(400 - t.x).toFixed(1)} ${t.y.toFixed(1)}) scale(-1 1) rotate(${t.rot}) scale(${k.toFixed(3)})">${instrumentSvg(cfg.gear, cfg.gearColor)}${cfg.gear === "keytar" ? `<path d="M44 -15 L134 -11 Q158 -10 158 -2 Q158 7 134 7 L44 11Z" fill="${shade(cfg.gearColor, 0.6)}" ${sw(5)}/>` : `<rect x="18" y="-9" width="${end - 18}" height="14" rx="4" fill="#c98a4b" ${sw(5)}/>`}</g>`;
     return PlayerArt.back(Object.assign({}, cfg, { gear: "none" }), solo ? "backsolo" : "backplay").svg.replace("<g>", "<g>" + neck).replace(/(<g class="pa-body"[^>]*>)(?![\s\S]*<g class="pa-body")/, `<path d="M${200 - g.tW * 0.36} ${g.tTop + 5} L${200 + g.tW * 0.44} ${g.tTop + g.tH - 12}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${200 - g.tW * 0.36} ${g.tTop + 5} L${200 + g.tW * 0.44} ${g.tTop + g.tH - 12}" stroke="#a8723c" stroke-width="6" stroke-linecap="round"/>$1`); };
   // the character as a set of parts for a jointed puppet (see the _puppet branch in build). Instruments are slung on the back.
   PlayerArt.puppet = cfg => { cfg = norm(cfg); const hold = INSTRUMENTS.includes(cfg.gear);

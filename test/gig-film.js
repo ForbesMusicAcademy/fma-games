@@ -1,5 +1,5 @@
 /* Gig cutscenes for Bass Along and Drum Along (28 Dec 2026): each of the six gigs has its own start and end, starring the student's character.
-     const f = GigFilm.make({ canvas, over, game: "bass" | "drums", set: 0-5, ac })     over = an empty element on top of the canvas, for titles
+     const f = GigFilm.make({ canvas, over, game: "bass" | "drums" | "guitar" | "piano", set: 0-5, ac })     over = an empty element on top of the canvas, for titles
      await f.ready;  f.play(film, "start" | "end", done, from);  f.stop();  f.frame(film, part, seconds)  one still.   film = GigFilm.OF[set]
      const g = GigFilm.show({ game, audio, pose })    the whole thing for a game page, full screen with a Skip button (at the bottom of this file)
    Three sets: FIELD (drum-stage.js: the crowd, seen from the stage), HOUSE (the stage, seen from the crowd) and BACK (backstage).
@@ -18,18 +18,21 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
 const M = x => Object.assign({ eyes: "calm", mouth: "smile", gear: "none", acc: "none" }, x);
+const GTR = window.ALONG === "guitar", PNO = window.ALONG === "piano";
 const MATES = {
   sing: M({ body: "teen", skin: "#c98c5e", hair: "pigtails", hairColor: "#ff8a1c", top: "tee", color: "#cd499d", bottom: "tutu", pants: "#ffc42b", shoes: "platforms", accent: "#ffc42b" }),
   gtr: M({ body: "adult", skin: "#f6c9a2", hair: "mohawk", hairColor: "#ff6fa3", top: "tee", color: "#8ecae6", bottom: "ripped", pants: "#5470f0", shoes: "boots", accent: "#3a3a3d", gear: "guitar", gearColor: "#e8433f" }),
   bass: M({ body: "teen", skin: "#6d4730", hair: "ponytail", hairColor: "#2b2623", top: "stripes", color: "#ffc42b", bottom: "pants", pants: "#3a3a3d", shoes: "hightops", accent: "#e8433f", gear: "bass", gearColor: "#8ecae6" }),
   keys: M({ body: "adult", skin: "#e5ab7f", hair: "sweep", hairColor: "#c8761f", top: "tiedye", color: "#4fb86a", bottom: "pants", pants: "#3a3a3d", shoes: "sneakers", accent: "#f7f4ee", acc: "bucket", accColor: "#feaa00" }),
   drums: M({ body: "kid", skin: "#6d4730", hair: "afro", hairColor: "#2b211d", top: "tee", color: "#ffc42b", bottom: "pants", pants: "#4d6fe0", shoes: "sneakers", accent: "#e8433f" }) };
+if(PNO) MATES.keys = MATES.bass;                                       // and for a piano student, the keys player's
+if(GTR) MATES.gtr = MATES.bass;                                        // the student plays guitar, so the bass player has the guitarist's spot
 const CREW = M({ body: "adult", skin: "#9b6a45", hair: "buzz", hairColor: "#2b2623", top: "tee", color: "#3f3737", bottom: "cargo", pants: "#3a3a3d", shoes: "boots", accent: "#2b2623", acc: "phones", accColor: "#feaa00" });
 
 function make(o){
   const cv = o.canvas, drums = o.game === "drums", set = (o.set || 0) % 6, over = o.over, wait = [], bin = [], SONG = BassAlong.SETS[set].song.name, PLACE = BassWorld.PLACES[set].name;
   const gl = new T.WebGLRenderer({ canvas: o.canvas, antialias: true, preserveDrawingBuffer: !!o.still }); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); const cam = new T.PerspectiveCamera(50, 1, .05, 90);
-  const me = Object.assign({}, o.hero || Player.get(), { gear: drums ? "none" : "bass" }), tall = TALL[me.body] || 1.55, joy = { eyes: "happy", mouth: "grin" };
+  const me = Object.assign({}, o.hero || Player.get(), { gear: BassWorld.GEAR(o.hero || Player.get()) }), tall = TALL[me.body] || 1.55, joy = { eyes: "happy", mouth: "grin" };
 
   /* ---------- the pieces every set is made from ---------- */
   const flat = (c, x) => new T.MeshBasicMaterial(Object.assign({ color: c }, x)), ADD = { transparent: true, depthWrite: false, blending: T.AdditiveBlending };
@@ -78,7 +81,7 @@ function make(o){
   const kitArt = sign(HS, FMAWorld.kit(0, 0, 1), "-190 -190 380 200", 2.3, 0, .47, -2.95, 1024), amps = [-3.6, 3.5].map((x, i) => sign(HS, FMAWorld.amp(4, 4, 112, 112, i ? "#7DFF9A" : "#FF5A4A"), "0 0 120 120", 1.25, x, 0, -3.3));
   const who = {}, add = (n, x, y, z, c, px = 640) => { who[n] = person(HS, n === "me" ? heroFront : looks(MATES[n]), n === "me" ? tall : TALL[MATES[n].body], x, y, z, n === "me" ? 1024 : px); pool(n, x, y, z, c); };
   add("keys", -3.7, 0, -1.7, 0x8ecae6); add(drums ? "me" : "drums", 0, .62, -3.3, 0xfeaa00); add("gtr", 2.6, 0, -1.35, 0xcd499d); add("sing", .75, 0, -1.1, 0x8ecae6); add(drums ? "bass" : "me", -1.35, 0, -.95, 0xfeaa00);
-  const keyArt = sign(HS, `<path d="M-44-46L30 4M44-46L-30 4" stroke="${INK}" stroke-width="6"/><rect x="-66" y="-62" width="132" height="20" rx="5" fill="#CD499D" stroke="${INK}" stroke-width="4"/>` + Array.from({ length: 9 }, (_, i) => `<rect x="${-58 + i * 13}" y="-59" width="10" height="9" fill="#fff"/>`).join(""), "-72 -68 144 76", 1.5, -3.7, 0, -1.4), micArt = sign(HS, `<path d="M0 0V-84M-16 0H16" stroke="${INK}" stroke-width="5"/><circle cy="-90" r="9" fill="#b9b2a5" stroke="${INK}" stroke-width="4"/>`, "-20 -104 40 108", .42, 1.13, 0, -.95, 256);
+  const keyArt = sign(HS, `<path d="M-44-46L30 4M44-46L-30 4" stroke="${INK}" stroke-width="6"/><rect x="-66" y="-62" width="132" height="20" rx="5" fill="#CD499D" stroke="${INK}" stroke-width="4"/>` + Array.from({ length: 9 }, (_, i) => `<rect x="${-58 + i * 13}" y="-59" width="10" height="9" fill="#fff"/>`).join(""), "-72 -68 144 76", 1.5, -3.7, 0, -1.4), NO_KB = PNO && (keyArt.visible = false), micArt = sign(HS, `<path d="M0 0V-84M-16 0H16" stroke="${INK}" stroke-width="5"/><circle cy="-90" r="9" fill="#b9b2a5" stroke="${INK}" stroke-width="4"/>`, "-20 -104 40 108", .42, 1.13, 0, -.95, 256);
   const hero = who.me, FACE = [hero.x, hero.y + tall * .73, hero.z];
   // the crowd from behind
   const sh = CrowdArt.sheet("back"), folk = CrowdArt.dress(sh, 3131 + set * 91), rnd = seeded(991 + set), W = [], H = [], rows = 26; wait.push(new Promise(ok => { const go = () => sh.ready() ? ok() : setTimeout(go, 60); go(); }));
@@ -136,7 +139,7 @@ void main(){ float p = fract(uB * .5 + aHow.x), up = step(aHow.z, uH), y = aHow.
   const eyes = (d, up = 0, x = 0) => [FACE[0] + x, FACE[1] + up, FACE[2] + d], POV = drums ? [[.03, 1.62, .62], [.05, .97, -1]] : [[1.5, 1.25, 1.3], [.55, .1, -4]], hx = hero.x, lvl = (t, a, d = .25) => cl((t - a) / d);
   const seeOut = (d, first = {}) => ({ d, set: out, cam: [[0, POV[0], POV[1], 74], [d, POV[0], POV[1], 0, 0, "q"]], act: () => Object.assign({ hype: .55 }, first) });
   const into = (d, act) => ({ d, set: house, cam: [[0, eyes(2.1, .02), eyes(0), 34], [d, eyes(.42, .06), eyes(0, .06), 40, 0, "i"]], act, out: "dark" });
-  const you = drums ? "ON DRUMS" : "ON BASS", mate = drums ? "bass" : "drums";
+  const you = drums ? "ON DRUMS" : GTR ? "ON GUITAR" : PNO ? "ON KEYS" : "ON BASS", mate = drums ? "bass" : "drums";
   const thanks = `<small>${esc(SONG)}</small><b>Thank you, ${esc(PLACE)}!</b>`;
   const FILMS = {
     sweep: { name: "The Big Sweep",
@@ -176,7 +179,7 @@ void main(){ float p = fract(uB * .5 + aHow.x), up = step(aHow.z, uH), y = aHow.
         { d: 1.5, set: house, cam: [[0, [0, 2.2, 9.6], [0, 2.75, -3], 50], [1.5, [0, 2.2, 9], [0, 2.75, -3], 50, 0, "l"]], act: t => ({ all: 0, beam: 0, wall: 0, crowd: .05, hands: .06, side: t > .55 ? t > 1.1 ? "open" : "shut" : "off", sideV: lvl(t, .55, .3) }) },
         { d: 1.7, set: house, cam: [[0, eyes(3.05, -.35), eyes(0, -.3), 52], [.3, eyes(2.5, -.12), eyes(0, -.08), 37, 0, "q"], [1.7, eyes(2.1, .02), eyes(0), 34, 0, "l"]], act: t => ({ all: .6, lit: { me: 1 }, pose: t < .9 ? "rest" : "grin", side: "grin", hands: 1, beam: 1 }) },
         into(.6, () => ({ all: .6, lit: { me: 1 }, pose: "grin", side: "grin", hands: 1, beam: 1 })), seeOut(1.2) ],
-        text: [[.05, 1, `<b>${esc(PLACE)}</b>`, "slab"], [1, 2, "<b>Guitar</b>", "slab"], [2, 3, "<b>Keys</b>", "slab r"], [3, 4, "<b>Vocals</b>", "slab"], [4, 5, `<b>${drums ? "Bass" : "Drums"}</b>`, "slab r"], [6.15, 7.45, `<b>And ${you.toLowerCase()}…</b>`, "mid"], [7.55, 9.2, "<b>YOU</b>", "huge"]],
+        text: [[.05, 1, `<b>${esc(PLACE)}</b>`, "slab"], [1, 2, `<b>${GTR ? "Bass" : "Guitar"}</b>`, "slab"], [2, 3, `<b>${PNO ? "Bass" : "Keys"}</b>`, "slab r"], [3, 4, "<b>Vocals</b>", "slab"], [4, 5, `<b>${drums ? "Bass" : "Drums"}</b>`, "slab r"], [6.15, 7.45, `<b>And ${you.toLowerCase()}…</b>`, "mid"], [7.55, 9.2, "<b>YOU</b>", "huge"]],
         snd: [["bed", 0, 6, .2, .24], ["hit", 0], ["hit", 1], ["hit", 2], ["hit", 3], ["hit", 4], ["roll", 5, 1], ["surge", 4.6, 1.4, .25], ["heart", 6.5], ["heart", 7.1], ["slam", 7.5], ["bed", 7.5, 4, .25, .3], ["surge", 7.5, 3.2, .36], ["whoosh", 9.1]] },
       end: { shots: [
         Object.assign(seeOut(1.1), { cam: [[0, ...POV, 0], [1.1, ...POV, 0, .02, "s"]], act: t => ({ hype: 1, clap: t }) }),

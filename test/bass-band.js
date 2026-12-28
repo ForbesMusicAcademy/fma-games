@@ -59,7 +59,7 @@ function make(ac, keep, vol, dest){
   }
   function bass(t, m, len, v){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = string(m); len = Math.min(len, 2.5); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + Math.max(.02, len - .04)); g.gain.linearRampToValueAtTime(.0001, t + len); s.connect(g); g.connect(out); s.start(t); s.stop(t + len + .02); keep(s); }
   const soft = ac.createBiquadFilter(); soft.type = "lowpass"; soft.frequency.value = 2400; soft.connect(out);
-  function lead(t, m, len, loud){ const g = ac.createGain(), v = loud ? .028 : .05; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, Math.max(t + .015, t + len - .08)); g.gain.linearRampToValueAtTime(.0001, t + len); g.connect(soft); if(loud) m += 12; osc(t, len, hz(m), "triangle", g, -3); osc(t, len, hz(m), "triangle", g, 3); }
+  function lead(t, m, len, loud){ const g = ac.createGain(), v = loud ? .028 : .05; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, Math.max(t + .015, t + len - .08)); g.gain.linearRampToValueAtTime(.0001, t + len); g.connect(soft); if(loud) m += loud === true ? 12 : loud; osc(t, len, hz(m), "triangle", g, -3); osc(t, len, hz(m), "triangle", g, 3); }
   const notesOf = c => [0, c.kind === "m" ? 3 : 4, 7].concat(c.kind === "7" ? 10 : []).map(k => { let m = c.root + k + 48; while(m < 55) m += 12; while(m > 67) m -= 12; return m; });
   const pad = (t, c, len) => notesOf(c).forEach((m, i) => { const g = hold(t, .02, len, .03, .08); osc(t, len, hz(m), "sine", g, i * 2); osc(t, len, hz(m) * 2, "sine", g); });
   const stab = (t, c) => notesOf(c).forEach((m, i) => { const g = env(t + i * .006, .05, .16, .003); osc(t + i * .006, .16, hz(m + 12), "triangle", g);  });
@@ -113,13 +113,13 @@ function make(ac, keep, vol, dest){
   function barOf(P, add, b, t, s, f, loud){
     const A = ARR[f][b.part] || ARR[f][1], go = b.go || 0, swap = go % 2 && A.reply && A.tune !== A.reply, who = swap ? A.reply : A.tune, back = swap ? A.tune : A.reply, sw = b.swing, B = (x, d) => [swung(x, sw), swung(x + d, sw) - swung(x, sw)];
     b.tune.forEach(([x, d, m], i) => { const [at, len] = B(x, d), v = x % 1 ? .88 : 1, c = b.chords.filter(q => q.beat <= x + .01).pop();
-      add(t + at * s, a => loud ? P.guitar("bright", a, m + 12, len * s * .95, .9) : sing(P, who, f, a, m, len * s * (d >= 2 ? .95 : .9), v)); const u = !loud && A.under && d >= 1 && under(m, c); if(u) add(t + at * s, a => sing(P, A.under, f, a, u, len * s * .9, .55)); });
+      add(t + at * s, a => loud ? P.guitar("bright", a, m + (loud === true ? 12 : loud), len * s * .95, .9) : sing(P, who, f, a, m, len * s * (d >= 2 ? .95 : .9), v)); const u = !loud && A.under && d >= 1 && under(m, c); if(u) add(t + at * s, a => sing(P, A.under, f, a, u, len * s * .9, .55)); });
     if(loud) return; if(back) (b.reply || []).forEach(([x, d, m]) => { const [at, len] = B(x, d); add(t + at * s, a => sing(P, back, f, a, m, len * s * .88, .72)); });
     if(b.last) b.chords.forEach(c => { add(t + c.beat * s, a => { P.strum(TONE[f], a, shape(c), c.len * s, .6); notesOf(c).forEach(m => P.organ(a, m, c.len * s, .2)); }); });      // everyone lands together and lets it ring
     else b.chords.forEach(c => comp(P, f, A, c, s, sw).forEach(([x, go]) => add(t + x * s, go)));
   }
   let realCrowd = null;                                              // a recorded crowd (crowd-sounds.js) if it has loaded
-  return { click, desk: out, bass(t, m, len, v){ const B = band(false); if(B) B.p.bass(t, m, len, v); else bass(t, m, len, v); }, hush(){ if(realCrowd) realCrowd.stop(); if(real) Object.values(real).forEach(b => { b.p.stop(); b.d.stop(); }); },
+  return { click, desk: out, solo(){ const B = band(false); return B && B.p; }, bass(t, m, len, v){ const B = band(false); if(B) B.p.bass(t, m, len, v); else bass(t, m, len, v); }, hush(){ if(realCrowd) realCrowd.stop(); if(real) Object.values(real).forEach(b => { b.p.stop(); b.d.stop(); }); },
     fanfare(){ const t = ac.currentTime + .06; [64, 67, 71, 76, 79].forEach((m, i) => tone(t + i * .1, .2, .34, hz(m), hz(m), "triangle", .008)); },
     cheer(t, len, v){ v = v || .2; if(window.CrowdSounds && CrowdSounds.loaded){ realCrowd = realCrowd || CrowdSounds.make(ac, out); return realCrowd.roar(t, len, Math.min(.6, v * 2.4)); } const n = ac.createBufferSource(), a = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = nz; n.loop = true; a.type = "bandpass"; a.frequency.value = 1150; a.Q.value = .55; n.connect(a); a.connect(g); g.connect(out); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v || .2, t + Math.min(.5, len * .25)); g.gain.exponentialRampToValueAtTime(.0002, t + len); n.start(t, Math.random()); n.stop(t + len); keep(n); },
     events(piece, o){

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF8EF">
+<meta name="color-scheme" content="light">
+<title>Guitar Along</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fma-style.css?v=7">
+<link rel="stylesheet" href="along.css?v=5">
+<link rel="stylesheet" href="gig-cards.css?v=2">
+<style>
+/* Guitar Along (28 Dec 2026): Bass Along for guitar, on the same shared code. Guitar tab scrolls over the drummer's kick, and the student plays the
+   tune with the band. The parts and why they climb the way they do: guitar-along-data.js. The look is along.css. */
+#tab{position:absolute;left:0;top:0;width:100%;height:var(--tab);background:#fff;border-bottom:3px solid #2b2626;display:block}
+#gig{position:absolute;left:0;bottom:0;width:100%;height:calc(100% - var(--tab));display:block}#gig{display:none}#stage.gig #gig{display:block}
+#stage{--tab:80%}#stage.room{--tab:74%}#stage.gig{--tab:66%}#stage.room #room{height:calc(100% - var(--tab));max-height:none}
+@media (max-height:480px) and (min-width:600px){#stage.gig,#stage.room{--tab:84%}#stage.room #room{display:none}}
+</style>
+</head>
+<body class="fma">
+<header class="slim"><a class="bk" id="back" href="./">Games</a><button class="bk" id="stop" hidden>Stop</button><h1>Guitar Along</h1></header>
+<div id="app">
+  <section id="mapView">
+    <div class="card next"><div class="me" id="me"></div><div class="t"><h2 id="nextName"></h2><p id="nextSub" style="margin:2px 0 0"></p><button class="big play" id="playNext">Play</button></div><div class="of" id="of"></div></div>
+    <button class="cards" id="cardsBtn" hidden></button>
+    <div id="sets"></div>
+    <div class="foot"><button id="ampBtn" hidden>Play through the amp</button><button id="tuneBtn" hidden>Tuner</button><button id="optBtn">Options</button></div>
+  </section>
+
+  <section id="optView" hidden><div class="card setup"><h2>Options</h2><div class="opts"><button class="ghost" id="hearBtn"></button><button class="ghost" id="warmBtn">Warm-up</button></div><p style="margin:22px 0 0;font-size:13px">Crowd recordings from <a href="https://freesound.org/s/662272/">kevp888</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, trimmed and layered), FoolBoyMedia and eguobyte.</p></div></section>
+
+  <section id="setupView" hidden><div class="card setup"><h2 id="setTitle"></h2><p id="setText"></p><button class="big" id="setGo" style="margin-top:18px"></button><div class="row" id="setMore"></div></div></section>
+
+  <section id="playView" hidden><div class="card">
+    <div class="top"><h2 id="title"></h2><span class="key"><i style="--c:#1F6F96">Early</i><i style="--c:#3E7D4C">On time</i><i style="--c:#C25E00">Late</i></span></div>
+    <div id="stage"><div id="room"></div><canvas id="gig"></canvas><canvas id="tab"></canvas><div id="prog"><i></i></div><div id="streak"></div><div id="live"></div><div id="count"></div></div>
+    <div id="under"></div>
+  </div></section>
+</div>
+
+<script>window.ALONG = "guitar";</script><!-- before the rest: the shared scenes draw their guitar versions -->
+<script src="fma-student.js?v=25"></script>
+<script src="fma-icons.js?v=1"></script>
+<script src="player-art.js?v=40"></script>
+<script src="fma-picks.js?v=13"></script>
+<script src="fma-listen.js?v=14"></script>
+<script src="fma-midi.js?v=2"></script>
+<script src="fma-take.js?v=1"></script>
+<script src="fma-hear.js?v=1"></script>
+<script src="fma-streak.js?v=1"></script>
+<script src="rudiments-data.js?v=2"></script>
+<script src="lib/three.min.js?v=158"></script>
+<script src="crowd-art.js?v=1"></script>
+<script src="crowd-sounds.js?v=1"></script>
+<script src="drum-stage.js?v=7"></script>
+<script src="fma-world.js?v=1"></script>
+<script src="song-levels.js?v=2"></script>
+<script src="bass-along-data.js?v=14"></script>
+<script src="guitar-along-data.js?v=1"></script>
+<script src="guitar-ear.js?v=2"></script>
+<script src="drum-sounds.js?v=1"></script>
+<script src="band-sounds.js?v=5"></script>
+<script src="bass-band.js?v=8"></script>
+<script src="bass-draw.js?v=7"></script>
+<script src="bass-world.js?v=9"></script>
+<script src="level-icons.js?v=3"></script>
+<script src="guitar-icons.js?v=1"></script>
+<script src="bass-hero.js?v=10"></script>
+<script src="bass-diamond.js?v=8"></script>
+<script src="gig-cards.js?v=5"></script>
+<script src="along.js?v=10"></script>
+<script src="gig-film.js?v=4"></script>
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   Guitar Along is Bass Along's page with a guitar in it: one clock, one marking and one menu (see the notes in bass-along.html and along.js).
+   What's different: six strings, notes that can be two or three strings at once, its own listener (guitar-ear.js), the band's bass player always plays,
+   the band leaves the tune to the student once they have it, and Intermediate opens when all six Beginner gigs are won (tour: 1; Dave, 28 Dec 2026).
+   Kept under fma-guitar-along-v1, in the same shape as Bass Along's.
+   ?teacher opens everything. ?try is for testing without a guitar: space plays the right note, X a wrong one; all open, nothing saved or sent.
+   ============================================================ */
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || window.FMA_UNLOCK_ALL;
+const { gigBpm, Judge, allow } = BassAlong, { SETS, line, gig, compile, events, stringOf } = GuitarAlong, LATE = GuitarEar.LATE, { esc, cl, RATE, read, write, bar } = Along;
+const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- progress ---------- */
+const A = Along.make({ name: "guitar-along", key: "fma-guitar-along-v1", tour: 1, sets: SETS.map(s => ({ name: s.name, idea: s.idea, song: s.song, items: s.lines })), noun: "part", all30: "guitar parts", unheard: "We didn't hear your guitar", warm: "Pluck your thickest string on every beat", hint: "Space plays the right note, X a wrong one",
+  get sel(){ return sel; }, set sel(v){ sel = v; }, get plan(){ return plan; }, get src(){ return src; },
+  bpmOf: s => bpmOf(s), isPart: s => !!s.roots, partText: () => "Just the tune", full: s => Object.assign({}, s, { easy: 0, roots: 0 }), modeOf: s => s.roots ? "tune only" : s.easy ? "easy" : s.kind,
+  hard: s => s.kind === "line" && piece.notes.some(n => n.ns.length > 1) ? ["Just the tune", Object.assign({}, s, { easy: 0, roots: 1 })] : null,
+  get check(){ return src === "mic" ? () => { src = null; DEV.loud = null; delete DEV.lat; ready(() => openSel()); } : null; }, checkText: "Check my sound",
+  begin: d => { audio(); begin(d); }, open: k => openSel(k === true), load: () => load(), size: () => size(), ready: f => ready(() => f()), show: v => show(v), fanfare: () => band.fanfare() });
+const { P, L, save, ids, did, suggest, setOf, songOf, nameOf, map, face, title, under, idle } = A;
+/* Inside the amp page (amp.html holds this one in a frame): headphones are on, and the delay is measured separately, as the sound takes another road */
+const AMP = (() => { try { return parent !== window && /\/amp\.html$/.test(parent.location.pathname); } catch(e){ return false; } })();
+const DEVKEY = "fma-guitar-dev-v1" + (AMP ? "-amp" : ""), DEV = read(DEVKEY); if(DEV.ear !== 2) delete DEV.lat;                 // belongs to the device: loud 1 or 0, lat = its delay in seconds, ear = 2: measured since the listener began timing the pluck itself (27 Dec 2026), so older ones are measured again
+
+/* ---------- sound and listening ---------- */
+let ac = null, band = null, voices = [];
+function audio(){ if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); band = BassBand.make(ac, v => { voices.push(v); if(voices.length > 700) voices = voices.slice(-450); }); } if(ac.state === "suspended") ac.resume().catch(() => {}); return ac; }
+const hush = () => { voices.forEach(v => { try { v.stop(); } catch(e){} }); voices = []; if(band) band.hush(); };
+var src = null;                                                    // mic, midi, keys (testing) or watch (no microphone: nothing is marked)
+const speaker = () => ac ? (ac.outputLatency || ac.baseLatency || 0) : 0, lat = () => src === "mic" ? (DEV.lat != null ? DEV.lat : speaker() + .015) : speaker(), late = () => src === "mic" ? LATE + .02 : .01;
+const det = FMAListen.create(), hearing = GuitarEar.listen(det, { note: h => onHit(h.t, h.m, h.rung, h.missing), want: at => { if(!plan || !J) return []; const t = at - lat() - plan.t0; return piece.notes.filter(n => { n.at = plan.t0 + lat() + n.t; return !n.done && t > n.t - .2 && t < n.t + Math.max(.3, n.win); }); } });
+// a teacher can save the round just played, to track down a mistake in the marking (fma-take.js). Never on a student's page
+const take = Q.has("teacher") ? FMATake.make(det) : null; let log = null;
+const LOUD = () => src === "mic" && !AMP && !!DEV.loud;
+if(window.FMAMidi) FMAMidi.onNote(e => { if(e.on && ac && src === "midi" && FMAMidi.active()) onHit(ac.currentTime, e.note); });
+const setupSay = (a, b, go, f, more) => { show("setupView"); $("setTitle").textContent = a; $("setText").textContent = b || ""; $("setGo").textContent = go; $("setGo").onclick = f; $("setMore").innerHTML = ""; (more || []).forEach(([s, g]) => { const e = document.createElement("button"); e.className = "ghost"; e.textContent = s; e.onclick = g; $("setMore").append(e); }); };
+const watchOnly = then => ["Play along, no score", () => { src = "watch"; then(); }];
+async function ready(then){
+  audio(); if(window.FMAMidi && FMAMidi.active()){ src = "midi"; return then(); } if(src && src !== "midi") return then();
+  if(TRY){ src = "keys"; return then(); }
+  if(DEV.loud == null && !AMP) return askEars(() => ready(then));
+  try { await FMAHear.start(det, { inst: "guitar", start: () => det.start({ ctx: ac }) }); }
+  catch(e){ return setupSay("We can't hear your guitar", "Allow the microphone for this page, then try again.", "Try again", () => ready(then), [watchOnly(then)]); }
+  src = "mic"; if(DEV.lat == null){ sel = { kind: "warm" }; openSel(); return begin(); } then();
+}
+function askEars(then){ const set = v => () => { DEV.loud = v; write(DEVKEY, DEV); then(); }; setupSay("Got headphones?", "With headphones on, you get the whole band.", "Headphones on", set(0), [["Out loud", set(1)]]); }
+addEventListener("keydown", e => { if(src !== "keys" || !plan || !J || e.repeat || ![" ", "x", "X"].includes(e.key)) return; e.preventDefault(); const t = ac.currentTime - cl((performance.now() - e.timeStamp) / 1000, 0, .25), s = t - plan.t0 - lat();
+  const n = piece.notes.filter(n => !n.done).sort((a, b) => Math.abs(a.t - s) - Math.abs(b.t - s))[0]; if(!n) return; const m = n.m + (e.key === " " ? 0 : 1); const p = band.solo(); if(p) n.ns.length > 1 ? p.strum("warm", ac.currentTime, n.ns.map(k => k.m + m - n.m).reverse(), .4, .8) : p.guitar("warm", ac.currentTime, m, .4, 1.2); onHit(t, m); });
+
+/* ---------- the gig's films (gig-film.js): the start before the count-in, in full the first time, and the end if they passed ---------- */
+const films = GigFilm.show({ game: "guitar", audio }), isGig = () => sel.kind === "gig" && !sel.taste;
+function opening(){ if(!isGig() || !films.wants) return false; const s = sel, b = $("nx"), stay = () => sel === s && !$("playView").hidden; if(b){ $("under").querySelectorAll("button").forEach(x => { x.disabled = true; }); b.textContent = "Setting up the stage"; } hush();
+  films.start((P.film || {})[s.set], () => { if(!stay()) return; P.film = Object.assign({}, P.film, { [s.set]: 1 }); save(); begin(false, true); }, () => { if(stay()) idle(); }); return true; }
+
+/* ---------- a round ---------- */
+let rings = {}, sel = suggest(), plan = null, J = null, piece = null, lift = 0; const CHEER = 2.8;
+const meter = FMAStreak($("streak"), { steps: [8, 16, 24], under: true, onMult: (m, base) => { lift = base - 1; } });
+const WARM = { tab: "E0:q E0:q E0:q E0:q", gtr: "E0:q E0:q E0:q E0:q", chords: [{ name: "E", root: 4, kind: "", beat: 0, len: 4 }], tune: [], drums: { k: [0, 2], s: [1, 3], h: [0, .5, 1, 1.5, 2, 2.5, 3, 3.5] }, line: "warm" };
+const bpmOf = s => s.kind === "warm" ? 72 : s.kind === "gig" && !s.taste ? gigBpm(s.set) : Math.round(songOf(s).bpm * (s.taste ? RATE[0] : RATE[s.sp] * (s.easy ? .78 : 1)));
+// about 35 seconds of the line
+const barsOf = (s, bpm) => s.kind === "warm" ? Array(5).fill(WARM) : s.taste ? line(s.taste, 4) : s.kind === "gig" ? gig(s.set) : line(s.id, Math.max(8, bpm * 35 / 240));
+function load(){ const bpm = bpmOf(sel); piece = compile(barsOf(sel, bpm), bpm); if(sel.roots) piece.notes.forEach(n => { n.ns = n.ns.slice(0, 1); }); tab.load(piece); }
+function begin(demo, seen){
+  face("play"); title();
+  audio(); if(!(BandSounds.settled && DrumSounds.settled)){ const s = sel, b = $("nx"); if(b){ b.disabled = true; b.textContent = "The band's tuning up"; } Promise.all([BandSounds.ready, DrumSounds.ready.catch(() => {})]).then(() => setTimeout(() => { if(sel === s && !$("playView").hidden && !plan) begin(demo); })); return; }      // no round starts until every recording is in
+  if(!seen && !demo && opening()) return;
+  hush(); load(); rings = {}; const watch = demo || src === "watch", warm = sel.kind === "warm", loud = !watch && LOUD();
+  // the student's own part plays when they're only listening
+  plan = { t0: ac.currentTime + .25 + 4 * piece.spb, end: piece.end, watch, demo, beat: -4, i: 0, ev: events(band, piece, { loud, set: setOf(sel), mine: watch && !warm, warm }) };
+  J = watch ? null : Judge(piece.notes.filter(n => !n.off), judged, Rudiments, [], stringOf);
+  log = null; if(take && J && src === "mic"){ log = { heard: [], said: [] }; take.start(); }
+  $("under").hidden = true; $("stop").hidden = false; $("back").hidden = true; $("live").textContent = ""; meter.reset(); $("streak").classList.toggle("on", !!J && !warm); $("prog").firstChild.style.width = 0; size(); window.scrollTo(0, 0); if(room) room.go(piece.spb);
+}
+const heard = () => ac.currentTime - speaker(), song = () => plan ? heard() - plan.t0 : 0;
+function onHit(at, m, rung, missing){ if(!plan || !J) return; const t = at - lat() - plan.t0; if(log) log.heard.push([+t.toFixed(4), m, rung == null ? 0 : rung, missing || 0]); if(t < -.3 || m > piece.top + 2) return;      // higher than anything in the part: the band's tune, not the student
+  if(sel.kind === "warm"){ m = 40; missing = 0; } const was = J.streak; J.hit({ t, m, missing }); if(rung != null && J.streak > was) rings[rung] = (rings[rung] || 0) + 1; }
+// played on the wrong string: that string lights up red, once the marking is sure. The right string but the wrong fret: a red ring on the note
+function judged(what, n){ if(log) log.said.push([what, +n.t.toFixed(3), what === "string" ? n.s : n.m]); if(sel.kind !== "warm"){ if(what === "string") tab.oops(n.s, song()); else if(what === "wrong" && stringOf(n.wrong, n) === n.s) n.fret = 1; }
+  if(what === "hit") n.pop = song(); if(sel.kind !== "warm"){ if(what === "hit") meter.hit(); else if(what === "miss") meter.miss(); } }
+function endRound(){ if(take) take.stop(); log = null; hush(); plan = null; if(room) room.rest(); $("stop").hidden = true; $("back").hidden = false; $("count").className = ""; countKey = ""; $("streak").classList.remove("on"); lift = 0; $("live").textContent = ""; $("prog").firstChild.style.width = 0; }
+function halt(){ if(plan) endRound(); $("stop").hidden = true; $("back").hidden = false; $("count").className = ""; $("streak").classList.remove("on"); }
+$("stop").onclick = () => { halt(); load(); idle(); };
+// the timer: sound a little ahead, the listening, the marking, and the end (not tied to the screen's frames)
+let heardAt = 0;
+setInterval(() => {
+  if(!plan || !ac) return; const n = ac.currentTime, to = n + .16, at = t => Math.max(t, n), spb = piece.spb;
+  if(J && src === "mic" && det.ready && n - heardAt > .011){ heardAt = n; hearing.step(); if(!plan) return; }
+  while(plan.beat < piece.beats && plan.t0 + plan.beat * spb < to){ const b = plan.beat++; if(b < 0) band.click(at(plan.t0 + b * spb), b % 4 === 0); }
+  while(plan.i < plan.ev.length && plan.t0 + plan.ev[plan.i].t < to){ const e = plan.ev[plan.i++]; e.go(at(plan.t0 + e.t)); }
+  if(J){ J.sweep(n - plan.t0 - lat() - late()); if(n > plan.t0 + spb * 2 && sel.kind !== "warm") $("live").textContent = J.score() + "%"; }
+  if(films.done(plan, n - plan.t0 - (J ? lat() + late() : speaker()) - plan.end - .16, isGig() && !plan.demo && (!J || J.score() >= 70), sel.kind === "gig" ? CHEER : 0)) finish();
+}, 8);
+
+/* ---------- the result ---------- */
+function finish(){
+  if(plan.watch){ const demo = plan.demo; endRound(); load(); return demo ? idle() : A.watched(); }
+  if(sel.taste){ endRound(); load(); return A.tasted(); }
+  const ns = piece.notes.filter(n => !n.off), hits = ns.filter(n => n.g && n.g !== "miss"), ds = hits.map(n => n.d).sort((a, b) => a - b), pct = J.score(), k = sel.kind;
+  const med = ds.length ? ds[ds.length >> 1] : 0, right = J.right(), best = J.best, full = hits.filter(n => n.ns.length > 1), bpm = piece.bpm, kept = log && keep(), heard = hits.length > 0 || ns.some(n => n.wrong); endRound(); load();
+  if(k === "warm") return warmDone(ds, med);
+  const loud = Object.entries(rings).sort((a, b) => b[1] - a[1])[0], tip = loud && loud[1] >= 3 ? `<p class="tip"><b>Tip</b> Rest a finger on the ${ringer(+loud[0])} string to stop it ringing.</p>` : "";
+  const after = Q.has("teacher") ? `<p class="tip">Teacher: usually ${Math.abs(Math.round(med * 1000))} ms ${med < 0 ? "early" : "late"}. Delay allowed for: ${Math.round(lat() * 1000)} ms${src === "mic" ? DEV.lat != null ? (DEV.far ? " (a big one, from two warm-ups)" : " (from the warm-up)") : " (a guess, no warm-up yet)" : ""}.</p>` : "";
+  const saver = kept ? '<p class="tip"><button class="ghost" id="saveTake">Save this take</button></p>' : "";
+  A.finished({ ns, hits, pct, med, best, bpm, heard, tip, after: after + saver, facts: bar("Right notes", right) + (full.length ? bar("Full shapes", Math.round(100 * full.filter(n => !n.missing).length / full.length)) : "") });
+  if(kept) $("saveTake").onclick = () => { take.file(`guitar-take ${kept.part} ${kept.bpm}bpm ${kept.score}% ${new Date().toTimeString().slice(0, 8).replace(/:/g, "-")}`, kept); $("saveTake").textContent = "Saved to Downloads"; };
+}
+// everything needed to run the round again: what was due, what was heard, what the marking said, and how this device was set
+function keep(){ take.stop(); const l = log; log = null; return { v: 1, game: "guitar-along", part: nameOf(sel), sel: Object.assign({}, sel), bpm: piece.bpm, set: setOf(sel), t0: plan.t0, lat: lat(), loud: !!DEV.loud, amp: AMP, score: J.score(), extras: J.extras, notes: J.notes().map(n => [n.t, n.m, n.s, n.f, n.len, n.g || "", n.d || 0]), heard: l.heard, said: l.said }; }
+// which string a note that kept ringing was on
+const ringer = m => { const k = piece.notes.flatMap(n => n.ns).find(k => k.m === m); return k ? ["thinnest", "B", "G", "D", "A", "thickest"][k.s] : BassAlong.nameOf(m); };
+// the warm-up: the open low E on every beat, which also measures this device's delay. It's played with drums, not a bare click: most players land a
+// little ahead of a click on its own, and that made everything after it look late (Dave, 27 Dec 2026)
+let warmTry = null;                                                  // the last far-out warm-up, waiting for a second that agrees
+function warmDone(ds, med){
+  let far = null; const n = ds.length, spread = n ? ds[Math.floor(n * .8)] - ds[Math.floor(n * .2)] : 1, ok = n >= 10 && spread < .11, s = suggest();
+  if(ok && src === "mic"){ const a = allow(lat() + med, speaker() + .015, warmTry); warmTry = a.before == null ? null : a.before; far = a.say;
+    if(a.say === "long") return under('<h2>Your sound is running late</h2><p style="margin:8px 0 12px">Use wired headphones, then try again</p>', "Try again", () => begin(), ["Play anyway", () => { sel = s; openSel(); }]);
+    if(a.say === "again") return under('<h2>Good! One more time</h2><p style="margin:8px 0 12px">Just to be sure</p>', "Go again", () => begin());
+    DEV.lat = a.lat; DEV.ear = 2; DEV.far = far === "far" ? 1 : 0; write(DEVKEY, DEV); }
+  if(ok) band.fanfare();
+  under(`<h2>${!n ? "We didn't hear your guitar" : far === "far" ? "All set!" : ok ? "You're in time!" : "Listen for the drums"}</h2>${far === "far" ? '<p style="margin:8px 0 0">Show your teacher this screen: big delay</p>' : ""}<div style="height:12px"></div>`, ok ? "Next: " + nameOf(s) : "Try again", ok ? () => { sel = s; openSel(); } : () => begin());
+}
+
+/* ---------- screens ---------- */
+function show(v){ ["mapView", "playView", "setupView", "optView"].forEach(x => { $(x).hidden = x !== v; }); if(v !== "playView") films.close(); $("back").hidden = false; $("back").textContent = v === "mapView" ? "Games" : "Back"; window.scrollTo(0, 0); }
+$("back").onclick = e => { if(!$("mapView").hidden) return; e.preventDefault(); halt(); map(); };
+function openSel(keepOne){ show("playView"); face("ready"); venue(); load(); size(); if(!keepOne) idle(); }
+// your own guitar through the browser amp (amp.html), with this game in the same tab. On the live site it is for teachers only; the test copy shows it to everyone (Dave, 28 Dec 2026). It needs Chrome on a computer and an audio interface
+if((Q.has("teacher") || /\/test\//.test(location.pathname)) && !AMP && window.AudioContext && "setSinkId" in AudioContext.prototype && matchMedia("(pointer:fine)").matches) fetch("amp.html", { method: "HEAD" }).then(r => { if(r.ok) $("ampBtn").hidden = false; }).catch(() => {});
+$("ampBtn").onclick = () => { location.href = "amp.html?game=guitar-along.html" + (Q.has("teacher") ? "&teacher" : ""); };
+// the tuner, and straight back here. Not inside the amp page, which has the microphone
+$("tuneBtn").hidden = AMP; $("tuneBtn").onclick = () => { location.href = "tuner.html?next=guitar-along.html"; };
+$("optBtn").onclick = () => { show("optView"); $("hearBtn").hidden = AMP; $("hearBtn").textContent = DEV.loud ? "Change to headphones" : "Change to out loud"; $("warmBtn").hidden = TRY; };
+$("hearBtn").onclick = () => { DEV.loud = DEV.loud ? 0 : 1; delete DEV.lat; write(DEVKEY, DEV); $("optBtn").onclick(); };
+$("warmBtn").onclick = () => ready(() => { sel = { kind: "warm" }; openSel(); begin(); });
+
+/* ---------- drawing ---------- */
+const tab = new BassDraw.Tab($("tab"), GuitarAlong.STR); let countKey = "", glow = 0, gl = null, scene = null, cam = null, stage = null, stageOf = -1, ended = null;
+// the room the band rehearses in, filling up as the lines are learned. The band on stage and the crowd, for a gig only, from the guitarist's spot on the stage
+let room = null;
+function venue(){
+  const on = sel.kind === "gig"; if(isGig()) films.open(sel.set); else films.close(); room = on || sel.kind === "warm" ? null : BassWorld.room($("room"), setOf(sel), ids(setOf(sel)).filter(did).length); $("stage").classList.toggle("room", !!room); ended = null; if(on && !gl && gl !== false) try { gl = new THREE.WebGLRenderer({ canvas: $("gig"), antialias: true }); gl.setClearColor(0x15123c); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(58, 1, .05, 60); } catch(e){ gl = false; }
+  if(on && gl && stageOf !== sel.set){ if(stage) stage.free(); stage = DrumStage.make(scene, sel.set, "bass"); stage.show(true); stageOf = sel.set; } $("stage").classList.toggle("gig", on && !!gl);
+}
+function size(){ if($("playView").hidden || !$("stage").clientWidth) return; tab.size($("tab").clientWidth, $("tab").clientHeight);
+  if(gl && sel.kind === "gig"){ const w = $("gig").clientWidth, h = $("gig").clientHeight; gl.setSize(w, h, false); cam.aspect = w / h; cam.fov = cam.aspect < 1.4 ? 66 : 50; cam.position.set(1.5, 1.25, 1.3); cam.lookAt(.55, .1, -4); cam.updateProjectionMatrix(); } }
+new ResizeObserver(size).observe($("stage"));
+function draw(t){
+  const onStage = sel.kind === "gig" && !!gl; tab.draw(t);
+  if(onStage){ if(!plan) ended = null; else if(t >= piece.end - .1 && !ended){ ended = performance.now(); band.cheer(ac.currentTime + .02, CHEER, LOUD() ? .06 : .2); }
+    stage.update({ beat: t / piece.spb, on: !!plan, hype: plan ? (J ? cl(.12 + J.streak / 30, 0, 1) : .6) : 0, clap: ended ? (performance.now() - ended) / 1000 : null, calm: RM }); gl.render(scene, cam); }
+  else { glow += ((plan ? lift : 0) - glow) * .03; const g = cl(glow / 3, 0, 1); $("stage").style.background = `rgb(253,${Math.round(243 - 26 * g)},${Math.round(220 - 82 * g)})`; }      // the room warms up with the streak
+}
+function hud(t){
+  let txt = "", wide = false; if(t < -.02){ const k = Math.floor(t / piece.spb + 4 + .02) + 1; if(k >= 1 && k <= 4) txt = k; }
+  else if(sel.kind === "gig" && !sel.taste){ const b = Math.floor(t / piece.spb / 4 + .5), h = piece.bars[b] && piece.bars[b].head; if(h){ txt = h; wide = true; } }
+  if(txt + "" + wide !== countKey){ countKey = txt + "" + wide; $("count").textContent = txt; } $("count").className = txt ? "on" + (wide ? " wide" : "") : ""; $("prog").firstChild.style.width = cl(100 * t / piece.end, 0, 100) + "%";
+}
+function frame(){ requestAnimationFrame(frame); if($("playView").hidden || !$("stage").clientWidth || !piece || window.__still) return; const t = song(); draw(t); if(plan) hud(t); }
+requestAnimationFrame(frame);
+addEventListener("visibilitychange", () => { if(document.hidden && plan){ halt(); load(); idle(); } });       // leaving the page stops the round, nothing lost
+map(); document.fonts.load("900 20px Nunito").then(() => { if(!$("mapView").hidden) map(); });
+if(TRY || Q.has("debug")) window.__ba = { get plan(){ return plan; }, get piece(){ return piece; }, get src(){ return src; }, set src(v){ src = v; }, get ac(){ return ac; }, get J(){ return J; }, get sel(){ return sel; }, get cam(){ return cam; }, still(t){ window.__still = 1; draw(t); hud(t); }, open(s){ sel = s; openSel(); }, begin, onHit, suggest, map, P, DEV, det, A };       // for tests
+})();
+</script>
+</body>
+</html>

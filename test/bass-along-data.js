@@ -131,8 +131,9 @@ function compile(bars, bpm){
    dead = the dead notes. They're never marked, so a click where one is written costs nothing (Dave, 28 Dec 2026). If the click reads as the note next to
    it, it's kept, and only counts for that note if nothing better turns up.
    "string" is only said when it's sure: a real pluck, not an overtone of the right note, and the right note hasn't followed within WAIT. */
-const NEAR = .2, RING = .65, WAIT = .12;
-function Judge(notes, on, Rud, dead){
+const NEAR = .2, RING = .65, WAIT = .12, PART = .75;                  // PART: a guitar's double stop or triad with a string missing (h.missing)
+function Judge(notes, on, Rud, dead, whichString){                    // whichString: Guitar Along has six
+  const stringFor = whichString || stringOf;
   const J = { streak: 0, best: 0, extras: 0 }, D = (dead || []).map(n => ({ t: n.t })), doubt = [], strays = []; let next = 0;
   /* A long note is still ringing after its beat has gone, so a late one counts while there's plenty of it left (Dave, 27 Dec 2026): up to a beat
      late on a note of two beats or more, up to half a beat on a crotchet. Such a note is worth RING, just short of a pass, so a line played late
@@ -140,7 +141,7 @@ function Judge(notes, on, Rud, dead){
   notes.forEach((n, i) => { const gap = i ? n.t - notes[i - 1].t : 9; n.win = n.early = Rud.winOf(gap, i < notes.length - 1 ? notes[i + 1].t - n.t : 9);
     if(n.len >= 1){ const b = n.spb || .6; n.early = Math.max(n.win, Math.min(NEAR, gap * .4)); n.win = Math.max(n.win, b * (n.len >= 2 ? 1.1 : .5)); } });
   const band = (d, n) => Rud.BANDS.slice(0, n.len >= 1 ? 3 : 4).find(b => Math.abs(d) <= b[0]) || (n.len < 1 ? Rud.BANDS[Rud.BANDS.length - 1] : Math.abs(d) <= NEAR ? [NEAR, "near", .8] : [n.win, "ring", RING]);
-  const count = (n, h) => { n.d = h.t - n.t; const b = band(n.d, n); n.g = b[1]; n.pts = b[2]; n.done = true; J.streak++; J.best = Math.max(J.best, J.streak); on("hit", n); };
+  const count = (n, h) => { n.d = h.t - n.t; const b = band(n.d, n); n.g = b[1]; n.pts = b[2] * (h.missing ? PART : 1); n.missing = h.missing || 0; n.done = true; J.streak++; J.best = Math.max(J.best, J.streak); on("hit", n); };
   J.sweep = t => { while(doubt.length && t > doubt[0].t + WAIT){ const q = doubt.shift(); if(!q.n.done || q.n.g === "miss") on("string", q); }
     while(next < notes.length){ const n = notes[next]; if(!n.done && t > n.t + n.win && n.held) count(n, n.held); if(!n.done){ if(t <= n.t + n.win) break; n.done = true; n.g = "miss"; n.pts = 0; J.streak = 0; on("miss", n); } next++; } };
   /* A finger settling on the string just before it's plucked makes a small sound of its own (from Dave's own takes, 28 Dec 2026). The ear says so with
@@ -155,7 +156,7 @@ function Judge(notes, on, Rud, dead){
     if(click && (best ? !click.used && off(click) < off(best) : !near || off(click) < off(near))){ click.used = true; if(best && !best.held) best.held = h; return on("dead", h); }
     if(best) return count(best, h);
     const due = near || J.near(h.t); if(h.soft || (due && h.m > due.m && (h.m - due.m) % 12 === 7)) return;      // a string humming after another was plucked, or an overtone of the right note: not something they played
-    if(near && !near.wrong){ near.wrong = h.m; on("wrong", near); const s = stringOf(h.m, near); if(s !== near.s) doubt.push({ n: near, s, t: h.t }); }                     // still open: the right note can follow it
+    if(near && !near.wrong){ near.wrong = h.m; on("wrong", near); const s = stringFor(h.m, near); if(s !== near.s) doubt.push({ n: near, s, t: h.t }); }                     // still open: the right note can follow it
     else { J.extras++; strays.push(h.t); on("extra", h); } };
   // the song's over: whatever they play after the last note, over the end film too, costs nothing (Dave, 28 Dec 2026: the result came out lower than the score he'd just seen)
   const end = notes[notes.length - 1], over = t => !!end && t > end.t + .3 && (end.done || t > end.t + end.win);

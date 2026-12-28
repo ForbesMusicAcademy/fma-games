@@ -76,11 +76,11 @@ a:focus-visible,button:focus-visible,.peg:focus-visible{outline:4px solid #CD499
 <div id="dbg" hidden></div>
 <section class="test" id="testbox" hidden>Self-test (no microphone). Out of tune by <b id="detV">0</b> cents <input type="range" id="det" min="-250" max="250" step="1" value="0"><div id="testBtns"></div></section>
 
-<script src="fma-student.js?v=22"></script>
+<script src="fma-student.js?v=25"></script>
 <script src="fma-listen.js?v=13"></script>
 <script src="fma-icons.js?v=1"></script>
-<script src="fma-midi.js?v=1"></script>
-<script src="player-art.js?v=37"></script>
+<script src="fma-midi.js?v=2"></script>
+<script src="player-art.js?v=40"></script>
 <script src="fma-picks.js?v=13"></script>
 <script>
 /* ============================================================
@@ -96,14 +96,14 @@ const q = new URLSearchParams(location.search), DEBUG = q.has("debug"), SELFTEST
 
 /* ---------- where next: only ever one of these pages ---------- */
 const PAGES = { "chords.html": "Play Chord Quest", "boss.html": "Play Boss Battle", "songs.html": "Play Song Packs", "rhythm-hop.html": "Play Rhythm Hop", "quiz.html": "Play Note Quiz",
-  "grooves.html": "Play Groove Lab", "notes.html": "Play Note Finder", "bass-along.html": "Play Bass Along", "road.html": "Back to my skill map" };
+  "grooves.html": "Play Groove Lab", "notes.html": "Play Note Finder", "bass-along.html": "Play Bass Along", "guitar-along.html": "Play Guitar Along", "road.html": "Back to my skill map" };
 const NEXT = (() => {
   const m = /^([a-z-]+\.html)(\?boss=[a-z]{2,20})?$/.exec(q.has("road") ? "road.html" : q.get("next") || "");      // boss.html may name its boss
   return m && Object.hasOwn(PAGES, m[1]) && (!m[2] || m[1] === "boss.html") ? { href: m[1] + (m[2] || ""), label: PAGES[m[1]] } : { href: "./", label: "Choose a game" };
 })();
 $("on").href = $("skip").href = NEXT.href; $("on").textContent = NEXT.label;
 // a piano or a drum kit is never asked to tune
-const INST = NEXT.href === "bass-along.html" ? "bass" : fmaInstrument.get(), BASS = INST === "bass";
+const INST = NEXT.href === "bass-along.html" ? "bass" : NEXT.href === "guitar-along.html" ? "guitar" : fmaInstrument.get(), BASS = INST === "bass";
 if(["piano", "drums"].includes(INST)) location.replace(NEXT.href);
 
 /* ---------- the strings, thickest first (guitarists count from the thinnest: low E is the 6th) ---------- */

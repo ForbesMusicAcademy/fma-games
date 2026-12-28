@@ -19,7 +19,7 @@
      FMAMidi.mount(el)     shows the "Got a keyboard?" invite inside el (the games menu). Connecting there covers every
                            game, so the game pages only show the pill while a keyboard is actually plugged in.
      FMAMidi.active()      true when a keyboard is plugged in and the player hasn't chosen the mic.
-     FMAMidi.onNote(fn)    fn({on, note, vel}) for every key press/release (note = MIDI number, 60 = middle C).
+     FMAMidi.onNote(fn)    fn({on, note, vel, time}) for every key press/release (note = MIDI number, 60 = middle C; time on performance.now()'s clock).
      FMAMidi.held()        the MIDI numbers sounding right now (keys down, held by the sustain pedal, or just let go).
      FMAMidi.chroma()      the 12 note names sounding right now as a Float32Array (1 = sounding), or null for none.
     A new game gets all of this by loading fma-midi.js and calling FMAMidi.useFor() on its listener (or onNote() for
@@ -52,7 +52,7 @@
 
   /* ---------- reading the keys ---------- */
   function msg(e){
-    const [st, a, b] = e.data, type = st & 0xf0;
+    const [st, a, b] = e.data, type = st & 0xf0; when = e.timeStamp || 0;
     if(type === 0x90 && b > 0) noteOn(a, b);
     else if(type === 0x80 || type === 0x90) noteOff(a);
     else if(type === 0xb0 && a === 64){          // sustain pedal
@@ -60,17 +60,19 @@
       if(!pedal){ pedalled.forEach(n => { if(!down.has(n)){ released.set(n, performance.now()); voiceOff(n); } }); pedalled.clear(); }
     }
     else if(type === 0xb0 && (a === 120 || a === 123)){ [...down.keys()].forEach(noteOff); }   // all notes off
+    when = 0;
   }
+  let when = 0;                                 // when the key really went down, on performance.now()'s clock: the browser can be a little late telling us
   function noteOn(n, vel){
     down.set(n, vel); released.delete(n); voiceOn(n, vel); draw();
-    listeners.forEach(fn => { try{ fn({ on: true, note: n, vel }); }catch(err){ console.error(err); } });
+    listeners.forEach(fn => { try{ fn({ on: true, note: n, vel, time: when || performance.now() }); }catch(err){ console.error(err); } });
   }
   function noteOff(n){
     if(!down.has(n)) return;
     down.delete(n);
     if(pedal) pedalled.add(n); else { released.set(n, performance.now()); voiceOff(n); }
     draw();
-    listeners.forEach(fn => { try{ fn({ on: false, note: n, vel: 0 }); }catch(err){ console.error(err); } });
+    listeners.forEach(fn => { try{ fn({ on: false, note: n, vel: 0, time: when || performance.now() }); }catch(err){ console.error(err); } });
   }
   function held(){
     const now = performance.now(), s = new Set([...down.keys(), ...pedalled]);
@@ -93,8 +95,9 @@
     return ac;
   }
   ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if(ac && ac.state === "suspended") ac.resume().catch(() => {}); }, true));
+  let own = null;                               // a game's own piano, in place of the simple one
   function voiceOn(n, vel){
-    if(!pref.sound) return;
+    if(!pref.sound) return; if(own) return own.on(n, vel);
     const c = audio(); if(!c || c.state !== "running") return;
     voiceOff(n, 0.03);
     const f = 440 * Math.pow(2, (n - 69) / 12), t = c.currentTime, g = c.createGain(), peak = 0.06 + 0.3 * (vel / 127);
@@ -108,6 +111,7 @@
     voices.set(n, { g, o: [o1, o2] });
   }
   function voiceOff(n, rel){
+    if(own) own.off(n);
     const v = voices.get(n); if(!v || !ac) return;
     voices.delete(n);
     const t = ac.currentTime; rel = rel || 0.25;
@@ -194,7 +198,7 @@
     pill.querySelectorAll("button").forEach(b => b.onclick = () => {
       const a = b.dataset.a;
       if(a === "connect"){ audio(); connect(); }
-      if(a === "sound"){ pref.sound = !pref.sound; savePref(); if(pref.sound) audio(); else [...voices.keys()].forEach(n => voiceOff(n)); draw(); }
+      if(a === "sound"){ pref.sound = !pref.sound; savePref(); if(pref.sound) audio(); else [...new Set([...voices.keys(), ...down.keys(), ...pedalled])].forEach(n => voiceOff(n)); draw(); }
       if(a === "mic"){ pref.mic = !pref.mic; savePref(); draw(); }
     });
   }
@@ -206,6 +210,8 @@
     supported, useFor, active, held, chroma, connect,
     mount(el){ if(el){ host = el; draw(); } },
     onNote(fn){ listeners.push(fn); return () => { const i = listeners.indexOf(fn); if(i >= 0) listeners.splice(i, 1); }; },
+    // for a game with its own set-up screen: is one plugged in (whatever the pill says), and choose it over the mic. voice({ on(note, vel), off(note) }) = play the keys on the game's own piano
+    plugged: () => inputs().length > 0, use(){ pref.mic = false; savePref(); draw(); }, voice(v){ own = v; },
     name: n => NAMES[n % 12] + (Math.floor(n / 12) - 1),
     // test hook: lets the self-tests (and Dave, from the console) press keys with no keyboard plugged in
     _test: { on: noteOn, off: noteOff, fake(name){ access = access || { inputs: new Map([["t", { name: name || "Test keyboard", state: "connected" }]]) }; wire(); } }

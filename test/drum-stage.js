@@ -24,6 +24,8 @@ const BAND = {
   gtr:  { body: "adult", skin: "#f6c9a2", hair: "mohawk", hairColor: "#ff6fa3", top: "tee", color: "#8ecae6", bottom: "ripped", pants: "#5470f0", shoes: "boots", accent: "#3a3a3d", gear: "guitar", gearColor: "#e8433f" },
   bass: { body: "teen", skin: "#6d4730", hair: "ponytail", hairColor: "#2b2623", top: "stripes", color: "#ffc42b", bottom: "pants", pants: "#3a3a3d", shoes: "hightops", accent: "#e8433f", gear: "bass", gearColor: "#8ecae6" },
   keys: { body: "adult", skin: "#e5ab7f", hair: "sweep", hairColor: "#c8761f", top: "tiedye", color: "#4fb86a", bottom: "pants", pants: "#3a3a3d", shoes: "sneakers", accent: "#f7f4ee", acc: "bucket", accColor: "#feaa00", gear: "none" } };
+if(window.ALONG === "guitar") BAND.gtr = BAND.bass;                          // Guitar Along: the student is the guitarist and stands where the bass player did, so the bass player has the other side
+const PIANO = window.ALONG === "piano"; if(PIANO) BAND.keys = BAND.bass;             // Piano Along: the same, but it's the keys player's spot the bass player has
 const guard = (skin, hair, acc) => ({ body: "adult", skin, hair, hairColor: "#2b2623", top: "tee", color: "#3f3737", bottom: "pants", pants: "#3a3a3d", shoes: "boots", accent: "#2b2623", acc, accColor: "#3f3737", gear: "none" });
 const art = (c, pose) => PlayerArt.svg(c, "full", pose), inner = s => s.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
 const canvas = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; if(f) f(c.getContext("2d"), w, h); return c; };
@@ -119,10 +121,10 @@ function make(scene, set, without){ set %= 6;
     sing: person({ rest: PlayerArt.back(B.sing, "hips").svg, up: PlayerArt.back(B.sing, "cheer").svg }, 1.42, .1, FLOOR, -3.05, 0xffffff, 512),
     gtr: person({ rest: PlayerArt.playing(B.gtr), up: PlayerArt.playing(B.gtr, true) }, 1.6, -2.05, FLOOR, -2.75, 0xffffff, 512),
     bass: person({ rest: PlayerArt.playing(B.bass), up: PlayerArt.playing(B.bass, true) }, 1.45, 1.95, FLOOR, -2.85, 0xffffff, 512),
-    keys: person({ rest: PlayerArt.back(B.keys, "hips").svg, up: PlayerArt.back(B.keys, "cheer").svg }, 1.55, 3.45, FLOOR, -2.6, 0xffffff, 512) };
+    keys: person(PIANO ? { rest: PlayerArt.playing(B.keys), up: PlayerArt.playing(B.keys, true) } : { rest: PlayerArt.back(B.keys, "hips").svg, up: PlayerArt.back(B.keys, "cheer").svg }, 1.55, 3.45, FLOOR, -2.6, 0xffffff, 512) };
   if(without) P[without].g.visible = false;                                  // Bass Along: the player is the bass player, so that spot is empty
   put(new T.CylinderGeometry(.012, .012, 1.1, 8), flat(0x8f8aa5), .1, FLOOR + .55, -3.3); put(new T.SphereGeometry(.05, 12, 10), flat(0xb5b0c8), .1, FLOOR + 1.12, -3.28);
-  { const kb = box(1.25, .1, .34, 0xcd499d, 3.45, FLOOR + .74, -2.95, 0, 0x17131c); const keys = new T.Mesh(new T.PlaneGeometry(1.2, .2), flat(0xffffff, { map: own(tex(canvas(256, 32, (x, w, h) => { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = "#17131c"; for(let i = 0; i < 21; i++){ x.fillRect(i * 12.2, 0, 1.5, h); if(![2, 6].includes(i % 7)) x.fillRect(i * 12.2 + 9, 0, 6, h * .6); } }))) })); keys.rotation.x = -Math.PI / 2; keys.position.set(0, .068, .05); kb.add(keys);
+  if(!PIANO){ const kb = box(1.25, .1, .34, 0xcd499d, 3.45, FLOOR + .74, -2.95, 0, 0x17131c); const keys = new T.Mesh(new T.PlaneGeometry(1.2, .2), flat(0xffffff, { map: own(tex(canvas(256, 32, (x, w, h) => { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = "#17131c"; for(let i = 0; i < 21; i++){ x.fillRect(i * 12.2, 0, 1.5, h); if(![2, 6].includes(i % 7)) x.fillRect(i * 12.2 + 9, 0, 6, h * .6); } }))) })); keys.rotation.x = -Math.PI / 2; keys.position.set(0, .068, .05); kb.add(keys);
     [-.45, .45].forEach(x => { const l = new T.Mesh(new T.BoxGeometry(.04, .74, .04), ink); l.position.set(x, -.4, 0); kb.add(l); }); }
   // security in the pit, watching the crowd, the word across their backs
   const badge = `<g transform="translate(200 236)"><rect x="-40" y="-13" width="80" height="24" rx="3" fill="#feaa00"/><text y="6" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="15.5" textLength="72" lengthAdjust="spacingAndGlyphs" fill="#2b2626">SECURITY</text></g>`;

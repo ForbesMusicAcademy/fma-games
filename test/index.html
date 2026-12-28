@@ -282,18 +282,18 @@ html.editing,html.editing body{overflow:hidden}
         </div>
       </div>
 
-<script src="fma-student.js?v=23"></script>
-<script src="fma-midi.js?v=1"></script>
+<script src="fma-student.js?v=25"></script>
+<script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=37"></script>
+<script src="player-art.js?v=40"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="boss-anim.js?v=2"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="fma-tour.js?v=1"></script>
-<script>if(fmaInstrument.get() === "drums") window.ALONG = "drums";</script><!-- a drummer's band has no second drummer -->
-<script src="gig-cards.js?v=3"></script>
+<script>if(["drums", "guitar", "piano"].includes(fmaInstrument.get())) window.ALONG = fmaInstrument.get();</script><!-- a drummer's band has no second drummer, a guitarist's no second guitarist, a pianist's no second keys player -->
+<script src="gig-cards.js?v=5"></script>
 <script src="fma-band.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -320,12 +320,14 @@ const GAMES = {
   hop: ["Rhythm Hop", "rhythm-hop.html", () => pic("#7DBF7F", `<path d="M0 74H200V140H0z" fill="#3E93A2"/><circle cx="160" cy="30" r="18" fill="#FBF7EF"/>${lily(48, 112, 38)}${lily(140, 100, 46)}${FMAWorld.frog(140, 98, .95)}`)],
   quiz: ["Note Quiz", "quiz.html", () => pic("#2C6E8F", `<g transform="rotate(-6 100 70)">${PIANO ? keysPic(-8, 32, 216, 84, [[1, "D"], [3, "F"], [5, "A"]]) : neckPic([[76, 66, "A"], [125, 80, "D"], [28, 52, "E"]])}</g>`)],
   grooves: ["Groove Lab", "grooves.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="62" fill="#FFC27C"/>${nest(PlayerArt.gear("bass", "#CD499D"), 14, -16, 172, 172)}`)],
+  guitarline: ["Guitar Along", "guitar-along.html", () => pic("#4FA59F", `<circle cx="100" cy="74" r="62" fill="#BFE3EF"/>${nest(PlayerArt.gear("guitar", "#CD499D"), 14, -16, 172, 172)}`)],
+  pianoline: ["Piano Along", "piano-along.html", () => pic("#6B8FCB", `<circle cx="100" cy="74" r="62" fill="#D5E3F7"/>${nest(PlayerArt.gear("keytar", "#CD499D"), 14, -16, 172, 172)}`)],
   bassline: ["Bass Along", "bass-along.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="62" fill="#FFC27C"/>${nest(PlayerArt.gear("bass", "#CD499D"), 14, -16, 172, 172)}`)],
   notes: ["Note Finder", "notes.html", () => pic("#4FA59F", `${neckPic([[125, 66, "C"]])}<circle cx="125" cy="66" r="30" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="125" cy="66" r="30" fill="none" stroke="#FBF7EF" stroke-width="6"/><path d="M147 88l25 26" ${o(15)}/><path d="M149 90l22 23" stroke="#CD499D" stroke-width="7" stroke-linecap="round"/>`)],
   rudiments: ["Rudiment Rush", "rudiments.html", () => pic("#A4523F", `<path d="M58 0H142L236 140H-36z" fill="#3B3240" ${o(4)}/><path d="M100 0V34" stroke="#7B6C80" stroke-width="3"/>${[["R", 124, 20, "#CD499D", "#fff"], ["L", 72, 34, "#8ECAE6", INK]].map(([t, x, y, c, f]) => `<ellipse cx="${x}" cy="${y}" rx="19" ry="11" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="${f}">${t}</text>`).join("")}${nest(FMAWorld.snare(2), 38, 34, 124, 104)}`)],
   along: ["Drum Along", "drum-along.html", () => pic("#6B4E8E", `<circle cx="100" cy="66" r="70" fill="#8A6BB0"/><path d="M0 116H200V140H0z" fill="#9C6638" ${o(4)}/>${FMAWorld.kit(100, 126, .78)}`)]
 };
-const LISTS = { guitar: ["chords", "boss", "songs", "hop", "quiz"], piano: ["chords", "boss", "songs", "hop", "quiz"], bass: ["bassline", "hop", "quiz"], drums: ["rudiments", "along", "hop"] };
+const LISTS = { guitar: ["guitarline", "chords", "boss", "songs", "hop", "quiz"], piano: ["pianoline", "chords", "boss", "songs", "hop", "quiz"], bass: ["bassline", "hop", "quiz"], drums: ["rudiments", "along", "hop"] };
 
 /* ============================================================ what do you play? ============================================================
    The very first visit is only this: four pictures. One tap goes to the menu. The button in the top corner opens it again. */
@@ -353,7 +355,7 @@ const touched = () => { try{ return !!localStorage.getItem(fmaKey("fma-player-to
 const markTouched = () => put("fma-player-touched", "1");
 // has this player finished anything yet? Picks are earned by every finished round; the rest covers saves older than picks
 const SAVES = ["fma-home-chords-v1", "fma-home-chords-piano-v1", "fma-boss-v1", "fma-boss-piano-v1", "fma-tabs-v2", "fma-keys-v1", "fma-riffs-v1", "fma-home-songs-v1", "fma-rhythm-hop-v1", "fma-note-quiz-v1", "fma-grooves-v1",
-  "fma-note-finder-guitar-v1", "fma-note-finder-bass-v1", "fma-note-finder-piano-v1", "fma-rudiments-v1", "fma-drum-along-v1", "fma-bass-along-v1", "fma-tuner-v1", "fma-tuner-bass-v1"];
+  "fma-note-finder-guitar-v1", "fma-note-finder-bass-v1", "fma-note-finder-piano-v1", "fma-rudiments-v1", "fma-drum-along-v1", "fma-bass-along-v1", "fma-guitar-along-v1", "fma-piano-along-v1", "fma-tuner-v1", "fma-tuner-bass-v1"];
 const played = () => ((read("fma-picks-v1") || {}).total || 0) > 0 || SAVES.some(k => !!read(k));
 function drawYou(hello){
   const p = card = PlayerArt($("me"), INST === "drums" ? Object.assign({}, cfg, { gear: "none" }) : cfg);      // nobody holds a guitar behind the drum kit
@@ -499,8 +501,8 @@ function layout(){
   if(!INST) return;
   if(!band){ // the cards: worked out from the best score at each gig in both games. ?cards shows them all
     const gigs = k => { const p = read(k) || {}; return p.songs === 2 ? p.gb : Object.fromEntries(Object.entries(p.gb || {}).filter(e => e[0] % 6 > 1)); };      // two songs were swapped on 28 Dec 2026: see newSongs in along.js
-    const cards = GigCards.make({ gb: () => GigCards.both(gigs("fma-bass-along-v1"), gigs("fma-drum-along-v1")), places: ["Parade Street", "Mountain Hall", "Town Hall", "The Arcade", "Blues Club", "Funk Palace"], button: $("cardsBtn"), all: new URLSearchParams(location.search).has("cards") });
-    cards.button(); const n = GigCards.EVERY().filter(GigCards.has).length; $("cardsBtn").textContent = `Your cards: ${n} of ${GigCards.EVERY().length}`; $("cardsBtn").hidden = !n && !["bass", "drums"].includes(INST);
+    const cards = GigCards.make({ gb: () => GigCards.both(gigs("fma-bass-along-v1"), gigs("fma-drum-along-v1"), gigs("fma-guitar-along-v1"), gigs("fma-piano-along-v1")), places: ["Parade Street", "Mountain Hall", "Town Hall", "The Arcade", "Blues Club", "Funk Palace"], button: $("cardsBtn"), all: new URLSearchParams(location.search).has("cards") });
+    cards.button(); const n = GigCards.EVERY().filter(GigCards.has).length; $("cardsBtn").textContent = `Your cards: ${n} of ${GigCards.EVERY().length}`; $("cardsBtn").hidden = !n && !["bass", "drums", "guitar"].includes(INST);
     band = FMABand($("band"), { inst: INST, me: $("me"), onNew: () => card && card.pose("wave", 1500) }); }
   const at = band.layout(); if(!at) return; const mk = $("makeMe");      // up and to the left of them, clear of the drummer's face
   mk.style.left = ($("place").clientHeight < 280 ? 12 : Math.max(12, at.x - mk.offsetWidth + 6)) + "px"; mk.style.top = Math.max(66, at.top - 62) + "px";

@@ -43,12 +43,12 @@
   </div></section>
 </div>
 
-<script src="fma-student.js?v=23"></script>
+<script src="fma-student.js?v=25"></script>
 <script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=39"></script>
+<script src="player-art.js?v=40"></script>
 <script src="fma-picks.js?v=13"></script>
 <script src="fma-listen.js?v=14"></script>
-<script src="fma-midi.js?v=1"></script>
+<script src="fma-midi.js?v=2"></script>
 <script src="fma-take.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
@@ -56,21 +56,21 @@
 <script src="lib/three.min.js?v=158"></script>
 <script src="crowd-art.js?v=1"></script>
 <script src="crowd-sounds.js?v=1"></script>
-<script src="drum-stage.js?v=5"></script>
+<script src="drum-stage.js?v=7"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="song-levels.js?v=2"></script>
-<script src="bass-along-data.js?v=13"></script>
+<script src="bass-along-data.js?v=14"></script>
 <script src="drum-sounds.js?v=1"></script>
 <script src="band-sounds.js?v=5"></script>
-<script src="bass-band.js?v=7"></script>
-<script src="bass-draw.js?v=6"></script>
-<script src="bass-world.js?v=7"></script>
-<script src="level-icons.js?v=2"></script>
-<script src="bass-hero.js?v=8"></script>
+<script src="bass-band.js?v=8"></script>
+<script src="bass-draw.js?v=7"></script>
+<script src="bass-world.js?v=9"></script>
+<script src="level-icons.js?v=3"></script>
+<script src="bass-hero.js?v=10"></script>
 <script src="bass-diamond.js?v=8"></script>
-<script src="gig-cards.js?v=3"></script>
-<script src="along.js?v=8"></script>
-<script src="gig-film.js?v=2"></script>
+<script src="gig-cards.js?v=5"></script>
+<script src="along.js?v=10"></script>
+<script src="gig-film.js?v=4"></script>
 <script>
 (function(){
 "use strict";
@@ -219,7 +219,7 @@ const tab = new BassDraw.Tab($("tab")); let countKey = "", glow = 0, gl = null, 
 // the room the band rehearses in, filling up as the lines are learned. The band on stage and the crowd, for a gig only, from the bass player's spot on the stage
 let room = null;
 function venue(){
-  const on = sel.kind === "gig"; if(isGig()) films.open(sel.set); else films.close(); room = on || sel.kind === "warm" ? null : BassWorld.room($("room"), setOf(sel), ids(setOf(sel)).filter(did).length); $("stage").classList.toggle("room", !!room); ended = null; if(on && !gl && gl !== false) try { gl = new THREE.WebGLRenderer({ canvas: $("gig"), antialias: true }); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(58, 1, .05, 60); } catch(e){ gl = false; }
+  const on = sel.kind === "gig"; if(isGig()) films.open(sel.set); else films.close(); room = on || sel.kind === "warm" ? null : BassWorld.room($("room"), setOf(sel), ids(setOf(sel)).filter(did).length); $("stage").classList.toggle("room", !!room); ended = null; if(on && !gl && gl !== false) try { gl = new THREE.WebGLRenderer({ canvas: $("gig"), antialias: true }); gl.setClearColor(0x15123c); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(58, 1, .05, 60); } catch(e){ gl = false; }
   if(on && gl && stageOf !== sel.set){ if(stage) stage.free(); stage = DrumStage.make(scene, sel.set, "bass"); stage.show(true); stageOf = sel.set; } $("stage").classList.toggle("gig", on && !!gl);
 }
 function size(){ if($("playView").hidden || !$("stage").clientWidth) return; tab.size($("tab").clientWidth, $("tab").clientHeight);

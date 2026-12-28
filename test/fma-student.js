@@ -182,6 +182,8 @@ try{ const l = new URLSearchParams(location.search).get("locks"); if(l === "0") 
     "fma-note-quiz-v1": o => Object.keys(o).filter(k => /^best/.test(k)).reduce((a, k) => a + num(o[k]), 0),
     "fma-drum-along-v1": o => Object.values(o.r || {}).reduce((a, r) => a + num(r.s) * 10 + num(r.n) * 0.01, 0),
     "fma-bass-along-v1": o => Object.values(o.r || {}).reduce((a, r) => a + (r.b || []).filter(p => p >= 70).length * 10 + num(r.n) * 0.01, 0),
+    "fma-guitar-along-v1": o => Object.values(o.r || {}).reduce((a, r) => a + (r.b || []).filter(p => p >= 70).length * 10 + num(r.n) * 0.01, 0),
+    "fma-piano-along-v1": o => Object.values(o.r || {}).reduce((a, r) => a + (r.b || []).filter(p => p >= 70).length * 10 + num(r.n) * 0.01, 0),
     "fma-picks-v1": o => num(o.total) + (o.unlocked || []).length,
     "fma-road-guitar-v1": o => Object.keys(o.done || {}).length,
     "fma-routine-v1": o => Object.keys(o.d || {}).length,
@@ -225,6 +227,18 @@ try{ const l = new URLSearchParams(location.search).get("locks"); if(l === "0") 
     },
     // Bass Along: the best score at each speed, from either device. There's nothing else to combine: learned is worked out from the scores
     "fma-bass-along-v1": (a, b) => {
+      const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, r = Object.assign({}, A.r), gb = Object.assign({}, A.gb), max = (x, y) => Math.max(num(x), num(y));
+      for(const [id, q] of Object.entries(B.r || {})){ const p = r[id] || {}; r[id] = Object.assign({}, p, q, { b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }); }
+      for(const [i, v] of Object.entries(B.gb || {})) gb[i] = max(gb[i], v);
+      return JSON.stringify(Object.assign({}, A, B, { r, gb, gw: Object.assign({}, A.gw, B.gw) }));
+    },
+    "fma-guitar-along-v1": (a, b) => {
+      const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, r = Object.assign({}, A.r), gb = Object.assign({}, A.gb), max = (x, y) => Math.max(num(x), num(y));
+      for(const [id, q] of Object.entries(B.r || {})){ const p = r[id] || {}; r[id] = Object.assign({}, p, q, { b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }); }
+      for(const [i, v] of Object.entries(B.gb || {})) gb[i] = max(gb[i], v);
+      return JSON.stringify(Object.assign({}, A, B, { r, gb, gw: Object.assign({}, A.gw, B.gw) }));
+    },
+    "fma-piano-along-v1": (a, b) => {
       const A = JSON.parse(a) || {}, B = JSON.parse(b) || {}, r = Object.assign({}, A.r), gb = Object.assign({}, A.gb), max = (x, y) => Math.max(num(x), num(y));
       for(const [id, q] of Object.entries(B.r || {})){ const p = r[id] || {}; r[id] = Object.assign({}, p, q, { b: [0, 1, 2].map(i => max((p.b || [])[i], (q.b || [])[i])), n: max(p.n, q.n) }); }
       for(const [i, v] of Object.entries(B.gb || {})) gb[i] = max(gb[i], v);

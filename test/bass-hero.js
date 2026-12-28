@@ -62,8 +62,11 @@ const walk = ph => ({ fF: [sin(ph) * 26, Math.max(0, Math.cos(ph)) * 18], fB: [-
 // their bass as a fishing rod: along +x, 0,0 where the near hand holds the body. tip() is where the line comes off
 // Drum Along: a drumstick, the same length and held the same way
 const STICK = `<path d="M-44-7Q-50 0-44 7L40 8 168 3.6V-3.6L40-8z" fill="#E9B872" ${o(5)}/><path d="M-36-1H60" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><ellipse cx="178" cy="0" rx="13" ry="8" fill="#F6D8A2" ${o(5)}/>`;
-const rod = c => { if(window.ALONG === "drums") return STICK; const m = PlayerArt.gear("bass", c).match(/<g transform="rotate\(-45\)[^>]*>([\s\S]*)<\/g><\/svg>/); return m ? m[1] : ""; };
-const rodAt = (x, y, a, s, grip = 74) => { const r = a * PI / 180, q = u => [x + Math.cos(r) * u * s, y + sin(r) * u * s]; return { tr: `translate(${n1(x)} ${n1(y)}) rotate(${n1(a)}) scale(${s})`, tip: q(188), F: q(-6), B: q(grip) }; };
+// Guitar Along: their guitar, which is a little shorter
+// Piano Along: a keytar, the same length as the guitar
+const GTR = ["guitar", "piano"].includes(window.ALONG), TIP = GTR ? 154 : 188;
+const rod = c => { if(window.ALONG === "drums") return STICK; const m = PlayerArt.gear(window.ALONG === "piano" ? "keytar" : GTR ? "guitar" : "bass", c).match(/<g transform="rotate\(-45\)[^>]*>([\s\S]*)<\/g><\/svg>/); return m ? m[1] : ""; };
+const rodAt = (x, y, a, s, grip = 74) => { const r = a * PI / 180, q = u => [x + Math.cos(r) * u * s, y + sin(r) * u * s]; return { tr: `translate(${n1(x)} ${n1(y)}) rotate(${n1(a)}) scale(${s})`, tip: q(TIP), F: q(-6), B: q(grip) }; };
 const parasol = P("M-74-70Q-60-132 0-136 60-132 74-70q-13-11-25 0-12-11-24 0-13-11-25 0-12-11-25 0-12-11-24 0-13-11-25 0z", "#7A3E9D", 5) + P("M-25-70Q-22-122 0-136 22-122 25-70q-13-11-25 0-12-11-25 0z", GOLD, 4) + C(0, -139, 5, "#3E9D5B", 3) + each(7, i => C(-74 + i * 24.7, -66, 4, "#6FD08C", 2.5));
 const beads = (c, r = 13) => `<circle r="${r}" fill="none" stroke="${INK}" stroke-width="8"/><circle r="${r}" fill="none" stroke="${c}" stroke-width="5.5" stroke-dasharray="1 6.4" stroke-linecap="round"/>`;
 const noteSvg = c => `<ellipse rx="8" ry="6" fill="${c}" ${o(3)} transform="rotate(-20)"/><path d="M7-3V-30l12 5" fill="none" ${o(4)}/>`;
