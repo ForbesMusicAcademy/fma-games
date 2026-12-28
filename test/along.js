@@ -25,18 +25,20 @@ const PARTS = ["Intro", "Verse", "Lift", "Chorus", "Ending"], SPEEDS = ["Slow", 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3].map(k => `<img src="${k <= n ? "star-on.png" : "star-off.png"}" alt="">`).join("");
 const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+/* Two songs were swapped on 28 Dec 2026 (sets 0 and 1, at every level). A gig score for an old song mustn't count for the new one, so it moves to p.old, once */
+function newSongs(p){ if(p.songs === 2) return p; for(const k of ["gb", "gw", "film"]) for(const i of [0, 1, 6, 7, 12, 13]) if(p[k] && p[k][i] != null){ p.old = p.old || {}; (p.old[k] = p.old[k] || {})[i] = p[k][i]; delete p[k][i]; } p.songs = 2; return p; }
 const word = med => Math.abs(med) < .015 ? "Right on the beat" : Math.abs(med) < .035 ? "A touch " + (med < 0 ? "early" : "late") : med < 0 ? "Early" : "Late";
 const bar = (n, p) => `<div><b><span>${n}</span><span>${p}%</span></b><div class="bar"><i style="width:${p}%"></i></div></div>`;
 function timeStrip(l){                                             // every note on one line: the middle is right on the beat
   const X = d => 300 + cl(d / .13, -1, 1) * 270, T = (x, a, s) => `<text x="${x}" y="61" ${a} font-family="Work Sans" font-weight="700" font-size="15" fill="#6B6558">${s}</text>`; return `<svg class="time" viewBox="0 0 600 66" role="img" aria-label="Your timing"><rect x="${X(-.05)}" y="4" width="${X(.05) - X(-.05)}" height="38" rx="8" fill="#CFE9D3"/><path d="M30 23H570" stroke="#E8E1D2" stroke-width="4"/><path d="M300 4v38" stroke="#26211f" stroke-width="3"/>`
-    + l.slice(-200).map((n, i) => `<circle cx="${X(n.d).toFixed(1)}" cy="${23 + ((i * 7) % 5 - 2) * 5}" r="5" fill="#8ECAE6" stroke="#26211f" stroke-width="1.5"/>`).join("") + T(30, "", "Early") + T(570, 'text-anchor="end"', "Late") + "</svg>";
+    + l.slice(-200).map((n, i) => `<circle cx="${X(n.d).toFixed(1)}" cy="${23 + ((i * 7) % 5 - 2) * 5}" r="5" fill="${Math.abs(n.d) <= .05 ? "#3E7D4C" : n.d < 0 ? "#1F6F96" : "#C25E00"}" stroke="#26211f" stroke-width="1.5"/>`).join("") + T(30, "", "Early") + T(570, 'text-anchor="end"', "Late") + "</svg>";
 }
 function make(h){
-  const { PASS, DIAMOND, stars: starsOf, fastest } = BassAlong, Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = (!Q.has("locks") || Q.get("locks") === "0") && (TRY || Q.has("teacher") || !!window.FMA_UNLOCK_ALL), SETS = h.sets, FIRST = N * 5;      // ?locks = see it the way a student does
+  const { PASS, DIAMOND, ORDER, stars: starsOf, fastest } = BassAlong, Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = (!Q.has("locks") || Q.get("locks") === "0") && (TRY || Q.has("teacher") || !!window.FMA_UNLOCK_ALL), SETS = h.sets, FIRST = N * 5;      // ?locks = see it the way a student does
   const L = {}, LIST = []; SETS.forEach((s, i) => s.items.forEach((l, k) => { L[l.id] = { id: l.id, name: l.name, idea: l.idea, part: PARTS[k], set: i }; LIST.push(l.id); }));
 
   /* ---------- progress ---------- */
-  const KEY = fmaKey(h.key), P = Object.assign({ r: {}, gb: {}, gw: {} }, TRY ? {} : read(KEY)), save = () => { if(!TRY) write(KEY, P); }, fails = {};
+  const KEY = fmaKey(h.key), P = Object.assign({ r: {}, gb: {}, gw: {} }, TRY ? {} : newSongs(read(KEY))), save = () => { if(!TRY) write(KEY, P); }, fails = {};
   const rec = id => Object.assign({ b: [0, 0, 0], n: 0 }, P.r[id]), beaten = id => fastest(P.r[id]), learned = id => beaten(id) > 0, did = id => learned(id) || !!rec(id).w;
   const ids = i => SETS[i].items.map(l => l.id), won = i => (P.gb[i] || 0) >= PASS, gigDone = i => won(i) || !!P.gw[i];
   const lvl = i => Math.floor(i / N), lvlOpen = i => i < N || OPEN || (P.gb[i - N] || 0) >= UP;
@@ -47,7 +49,7 @@ function make(h){
   // played: a gig that would open another level with 3 stars, then any speed not beaten yet
   const stuck = i => (fails["gig" + i] || 0) >= STUCK || ids(i).some(x => (fails[x] || 0) >= STUCK);
   function suggest(){
-    const c = P.last || 0, l = lvl(c) * N, near = Array.from({ length: N }, (_, k) => l + (c - l + k) % N), todo = near.concat(SETS.map((_, i) => i).filter(i => !near.includes(i))).filter(i => setOpen(i) && !gigDone(i)), i = todo.find(x => !stuck(x)) ?? todo[0];
+    const c = P.last || 0, l = lvl(c) * N, near = Array.from({ length: N }, (_, k) => l + ORDER[(ORDER.indexOf(c - l) + k) % N]), todo = near.concat([0, 1, 2].flatMap(q => ORDER.map(k => k + q * N)).filter(i => !near.includes(i))).filter(i => setOpen(i) && !gigDone(i)), i = todo.find(x => !stuck(x)) ?? todo[0];
     if(i != null){ const id = ids(i).find(x => !did(x) && (fails[x] || 0) < STUCK); return id ? pick(id) : { kind: "gig", set: i }; }
     const g = SETS.findIndex((_, i) => i + N < SETS.length && lvlOpen(i) && won(i) && !lvlOpen(i + N)); if(g >= 0) return { kind: "gig", set: g };
     const id = LIST.find(x => setOpen(L[x].set) && beaten(x) < 3 && (fails[x] || 0) < STUCK) || LIST[LIST.length - 1]; return pick(id, Math.max(0, SPEEDS.findIndex((_, i) => rec(id).b[i] < PASS)));
@@ -66,7 +68,7 @@ function make(h){
       + ids(i).map(id => { const l = L[id], d = did(id); return `<button class="g ${s.id === id ? "here" : ""} ${d ? "done" : ""}" data-id="${id}" aria-label="${esc(l.name)}, the ${l.part}. ${d ? "Learned" : "Not learned yet"}"><div class="pic">${BassWorld.icon(id)}</div><div class="n"><div>${esc(l.name)}<small>${l.part}</small></div><span>${top(id) || !rec(id).w ? starRow(top(id)) : "<em>Played</em>"}</span></div></button>`; }).join("")
       + `<button class="g gig ${s.kind === "gig" && s.set === i ? "here" : ""} ${wonIt ? "won" : can ? "can" : ""}" data-gig="${i}" aria-label="The gig, ${esc(st.song.name)}. ${won(i) ? "Won, best " + pct + "%" : wonIt ? "Played" : can ? "Ready to play" : n + " of 5 parts learned"}"><div class="pic">${BassWorld.gig(n, wonIt)}${won(i) ? `<strong>${pct}%</strong>` : ""}</div><div class="n"><div>${won(i) ? "\u2713 Gig won" : wonIt ? "\u2713 Gig played" : can ? "Play the gig" : "The gig"}<small>${esc(st.song.name)}</small></div><span>${won(i) ? starRow(starsOf(pct)) : wonIt || can ? "" : `<u>${n} / 5</u>`}</span></div></button></div>${more && won(i) && !lvlOpen(i + N) ? `<p class="hint">3 stars on this gig opens ${more}</p>` : ""}` : "") + "</div>";
   }
-  const html = s => Array.from({ length: N }, (_, k) => card(showing(k, s), s)).join("");
+  const html = s => ORDER.map(k => card(showing(k, s), s)).join("");
   function wire(root, s){
     root.querySelectorAll("[data-room]").forEach(e => { const i = +e.dataset.room; BassHero.banner(e, i, setOpen(i) ? ids(i).filter(did).length : -1); });
     root.querySelectorAll(".g[data-id]").forEach(b => { b.onclick = () => { h.sel = pick(b.dataset.id); at[L[b.dataset.id].set % N] = null; h.ready(h.open); }; });
@@ -79,7 +81,7 @@ function make(h){
     $("playNext").onclick = () => { h.sel = s; h.ready(h.open); }; PlayerArt($("me"), Player.get()); $("sets").innerHTML = html(s); wire($("sets"), s); cards.button();
   }
   // the characters they've won: one for each gig, at each level (gig-cards.js)
-  const cards = window.GigCards && $("cardsBtn") ? GigCards.make({ gb: () => TRY ? P.gb : GigCards.both(P.gb, (read(fmaKey(h.key === "fma-bass-along-v1" ? "fma-drum-along-v1" : "fma-bass-along-v1")) || {}).gb), places: BassWorld.PLACES.map(p => p.name), button: $("cardsBtn"), all: Q.has("cards") }) : { button(){}, after: () => Promise.resolve() };
+  const cards = window.GigCards && $("cardsBtn") ? GigCards.make({ gb: () => TRY ? P.gb : GigCards.both(P.gb, newSongs(read(fmaKey(h.key === "fma-bass-along-v1" ? "fma-drum-along-v1" : "fma-bass-along-v1"))).gb), places: BassWorld.PLACES.map(p => p.name), button: $("cardsBtn"), all: Q.has("cards") }) : { button(){}, after: () => Promise.resolve() };
 
   /* ---------- before and after a round ---------- */
   const face = st => { $("playView").dataset.st = st; };

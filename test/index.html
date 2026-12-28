@@ -498,7 +498,8 @@ let band = null;
 function layout(){
   if(!INST) return;
   if(!band){ // the cards: worked out from the best score at each gig in both games. ?cards shows them all
-    const cards = GigCards.make({ gb: () => GigCards.both((read("fma-bass-along-v1") || {}).gb, (read("fma-drum-along-v1") || {}).gb), places: ["Parade Street", "Boat Shed", "Town Hall", "The Arcade", "Blues Club", "Funk Palace"], button: $("cardsBtn"), all: new URLSearchParams(location.search).has("cards") });
+    const gigs = k => { const p = read(k) || {}; return p.songs === 2 ? p.gb : Object.fromEntries(Object.entries(p.gb || {}).filter(e => e[0] % 6 > 1)); };      // two songs were swapped on 28 Dec 2026: see newSongs in along.js
+    const cards = GigCards.make({ gb: () => GigCards.both(gigs("fma-bass-along-v1"), gigs("fma-drum-along-v1")), places: ["Parade Street", "Boat Shed", "Town Hall", "The Arcade", "Blues Club", "Funk Palace"], button: $("cardsBtn"), all: new URLSearchParams(location.search).has("cards") });
     cards.button(); const n = GigCards.EVERY().filter(GigCards.has).length; $("cardsBtn").textContent = `Your cards: ${n} of ${GigCards.EVERY().length}`; $("cardsBtn").hidden = !n && !["bass", "drums"].includes(INST);
     band = FMABand($("band"), { inst: INST, me: $("me"), onNew: () => card && card.pose("wave", 1500) }); }
   const at = band.layout(); if(!at) return; const mk = $("makeMe");      // up and to the left of them, clear of the drummer's face

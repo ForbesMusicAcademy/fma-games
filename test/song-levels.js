@@ -5,44 +5,11 @@
    On 28 Dec 2026 Dave asked for Beginner to be truly beginner: walking, leading notes, octaves in quavers, semiquavers, ghost notes, paradiddles and
    the shuffle came up from there to here.
    Bass tab marks, after the fret: h = hammer on, or pull off if the fret is lower   s = slide   x = dead note (heard and shown, not marked)
-   A bass part: id, name, the one new idea, four bars, the band's kick, rung (starts some bars off the root, on purpose). Drums as in drum-along-data.js */
+   A bass part: id, name, the one new idea, four bars, the band's kick, rung (starts some bars off the root, on purpose),
+   tune (the bass has the song's own tune, so the roots are left to the others). Drums as in drum-along-data.js */
 (function(root){
 "use strict";
-const kit = () => ({ k: [0, 2], s: [1, 3], h: [0, .5, 1, 1.5, 2, 2.5, 3, 3.5] }), L = (id, name, idea, bars, rung) => ({ id, name, idea, bars, rung, drums: kit() });
-const BASS = {
-  Intermediate: [
-    L("si1", "Three, Three, Two", "Count 3, 3, 2 on open strings", ["D0:dq D0:dq D0:q", "A0:dq A0:dq A0:q", "D0:dq D0:dq D0:q", "A0:dq A0:dq A0:q"]),
-    L("si2", "Tuba Time", "Swap to a second note, with gaps between", ["D0:q r:q A0:q r:q", "D0:q r:q A0:q r:q", "D0:dq A0:dq D0:q", "D0:q r:q A0:q r:q"]),
-    L("si3", "Stepping Out", "Walk up two frets at a time, and back", ["D0:q r:q A0:q r:q", "D0:q D2:q D4:q D2:q", "D0:dq A0:dq D0:q", "E0:q r:q E0:q r:q"]),
-    L("si4", "One Fret Below", "Beat 4 leads up to the next note", ["A0:q r:q A0:q A4:q", "D0:q r:q A0:q r:q", "D0:q r:q D0:q D4:q", "G0:q r:q D0:q r:q"]),
-    L("si5", "Hammer Home", "Hammer on: one pluck, two notes", ["G0:q r:q D0:q r:q", "D0:q A0:q D0:e D2h:e D4:q", "A0:q E0:q A0:e A2h:e A4:q", "D0:q A0:q D0:h"]) ],
-  Advanced: [
-    L("sa1", "Ghost Steps", "Dead notes: a click with no pitch", ["D0:q Dx:e A0:q Dx:e D0:q", "A0:q Ax:e E0:q Ax:e A0:q", "D0:q Dx:e A0:q Dx:e D0:q", "A0:q Ax:e E0:q Ax:e A4:q"]),
-    L("sa2", "Bourbon Street Walk", "A new note on every beat, going somewhere", ["D0:q D4:q G2:q G4:q", "G5:q G4:q G2:q D4:q", "D0:q D2:q D3:q D4:q", "G2:q D4:q D0:q A0:q"], 1),
-    L("sa3", "Slide Trombone", "Slide a fret, into the happy note", ["D0:q r:e D3:e D4s:q r:q", "D0:q r:e D3:e D4s:q A0:q", "D0:q r:e D3:e D4s:q r:q", "E0:q r:e E3:e E4s:q A2:q"]),
-    L("sa4", "Beat Them to It", "Land early, then leave beat 1 empty", ["A0:q A4:q E0:q r:e D0:e", "r:q D4:q G2:q r:e D0:e", "r:q D4:q G5:q r:e G0:e", "r:q D0:q G0:q r:q"], 1),
-    L("sa5", "Three Over Two", "Three even notes in the space of two beats", ["G0:q r:e D4:e G0:h", "D0:l D4:l G2:l D0:q r:q", "A0:l A4:l D2:l A0:q A4:q", "D0:q A0:q D0:h"]) ]
-};
-
-const Q = s => [1, s], E = s => [2, s], X8 = "hh hh hh hh hh hh hh hh", BACK = E(". . sn . . . sn ."), K13 = Q("k . k ."), G = (id, name, idea, bars) => ({ id, name, idea, bpm: 120, bars });
-const BEAT = { R: E(X8), L: BACK, F: K13 }, HITS = { R: Q("sn sn cr ."), L: Q(". . . ."), F: Q("k k k .") };
-// a street-parade snare: right, left, right, left. The loud ones are the pattern
-const CLAVE3 = { stick: 1, soft: 1, R: E("sn> . sn . sn . sn> ."), L: E(". sn . sn> . sn . sn"), F: K13 }, CLAVE2 = { stick: 1, soft: 1, R: E("sn . sn> . sn> . sn ."), L: E(". sn . sn . sn . sn"), F: K13 };
-const DRUMS = {
-  Intermediate: [
-    G("dotted", "Three, Three, Two", "Your kick counts 3, 3, 2", [{ R: E(X8), L: BACK, F: E("k . . k . . k .") }]),
-    G("di2", "Street Parade", "Both hands on the snare, loud on 3, 3, 2", [CLAVE3]),
-    G("di3", "Toms Talk Back", "Move the loud notes to the toms", [{ stick: 1, soft: 1, R: E("fl> . sn . sn . fl> ."), L: E(". sn . hi> . sn . sn"), F: K13 }]),
-    G("di4", "Open and Shut", "Open the hats at the end of the bar", [{ R: E("hh hh hh hh hh hh hh hho"), L: BACK, F: K13 }]),
-    G("di5", "Three Hits", "Fill, then stop with the band", [BEAT, BEAT, { say: { 2: "Fill" }, stick: 1, R: E("hh hh hh hh sn . hi ."), L: E(". . sn . . sn . fl"), F: K13 }, HITS]) ],
-  Advanced: [
-    G("da1", "The Clave", "Loud notes over two bars: three, then two", [CLAVE3, CLAVE2]),
-    G("da2", "The Big Four", "Everything leans on beat 4", [CLAVE3, { stick: 1, soft: 1, R: E("sn . sn . sn . cr ."), L: E(". sn . sn . sn . ."), F: Q("k . k k") }]),
-    G("da3", "Press Roll", "Buzz between the loud notes", [{ stick: 1, soft: 1, R: E("sn> . sn . sn . sn> ."), L: E(". sn . sn> . snz . ."), F: K13 }]),
-    G("da4", "Two Conversations", "The ride stays, your left hand chatters", [{ R: E("rd rd rd rd rd rd rd rd"), L: E(". . sn . . sng sn sng"), F: E("k . . k . . k .") }]),
-    G("da5", "Rolling Threes", "Three notes a beat, all round the kit", [CLAVE3, CLAVE2, { stick: 1, say: { 0: "Triplets" }, R: [3, "sn . sn . hi . mi . mi . fl ."], L: [3, ". sn . hi . hi . mi . fl . fl"], F: K13 }, HITS]) ]
-};
-root.SongLevels = { NAMES: ["Beginner", "Intermediate", "Advanced"], BASS, DRUMS };
+root.SongLevels = { NAMES: ["Beginner", "Intermediate", "Advanced"] };
 })(typeof window !== "undefined" ? window : globalThis);
 
 (function(root){
@@ -53,32 +20,63 @@ const Q = s => [1, s], E = s => [2, s], T = s => [3, s], S = s => [4, s], X8 = "
 const G = (id, name, idea, bars) => ({ id, name, idea, bpm: 100, bars }), hat = (F, L, R) => ({ R: R || E(X8), L: L || BACK, F: F || K13 });
 const END = { R: Q("cr . . ."), L: Q(". . . ."), F: Q("k . . .") }, HITS = { R: Q("sn sn cr ."), L: Q(". . . ."), F: Q("k k k .") };
 
-/* ---------- 1 Drunken Sailor: E minor and D. A rock band on a boat ---------- */
-const sailor = { BASS: {
+/* ---------- 0 Red Dirt Thunder: riff rock in E minor. A guitar band with the amps up ---------- */
+const DEAD = (a, n) => `${a}0:e ${a}x:s ${a}0:s`, GAL = a => `${DEAD(a)} ${DEAD(a)} ${a}0:q r:q`, RIFF = ["D2:e D2:e r:e D0:e D2:q r:q", "D2:e D2:e r:e D0:e D2:e G0:e G2:q"], KR = [0, .5, 1.5, 2];
+const road = { BASS: {
   Intermediate: [
-    L("i11", "High Sails", "Jump up to the same note, higher", two("E0:q r:q D2:q r:q", "E0:q r:q D2:q r:q").slice(0, 2).concat(["A5:q r:q G7:q r:q", "A5:q r:q G7:q r:q"])),
-    L("i12", "Spell the Chord", "One, three, five: the chord's own notes", ["E0:q E0:e E3:e A2:q r:q", "E0:q E0:e E3:e A2:q r:q", "D0:q D0:e D4:e G2:q r:q", "D0:q D0:e D4:e G2:q r:q"]),
-    L("i13", "Rest, Then Push", "Miss beats 2 and 3, and play just after them", ["E0:q r:e E0:e r:e E0:e E0:q", "E0:q r:e E0:e r:e E0:e E0:q", "D0:q r:e D0:e r:e D0:e D0:q", "E0:q r:e E0:e r:e E0:e E0:q"], [0, 1.5, 2.5]),
-    L("i14", "Walk the Plank", "Climb up to the D, then back down", ["E0:q r:q A2:q r:q", "E0:q E3:q A2:q A4:q", "D0:q r:q A0:q r:q", "D0:q A0:q A2:q E2:q"]),
-    L("i15", "Flick It Off", "Pull off: your finger plucks as it leaves", ["E0:h E3:e E0h:e r:q", "E0:h E3:e E0h:e E0:q", "D0:h D2:e D0h:e E2:q", "E0:w"]) ],
+    L("r11", "Riff and a Gap", "A riff. The gap is part of it", [...RIFF, ...RIFF], KR),
+    L("r12", "Slip Into It", "The last quaver is one fret below home", ["E0:e E0:e E0:e E0:e E0:e E0:e E0:e A4:e", "D0:e D0:e D0:e D0:e D0:e D0:e D0:e E4:e", "A0:e A0:e A0:e A0:e A0:e A0:e A0:e A4:e", "D0:e D0:e D0:e D0:e D0:e D0:e D0:e E2:e"]),
+    L("r13", "Spell the Chord", "One, three, five: the chord's own notes", ["E3:q E3:e A2:e D0:q r:q", "A0:q A0:e A3:e D2:q r:q", "D0:q D0:e D4:e G2:q r:q", "A0:q A0:e A3:e D2:q r:q"]),
+    L("r14", "Push!", "Change chord half a beat early", ["E0:q E0:q E0:q E0:e E3:e", "r:e E3:e E3:q E3:q E3:e D0:e", "r:e D0:e D0:q D0:q D0:e E0:e", "r:e E0:e E0:q E0:h"], [0, 2, 3.5]),
+    L("r15", "Thunder", "The riff, then climb by frets to the end", [...RIFF, "A0:q A2:q D0:q D1:q", "D2:w"], KR) ],
   Advanced: [
-    L("a11", "The Gallop", "Long, short-short, like a horse", ["E0:e Ex:s E0:s E0:e Ex:s E0:s E0:q r:q", "E0:e Ex:s E0:s E0:e Ex:s E0:s E0:q r:q", "D0:e Dx:s D0:s D0:e Dx:s D0:s D0:q r:q", "D0:e Dx:s D0:s D0:e Dx:s D0:s D0:q r:q"], [0, 1, 2]),
-    L("a12", "Anchor Note", "A low note, with a tune moving on top", ["E0:e A2:e E0:e D0:e E0:e D2:e E0:e D0:e", "E0:e A2:e E0:e D0:e E0:e D2:e E0:e D0:e", "D0:e D4:e D0:e G2:e D0:e G4:e D0:e G2:e", "D0:e D4:e D0:e G2:e D0:e G4:e D0:e G2:e"]),
-    L("a13", "Over the Bar Line", "Every third quaver, over the bar line", ["E0:dq A2:dq E0:q", "r:e E0:dq A2:dq E0:e", "D0:dq A0:dq D0:e E0:e", "r:e E0:dq A2:dq E0:e"], [0, 1.5, 3]),
-    L("a14", "Heave Ho", "Slide up into the high note", ["E0:q r:e A5:e A7s:q r:q", "E0:q r:e A5:e A7s:h", "D0:q r:e G6:e G7s:q r:q", "D0:q r:e G6:e G7s:q G4:q"]),
-    L("a15", "Mind the Hole", "A fill with a gap in it. The silence counts", ["E0:q E3:e A0:e r:e A2:e D0:q", "D2:q D0:e A2:e r:e A0:e E3:q", "D0:q D4:e G2:e r:e G4:e D4:q", "E0:w"], [0, 1, 2.5]) ] }, DRUMS: {
+    L("r21", "The Gallop", "Long, short-short, like a horse", [GAL("E"), GAL("E").replace("E0:q r:q", "D0:e D2:e r:q"), GAL("E"), GAL("E").replace("E0:q r:q", "D0:e D2:e r:q")], [0, 1, 2]),
+    L("r22", "Anchor Note", "A low note, with a tune moving on top", ["E0:e A2:e E0:e D0:e E0:e D2:e E0:e A2:e", "D0:e D4:e D0:e G2:e D0:e G4:e D0:e D4:e", "A0:e D2:e A0:e G0:e A0:e G2:e A0:e G0:e", "D0:e D4:e D0:e G2:e D0:e G4:e D0:e G2:e"]),
+    L("r23", "Slide to the Top", "Slide up two frets, into the high note", ["E3:q r:e D3:e D5s:q r:q", "A0:q r:e D5:e D7s:q r:q", "D0:q r:e G5:e G7s:q r:q", "A0:q r:e D5:e D7s:q r:q"]),
+    L("r24", "Iron Engine", "Dead notes between the low and the high", ["E0:e Ex:s E0:s D2:e Ex:e E0:e Ex:s E0:s D2:e Ex:e", "E3:e Ex:s E3:s D5:e Dx:e E3:e Ex:s E3:s D5:e Dx:e", "D0:e Dx:s D0:s G7:e Gx:e D0:e Dx:s D0:s G7:e Gx:e", "E0:e Ex:s E0:s D2:e Ex:e E0:e Ex:s E0:s D2:e Ex:e"]),
+    L("r25", "Flick It Off", "Pull off: your finger plucks as it leaves", [GAL("E"), "E0:q D2:e D0h:e A2:e A0h:e E3:e E0h:e", "A0:e A0:e A2:e A3:e D0:e D0:e D1:e D1:e", "D2:w"], [0, 1, 2]) ] }, DRUMS: {
   Intermediate: [
-    G("di11", "Stomp the Deck", "Your right hand moves to the floor tom", [{ R: E("fl fl fl fl fl fl fl fl"), L: BACK, F: K13 }]),
-    G("di12", "Between the Beats", "Two kicks land between the beats", [hat(E("k . . k . k . ."))]),
-    G("di13", "Fat Snare", "A flam on every backbeat", [hat(E("k . . . k k . ."), E(". . snf . . . snf ."), E("hh hh . hh hh hh . hh"))]),
-    G("di14", "Loose Hats", "One big open hat on every beat", [hat(E("k . . k k . . ."), 0, Q("hho hho hho hho"))]),
-    G("di15", "Quick Way Down", "A semiquaver fill down the drums", [hat(), hat(), { say: { 2: "Fill" }, R: S("hh . hh . hh . hh . sn . sn . hi . . ."), L: S(". . . . sn . . . . sn . sn . hi . fl"), F: K13 }, END]) ],
+    G("dr11", "Kick the Riff", "Your foot copies the bass riff", [hat(E("k k . k k . . ."))]),
+    G("dr12", "Between the Beats", "Two kicks land between the beats", [hat(E("k . . k . k . ."))]),
+    G("dr13", "Loose Hats", "One big open hat on every beat", [hat(E("k . . k k . . ."), 0, Q("hho hho hho hho"))]),
+    G("dr14", "Push!", "Crash on the and of 4, a bit early", [hat(E("k . . . k . . k"), 0, E("hh hh hh hh hh hh . cr")), hat(E("k . . . k . . k"), 0, E(". hh hh hh hh hh . cr"))]),
+    G("dr15", "Quick Way Down", "A semiquaver fill down the drums", [hat(E("k k . k k . . .")), hat(E("k k . k k . . .")), { say: { 2: "Fill" }, R: S("hh . hh . hh . hh . sn . sn . hi . . ."), L: S(". . . . sn . . . . sn . sn . hi . fl"), F: K13 }, END]) ],
   Advanced: [
-    G("da11", "Galloping Foot", "Quick double kicks from one foot", [hat(S("k . . k k . . . k . . k k . . ."))]),
-    G("da12", "Early Snare", "The second snare comes in early", [hat(E("k . . k . . k ."), E(". . sn . . sn . ."))]),
-    G("da13", "Every Third Note", "Loud ones every three, over the bar line", [{ stick: 1, soft: 1, R: E("fl> . sn . sn . fl> ."), L: E(". sn . hi> . sn . sn"), F: K13 }, { stick: 1, soft: 1, R: E("sn . sn . fl> . sn ."), L: E(". hi> . sn . sn . hi>"), F: K13 }]),
-    G("da14", "Crash Early", "Crash on the and of 4, a bit early", [hat(E("k . . k k . . k"), 0, E("hh hh hh hh hh hh . cr")), hat(E("k . k . k . . ."), 0, E(". hh hh hh hh hh hh hh"))]),
-    G("da15", "With the Bass", "Take the bass rhythm round the drums", [hat(), { R: E("sn . hi . . . fl ."), L: E(". . . hi . fl . ."), F: Q("k . . .") }, { R: E("snf . hi . . . fl ."), L: E(". . . mi . fl . ."), F: Q("k . . .") }, END]) ] } };
+    G("dr21", "Galloping Foot", "Quick double kicks from one foot", [hat(S("k . . k k . . . k . . k k . . ."))]),
+    G("dr22", "Early Snare", "The second snare comes in early", [hat(E("k . . k . . k ."), E(". . sn . . sn . ."))]),
+    G("dr23", "Every Third Note", "Loud ones every three, over the bar line", [{ stick: 1, soft: 1, R: E("fl> . sn . sn . fl> ."), L: E(". sn . hi> . sn . sn"), F: K13 }, { stick: 1, soft: 1, R: E("sn . sn . fl> . sn ."), L: E(". hi> . sn . sn . hi>"), F: K13 }]),
+    G("dr24", "Ghosts in the Thunder", "Quiet snares hiding round the loud ones", [hat(S("k . . k . . . . k . k . . . . ."), S(". . sng . sn . . sng . sng . . sn . . sng"))]),
+    G("dr25", "With the Band", "Take the band's rhythm round the drums", [hat(E("k k . k k . . .")), { R: E("sn . hi . . . fl ."), L: E(". . . hi . fl . ."), F: Q("k . . .") }, { R: E("snf . hi . . . fl ."), L: E(". . . mi . fl . ."), F: Q("k . . .") }, END]) ] } };
+
+/* ---------- 1 In the Hall of the Mountain King: E minor, and a creep down by frets. Quiet, then louder and louder ---------- */
+const LOW = { R: E("fl fl fl fl fl fl fl fl"), L: BACK, F: K13 }, TUNE1 = { stick: 1, R: E("sn . sn . sn . sn ."), L: E(". sn . sn . sn . ."), F: K4 }, TUNE2 = { stick: 1, R: E("sn . sn . fl . fl ."), L: E(". sn . . . fl . ."), F: K4 }, SLAM = { R: Q("cr . cr ."), L: Q(". . . ."), F: K13 };
+const climb = { stick: 1, soft: 1, R: S("fl> . sn . mi> . sn . hi> . sn . sn> . sn ."), L: S(". sn . sn . sn . sn . sn . sn . sn . sn"), F: K4 }, dark = { stick: 1, soft: 1, R: S("sng . sng . sn> . sng . sng . sng . sn> . sng ."), L: S(". sng . sng . sng . sng . sng . sng . sng . sng"), F: K13 };
+const tune = (id, name, idea, bars) => Object.assign(L(id, name, idea, bars, [0, 1, 2, 3], 1), { tune: 1 });
+const king = { BASS: {
+  Intermediate: [
+    L("k11", "Long Shadows", "Root, then the five, with silence between", ["E0:q r:q A2:q r:q", "E0:q r:q A2:q r:q", "E0:q r:q A2:q r:q", "D0:q r:q G2:q r:q"]),
+    L("k12", "Jumping Shadows", "The high note jumps in between the beats", ["E0:q r:e D2:e E0:q r:e D2:e", "E2:q r:e D4:e E1:q r:e D3:e", "E0:q r:e D2:e E0:q r:e D2:e", "E3:q r:e D5:e E3:q r:e D5:e"]),
+    L("k13", "Up the Mountain", "Quavers, then one step to the next chord", ["A2:e A2:e A2:e A2:e A2:e A2:e A2:e A3:e", "A4:e A4:e A4:e A4:e A3:e A3:e A3:e A3:e", "A2:e A2:e A2:e A2:e A2:e A2:e A2:e A4:e", "D0:e D0:e D0:e D0:e D0:e D0:e D0:e E3:e"], [0, 1, 2, 3]),
+    tune("k14", "The King's Tune", "Now the bass plays the tune", ["E0:e E2:e E3:e A0:e A2:e E3:e A2:q", "A1:e E2:e A1:q A0:e E1:e A0:q", "E0:e E2:e E3:e A0:e A2:e E3:e A2:e D2:e", "D0:e A2:e E3:e A2:e D0:h"]),
+    L("k15", "Run and Hide", "The tune, then stop dead with the band", ["E0:e E2:e E3:e A0:e A2:e E3:e A2:q", "E0:q r:q E0:q r:q", "E0:e E2:e E3:e A0:e A2:e E3:e A2:e D2:e", "E0:q r:q E0:h"]) ],
+  Advanced: [
+    L("k21", "Ghost Steps", "Dead notes: a click with no pitch", ["E0:q Ex:e A2:q Ex:e E0:q", "E0:q Ex:e A2:q Ex:e E0:q", "E0:q Ex:e A2:q Ex:e E0:q", "D0:q Dx:e G2:q Dx:e D0:q"]),
+    L("k22", "Surround It", "One fret below, one fret above, then land", ["E0:q r:q E0:q E1:e E3:e", "E2:q r:e E0:e E1:q r:e E1:e", "E0:q r:q E0:q E2:e E4:e", "E3:q r:q E3:q A1:e A3:e"]),
+    L("k23", "The Chase", "Quick, quick, long, like running feet", ["A2:s A2:s A2:e A2:q A2:s A2:s A2:e A2:q", "A4:s A4:s A4:e A4:q A3:s A3:s A3:e A3:q", "A2:s A2:s A2:e A2:q A2:s A2:s A2:e A2:q", "D0:s D0:s D0:e D0:q D0:s D0:s D0:e D0:q"], [0, 1, 2, 3]),
+    tune("k24", "On the Peak", "The tune again, high up the neck", ["D2:e D4:e D5:e G2:e G4:e D5:e G4:q", "G3:e D4:e G3:q G2:e D3:e G2:q", "D2:e D4:e D5:e G2:e G4:e D5:e G4:e D2:e", "G7:e G4:e D5:e G4:e G7:h"]),
+    L("k25", "The Way Out", "A stop, then a quick fall down the strings", ["E0:s E0:s E0:e r:q E0:s E0:s E0:e r:q", "E0:q r:q D2:s D0:s A2:e E3:q", "E0:s E0:s E0:e r:q E0:s E0:s E0:e r:q", "E0:q r:q E0:h"]) ] }, DRUMS: {
+  Intermediate: [
+    G("dk11", "Tiptoe", "Keep it quiet: rim, not drum", [{ R: Q("hh hh hh hh"), L: Q(". snx . snx"), F: K13 }]),
+    G("dk12", "Low Rumble", "Your hat hand moves to the floor tom", [LOW]),
+    G("dk13", "Up the Mountain", "A snare on every beat, over the rumble", [{ R: LOW.R, L: Q("sn sn sn sn"), F: K13 }]),
+    G("dk14", "The King's Tune", "Play the rhythm of the tune", [TUNE1, TUNE2]),
+    G("dk15", "Hit and Hide", "Count the silence between the hits", [TUNE1, SLAM, TUNE1, SLAM]) ],
+  Advanced: [
+    G("dk21", "Whispers", "Quick quiet notes, loud on 2 and 4", [dark]),
+    G("dk22", "Giant Steps", "A flam on every backbeat, over the toms", [{ R: E("fl fl . fl fl fl . fl"), L: E(". . snf . . . snf ."), F: E("k . . k k . . k") }]),
+    G("dk23", "Climb the Toms", "The loud notes climb, drum by drum", [climb]),
+    G("dk24", "The Chase", "Snare between every beat, foot on it", [{ R: Q("rd rd rd rd"), L: E(". sn . sn . sn . sn"), F: K4 }, { R: E("rd . rd . rd . rd rd"), L: E(". sn . sn . sn . sn"), F: E("k . k . k k k .") }]),
+    G("dk25", "Hands, Hands, Foot, Foot", "The kick finishes every beat of the fill", [climb, SLAM, { stick: 1, say: { 0: "Fill" }, R: S("sn . . . hi . . . mi . . . fl . . ."), L: S(". sn . . . hi . . . mi . . . fl . ."), F: S("k . k k . . k k . . k k . . k k") }, END]) ] } };
 
 /* ---------- 2 Pachelbel's Canon: two chords a bar. A gentle band ---------- */
 const canon = { BASS: {
@@ -191,22 +189,22 @@ const funk = { BASS: {
     G("da54", "Slip and Snap", "The backbeat slips, then snaps back", [hat(S("k . . . . . . . k . k . . . . .")), hat(S("k . k . . . . . k . k . . . . ."), E(". . . sn . . . sn"))]),
     G("da55", "Flam Everything", "Four quick notes, then a flam on every drum", [BARK, GHA, { stick: 1, say: { 0: "Fill" }, R: S("sn . sn . snf . . . hif . . . flf . . ."), L: S(". sn . sn . . hif . . . mif . . . flf ."), F: K13 }, END]) ] } };
 
-const A = root.SongLevels; A.SONGS = [{ BASS: A.BASS, DRUMS: A.DRUMS }, sailor, canon, koro, blues, funk];
+const A = root.SongLevels; A.SONGS = [road, king, canon, koro, blues, funk];
 // full speed for practising each drum part: the gig plays at 80% of it, as in the bass game
-[null, 116, 88, 90, 108, 88].forEach((b, i) => { if(b) for(const l in A.SONGS[i].DRUMS) A.SONGS[i].DRUMS[l].forEach(g => { g.bpm = b; }); });
+[116, 112, 88, 90, 108, 88].forEach((b, i) => { if(b) for(const l in A.SONGS[i].DRUMS) A.SONGS[i].DRUMS[l].forEach(g => { g.bpm = { dk23: 92, dk25: 92 }[g.id] || b; }); });
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* ---------- what each set is called: [bass, drums] ---------- */
 (function(root){
 root.SongLevels.WORDS = { Intermediate: [
-  [["Street parade", "Threes, steps and a hammer-on"], ["Street parade", "Kicks in threes, loud toms"]],
-  [["On deck", "Octaves, chord notes and pull-offs"], ["On deck", "Flams, open hats, new kicks"]],
+  [["Riff rock", "Riffs, pushes and chord notes"], ["Riff rock", "Kick the riff, crash early"]],
+  [["The King's tune", "Shadows, steps, then the tune itself"], ["The King's tune", "Rims, rumbles and hits"]],
   [["Opening up", "Big shapes and chord notes"], ["Quick and quiet", "Semiquavers and ghost notes"]],
   [["Dance lines", "Octaves and leading notes"], ["Rudiments on the kit", "Doubles, paradiddles and flams"]],
   [["Walking blues", "Walk, stop and turn around"], ["Shuffle and swing", "Three notes hide in every beat"]],
   [["Fills and funk", "Off-beats, dead notes and slides"], ["Getting funky", "Rimshots, ghosts and gaps"]] ], Advanced: [
-  [["Bourbon Street", "Dead notes, slides, landing early"], ["Bourbon Street", "The clave, rolls and the Big Four"]],
-  [["Full sail", "Gallops, slides and gaps"], ["Full sail", "Fast feet and loud threes"]],
+  [["Full thunder", "Gallops, slides and pull-offs"], ["Full thunder", "Fast feet, ghosts and loud threes"]],
+  [["The great escape", "Dead notes, and the tune up high"], ["The great escape", "Whispers, flams and climbing toms"]],
   [["Grand hall", "Slides, runs and early notes"], ["Grand hall", "Breathing hats, drags and threes"]],
   [["Wild dance", "Dead notes, threes and long runs"], ["Wild dance", "Disco hands, sixes and ghosts"]],
   [["Late set", "Skips, triplets and long walks"], ["Late set", "Ghosted shuffles, a busy left hand"]],

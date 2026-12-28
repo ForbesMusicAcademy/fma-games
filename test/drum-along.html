@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fma-style.css?v=7">
-<link rel="stylesheet" href="along.css?v=3">
+<link rel="stylesheet" href="along.css?v=4">
 <link rel="stylesheet" href="gig-cards.css?v=2">
 <style>
 /* Drum Along (23 Dec 2026): real drum notation scrolls along while two sticks play the kit from your own seat, and you play with them.
@@ -59,7 +59,7 @@
   </div></section>
 
   <section id="playView" hidden><div class="card">
-    <div class="top"><h2 id="title"></h2></div>
+    <div class="top"><h2 id="title"></h2><span class="key"><i style="--c:#1F6F96">Early</i><i style="--c:#3E7D4C">On time</i><i style="--c:#C25E00">Late</i></span></div>
     <div id="stage"><div id="room"></div><canvas id="kit"></canvas><canvas id="staff"></canvas><div id="prog"><i></i></div><div id="streak"></div><div id="live"></div><div id="count"></div></div>
     <div id="under"></div>
   </div></section>
@@ -74,10 +74,10 @@
 <script src="fma-streak.js?v=1"></script>
 <script src="rudiments-data.js?v=2"></script>
 <script src="lib/three.min.js?v=158"></script>
-<script src="song-levels.js?v=1"></script>
-<script src="drum-along-data.js?v=4"></script>
+<script src="song-levels.js?v=2"></script>
+<script src="drum-along-data.js?v=5"></script>
 <script src="drum-motion.js?v=1"></script>
-<script src="drum-notation.js?v=2"></script>
+<script src="drum-notation.js?v=3"></script>
 <script src="drum-kit3d.js?v=3"></script>
 <script src="crowd-art.js?v=1"></script>
 <script src="crowd-sounds.js?v=1"></script>
@@ -85,16 +85,16 @@
 <script src="drum-gig.js?v=4"></script>
 <script src="drum-sounds.js?v=1"></script>
 <script src="band-sounds.js?v=5"></script>
-<script src="bass-along-data.js?v=9"></script>
-<script src="bass-band.js?v=6"></script>
+<script src="bass-along-data.js?v=10"></script>
+<script src="bass-band.js?v=7"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="bass-world.js?v=6"></script>
 <script src="drum-icons.js?v=2"></script>
-<script src="level-icons.js?v=1"></script>
+<script src="level-icons.js?v=2"></script>
 <script src="bass-hero.js?v=7"></script>
 <script src="bass-diamond.js?v=7"></script>
 <script src="gig-cards.js?v=2"></script>
-<script src="along.js?v=6"></script>
+<script src="along.js?v=7"></script>
 <script src="gig-film.js?v=2"></script>
 <script>
 (function(){
@@ -309,7 +309,7 @@ function own(){
 $("ownGo").onclick = () => { sel = { kind: "own" }; ready(openSel); }; $("ownClear").onclick = () => { P.own = []; save(); own(); };
 
 /* ---------- drawing ---------- */
-const staff = new Notation.Staff($("staff")), INKS = { ink: "#23231F", faint: "#c9c2b4", line: "#8d877b", play: "#23231F", band: "rgba(142,202,230,.35)", label: "#1C3A4A", good: "#3E7D4C", early: "#1f6f96", late: "#a34f00", bg: "#fff", bg0: "rgba(255,255,255,0)" };
+const staff = new Notation.Staff($("staff")), INKS = { ink: "#23231F", faint: "#c9c2b4", line: "#8d877b", play: "#23231F", band: "rgba(142,202,230,.35)", label: "#1C3A4A", good: "#3E7D4C", early: "#1f6f96", late: "#C25E00", bg: "#fff", bg0: "rgba(255,255,255,0)" };
 let glowNow = 0, gl = null, kit = null, countKey = "";
 function kitUp(){ if(kit || gl === false) return; try { gl = new THREE.WebGLRenderer({ canvas: $("kit"), antialias: true, alpha: true }); gl.setPixelRatio(Math.min(2, devicePixelRatio || 1));  const p = Player.get(); kit = DrumKit3D.make({ skin: p.skin, top: p.color, shoe: p.accent }); } catch(e){ gl = false; } }   // no 3D on this device: the notation still plays
 // the band and the crowd, for a gig only

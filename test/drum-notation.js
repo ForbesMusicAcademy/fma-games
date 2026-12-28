@@ -33,7 +33,7 @@ class Staff {
   /* t = seconds into the piece (below 0 in the count-in). o: ink, faint, line, play, band, label, good, early, late, and bg / bg0 (the
      background, and the same colour clear). o.still draws the opening as a picture: no play line, no clef */
   draw(t, o){
-    const {x,c,w,h}=this, sp=o.still?h/12.5:Math.min(h/16, w/(w<600?29:24)), beatW=sp*Math.max(9.2, 5.6+c.dense*1.1), px=beatW/c.TICKS, top=o.still?h*.5-sp*1.2:h*.5-sp*1.4, play=o.still?sp*1.8:Math.max(sp*8, w*.24);
+    const {x,c,w,h}=this, sp=o.still?h/12.5:Math.min(h/16, w/(w<600?29:24)), beatW=sp*Math.max(9.2, 5.6+c.dense*1.1), px=beatW/c.TICKS, top=o.still?h*.5-sp*1.2:h*.5-sp*1.4, play=o.still?sp*1.8:Math.max(sp*8, w*.32);
     x.setTransform(this.d,0,0,this.d,0,0); x.clearRect(0,0,w,h);
     const fs=sp*4, f=`${fs}px Bravura`, now=t/c.spb*c.TICKS;
     const Y=p=>top+p*sp/2, gl=(g,X,y,s=1,al="left")=>{ x.font=s===1?f:`${fs*s}px Bravura`; x.textAlign=al; x.fillText(g,X,y); };
@@ -61,8 +61,8 @@ class Staff {
           x.lineWidth=sp*.13; x.beginPath(); x.moveTo(sx,far+(up?-.18:.18)*sp); x.lineTo(sx,by); x.stroke();
           if(!beam){ if(it.len<(bt.trip?8:12)){ const six=!bt.trip&&it.len===3; gl(up?(six?G.fl16u:G.fl8u):(six?G.fl16d:G.fl8d),sx-sp*.06,by); } }
           if(it.len===9){ const n=it.notes[it.notes.length-1]; x.fillRect(0,0,0,0); gl(G.dot,q+hw*1.5,Y(POS[n.dr]-(POS[n.dr]%2?0:1))); }
-          for(const n of it.notes){ const y=headY(n), got=n.g&&n.g!=="miss", hit=n.pop!=null?Math.max(0,1-(t-n.pop)/.25):0;    // a note you hit pops and turns green; a missed one just fades past
-            x.save(); x.fillStyle=got?o.good:past(k)||n.off?o.faint:o.ink;
+          for(const n of it.notes){ const y=headY(n), got=n.g&&n.g!=="miss", hit=n.pop!=null?Math.max(0,1-(t-n.pop)/.25):0;    // a note you hit pops and turns green, blue if it was early, orange if it was late; a missed one just fades past
+            x.save(); x.fillStyle=got?(Math.abs(n.d)<=.05?o.good:n.d<0?o.early:o.late):past(k)||n.off?o.faint:o.ink;
             if(hit>0){ x.translate(q,y); const z=1+.5*hit; x.scale(z,z); x.translate(-q,-y); }
             const cym=n.dr==="cr"||n.dr==="rd"||n.dr==="hh", g=n.tech==="cross"?G.x:n.tech==="bell"?G.dia:n.tech==="rim"?G.slash:cym?G.x:G.head;
             gl(g,q,y,1,"center"); if(g===G.x){ x.strokeStyle=x.fillStyle; x.lineWidth=sp*.17; x.strokeText(g,q,y); }
@@ -78,8 +78,6 @@ class Staff {
               if(m===1){ gl(G.fl8u,s0-sp*.04,y-sp*2.3,z); x.beginPath(); x.moveTo(s0-sp*.55,y-sp*.95); x.lineTo(s0+sp*.75,y-sp*2.0); x.stroke(); }
               else { x.fillRect(s0,y-sp*2.35,sp*1.05,sp*.32); x.fillRect(s0,y-sp*1.85,sp*1.05,sp*.32); }
               x.beginPath(); x.moveTo(g0,y+sp*.62); x.quadraticCurveTo((g0+q)/2,y+sp*1.25,q-sp*.1,y+sp*.72); x.stroke(); }
-            if(n===this.at.get(it.tick)[0]&&k<=now&&!o.still){ const w=this.at.get(it.tick).filter(m=>m.g&&m.g!=='miss').sort((p,q)=>Math.abs(q.d)-Math.abs(p.d))[0];   // the furthest out of the notes on this beat
-              if(w){ const vy=top+sp*9.1, off=Math.abs(w.d)>.05; x.fillStyle=!off?o.good:w.d<0?o.early:o.late; if(!off){ x.beginPath(); x.arc(q,vy-sp*.3,sp*.26,0,7); x.fill(); } else text(w.d<0?'early':'late',q,vy,Math.max(11,sp*.86),800); ink(k); } }
           }
           const bar=c.bars[bt.b>>2]; if(up&&!o.still&&(bar.stick||bar.stroke)){ const n=it.notes.find(n=>n.hand==="R")||it.notes[0], s=bar.stroke?(n.hand==="R"?n.stroke:""):it.notes.map(n=>n.hand).join(""); x.fillStyle=past(k)?o.faint:o.ink; text(s,q,top+sp*8.05,Math.max(13,sp*1.3),900); ink(k); }
         }

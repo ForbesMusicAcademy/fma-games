@@ -16,7 +16,7 @@
 (function(){
 "use strict";
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-const FILL = ["fill", "final", "i55", "a15", "a35", "a55"];      // bass lines that end in a fill of their own
+const FILL = ["fill", "final", "i55", "a35", "a55", "r15", "r25", "k25"];      // bass lines that end in a fill of their own
 function make(ac, keep, vol, dest){
   const desk = ac.createDynamicsCompressor(), out = ac.createGain(); out.gain.value = vol || .85; out.connect(desk); desk.connect(dest || ac.destination);
   const nz = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nz.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -64,7 +64,7 @@ function make(ac, keep, vol, dest){
   const pad = (t, c, len) => notesOf(c).forEach((m, i) => { const g = hold(t, .02, len, .03, .08); osc(t, len, hz(m), "sine", g, i * 2); osc(t, len, hz(m) * 2, "sine", g); });
   const stab = (t, c) => notesOf(c).forEach((m, i) => { const g = env(t + i * .006, .05, .16, .003); osc(t + i * .006, .16, hz(m + 12), "triangle", g);  });
   const STAB = { 3: [.5, 1.5, 2.5, 3.5], 4: [1, 3], 5: [1.5, 3.5] };        // what the guitar does: disco off-beats, a blues backbeat, funk
-  const FEEL = ["trad", "rock", "canon", "disco", "blues", "funk"], TONE = { trad: "bright", rock: "crunch", canon: "clean", disco: "clean", blues: "warm", funk: "bright" };
+  const FEEL = ["road", "king", "canon", "disco", "blues", "funk"], TONE = { trad: "bright", rock: "crunch", canon: "clean", disco: "clean", blues: "warm", funk: "bright" };
   // a chord as a guitarist would hold it: four strings, close together, above the bass
   const shape = c => { const n = notesOf(c).sort((a, b) => a - b); return n.concat(n.map(m => m + 12)).slice(0, 4); }, power = c => { let r = c.root + 36; while(r < 45) r += 12; return [r, r + 7, r + 12]; };
   /* Who does what in each of the five parts: Intro, Verse, Lift, Chorus, Ending.
@@ -90,17 +90,23 @@ function make(ac, keep, vol, dest){
     chank: [[.5, .16, .55], [2.75, .14, .5, 0, 1], [1, 0, .4], [1.25, 0, .35], [3, 0, .4], [3.5, 0, .35]],
     scratch: [[.5, .16, .55], [1.75, .14, .5, 0, 1], [3.25, .14, .52, 0, 1], [.25, 0, .4], [1, 0, .5], [1.25, 0, .4], [2.25, 0, .4], [2.5, 0, .5], [3, 0, .5], [3.5, 0, .4]]
   };
+  // two songs with their own band parts. like = the feel they borrow a guitar tone, fills and ghost notes from
+  const OWN = {
+    road: { like: "rock", arr: [{ tune: "lead", comp: "riff", v: .85 }, { tune: "lead", reply: "organ", comp: "mute", v: .75 }, { tune: "organ", comp: "ring", v: .8 }, { tune: "lead", under: "soft", reply: "soft", comp: "push8", pad: .16, v: .85 }, { tune: "lead", comp: "riff", pad: .16, v: .95 }] },
+    king: { like: "rock", arr: [{ tune: "soft", comp: "none" }, { tune: "soft", comp: "tick", v: .6 }, { tune: "lead", comp: "mute", v: .8 }, { tune: "organ", comp: "chug", pad: .16, v: .75 }, { tune: "lead", under: "soft", comp: "hits", v: 1.1 }] } };
+  Object.assign(COMP, { hits: [[0, .35, .62], [2, .35, .58]], tick: [0, 1, 2, 3].map(b => [b, .16, .4, "power"]), riff: [[0, .3, .6, "power"], [.5, .3, .5, "power"], [2, .7, .58, "power"]], push8: [[.5, .4, .4, "power"], [1, .4, .5, "power"], [2, .4, .5, "power"], [3, .3, .5, "power"]] });
+  const LEAD = { trad: "clean", rock: "warm", canon: "clean", disco: "clean", blues: "warm", funk: "clean" };
+  for(const k in OWN){ ARR[k] = OWN[k].arr; [TONE, FILLS, GHOST, LEAD].forEach(o => { o[k] = o[OWN[k].like]; }); }
   const swung = (b, sw) => { const i = Math.floor(b + 1e-6), f = b - i; return sw ? i + (f <= .5 ? f * 4 / 3 : 2 / 3 + (f - .5) * 2 / 3) : b; };
   // under one chord: [beat, go(at)] inside the bar
   function comp(P, f, A, c, s, sw){
     const ev = [], G = TONE[f], how = COMP[A.comp], k = A.v || 1, in_ = b => b >= c.beat - .01 && b < c.beat + c.len - .01; if(A.pad) ev.push([c.beat, a => notesOf(c).forEach((m, i) => P.organ(a + i * .012, m, c.len * s * .96, A.pad))]);
-    if(how === "ring"){ ev.push([c.beat, a => P.strum(G, a + late(6), f === "rock" ? power(c) : shape(c), c.len * s * .92, .5 * k)]); return ev; }
+    if(how === "ring"){ ev.push([c.beat, a => P.strum(G, a + late(6), TONE[f] === "crunch" ? power(c) : shape(c), c.len * s * .92, .5 * k)]); return ev; }
     const n = shape(c); for(const [b, len, v, what, up] of how) if(in_(b)) ev.push([swung(b, sw), a => { a += late(6, 3); const u = v * k * (.94 + Math.random() * .12);
       if(!len) P.cluck(G, a, n, u * 1.1); else P.strum(G, a, typeof what === "number" ? [n[what]] : what === "low" ? [n[b >= 2 ? 2 : 0] - 12] : what === "power" ? power(c) : n, s * len, u, up); }]);
     return ev;
   }
   // a note of the tune or the answer: "lead" is the main guitar, "soft" a gently picked one, or the organ
-  const LEAD = { trad: "clean", rock: "warm", canon: "clean", disco: "clean", blues: "warm", funk: "clean" };
   function sing(P, who, f, a, m, len, v){ if(who === "organ") P.organ(a, m, len, .62 * v); else if(who === "soft") P.guitar("clean", a + late(7, 4), m, len, .8 * v, true); else P.guitar(LEAD[f], a + late(7, 4), m, len, .85 * v); }
   const under = (m, c) => { for(let k = m - 3; k > m - 10; k--) if(notesOf(c).some(x => (x - k) % 12 === 0)) return k; return null; };
   // the whole band but the drums and the bass, for one bar. go = which time round this is in practice, 0 for the first
