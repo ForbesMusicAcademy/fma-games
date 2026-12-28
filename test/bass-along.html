@@ -28,7 +28,7 @@
     <div class="card next"><div class="me" id="me"></div><div class="t"><h2 id="nextName"></h2><p id="nextSub" style="margin:2px 0 0"></p><button class="big play" id="playNext">Play</button></div><div class="of" id="of"></div></div>
     <button class="cards" id="cardsBtn" hidden></button>
     <div id="sets"></div>
-    <div class="foot"><button id="ampBtn" hidden>Play through the amp</button><button id="optBtn">Options</button></div>
+    <div class="foot"><button id="ampBtn" hidden>Play through the amp</button><button id="tuneBtn" hidden>Tuner</button><button id="optBtn">Options</button></div>
   </section>
 
   <section id="optView" hidden><div class="card setup"><h2>Options</h2><div class="opts"><button class="ghost" id="hearBtn"></button><button class="ghost" id="warmBtn">Warm-up</button></div><p style="margin:22px 0 0;font-size:13px">Crowd recordings from <a href="https://freesound.org/s/662272/">kevp888</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, trimmed and layered), FoolBoyMedia and eguobyte.</p></div></section>
@@ -197,6 +197,8 @@ function openSel(keepOne){ show("playView"); face("ready"); venue(); load(); siz
 // your own bass through the browser amp (amp.html), with this game in the same tab. Teachers only for now; it needs Chrome on a computer and an audio interface
 if(Q.has("teacher") && !AMP && window.AudioContext && "setSinkId" in AudioContext.prototype && matchMedia("(pointer:fine)").matches) fetch("amp.html", { method: "HEAD" }).then(r => { if(r.ok) $("ampBtn").hidden = false; }).catch(() => {});
 $("ampBtn").onclick = () => { location.href = "amp.html?game=bass-along.html&teacher"; };
+// the tuner, and straight back here. Not inside the amp page, which has the microphone
+$("tuneBtn").hidden = AMP || fmaInstrument.get() !== "bass"; $("tuneBtn").onclick = () => { location.href = "tuner.html?next=bass-along.html"; };
 $("optBtn").onclick = () => { show("optView"); $("hearBtn").hidden = AMP; $("hearBtn").textContent = DEV.loud ? "Change to headphones" : "Change to out loud"; $("warmBtn").hidden = TRY; };
 $("hearBtn").onclick = () => { DEV.loud = DEV.loud ? 0 : 1; delete DEV.lat; write(DEVKEY, DEV); $("optBtn").onclick(); };
 $("warmBtn").onclick = () => ready(() => { sel = { kind: "warm" }; openSel(); begin(); });

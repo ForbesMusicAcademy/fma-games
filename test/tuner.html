@@ -96,7 +96,7 @@ const q = new URLSearchParams(location.search), DEBUG = q.has("debug"), SELFTEST
 
 /* ---------- where next: only ever one of these pages ---------- */
 const PAGES = { "chords.html": "Play Chord Quest", "boss.html": "Play Boss Battle", "songs.html": "Play Song Packs", "rhythm-hop.html": "Play Rhythm Hop", "quiz.html": "Play Note Quiz",
-  "grooves.html": "Play Groove Lab", "notes.html": "Play Note Finder", "road.html": "Back to my skill map" };
+  "grooves.html": "Play Groove Lab", "notes.html": "Play Note Finder", "bass-along.html": "Play Bass Along", "road.html": "Back to my skill map" };
 const NEXT = (() => {
   const m = /^([a-z-]+\.html)(\?boss=[a-z]{2,20})?$/.exec(q.has("road") ? "road.html" : q.get("next") || "");      // boss.html may name its boss
   return m && Object.hasOwn(PAGES, m[1]) && (!m[2] || m[1] === "boss.html") ? { href: m[1] + (m[2] || ""), label: PAGES[m[1]] } : { href: "./", label: "Choose a game" };

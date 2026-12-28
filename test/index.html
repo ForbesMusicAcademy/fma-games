@@ -238,6 +238,7 @@ html.editing,html.editing body{overflow:hidden}
   <nav class="games" id="games" aria-label="Games"></nav>
   <section class="rest" id="rest">
     <div class="links">
+      <a id="tuneLink" href="tuner.html" hidden>Tuner</a>
       <button id="yedit" type="button">Customise</button>
       <button id="cardsBtn" type="button" hidden></button>
       <a id="mapLink" href="road.html" hidden>Skill map</a>
@@ -567,6 +568,7 @@ function drawMenu(){
   $("games").innerHTML = list.map(k => `<a class="tile" href="${GAMES[k][1]}"><span class="art">${GAMES[k][2]()}</span><b>${GAMES[k][0]}</b></a>`).join("");
   $("instBtn").textContent = INST_NAME[INST]; $("instBtn").setAttribute("aria-label", "You play " + INST + ". Change instrument"); $("instBtn").onclick = askInstrument;
   $("mapLink").hidden = INST !== "guitar";
+  $("tuneLink").hidden = !["guitar", "bass"].includes(INST); $("tuneLink").onclick = () => put("fma-tuneup-day", todayStr());      // any time, not only when it asks
   $("midiSlot").hidden = !["piano", "bass"].includes(INST);      // guitar and drums: no "Got a keyboard?"
   drawYou(true); drawNext(); layout();
   // the pieces of the stage come from the chord and boss saves, once the chord list is in
