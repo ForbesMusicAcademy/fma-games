@@ -10,7 +10,7 @@
                     the songs at Beginner, then the same six at Intermediate (6 to 11) and Advanced (12 to 17). One card a song, with a level switch:
                     3 stars on a song's gig opens its next level (Dave, 28 Dec 2026)
                     An open song or level is open all at once, the gig too, so nobody gets stuck on one part (Dave, 28 Dec 2026). The next song
-                    opens once this one's gig is done, or all five of its parts are learned
+                    opens only by winning this one's gig (or playing it right through, where nothing can listen and so nothing can be won)
      noun, all30, unheard, warm      words: "line", "bass lines", "We didn't hear your bass", the line under Warm-up
      sel, plan, src                  what's chosen, the round being played, and what's listening ("watch" = nothing is marked)
      bpmOf(s), isPart(s), partText(s), hard(s, res)     hard -> [label, selection]: the easier piece to offer when it's too hard, or null
@@ -41,7 +41,7 @@ function make(h){
   const rec = id => Object.assign({ b: [0, 0, 0], n: 0 }, P.r[id]), beaten = id => fastest(P.r[id]), learned = id => beaten(id) > 0, did = id => learned(id) || !!rec(id).w;
   const ids = i => SETS[i].items.map(l => l.id), won = i => (P.gb[i] || 0) >= PASS, gigDone = i => won(i) || !!P.gw[i];
   const lvl = i => Math.floor(i / N), lvlOpen = i => i < N || OPEN || (P.gb[i - N] || 0) >= UP;
-  const setOpen = i => OPEN || (i >= N ? lvlOpen(i) : i === 0 || P.o >= i || gigDone(i) || ids(i).some(did) || gigDone(i - 1) || ids(i - 1).every(did));      // everything in it opens together
+  const setOpen = i => OPEN || (i >= N ? lvlOpen(i) : i === 0 || P.o >= i || gigDone(i) || ids(i).some(did) || gigDone(i - 1));      // everything in it opens together
   const count = () => LIST.slice(0, FIRST).filter(did).length, pick = (id, sp) => ({ kind: "line", id, sp: sp != null ? sp : P.sp || 0 });
   // the one next thing: the next new one (not one they've just missed three times), then the gig the five make. A song is finished with its gig,
   // learned or not. All of Beginner first, then the levels they've opened, then a gig that would
