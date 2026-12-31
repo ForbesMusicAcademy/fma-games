@@ -9,6 +9,10 @@
    Player.get() / Player.set(cfg) / Player.random()          the saved character (a random one the first time)
    PlayerArt(container, cfg, { idle, pose })  -> a live, animated character and its controller:
        setDamage(0..1), hurt(), attack(dir), cheer(), react(), ko(), reset(), fidget(name), idle(on), destroy(),
+       oops()  the smallest reaction, for a miss (no face change, at most once every 3 s). Games use this, not hurt()/ko(), for misses.
+       dance()  a rare surprise celebration after a win
+       PlayerArt.ascend(cfg, { diamond, onDiamond })  the diamond cinematic (a Promise)
+       face(eyes, mouth, ms) / mood(name, ms)  borrow an eyes/mouth preset for a moment (moods in PlayerArt.FACES), then back
        fire()  a burst of flames from a Flying V (it also does this on its own every so often)
        pose(name, ms)  strike a pose for ms (0 = hold it) and then go back to the resting one
        moment(name, ms)  the pose for a game moment from PlayerArt.MOMENTS, with a jump for joy on win/best/cheer
@@ -72,7 +76,7 @@
   const EYE_X = 0.33, EYE_R = 0.25;   // in head units: big eyes that almost touch
 
   /* ---- eyes: always a white circle with a black dot; only the lids change. Lids are skin-coloured and clipped to the eye. ---- */
-  function eyesSvg(style, g, skin){
+  function eyesSvg(style, g, skin, anim){
     const R = g.hrx * EYE_R, cy = g.oy + g.hrx * 0.0, xs = [200 - g.hrx * EYE_X, 200 + g.hrx * EYE_X];
     const eye = (x, side, kind) => {            // side: -1 for the left eye on screen, +1 for the right
       const id = "pe" + (++uid), lw = Math.max(3.2, R * 0.2);
@@ -91,7 +95,8 @@
         case "winkopen": lid = `<path d="M${x - R * 1.2} ${cy + R * 0.5} Q${x} ${cy + R * 0.14} ${x + R * 1.2} ${cy + R * 0.5} L${x + R * 1.2} ${cy + R * 1.4} L${x - R * 1.2} ${cy + R * 1.4}Z" fill="${skin}" ${sw(lw)}/>`; break;
         case "happy": lid = `<path d="M${x - R * 1.2} ${cy + R * 0.28} Q${x} ${cy - R * 0.5} ${x + R * 1.2} ${cy + R * 0.28} L${x + R * 1.2} ${cy + R * 1.4} L${x - R * 1.2} ${cy + R * 1.4}Z" fill="${skin}" ${sw(lw)}/>`; break;
       }
-      return `<g class="pa-eye" style="transform-origin:${x}px ${cy}px"><clipPath id="${id}"><circle cx="${x}" cy="${cy}" r="${R}"/></clipPath><circle cx="${x}" cy="${cy}" r="${R}" fill="#fff"/><g clip-path="url(#${id})"><g class="pa-pup"><circle cx="${x}" cy="${dotY}" r="${pupil}" fill="${INK}"/><circle cx="${x + pupil * 0.36}" cy="${dotY - pupil * 0.38}" r="${pupil * 0.3}" fill="#fff"/></g></g><g clip-path="url(#${id})">${lid}</g><circle cx="${x}" cy="${cy}" r="${R}" fill="none" ${sw(Math.max(3.4, R * 0.2))}/></g>`;
+      const blinkLid = anim ? `<path class="pa-lid" d="M${x - R * 1.3} ${cy - R * 3.8} H${x + R * 1.3} V${cy - R * 1.2} Q${x} ${cy - R * 0.94} ${x - R * 1.3} ${cy - R * 1.2}Z" fill="${skin}" ${sw(lw)}/>` : "";
+      return `<g class="pa-eye" style="transform-origin:${x}px ${cy}px"><clipPath id="${id}"><circle cx="${x}" cy="${cy}" r="${R}"/></clipPath><circle cx="${x}" cy="${cy}" r="${R}" fill="#fff"/><g clip-path="url(#${id})"><g class="pa-pup"><circle cx="${x}" cy="${dotY}" r="${pupil}" fill="${INK}"/><circle cx="${x + pupil * 0.36}" cy="${dotY - pupil * 0.38}" r="${pupil * 0.3}" fill="#fff"/></g></g><g clip-path="url(#${id})"><path d="M${x - R} ${cy - R * 1.1} H${x + R} V${cy - R * 0.2} Q${x} ${cy - R * 0.96} ${x - R} ${cy - R * 0.2}Z" fill="${INK}" opacity=".1"/>${lid}${blinkLid}</g><circle cx="${x}" cy="${cy}" r="${R}" fill="none" ${sw(Math.max(3.4, R * 0.2))}/></g>`;
     };
     const closed = (x) => `<path d="M${x - R * 0.9} ${cy + R * 0.1} Q${x} ${cy + R * 0.6} ${x + R * 0.9} ${cy + R * 0.1}" fill="none" ${sw(Math.max(3.6, R * 0.24))}/>`;
     if(style === "wink") return eye(xs[0], -1, "winkopen") + closed(xs[1]);
@@ -114,6 +119,8 @@
       default: return `<path d="M168 ${y - 4} Q200 ${y + 26} 232 ${y - 4}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
     }
   }
+
+  const mouthOn = (g, style) => { const m = g.hrx * 0.27 / 32; return `<g transform="translate(${(200 - 200 * m).toFixed(1)} ${(g.oy + g.hrx * 0.5).toFixed(1)}) scale(${m.toFixed(3)})">${mouthSvg(style, 0)}</g>`; };
 
   /* ---- hair, in head units ---- */
   // a fluffy cloud of circles, outlined as one shape (the outline goes down first, the fill on top)
@@ -408,7 +415,7 @@
         for(let y = 0.24; y < chin + 0.06; y += 0.062, i++) for(let x = -1 + (i % 2) * 0.034; x < 1; x += 0.068){ const j = ((i * 31 + Math.round(x * 100) * 17) % 11) / 11 - 0.5;
           dots += `<circle cx="${n3(x + j * 0.02)}" cy="${n3(y + j * 0.016)}" r="0.017"/>`; }
         return U(`<clipPath id="${id}"><path d="${jaw(0.02, 0.8, 0.74, 0)}"/>${tache.replace(` fill="${hc}"`, "")}</clipPath><clipPath id="${id2}"><ellipse cx="0" cy="${f(cy)}" rx="0.95" ry="${f(ry - 0.05)}"/></clipPath>`
-          + `<g clip-path="url(#${id2})"><g clip-path="url(#${id})"><g fill="${hc}" fill-opacity=".8" stroke="none">${dots}</g></g></g>`); }
+          + `<g clip-path="url(#${id2})"><g clip-path="url(#${id})"><rect x="-1.2" y="-0.4" width="2.4" height="2.4" fill="${hc}" fill-opacity=".26" stroke="none"/><g fill="${hc}" stroke="none">${dots.replace(/r="0.017"/g, 'r="0.022"')}</g></g></g>`); }
       case "moustache": return U(tache);
       case "handlebar": { const half = `<path d="M0 0.4 C-0.12 0.3 -0.36 0.31 -0.48 0.42 C-0.56 0.48 -0.66 0.42 -0.62 0.3 C-0.72 0.4 -0.66 0.58 -0.48 0.53 C-0.32 0.48 -0.14 0.5 0 0.45Z" fill="${hc}"/>`;
         return U(half + `<g transform="scale(-1 1)">${half}</g>`); }
@@ -502,6 +509,12 @@
           + NECKS.map(([dy]) => `<g transform="translate(0 ${dy})"><rect x="-6" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="8" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="-22" y="-8" width="5" height="12" rx="1" fill="#c9ccd2" ${sw(1.6)}/>${strings(-19, 3)}</g>`).join("")
           + `<circle cx="-52" cy="24" r="3.4" fill="${dark}"/><circle cx="-42" cy="32" r="3.4" fill="${dark}"/><circle cx="-30" cy="38" r="3.4" fill="${dark}"/><circle cx="-54" cy="-30" r="3" fill="#fff" ${sw(1.6)}/>
           <path d="M-62 -30 C-70 -14 -70 14 -64 28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`; }
+      case "keytar": {                        // a keyboard on a strap: a slab of keys and a neck with buttons on it (Piano Along, 28 Dec 2026)
+        const w = i => -62 + i * 13.4;
+        return `<path d="M44 -15 L134 -11 Q158 -10 158 -2 Q158 7 134 7 L44 11Z" fill="${shade(c, 0.6)}" ${sw(5)}/>${["#ffd34d", "#9be04a", "#8ecae6", "#ff6fa3"].map((k, i) => `<circle cx="${70 + i * 12}" cy="-2" r="3.6" fill="${k}" ${sw(1.6)}/>`).join("")}<rect x="136" y="-6" width="14" height="8" rx="3" fill="#fff" ${sw(2)}/>
+          <path d="M-66 -34 L44 -30 Q58 -29 58 -16 L56 14 Q55 28 42 29 L-60 36 Q-74 37 -75 23 L-79 -20 Q-80 -34 -66 -34Z" fill="${c}" ${sw(5)}/><path d="M-66 -27 L40 -23" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="-58" cy="-17" r="4.4" fill="${dark}"/><circle cx="-46" cy="-17" r="4.4" fill="${dark}"/><circle cx="-34" cy="-17" r="4.4" fill="${dark}"/><rect x="-20" y="-21" width="30" height="9" rx="2" fill="#bff3ea" ${sw(2)}/>
+          <rect x="-66" y="-9" width="114" height="35" rx="3" fill="${dark}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${(w(i)).toFixed(1)}" y="-7" width="12" height="30" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`).join("")}${[0, 1, 3, 4, 5].map(i => `<rect x="${(w(i) + 8.6).toFixed(1)}" y="-8" width="8" height="18" rx="1.5" fill="${dark}"/>`).join("")}`; }
       case "bass": {                          // a long neck, four big tuners, one split pickup
         return neck(14) + `<path d="M${end - 2} -9 L${end + 34} -12 Q${end + 40} -10 ${end + 38} -2 L${end + 30} 6 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>${pegs(4, end + 4, -13, 9)}
           <path d="${STRAT}" fill="${c}" ${sw(5)}/><path d="M12 -12 C0 -16 -14 -18 -24 -12 L-30 4 C-24 18 -8 20 2 16 L12 8Z" fill="${guard}" ${sw(3)}/>
@@ -519,7 +532,7 @@
   function gearSvg(kind, g, c, solo){
     const x0 = 200 - g.tW / 2, x1 = 200 + g.tW / 2, tBot = g.tTop + g.tH, s = g.tW / 90;
     switch(kind){
-      case "guitar": case "bass": case "ukulele": case "acoustic": case "flyingv": case "doubleneck": case "violin": case "rustbucket": case "stickerbomb": case "glitter": case "lightning": case "goldv": case "diamondneck": {
+      case "guitar": case "bass": case "ukulele": case "acoustic": case "flyingv": case "doubleneck": case "violin": case "rustbucket": case "stickerbomb": case "glitter": case "lightning": case "goldv": case "diamondneck": case "keytar": {
         const ga = guitarAt(g, solo), k = ga.k * (INSTR_SIZE[kind] || 1), strap = `M${x0 + 6} ${g.tTop + 4} L${(ga.x + 4 * s).toFixed(1)} ${(ga.y + 6 * s).toFixed(1)}`;
         return { mid: `<path d="${strap}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${strap}" stroke="#a8723c" stroke-width="7" stroke-linecap="round"/>
         <g transform="translate(${ga.x.toFixed(1)} ${ga.y.toFixed(1)}) rotate(${ga.rot}) scale(${k.toFixed(3)})">${instrumentSvg(kind, c)}</g>` }; }
@@ -537,7 +550,7 @@
     switch(kind){
       case "cape": return gearSvg("cape", g, c);
       case "goldwings": return extraSvg("wings", g, "#ffc42b");      // Legendary (picks)
-      case "wings": { const wing = sg => { const bx = 200 + sg * 10, by = g.tTop + 16, tx = 200 + sg * (g.tW / 2 + 82), ty = g.tTop - 44;
+      case "wings": { const wing = sg => `<g class="pa-wing ${sg > 0 ? "r" : "l"}" style="transform-origin:${200 + sg * 12}px ${g.tTop + 24}px">${wing0(sg)}</g>`, wing0 = sg => { const bx = 200 + sg * 10, by = g.tTop + 16, tx = 200 + sg * (g.tW / 2 + 82), ty = g.tTop - 44;
           return `<path d="M${bx} ${by} C${bx + sg * 30} ${ty - 6} ${tx - sg * 14} ${ty - 12} ${tx} ${ty} C${tx + sg * 6} ${ty + 20} ${tx - sg * 4} ${ty + 30} ${tx - sg * 14} ${ty + 34} C${tx - sg * 4} ${ty + 48} ${tx - sg * 16} ${ty + 62} ${tx - sg * 30} ${ty + 62} C${tx - sg * 24} ${ty + 84} ${tx - sg * 42} ${ty + 100} ${tx - sg * 60} ${ty + 98} C${bx + sg * 18} ${g.tTop + g.tH * 0.8} ${bx} ${by + 30} ${bx} ${by}Z" fill="${c}" ${sw(5)}/><path d="M${tx - sg * 14} ${ty + 34} Q${bx + sg * 40} ${ty + 26} ${bx + sg * 16} ${by} M${tx - sg * 30} ${ty + 62} Q${bx + sg * 34} ${ty + 56} ${bx + sg * 12} ${by + 14}" fill="none" stroke="${shade(c, 0.78)}" stroke-width="3" stroke-linecap="round"/>`; };
         return { back: wing(-1) + wing(1) }; }
       case "backpack": return { back: `<path d="${rrect(x0 - 12, g.tTop + 10, x1 + 12, tBot - 2, 16)}" fill="${c}" ${sw(5)}/>`,
@@ -565,9 +578,9 @@
   /* ---- arms and hands ---- */
   const shoulder = (g, right) => [right ? 200 + g.tW / 2 - 6 : 200 - g.tW / 2 + 6, g.tTop + 16];
   // the guitar on its strap (also where its attack notes come from)
-  const INSTRUMENTS = ["acoustic", "guitar", "flyingv", "bass", "violin", "doubleneck", "ukulele", "rustbucket", "stickerbomb", "glitter", "lightning", "goldv", "diamondneck"];
+  const INSTRUMENTS = ["acoustic", "guitar", "flyingv", "bass", "violin", "doubleneck", "ukulele", "rustbucket", "stickerbomb", "glitter", "lightning", "goldv", "diamondneck", "keytar"];
   // solo = lifted high for a guitar solo, the neck pointing up at the sky
-  const guitarAt = (g, solo) => { const s = g.tW / 90; return solo ? { x: 200 + 34 * s, y: g.tTop + g.tH * 0.56, rot: -46, k: s * 0.92 } : { x: 200 + 14 * s, y: g.tTop + g.tH * 0.64, rot: -30, k: s * 0.92 }; };
+  const guitarAt = (g, solo) => { const s = g.tW / 90; const u = +solo || 0; return { x: 200 + (14 + 20 * u) * s, y: g.tTop + g.tH * (0.64 - 0.08 * u), rot: -30 - 16 * u, k: s * 0.92 }; };      // solo: true/false, or anywhere in between while it's being lifted
   const guitarPt = (g, lx, ly, solo) => { const t = guitarAt(g, solo), a = t.rot * Math.PI / 180;
     return [t.x + t.k * (lx * Math.cos(a) - ly * Math.sin(a)), t.y + t.k * (lx * Math.sin(a) + ly * Math.cos(a))]; };
   /* Poses: [screen-left hand, screen-right hand], each [x, y, hand shape, options]. Raised hands are placed with reach():
@@ -577,7 +590,8 @@
   const reach = (g, sg, deg, frac) => { const S = shoulder(g, sg > 0), a = (deg + g.tilt) * Math.PI / 180, L = g.arm * (frac || 1); return [S[0] + sg * L * Math.sin(a), S[1] - L * Math.cos(a)]; };
   const hipHand = (g, sg) => [200 + sg * (g.tW / 2 + 1), g.tTop + g.tH - 8, "fist", { C: [200 + sg * (g.tW / 2 + 52), g.tTop + g.tH * 0.36], nosway: true }];
   const PULL_Y = g => g.tTop + g.tH * 0.62;      // where a Tug of War rope passes through the hands
-  const restHand = (g, sg) => [200 + sg * (g.tW / 2 + 20), g.tTop + g.tH + 12, "rest"];
+  // (hands rest at the hip, not the knee: Dave, 21 Dec 2026)
+  const restHand = (g, sg) => [200 + sg * (g.tW / 2 + 16), g.tTop + g.tH * 0.9, "rest"];
   const POSES = {
     wave: g => [restHand(g, -1), [...reach(g, 1, 60, 1.06), "open", { cls: "waver" }]],
     cheer: g => [-1, 1].map(sg => [...reach(g, sg, 66, 1.06), "open", { cls: "pumper" }]),
@@ -588,6 +602,11 @@
     flex: g => [-1, 1].map(sg => { const S = shoulder(g, sg > 0); return [S[0] + sg * 54, S[1] - 38, "fist", { C: [S[0] + sg * 62, S[1] + 12], cls: "pumper", flex: true }]; }),
     rock: g => [-1, 1].map(sg => [...reach(g, sg, 64, 1.06), "rock", { cls: "pumper" }]),
     relax: g => [restHand(g, -1), restHand(g, 1)],
+    // seen from behind with an instrument (Drum Along's gig): the left hand out along the neck, the right one round the front
+    backplay: g => { const [x, y] = guitarPt(g, 92, -2); return [[400 - x, y, "fist", { C: [200 - g.tW / 2 - 26, g.tTop + g.tH * 0.78], nosway: true }], hipHand(g, 1)]; },
+    backsolo: g => { const [x, y] = guitarPt(g, 80, -2, true); return [[400 - x, y, "fist", { C: [200 - g.tW / 2 - 40, g.tTop + g.tH * 0.6], nosway: true }], hipHand(g, 1)]; },
+    // superhero flight (Dave, 15 Dec 2026): one fist punched straight up, the other hand on the hip. The diamond cinematic uses it.
+    fly: g => [hipHand(g, -1), [...reach(g, 1, 33, 1.85), "fist", { cls: "pumper", front: true }]],
     // Tug of War (5 Nov 2026): both fists out to one side at waist height, gripping a rope that runs off that way
     // (pullr = screen right, pulll = screen left). The far arm crosses in front of the body. Only the classroom screen uses them.
     pullr: g => pullHands(g, 1),
@@ -627,6 +646,21 @@
       + `<path d="${hand}" fill="none" stroke="${INK}" stroke-width="${(3.8 / kk).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x0 + 2 * r} ${top} v2.6 M${x0 + 4 * r} ${top} v2.6" fill="none" stroke="${INK}" stroke-width="${(1.8 / kk).toFixed(2)}" stroke-linecap="round"/></g>`;
     return pose;
   }
+  /* ---- a pose as numbers, so one pose can turn into the next ----
+     poseState(cfg, g) works out where everything is: feet apart (st), how far the guitar is lifted (solo) and, for each arm, the hand
+     (H), the elbow (C), the hand's angle and its shape. mixPose(a, b, u) is the pose part-way between two of them. Hands and elbows swing
+     round the shoulder in an arc (an angle and a reach), never in a straight line, so an arm never shrinks or cuts through the body. */
+  const armState = (spec, right, g) => { const [hx, hy, k, o = {}] = spec, sg = right ? 1 : -1, S = shoulder(g, right), H = [hx, hy];
+    const C = o.C || [S[0] + sg * Math.abs(hx - S[0]) * 0.9, S[1] + (hy > S[1] ? (hy - S[1]) * 0.25 : 6)];
+    return { H, C, k, o, ang: o.ang !== undefined ? sg * o.ang : Math.atan2(hx - C[0], -(hy - C[1])) * 180 / Math.PI }; };
+  const poseState = (cfg, g) => { const held = cfg.pose === "hold" || cfg.pose === "solo", solo = cfg.pose === "solo" ? 1 : 0;
+    return { st: STANCE[cfg.pose] || 0, held, solo, arms: held ? null : (POSES[cfg.pose] || POSES.wave)(g).map((a, i) => armState(a, i === 1, g)) }; };
+  const swing = (S, sg, a, b, u) => { const pol = p => { let t = Math.atan2((p[0] - S[0]) * sg, p[1] - S[1]); if(t < -Math.PI / 2) t += 2 * Math.PI; return [t, Math.hypot(p[0] - S[0], p[1] - S[1])]; };
+    const [t0, r0] = pol(a), [t1, r1] = pol(b), t = t0 + (t1 - t0) * u, r = Math.max(4, r0 + (r1 - r0) * Math.max(0, Math.min(1, u))); return [S[0] + sg * r * Math.sin(t), S[1] + r * Math.cos(t)]; };
+  const mixPose = (a, b, u, g) => { const l = (x, y, k) => x + (y - x) * k, uu = Array.isArray(u) ? u : [u, u], m = (uu[0] + uu[1]) / 2;
+    return { st: l(a.st, b.st, m), held: b.held, solo: l(a.solo, b.solo, m), arms: b.held || !a.arms ? b.arms : b.arms.map((B, i) => { const A = a.arms[i], k = uu[i], S = shoulder(g, i === 1), sg = i ? 1 : -1, late = k > 0.5;
+      let d = (B.ang - A.ang) % 360; if(d > 180) d -= 360; if(d < -180) d += 360;
+      return { H: swing(S, sg, A.H, B.H, k), C: swing(S, sg, A.C, B.C, k), ang: A.ang + d * k, k: late ? B.k : A.k, o: Object.assign({}, late ? B.o : A.o, { flex: late && B.o.flex && k > 0.85 }) }; }) }; };
   const STANCE = { star: 24, rock: 10, hips: 10, flex: 12, hold: 8, solo: 18 };      // how far apart the feet are
   /* Hands are drawn as ONE silhouette, the same trick as the curly hair: every part's thick ink outline goes down first,
      then every part's skin fill on top, so fingers fuse into the palm and only the outer edge gets a line.
@@ -680,7 +714,7 @@
   function armSvg(spec, right, g, skin, col, sleeve){
     const [hx, hy, hnd, o = {}] = spec, sgn = right ? 1 : -1, S = shoulder(g, right), H = [hx, hy], hsz = g.hand, AW = 12, W = (HANDS[hnd] || HANDS.open).wrist;
     const C = o.C || [S[0] + sgn * Math.abs(H[0] - S[0]) * 0.9, S[1] + (H[1] > S[1] ? (H[1] - S[1]) * 0.25 : 6)];
-    const ang = o.ang !== undefined ? sgn * o.ang : Math.atan2(H[0] - C[0], -(H[1] - C[1])) * 180 / Math.PI;
+    const ang = o.abs !== undefined ? o.abs : o.ang !== undefined ? sgn * o.ang : Math.atan2(H[0] - C[0], -(H[1] - C[1])) * 180 / Math.PI;
     // the wrist, in page space: the hand's wrist point carried through the same rotate/scale as the hand
     const a = ang * Math.PI / 180, wx = W[0] * hsz * sgn, wy = W[1] * hsz, E = o.nohand ? H : [H[0] + wx * Math.cos(a) - wy * Math.sin(a), H[1] + wx * Math.sin(a) + wy * Math.cos(a)];
     const whole = `M${S[0]} ${S[1]} Q${C[0].toFixed(1)} ${C[1].toFixed(1)} ${E[0].toFixed(1)} ${E[1].toFixed(1)}`;
@@ -701,7 +735,14 @@
           return spike(p[0] + nx / n * (SW / 2 + 3), p[1] + ny / n * (SW / 2 + 3), Math.atan2(ny, nx), 10, 3.4); }).join(""); }
       if(sleeve.stripe) arm += `<path d="${sl.head}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`;
       if(sleeve.puffy){ const k = qsplit(S, C, E, 0.5).head.split(" ").slice(-2).join(" "); arm += `<circle cx="${k.split(" ")[0]}" cy="${k.split(" ")[1]}" r="2.6" fill="${shade(col, 0.7)}"/>`; } }
-    else if(!sleeve.none) arm += tube(qsplit(S, C, E, 0.4).head, SW, col);
+    else if(!sleeve.none){      // a short sleeve: round at the shoulder, cut square at the hem and a little wider than the arm
+      const q = qsplit(S, C, E, 0.38), qi = qsplit(S, C, E, Math.min(0.6, 0.38 + 4 / L)), TW = SW + 3, but = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/><circle cx="${S[0]}" cy="${S[1]}" r="${w / 2}" fill="${c}"/>`;
+      arm += but(qi.head, TW + 9, INK) + but(q.head, TW, col);
+      const p = q.head.split(" ").slice(-2).map(Number), k = qsplit(S, C, E, 0.3).head.split(" ").slice(-2).map(Number), n = Math.hypot(p[0] - k[0], p[1] - k[1]) || 1, nx = -(p[1] - k[1]) / n * TW / 2, ny = (p[0] - k[0]) / n * TW / 2;
+      arm += `<path d="M${(k[0] - nx).toFixed(1)} ${(k[1] - ny).toFixed(1)} L${(k[0] + nx).toFixed(1)} ${(k[1] + ny).toFixed(1)}" fill="none" stroke="${shade(col, 0.74)}" stroke-width="2.2"/>`; }
+    // the light comes from the top left, so every limb has a soft shade along its lower right side
+    { const d = !sleeve.only ? whole : sleeve.long ? qsplit(S, C, E, tAt(26)).head : sleeve.none ? "" : qsplit(S, C, E, 0.33).head;
+      if(d) arm += `<path d="${d}" transform="translate(2.6 2.4)" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="4.6" stroke-linecap="round"/>`; }
     if(sleeve.band && !sleeve.only){      // a sweatband round the wrist
       const at = t => [(1 - t) * (1 - t) * S[0] + 2 * (1 - t) * t * C[0] + t * t * E[0], (1 - t) * (1 - t) * S[1] + 2 * (1 - t) * t * C[1] + t * t * E[1]];
       const p0 = at(tAt(sleeve.long ? 14 : 12)), p1 = at(tAt(5)); arm += tube(`M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`, SW + 3, sleeve.band); }
@@ -709,7 +750,7 @@
       arm += `<path d="M${(t[0] - sgn * 16).toFixed(1)} ${(t[1] - 4).toFixed(1)} Q${(t[0] - sgn * 6).toFixed(1)} ${(t[1] - 22).toFixed(1)} ${(t[0] + sgn * 6).toFixed(1)} ${(t[1] - 8).toFixed(1)}" fill="${sleeve.long ? col : skin}" ${sw(4.5)}/>`; }
     // the left hand is mirrored so the thumb always points in towards the body
     const hand = sleeve.only || o.nohand ? "" : `<g class="pa-hand" style="transform-origin:${E[0].toFixed(1)}px ${E[1].toFixed(1)}px"><g transform="translate(${H[0].toFixed(1)} ${H[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(right ? hsz : -hsz).toFixed(2)} ${hsz})">${handSvg(hnd, sleeve.glove || skin, (AW / hsz).toFixed(2), o.hold)}</g></g>`;
-    const cls = ["pa-arm", right ? "r" : "l", o.cls || "", o.nosway ? "nosway" : ""].join(" ").trim();
+    const cls = ["pa-arm", right ? "r" : "l", o.cls || "", o.nosway ? "nosway" : "", H[1] > S[1] + 24 ? "dn" : ""].join(" ").trim();
     return { svg: `<g class="${cls}" style="transform-origin:${S[0]}px ${S[1]}px">${arm}${hand}</g>`, front: !!o.front, hand: H };
   }
   const FOOT = "M-20 4 C-22 -12 -8 -18 6 -16 C20 -14 28 -4 26 6 C24 13 -20 14 -20 4Z";
@@ -717,7 +758,7 @@
   // baggy jeans, which are cut to hang over the shoes.
   const OVER_SHOES = ["baggy", "flares"];
   const SHAFT = 8;          // boot shafts sit over the leg, which comes down at x = +6 in shoe space
-  function shoe(c, x, y, flip, style){
+  function shoe(c, x, y, flip, style, back){
     const shine = `<path d="M-12 -9 Q-6 -13 0 -12.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`;
     let body;
     if(style === "spark")            // Inside the Amp (Adventure): electric-blue high-tops with a lightning bolt
@@ -734,8 +775,11 @@
       body = `<g transform="translate(${SHAFT} 0)"><path d="M-15 -6 L-14 -30 Q-3 -33 8 -30 L9 -8Z" fill="${c}" ${sw(5)}/></g><path d="M-20 4 C-22 -12 -8 -18 6 -16 C18 -14 26 -5 30 5 C26 10 -20 12 -20 4Z" fill="${c}" ${sw(5)}/><path d="M-20 5 L-19 14 H-7 L-7 8Z" fill="${shade(c, 0.55)}" ${sw(3.4)}/><path transform="translate(${SHAFT} 0)" d="M-6 -29 Q-3 -19 -6 -11 L1 -11 Q-1 -19 2 -29Z" fill="${shade(c, 0.6)}" ${sw(2.4)}/>`;
     else if(style === "platforms")   // glam-rock platform boots: tall, on a huge two-tone sole
       body = `<g transform="translate(${SHAFT} 0)"><path d="M-16 -8 L-15 -40 Q-3 -44 9 -40 L10 -10Z" fill="${c}" ${sw(5)}/></g><path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-22 4 H28 V20 Q28 24 24 24 H-18 Q-22 24 -22 20Z" fill="${shade(c, 0.62)}" ${sw(4)}/><path d="M-21 13 H27" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`;
-    else body = `<path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-19 8 H25" stroke="${INK}" stroke-opacity=".35" stroke-width="3" fill="none"/>`;
-    return `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">${body}${shine}</g>`;
+    else {      // sneakers: a rubber sole, a heel tab, laces and a line where the toe starts
+      const light = c === "#f7f4ee", sole = light ? "#d8d2c4" : "#f7f4ee", lace = light ? "#9a958e" : "#fff";
+      body = `<path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-19.5 -4 C-20 -9 -16.5 -13 -11.5 -15 L-10 -4Z" fill="${shade(c, 0.76)}"/>${back ? "" : `<path d="M17 -10 Q11.5 -4 13 4" fill="none" stroke="${shade(c, 0.66)}" stroke-width="2.4" stroke-linecap="round"/>`}`
+        + `<path d="M-20 3.5 C-20 5 26 5 26.5 3.5 C27 11.5 21 13 3 13 C-15 13 -21.5 11.5 -20 3.5Z" fill="${sole}" ${sw(3.4)}/>` + (back ? "" : `<path d="M1 -13.5 L8 -8.5 M7 -14.5 L12.5 -9.5" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M1 -13.5 L8 -8.5 M7 -14.5 L12.5 -9.5" fill="none" stroke="${lace}" stroke-width="2.6" stroke-linecap="round"/>`); }
+    return `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">${body}${style && style !== "sneakers" ? shine : ""}</g>`;
   }
   const rrect = (x0, y0, x1, y1, r) => `M${x0 + r} ${y0} H${x1 - r} Q${x1} ${y0} ${x1} ${y0 + r} V${y1 - r} Q${x1} ${y1} ${x1 - r} ${y1} H${x0 + r} Q${x0} ${y1} ${x0} ${y1 - r} V${y0 + r} Q${x0} ${y0} ${x0 + r} ${y0}Z`;
   function star(cx, cy, r1, r2, dp){
@@ -748,16 +792,22 @@
   function build(cfg, anim, only){
     const g = AGES[cfg.body] || AGES.kid, skin = cfg.skin, col = cfg.color, pants = cfg.pants, shoeC = cfg.accent;
     const tBot = g.tTop + g.tH, x0 = 200 - g.tW / 2, x1 = 200 + g.tW / 2, r = g.tW * 0.26;
-    const hair = hairSvg(cfg.hair, cfg.hairColor, g, cfg.acc), headAcc = headSvg(cfg.acc, g, cfg.accColor), gear = gearSvg(cfg.gear, g, cfg.gearColor, cfg.pose === "solo"), extra = extraSvg(cfg.extra, g, cfg.extraColor);
+    const lite = !!cfg._ps;       // part-way through a move only the limbs are redrawn, so skip the head
+    const hair = lite ? { back: "", front: "" } : hairSvg(cfg.hair, cfg.hairColor, g, cfg.acc), headAcc = lite ? "" : headSvg(cfg.acc, g, cfg.accColor), gear = gearSvg(cfg.gear, g, cfg.gearColor, cfg._ps ? cfg._ps.solo : cfg.pose === "solo"), extra = extraSvg(cfg.extra, g, cfg.extraColor);
 
     // legs and shoes; some poses stand with their feet apart
-    const st = STANCE[cfg.pose] || 0, hipY = tBot - 10, lx = 200 - g.tW * 0.2, rx = 200 + g.tW * 0.2, lf = lx - st, rf = rx + st;
+    const ps = cfg._ps || poseState(cfg, g), st = ps.st, hipY = tBot - 10, lx = 200 - g.tW * 0.2, rx = 200 + g.tW * 0.2, lf = lx - st, rf = rx + st;
     const legX = (xa, xb, y) => xa + (xb - xa) * (y - hipY) / (FEET - hipY), f1 = n => n.toFixed(1);
     const legD = (xa, xb, y0, y1) => `M${f1(legX(xa, xb, y0))} ${y0} L${f1(legX(xa, xb, y1))} ${y1}`;
-    const leg = (xa, xb, y1, c, w) => tube(legD(xa, xb, hipY, y1), w || 15, c);
+    const leg = (xa, xb, y1, c, w) => { w = w || 15; const o = w * 0.29;      // each leg: shaded down its right side, and darker just under the top's hem
+      return tube(legD(xa, xb, hipY, y1), w, c) + `<path d="${legD(xa + o, xb + o, hipY + 6, y1)}" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="${f1(w * 0.42)}"/><path d="${legD(xa, xb, tBot, tBot + 7)}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="${w}"/>`; };
+    // shorts: straight-cut, wider at the hem than at the hip
+    const shortsLeg = (xa, xb) => { const y = tBot + 24, x = legX(xa, xb, y), p = `M${f1(xa - 9)} ${hipY} L${f1(x - 12.5)} ${y} Q${f1(x)} ${y + 4} ${f1(x + 12.5)} ${y} L${f1(xa + 9)} ${hipY}Z`;
+      return `<path d="${p}" fill="${pants}" ${sw(5)}/><path d="M${f1(xa + 3)} ${tBot + 2} L${f1(x + 4)} ${y + 1} L${f1(x + 10.5)} ${y - 0.5} L${f1(xa + 8)} ${tBot + 2}Z" fill="#000" opacity=".13"/><path d="M${f1(x - 11)} ${y - 5} Q${f1(x)} ${y - 1.5} ${f1(x + 11)} ${y - 5}" fill="none" stroke="${shade(pants, 0.7)}" stroke-width="2"/><path d="M${f1(xa - 6)} ${tBot + 3.5} H${f1(xa + 6)}" stroke="#000" stroke-opacity=".2" stroke-width="7"/>`; };
     const LEGW = { baggy: 25, cargo: 19, trackies: 17, ripped: 13, leggings: 13, flares: 15, stage: 14 }, bw = LEGW[cfg.bottom] || 15, both = fn => fn(lx, lf, -1) + fn(rx, rf, 1);
     let legs;
-    if(cfg.bottom === "pants") legs = leg(lx, lf, FEET, pants) + leg(rx, rf, FEET, pants);
+    if(cfg.bottom === "pants") legs = leg(lx, lf, FEET, pants) + leg(rx, rf, FEET, pants)
+      + both((xa, xb) => { const x = legX(xa, xb, FEET - 17); return `<path d="M${f1(x - 6)} ${FEET - 19} Q${f1(x)} ${FEET - 16} ${f1(x + 4)} ${FEET - 18} M${f1(x - 3)} ${FEET - 13} Q${f1(x + 2)} ${FEET - 11} ${f1(x + 6)} ${FEET - 14}" fill="none" stroke="${shade(pants, 0.68)}" stroke-width="2" stroke-linecap="round"/>`; });
     else if(LEGW[cfg.bottom]){
       legs = both((xa, xb) => leg(xa, xb, FEET, pants, bw));
       const kneeY = hipY + (FEET - hipY) * 0.55;
@@ -785,7 +835,7 @@
       if(cfg.bottom === "trackies")    // a white stripe down the outside of each leg
         legs += both((xa, xb, sg) => `<path d="${legD(xa + sg * (bw / 2 - 3), xb + sg * (bw / 2 - 3), hipY + 6, FEET - 3)}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`);
     }
-    else if(cfg.bottom === "shorts") legs = leg(lx, lf, FEET, skin) + leg(rx, rf, FEET, skin) + leg(lx, lf, tBot + 26, pants) + leg(rx, rf, tBot + 26, pants);
+    else if(cfg.bottom === "shorts") legs = leg(lx, lf, FEET, skin) + leg(rx, rf, FEET, skin) + shortsLeg(lx, lf) + shortsLeg(rx, rf);
     else legs = leg(lx, lf, FEET, skin) + leg(rx, rf, FEET, skin);
     // skirts (legs show underneath)
     const pl = shade(pants, 0.72), tut = (y, sp, col) => { let d = `M${x0 - sp} ${y}`; const n = 7, w = (g.tW + 2 * sp) / n; for(let i = 0; i < n; i++) d += ` q${(w / 2).toFixed(1)} 13 ${w.toFixed(1)} 0`; return `<path d="M${x0 + 2} ${tBot - 10} L${x0 - sp} ${y} ${d.slice(d.indexOf("q"))} L${x1 - 2} ${tBot - 10}Z" fill="${col}" ${sw(4.5)}/>`; };
@@ -798,11 +848,12 @@
     if(extra.knees) legs += both((xa, xb) => { const ky = hipY + (FEET - hipY) * 0.5, x = legX(xa, xb, ky);
       return `<path d="${rrect(x - 11, ky - 9, x + 11, ky + 10, 6)}" fill="${extra.knees}" ${sw(4)}/><path d="M${x - 10} ${ky + 1} H${x + 10}" stroke="${INK}" stroke-opacity=".35" stroke-width="2.4"/>`; });
     const skirt = SKIRTS[cfg.bottom] || "";
-    const feet = shoe(shoeC, lf - 6, FEET + 12, false, cfg.shoes) + shoe(shoeC, rf + 6, FEET + 12, true, cfg.shoes);
+    const foot = (x, right) => `<g class="pa-foot ${right ? "r" : "l"}" style="transform-origin:${f1(x + (right ? 24 : -24))}px ${FEET + 22}px">${shoe(shoeC, x, FEET + 12, right, cfg.shoes, cfg._back)}</g>`;
+    const feet = foot(lf - 6, false) + foot(rf + 6, true);
 
     // torso and top, with a soft shadow down one side
     let torso = `<path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="${col}" ${sw(6)}/>`;
-    torso += `<path d="${rrect(x1 - 16, g.tTop + 6, x1 - 3, tBot - 6, 6)}" fill="#000" opacity=".1"/>`;
+    if(cfg.top === "tee" || cfg.top === "bolt") torso += `<path d="M${x0 + 4} ${tBot - 8} Q200 ${tBot - 4} ${x1 - 4} ${tBot - 8}" fill="none" stroke="${shade(col, 0.74)}" stroke-width="2.2"/><path d="M${x0 + 10} ${g.tTop + g.tH * 0.52} q9 2 13 9 M${x1 - 10} ${g.tTop + g.tH * 0.5} q-8 2 -12 10" fill="none" stroke="${shade(col, 0.74)}" stroke-width="2.2" stroke-linecap="round"/>`;
     const mid = g.tTop + g.tH / 2;
     let nameOn = true, nameFill = darkText(col) ? INK : "#fff";
     if(cfg.top === "stripes"){ for(let i = 1; i <= 3; i++){ const y = g.tTop + (g.tH * i) / 4; torso += `<path d="M${x0 + 3} ${y} H${x1 - 3}" stroke="${shade(col, 0.6)}" stroke-width="${g.tH * 0.12}" fill="none"/>`; } torso += `<path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="none" ${sw(6)}/>`; }
@@ -901,6 +952,11 @@
       torso += `<path transform="translate(200 ${mid}) scale(${k.toFixed(3)})" d="M4 -22 L-11 3 L-1 3 L-6 22 L11 -5 L1 -5 L8 -22Z" fill="${bc}" ${sw(4 / k)}/>`; }
     // (the name is no longer printed on the shirt: it shows under the character instead, Oct 2026)
     const name = "";
+    // the light comes from the top left: a rounded shade down the right side of whatever top they wear, and the big head's shadow across the shoulders
+    const topShade = () => { const id = "ps" + (++uid), ix0 = x0 + 2.5, ix1 = x1 - 2.5, box = rrect(ix0, g.tTop + 2, ix1, tBot - 2.5, r - 2);
+      const inner = rrect(ix0 - 30, g.tTop - 40, ix1 - g.tW * 0.13, tBot - g.tH * 0.09, r * 1.15);
+      return `<clipPath id="${id}"><path d="${box}"/></clipPath><g clip-path="url(#${id})"><path d="M0 0H400V400H0Z ${inner}" fill-rule="evenodd" fill="#000" opacity=".12"/>${only ? "" : `<ellipse cx="203" cy="${g.hy + 7}" rx="${g.hrx * 0.98}" ry="${g.hry}" fill="#000" opacity=".2"/>`}</g>`; };
+    const plainTorso = torso; torso += topShade();
 
     // things worn round the neck
     const nc = cfg.neckColor, ny = g.tTop + 4;
@@ -937,20 +993,34 @@
     // arms. The live version also carries a second, arms-up set for celebrating (shown by the "joy" class).
     const sleeve = { only: only === "top", band: extra.band, glove: extra.glove, long: ["hoodie", "graffiti", "stripes", "jacket", "flannel", "track", "puffer", "sequin", "leather", "fringe", "military", "pepper", "collarless"].includes(cfg.top), spikes: cfg.top === "leather", none: cfg.top === "jersey" || cfg.top === "hivis", stripe: cfg.top === "track", puffy: cfg.top === "puffer",
       epaulette: cfg.top === "pepper", cuffC: cfg.top === "pepper" ? (["#ffc42b", "#ffd34d", "#ff8a1c"].includes(col) ? "#e8433f" : "#ffc42b") : null };
-    const pose = cfg.pose === "hold" || cfg.pose === "solo" ? holdPose(g, cfg.gear, cfg.pose === "solo") : (POSES[cfg.pose] || POSES.wave)(g);
+    const pose = ps.held ? holdPose(g, cfg.gear, ps.solo) : ps.arms.map(a => [a.H[0], a.H[1], a.k, Object.assign({}, a.o, { C: a.C, abs: a.ang })]);
     const armSet = specs => specs.map((sp, i) => armSvg(sp, i === 1, g, skin, col, sleeve));
     const main = armSet(pose), behind = main.filter(a => !a.front).map(a => a.svg).join(""), front = main.filter(a => a.front).map(a => a.svg).join("");
     // (a player holding an instrument keeps hold of it when celebrating)
     const fingers = pose.fingers ? pose.fingers(extra.glove || skin) : "";      // fretting fingertips over the neck (see holdPose)
-    const altSet = anim ? armSet(cfg.pose === "hold" || cfg.pose === "solo" ? pose : POSES.cheer(g)) : [];
-    const alt = altSet.filter(a => !a.front).map(a => a.svg).join(""), altFront = altSet.filter(a => a.front).map(a => a.svg).join("");
+    const limbs = { low: OVER_SHOES.includes(cfg.bottom) ? feet + legs : legs + feet, ab: behind, gm: (gear.mid || "") + fingers, af: front };
+    // where attack effects come from
+    const fx = cfg.gear === "mic" ? { kind: "waves", pts: [[200 + g.hrx * 0.4, g.oy + g.hrx * 0.5 + 8]] }
+      : INSTRUMENTS.includes(cfg.gear) ? { kind: "notes", pts: [guitarPt(g, -6, 6, ps.solo)] }
+      : { kind: "notes", pts: null, hands: main.map(a => a.hand) };
+    // a Flying V shoots fire from its headstock now and then
+    if(cfg.gear === "flyingv") fx.fire = { pt: guitarPt(g, 160, -2, ps.solo), ang: guitarAt(g, ps.solo).rot };
+    if(lite) return { limbs, fx };
 
     // head and face (no cheeks, no eyebrows)
-    const oy = g.oy, my = oy + g.hrx * 0.5, m = g.hrx * 0.27 / 32;
-    const ears = `<circle cx="${200 - g.hrx * 0.98}" cy="${oy + g.hrx * 0.1}" r="${g.hrx * 0.17}" fill="${skin}" ${sw(5)}/><circle cx="${200 + g.hrx * 0.98}" cy="${oy + g.hrx * 0.1}" r="${g.hrx * 0.17}" fill="${skin}" ${sw(5)}/>`;
+    const oy = g.oy, my = oy + g.hrx * 0.5;
+    const ears = `<circle cx="${200 - g.hrx * 0.98}" cy="${oy + g.hrx * 0.1}" r="${g.hrx * 0.17}" fill="${skin}" ${sw(5)}/><circle cx="${200 + g.hrx * 0.98}" cy="${oy + g.hrx * 0.1}" r="${g.hrx * 0.17}" fill="${skin}" ${sw(5)}/>`
+      + `<path d="M${f1(200 - g.hrx * 1.07)} ${f1(oy + g.hrx * 0.04)} q${f1(g.hrx * 0.1)} ${f1(g.hrx * 0.02)} ${f1(g.hrx * 0.05)} ${f1(g.hrx * 0.13)} M${f1(200 + g.hrx * 1.07)} ${f1(oy + g.hrx * 0.04)} q${f1(-g.hrx * 0.1)} ${f1(g.hrx * 0.02)} ${f1(-g.hrx * 0.05)} ${f1(g.hrx * 0.13)}" fill="none" stroke="${mixHex(skin, "#7a2a1c", 0.42)}" stroke-width="2.6" stroke-linecap="round"/>`;
     const faceSkin = PAINT_BASE[cfg.mark] || skin;          // white-face paint covers the face (not the ears)
-    const head = `<ellipse cx="200" cy="${g.hy}" rx="${g.hrx}" ry="${g.hry}" fill="${faceSkin}" ${sw(6)}/>`;
-    const mouthAt = style => `<g transform="translate(${(200 - 200 * m).toFixed(1)} ${my.toFixed(1)}) scale(${m.toFixed(3)})">${mouthSvg(style, 0)}</g>`;
+    const shadeOf = c => PAINT_BASE[cfg.mark] ? mixHex(c, "#5b5570", 0.2) : mixHex(c, parseInt(c.slice(1, 3), 16) > 170 ? "#7a2a1c" : "#2a0d0a", 0.24);      // skin darkens towards a warm red-brown, never grey
+    const head = (() => {
+      const id = "ph" + (++uid), sh = shadeOf(faceSkin), hb = HAT_BASE[cfg.acc], rx = g.hrx, ry = g.hry, k = f1;
+      // the fringe's own shape, slid down and to the right, in the skin's shadow colour (see-through hair casts none)
+      const cast = hb !== undefined ? (() => { const y = oy + (hb + (HAT_LIFT.includes(cfg.acc) ? -0.16 : 0) + 0.17) * rx; return `<path d="M${200 - rx * 1.2} ${oy - rx * 1.4} H${200 + rx * 1.2} V${k(y - rx * 0.06)} Q200 ${k(y + rx * 0.05)} ${200 - rx * 1.2} ${k(y - rx * 0.06)}Z" fill="${sh}"/>`; })()
+        : ["none", "buzz", "balding", "mohawk", "shortsides"].includes(cfg.hair) ? "" : `<g transform="translate(${k(rx * 0.035)} ${k(rx * 0.1)})">${(hairShapes(cfg.hair, cfg.hairColor, g).front.replace(/<path [^>]*fill="none"[^>]*\/>/g, "")).replace(/(fill|stroke)="#[0-9a-f]{3,6}"/gi, `$1="${sh}"`)}</g>`;
+      return `<ellipse cx="200" cy="${g.hy}" rx="${rx}" ry="${ry}" fill="${faceSkin}" ${sw(6)}/><clipPath id="${id}"><ellipse cx="200" cy="${g.hy}" rx="${rx - 2.6}" ry="${ry - 2.6}"/></clipPath><g clip-path="url(#${id})">`
+        + `<path d="M0 0H400V400H0Z M${k(200 - rx * 1.12)} ${k(g.hy - ry * 0.1)} a${k(rx * 1.03)} ${k(ry * 1.02)} 0 1 0 ${k(rx * 2.06)} 0 a${k(rx * 1.03)} ${k(ry * 1.02)} 0 1 0 ${k(-rx * 2.06)} 0Z" fill-rule="evenodd" fill="${sh}" opacity=".75"/>${cast}</g>`; })();
+    const mouthAt = style => mouthOn(g, style);
     const R = g.hrx * EYE_R, ex = g.hrx * EYE_X;
     const eyeList = [[200 - ex, oy], [200 + ex, oy]], ew = Math.max(4.4, R * 0.3).toFixed(1);
     // expressions that take over the face for a moment: ouch (> <) and joy (^ ^)
@@ -963,32 +1033,63 @@
       <g class="dko">${eyeList.map(e => `<circle cx="${e[0]}" cy="${e[1]}" r="${R}" fill="#fff" ${sw(3.6)}/><path d="M${e[0] - R * 0.55} ${e[1] - R * 0.55} L${e[0] + R * 0.55} ${e[1] + R * 0.55} M${e[0] + R * 0.55} ${e[1] - R * 0.55} L${e[0] - R * 0.55} ${e[1] + R * 0.55}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`).join("")}</g>
       <g class="dko pa-stars"><g transform="translate(200 ${Math.max(26, g.hy - g.hry - 34)})"><path d="${star(0, 0, 11, 5)}" fill="#ffc42b" ${sw(2.6)} transform="translate(-48 8)"/><path d="${star(0, 0, 13, 6)}" fill="#ffc42b" ${sw(2.6)} transform="translate(0 -8)"/><path d="${star(0, 0, 11, 5)}" fill="#ffc42b" ${sw(2.6)} transform="translate(48 8)"/></g></g>` : "";
     const flash = anim ? `<g class="pa-flash" fill="#ff3b3b"><ellipse cx="200" cy="${g.hy}" rx="${g.hrx}" ry="${g.hry}"/><path d="${rrect(x0, g.tTop, x1, tBot, r)}"/></g>` : "";
-    const face = `${paintSvg(cfg.mark, g)}<g class="pa-eyes">${eyesSvg(cfg.eyes, g, faceSkin)}</g>${faceSvg(cfg.mark, cfg.eyewear, g, cfg.hairColor)}${beardSvg(cfg.beard, g, cfg.hairColor)}<g class="pa-mouth">${mouthAt(cfg.mouth)}</g>`;
+    const eyesIn = eyesSvg(cfg.eyes, g, faceSkin, anim), mouthIn = mouthAt(cfg.mouth);
+    const face = `${paintSvg(cfg.mark, g)}<g class="pa-eyes">${eyesIn}</g>${faceSvg(cfg.mark, cfg.eyewear, g, cfg.hairColor)}${beardSvg(cfg.beard, g, cfg.hairColor)}<g class="pa-mouth" style="transform-origin:200px ${my.toFixed(1)}px">${mouthIn}</g>`;
     // the eyewear sits over the expression overlays, so shades stay on when you get hit
-    const headG = `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px">${ears}${head}${face}${expr}${eyewearSvg(cfg.eyewear, g)}${hair.front}${headAcc}${gear.head || ""}${dmg}</g>`;
-    const arms = `<g class="pa-main">${behind}</g>` + (anim ? `<g class="pa-alt">${alt}</g>` : "");
+    const headG = `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px"><g class="pa-hd" style="transform-origin:200px ${g.tTop}px">${ears}${head}<g class="pa-face">${face}${expr}${eyewearSvg(cfg.eyewear, g)}</g>${hair.front}${headAcc}${gear.head || ""}${dmg}</g></g>`;
     // seen from behind (Adventure): no face, the back of the head is hair, and capes, wings, backpacks and a slung guitar sit over the back
     if(cfg._back || cfg._puppet){
       const hc = cfg.hairColor, hx = g.hrx, hy = g.hy, hr = g.hry, dkH = shade(hc, 0.72);
       const strands = [-0.5, -0.17, 0.17, 0.5].map(k => `M${(200 + k * hx).toFixed(1)} ${(hy - hr * 0.9).toFixed(1)} Q${(200 + k * hx * 1.15).toFixed(1)} ${hy.toFixed(1)} ${(200 + k * hx * 0.9).toFixed(1)} ${(hy + hr * 0.75).toFixed(1)}`).join(" ");
+      const curls = [[-0.45, -0.35], [0.1, -0.45], [0.55, -0.2], [-0.15, -0.02], [-0.6, 0.15], [0.35, 0.2], [-0.2, 0.42], [0.2, 0.62]].map(k => `M${(200 + k[0] * hx - 6).toFixed(1)} ${(hy + k[1] * hr).toFixed(1)} a6.5 6.5 0 1 1 6 7`).join(" ");
       const cover = cfg.hair === "none" ? ""
         : cfg.hair === "buzz" ? `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${hc}" opacity=".55"/>`
         : cfg.hair === "balding" ? `<path d="M${200 - hx * 0.98} ${hy + hr * 0.05} Q200 ${hy - hr * 0.2} ${200 + hx * 0.98} ${hy + hr * 0.05} Q${200 + hx * 0.8} ${hy + hr * 0.8} 200 ${hy + hr} Q${200 - hx * 0.8} ${hy + hr * 0.8} ${200 - hx * 0.98} ${hy + hr * 0.05}Z" fill="${hc}"/>`
-        : cfg.hair === "mohawk" ? `<path d="${rrect(200 - hx * 0.16, hy - hr * 1.02, 200 + hx * 0.16, hy + hr * 0.9, hx * 0.14)}" fill="${hc}"/>`
-        : `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${hc}"/><path d="${strands}" fill="none" stroke="${dkH}" stroke-width="3.4" stroke-linecap="round"/><path d="M${200 - hx * 0.3} ${hy - hr * 0.7} Q200 ${hy - hr * 0.86} ${200 + hx * 0.2} ${hy - hr * 0.74}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>`;
-      const nape = cfg.hair === "none" || cfg.hair === "balding" ? "" : `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="none" ${sw(6)}/>`;
+        : cfg.hair === "mohawk" ? `<path d="M${200 - hx * 0.24} ${hy - hr * 1.02} Q${200 - hx * 0.2} ${hy + hr * 0.3} 200 ${hy + hr * 0.86} Q${200 + hx * 0.2} ${hy + hr * 0.3} ${200 + hx * 0.24} ${hy - hr * 1.02}Z" fill="${hc}" ${sw(4)}/>`
+        : `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${hc}"/><path d="${["curly", "afro"].includes(cfg.hair) ? curls : strands}" fill="none" stroke="${dkH}" stroke-width="3.4" stroke-linecap="round"/><path d="M${200 - hx * 0.3} ${hy - hr * 0.7} Q200 ${hy - hr * 0.86} ${200 + hx * 0.2} ${hy - hr * 0.74}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>`;
+      const nape = cfg.hair === "none" || cfg.hair === "balding" ? "" : ["buzz", "mohawk"].includes(cfg.hair) ? `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="none" ${sw(6)}/>`
+        : `<path d="M${200 - hx} ${hy} A${hx} ${hr} 0 0 0 ${200 + hx} ${hy}" fill="none" ${sw(6)}/>`;
+      /* The back of whatever top they wear: no zips, lapels, pockets or strings, but the pattern carries round (Dave, 21 Dec 2026:
+         "outfits are now on backwards"). */
+      const backTop = (() => {
+        const tc = cfg.top === "hivis" ? "#ff8a1c" : cfg.top === "circuit" ? "#2f8f5b" : col, dk = shade(tc, 0.78), box = rrect(x0, g.tTop, x1, tBot, r), id = "pb" + (++uid), T = g.tTop, H = g.tH;
+        const seam = `<path d="M200 ${T + H * 0.34} V${tBot - 5}" fill="none" stroke="${dk}" stroke-width="2.6"/><path d="M${x0 + 3} ${T + H * 0.32} Q200 ${T + H * 0.42} ${x1 - 3} ${T + H * 0.32}" fill="none" stroke="${dk}" stroke-width="2.8"/>`;
+        const hood = `<path d="M${200 - g.tW * 0.33} ${T + 1} Q${200 - g.tW * 0.3} ${T + H * 0.5} 200 ${T + H * 0.52} Q${200 + g.tW * 0.3} ${T + H * 0.5} ${200 + g.tW * 0.33} ${T + 1}Z" fill="${shade(col, 0.88)}" ${sw(4)}/><path d="M${200 - g.tW * 0.17} ${T + 8} Q200 ${T + H * 0.36} ${200 + g.tW * 0.17} ${T + 8}" fill="none" stroke="${shade(col, 0.68)}" stroke-width="2.6" stroke-linecap="round"/>`;
+        const rows = (ks, w, c) => ks.map(k => `<path d="M${x0} ${T + H * k} H${x1}" stroke="${c}" stroke-width="${w}"/>`).join("");
+        let pat = "", over = "";
+        switch(cfg.top){
+          case "stripes": pat = rows([0.25, 0.5, 0.75], H * 0.12, shade(col, 0.6)); break;
+          case "puffer": pat = rows([0.25, 0.5, 0.75], 3.4, shade(col, 0.68)); break;
+          case "hivis": pat = rows([0.36, 0.68], H * 0.11, "#e8e8e8"); break;
+          case "tiedye": return plainTorso;
+          case "flannel": { let a = "", b = ""; for(let x = x0 + 7; x < x1; x += 16){ a += `M${x} ${T} V${tBot} `; b += `M${x + 6} ${T} V${tBot} `; } for(let y = T + 7; y < tBot; y += 16){ a += `M${x0} ${y} H${x1} `; b += `M${x0} ${y + 6} H${x1} `; }
+            pat = `<path d="${a}" stroke="${shade(col, 0.55)}" stroke-width="6.5" opacity=".6"/><path d="${b}" stroke="${shade(col, 1.6)}" stroke-width="1.6" opacity=".7"/>`; break; }
+          case "sequin": { let d = ""; for(let y = T + 6, n = 0; y < tBot; y += 9, n++) for(let x = x0 + 4 + (n % 2) * 4.5; x < x1; x += 9) d += `M${x.toFixed(1)} ${y}h0.01`; pat = `<path d="${d}" stroke="${shade(col, 1.45)}" stroke-width="4.4" stroke-linecap="round" opacity=".75"/>`; break; }
+          case "track": pat = `<path d="M${x0 + 9} ${T} V${tBot} M${x1 - 9} ${T} V${tBot}" stroke="#fff" stroke-width="4"/>`; break;
+          case "overalls": over = `<path d="M${x0 + 6} ${T + H * 0.52} H${x1 - 6} V${tBot - 2} H${x0 + 6}Z" fill="${pants}" ${sw(4.5)}/>` + [[13, INK], [7, pants]].map(([w, c]) => `<path d="M${x0 + 18} ${T + 3} L${200 + 9} ${T + H * 0.54} M${x1 - 18} ${T + 3} L${200 - 9} ${T + H * 0.54}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join(""); break;
+          case "hoodie": case "graffiti": over = hood; break;
+          case "jacket": case "leather": case "fringe": case "military": case "pepper": case "collarless": over = seam; break;
+        }
+        if(cfg.top === "leather") over += `<path d="M${x0 + 2} ${tBot - 13} H${x1 - 2}" fill="none" ${sw(3)}/>`;
+        if(cfg.top === "fringe"){ let d = ""; for(let x = x0 + 9; x <= x1 - 8; x += 5) d += `M${x.toFixed(1)} ${(T + H * 0.4).toFixed(1)} l0.6 9 `; over += `<path d="${d}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="${d}" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/>`; }
+        return `<path d="${box}" fill="${tc}" ${sw(6)}/>` + (pat ? `<clipPath id="${id}"><path d="${box}"/></clipPath><g clip-path="url(#${id})">${pat}</g><path d="${box}" fill="none" ${sw(6)}/>` : "") + over;
+      })() + topShade();
+      const scarfB = cfg.neck === "scarf" ? `<path d="${rrect(200 - g.tW * 0.32, g.tTop - 6, 200 + g.tW * 0.32, g.tTop + 11, 8)}" fill="${nc}" ${sw(4)}/>` : "";
       // a guitar slung across the back: strap over the right shoulder, body at the left hip, neck up past the shoulder
       let slung = "";
       if(cfg._gear){
-        const wood = cfg._gear === "acoustic" ? "#c98a4b" : cfg._gear === "rustbucket" ? "#b5562c" : cfg._gear === "stickerbomb" ? "#f7f4ee" : cfg._gear === "glitter" ? "#a070e8" : cfg._gear === "lightning" ? "#4fd0c0" : cfg._gearColor, s = cfg._gear === "ukulele" ? 0.62 : cfg._gear === "bass" ? 1.08 : 1;
-        const bx = 200 - g.tW * 0.22, by = tBot - 4, ang = -38;
-        const bodyG = cfg._gear === "flyingv" ? `<path d="M0 -14 L-34 52 L-14 52 L0 18 L14 52 L34 52Z" fill="${wood}" ${sw(5)}/>`
-          : `<circle cx="0" cy="22" r="${(34 * s).toFixed(1)}" fill="${wood}" ${sw(5)}/><circle cx="0" cy="${(-12 * s).toFixed(1)}" r="${(26 * s).toFixed(1)}" fill="${wood}" ${sw(5)}/><rect x="-14" y="16" width="28" height="7" rx="3" fill="${shade(wood, 0.6)}"/>`;
-        const neckG = `<rect x="-6" y="${(-150 * s).toFixed(1)}" width="12" height="${(130 * s).toFixed(1)}" rx="3" fill="#7a4e26" ${sw(4.5)}/><rect x="-10" y="${(-176 * s).toFixed(1)}" width="20" height="30" rx="5" fill="#2b2623" ${sw(4)}/>` + (cfg._gear === "doubleneck" ? `<rect x="10" y="-140" width="12" height="120" rx="3" fill="#7a4e26" ${sw(4.5)}/>` : "");
-        slung = `<path d="M${200 + g.tW * 0.42} ${g.tTop + 4} L${200 - g.tW * 0.46} ${tBot - 8}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M${200 + g.tW * 0.42} ${g.tTop + 4} L${200 - g.tW * 0.46} ${tBot - 8}" stroke="#a8723c" stroke-width="6" stroke-linecap="round"/>`
-          + `<g transform="translate(${bx.toFixed(1)} ${by}) rotate(${-ang})">${neckG}${bodyG}</g>`;
+        // the very same instrument they hold from the front, on the same strap
+        const k = g.tW / 90 * 0.92 * (INSTR_SIZE[cfg._gear] || 1), bx = 200 - g.tW * 0.16, by = tBot - 6, d = `M${200 + g.tW * 0.42} ${g.tTop + 4} L${200 - g.tW * 0.46} ${tBot - 8}`;
+        slung = `<path d="${d}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" stroke="#a8723c" stroke-width="7" stroke-linecap="round"/>`
+          + `<g transform="translate(${bx.toFixed(1)} ${by}) rotate(-54) scale(${k.toFixed(3)})">${instrumentSvg(cfg._gear, cfg._gearColor)}</g>`;
       }
-      const headB = `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px">${ears}<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${skin}" ${sw(6)}/>${cover}${nape}${hair.front}${headAcc}</g>`;
+/* The back of the head. Everything on it is mirrored (a side parting or a ponytail swaps sides when you see it from behind)
+         and the fringe goes underneath, so only what sticks out past the head shows. Long hair falls over the shoulders. */
+      const mir = x => x ? `<g transform="translate(400 0) scale(-1 1)">${x}</g>` : "", under = (/fill="(#[0-9a-f]{6})"/i.exec(hair.back || "") || [])[1];
+      const flows = ["long", "wavy", "bob", "grunge", "afro"].includes(cfg.hair), tails = ["ponytail", "pigtails", "plait"].includes(cfg.hair);
+      const curtain = !flows ? "" : (cfg.hair === "grunge" ? hairSvg("long", hc, g, cfg.acc).back : hair.back).split(under || "none").join(hc);
+      const seen = flows ? `${mir(hair.front)}${mir(curtain)}${mir(hair.front.split(`stroke="${INK}"`).join('stroke="none"'))}${cover}` : `${hair.back && !tails ? hair.back : ""}${cfg.hair === "balding" ? "" : mir(hair.front)}${cover}${nape}${tails ? mir(cfg.hair === "plait" ? hair.back.replace(/<path d="M-1\.08[^>]*\/>/, "") : hair.back) : ""}`;
+      const headB = `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px">${ears}<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${skin}" ${sw(6)}/>${seen}${cfg.acc === "fmacap" ? headAcc : mir(headAcc)}</g>`;
       if(cfg._puppet){
         /* The parts of this exact character, for a jointed puppet (the side-scrolling levels). Everything is in the usual
            400-unit page space; the puppet places each part on its own joint. The side view is a three-quarter turn to the
@@ -1002,7 +1103,7 @@
           hairBack: hair.back || "",
           headSide: `${ear1}${head}<g transform="${turn}">${face}${eyewearSvg(cfg.eyewear, g)}</g>${hair.front}${headAcc}${gear.head || ""}`,
           headBack: headB,
-          torso: `${skirt}${torso}${neck}`, torsoBack: `${skirt}${torso}${cfg.neck === "scarf" ? neck : ""}`,
+          torso: `${skirt}${torso}${neck}`, torsoBack: `${skirt}${backTop}${scarfB}`,
           extraMid: extra.mid || "", extraBack: extra.back || "", slung,
           // a shoe with its ankle (where the leg comes in) at 0,0, toe pointing +x
           shoe: flip => `<g transform="translate(${flip ? 6 : -6} -12)">${shoe(shoeC, 0, 0, flip, cfg.shoes)}</g>`,
@@ -1011,17 +1112,17 @@
           tube
         } };
       }
-      const backSvg = `${OVER_SHOES.includes(cfg.bottom) ? feet + legs : legs + feet}${skirt}${torso}${cfg.neck === "scarf" ? neck : ""}${extra.mid || ""}<g class="pa-main">${behind}</g>${front}${hair.back || ""}${extra.back || ""}${slung}${headB}`;
+      const backSvg = `${OVER_SHOES.includes(cfg.bottom) ? feet + legs : legs + feet}${skirt}${backTop}${scarfB}${extra.mid || ""}<g class="pa-main">${behind}</g>${front}${extra.back || ""}${slung}${headB}`;
       return { svg: backSvg, fx: { kind: "notes", pts: null, hands: [] }, look: 0 };
     }
-    const svg = `${extra.back || ""}${gear.back || ""}${hair.back ? `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px">${hair.back}</g>` : ""}${OVER_SHOES.includes(cfg.bottom) ? feet + legs : legs + feet}${skirt}${torso}${name}${neck}${extra.mid || ""}${arms}${gear.mid || ""}${fingers}${headG}${front ? `<g class="pa-main">${front}</g>` : ""}${altFront ? `<g class="pa-alt">${altFront}</g>` : ""}${flash}`;
+/* The page, back to front. pa-up is everything above the hips (drawn in two halves, behind and in front of the legs) and pa-low the
+       legs and feet, so the body can crouch and sway while the feet stay planted. */
+    const upO = `style="transform-origin:200px ${hipY}px"`;
+    const svg = `<g class="pa-up" ${upO}>${extra.back || ""}${gear.back || ""}${hair.back ? `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px"><g class="pa-hs" style="transform-origin:200px ${oy}px">${hair.back}</g></g>` : ""}</g><g class="pa-low" style="transform-origin:200px ${FEET + 6}px">${limbs.low}</g>`
+      + `<g class="pa-up" ${upO}>${skirt ? `<g class="pa-skirt" style="transform-origin:200px ${tBot - 8}px">${skirt}</g>` : ""}${torso}${name}${neck}${extra.mid || ""}<g class="pa-ab">${limbs.ab}</g><g class="pa-gm">${limbs.gm}</g>${headG}<g class="pa-af">${limbs.af}</g>${flash}</g>`;
 
-    // where attack effects come from
-    const fx = cfg.gear === "mic" ? { kind: "waves", pts: [[200 + g.hrx * 0.4, my + 8]] }
-      : INSTRUMENTS.includes(cfg.gear) ? { kind: "notes", pts: [guitarPt(g, -6, 6, cfg.pose === "solo")] }
-      : { kind: "notes", pts: null, hands: main.map(a => a.hand) };
     if(only){
-      const bottom = cfg.bottom === "shorts" ? leg(lx, lf, tBot + 26, pants) + leg(rx, rf, tBot + 26, pants) : SKIRTS[cfg.bottom] ? skirt : legs;
+      const bottom = cfg.bottom === "shorts" ? shortsLeg(lx, lf) + shortsLeg(rx, rf) : SKIRTS[cfg.bottom] ? skirt : legs;
       if(only === "extra"){      // an accessory on its own (gloves and sweatbands get a pair of hands to sit on)
         const hands = c => [-1, 1].map(sg => `<g transform="translate(${200 + sg * 34} ${g.tTop + g.tH / 2}) scale(${(sg * g.hand * 1.5).toFixed(2)} ${(g.hand * 1.5).toFixed(2)})">${handSvg("open", c, (12 / g.hand).toFixed(2))}</g>`).join("");
         if(cfg.extra === "gloves") return { svg: hands(extra.glove) + [-1, 1].map(sg => `<rect x="${200 + sg * 34 - 16}" y="${g.tTop + g.tH / 2 + 18}" width="32" height="10" rx="4" fill="#ffc42b" ${sw(3)}/>`).join("") };
@@ -1031,9 +1132,7 @@
       }
       return { svg: only === "top" ? torso + behind : only === "bottom" ? bottom : only === "shoes" ? feet : neck };
     }
-    // a Flying V shoots fire from its headstock now and then
-    if(cfg.gear === "flyingv") fx.fire = { pt: guitarPt(g, 160, -2, cfg.pose === "solo"), ang: guitarAt(g, cfg.pose === "solo").rot };
-    return { svg, fx, look: R * 0.36 };
+    return { svg, fx, look: R * 0.36, limbs, lid: R * 1.86, leg: FEET + 6 - hipY };
   }
   const viewBox = (cfg, view) => {
     const g = AGES[cfg.body] || AGES.kid;
@@ -1045,60 +1144,150 @@
     return "0 0 400 400";
   };
 
-  /* ---- animation. Layers, outside in: pa-hitg (actions: hurt, attack, cheer, KO) > pa-all (breathing) > pa-fid (fidgets: hops).
-     Inside: pa-body is the head (tilts, bobs, headbangs), pa-arm swings from the shoulder, pa-hand turns at the wrist,
-     pa-eye blinks, pa-pup (the pupils) look around. Every movement is a CSS class switched on for a moment. ---- */
+  /* ---- animation. Layers, outside in: pa-hitg (lunges, knocks, KO) > pa-fid (leaves the ground, spins) > then the body in two parts:
+       pa-low  the legs and feet, squashed from the ankles, so the feet stay planted
+       pa-up   everything above the hips, dropping by the same amount (--leg is the leg's length), so a crouch really is a crouch
+     Inside pa-up: pa-body is the head (nods, headbangs), pa-hd turns it to look, pa-face slides the features the way it's looking, pa-hs is
+     the hair behind (it trails after the head), pa-arm swings from the shoulder, pa-hand turns at the wrist, pa-lid is the eyelid.
+     The rules every move follows: wind up, go, overshoot, settle; and the loose things (head, hair, arms, skirt, cape) arrive late.
+     Changes of pose are not CSS: the controller moves the arms, legs and guitar from one pose to the next (see go()). ---- */
   const css = `
 .pa{width:100%;height:100%;display:block;overflow:visible}
-.pa-hitg,.pa-all,.pa-fid{transform-box:view-box;transform-origin:200px 380px}
-.pa-arm,.pa-hand,.pa-body,.pa-eye,.pa-pup,.pa-fx,.pa-fx *{transform-box:view-box}
-.pa-all{animation:pa-idle 2.6s ease-in-out infinite}
-@keyframes pa-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,.986) translateY(-2px)}}
-.pa-arm{animation:pa-sway 2.8s ease-in-out infinite}
-.pa-arm.r{animation-direction:reverse}
+.pa-hitg,.pa-all,.pa-fid{transform-box:view-box;transform-origin:200px 372px}
+.pa-up,.pa-low,.pa-arm,.pa-hand,.pa-body,.pa-hd,.pa-hs,.pa-foot,.pa-wing,.pa-skirt,.pa-mouth,.pa-eye,.pa-pup,.pa-lid,.pa-face,.pa-fx,.pa-fx *{transform-box:view-box}
+.pa-sh{transform-box:view-box;transform-origin:200px 384px;opacity:.15}
+.pa-up{animation:pa-br-up 2.9s ease-in-out var(--ph,0s) infinite}
+@keyframes pa-br-up{50%{transform:translateY(calc(var(--leg) * .035)) scale(1.014,.988)}}
+.pa-low{animation:pa-br-low 2.9s ease-in-out var(--ph,0s) infinite}
+@keyframes pa-br-low{50%{transform:scaleY(.965)}}
+.pa-body{animation:pa-br-hd 2.9s ease-in-out calc(var(--ph,0s) + .32s) infinite}
+@keyframes pa-br-hd{50%{transform:translateY(1.8px) rotate(.7deg)}}
+.pa-hs{animation:pa-br-hs 2.9s ease-in-out calc(var(--ph,0s) + .6s) infinite}
+@keyframes pa-br-hs{0%,100%{transform:rotate(-1.1deg)}50%{transform:translateY(1.5px) rotate(1.3deg)}}
+.pa-arm{animation:pa-sway 2.9s ease-in-out infinite}
+.pa-arm.r{animation-name:pa-swayr}
 .pa-arm.nosway{animation:none}
-@keyframes pa-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
-.pa-cape{transform-box:view-box;transform-origin:200px 200px;animation:pa-cape 1.8s ease-in-out infinite}
-@keyframes pa-cape{0%,100%{transform:skewX(0)}50%{transform:skewX(2.5deg)}}
-.pa-alt,.pa-xhurt,.pa-xjoy{display:none}
-.pa.joy .pa-alt,.pa.joy .pa-xjoy,.pa.glad .pa-xjoy,.pa.hurt .pa-xhurt{display:inline}
-.pa.joy .pa-main,.pa.joy .pa-eyes,.pa.joy .pa-mouth,.pa.glad .pa-eyes,.pa.glad .pa-mouth,.pa.hurt .pa-eyes,.pa.hurt .pa-mouth,.pa.hurt .pa-xjoy{display:none}
-.pa.ko .pa-xhurt,.pa.ko .pa-xjoy,.pa.ko .pa-alt{display:none}
-.pa.ko .pa-main{display:inline}
+@keyframes pa-sway{50%{transform:rotate(4deg)}}
+@keyframes pa-swayr{50%{transform:rotate(-4deg)}}
+.pa-cape{transform-box:view-box;transform-origin:200px 200px;animation:pa-cape 2.2s ease-in-out infinite}
+@keyframes pa-cape{0%,100%{transform:skewX(-1.5deg) scaleX(.98)}50%{transform:skewX(2.5deg) scaleX(1.03)}}
+.pa-wing{animation:pa-wingl 2.4s ease-in-out infinite}
+.pa-wing.r{animation-name:pa-wingr}
+@keyframes pa-wingl{50%{transform:rotate(5deg) scaleX(.95)}}
+@keyframes pa-wingr{50%{transform:rotate(-5deg) scaleX(.95)}}
+.pa-xhurt,.pa-xjoy,.pa-bk{display:none}
+.pa.joy .pa-xjoy,.pa.glad .pa-xjoy,.pa.hurt .pa-xhurt{display:inline}
+.pa.joy .pa-eyes,.pa.joy .pa-mouth,.pa.glad .pa-eyes,.pa.glad .pa-mouth,.pa.hurt .pa-eyes,.pa.hurt .pa-mouth,.pa.hurt .pa-xjoy{display:none}
+.pa.ko .pa-xhurt,.pa.ko .pa-xjoy{display:none}
 .pa.ko .pa-mouth{display:inline}
-.pa-eye{transition:transform .06s}
-.pa.blink .pa-eye{transform:scaleY(.1)}
-.pa-pup{transition:transform .22s ease}
+/* looking and blinking */
+.pa-lid{transition:transform .1s ease-out}
+.pa.blink .pa-lid{transform:translateY(var(--lid));transition:transform .06s ease-in}
+.pa-pup{transition:transform .2s cubic-bezier(.3,1.3,.5,1)}
+.pa-hd,.pa-face{transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
 .pa.lookl .pa-pup{transform:translateX(calc(var(--look) * -1))}
 .pa.lookr .pa-pup{transform:translateX(var(--look))}
 .pa.lookup .pa-pup{transform:translateY(calc(var(--look) * -1))}
-.pa.hop .pa-fid{animation:pa-hop .55s ease-out}
-@keyframes pa-hop{0%,100%{transform:none}30%{transform:translateY(-18px) scale(.97,1.04)}62%{transform:translateY(0) scale(1.04,.96)}}
-.pa.tilt .pa-body{animation:pa-tilt 1.5s ease-in-out}
-@keyframes pa-tilt{0%,100%{transform:none}25%,75%{transform:rotate(7deg)}}
-.pa.bob .pa-body{animation:pa-bob .42s ease-in-out 4}
-@keyframes pa-bob{50%{transform:translateY(5px) rotate(-3deg)}}
-.pa.bang .pa-body{animation:pa-bang .3s ease-in-out 5}
-@keyframes pa-bang{40%{transform:translateY(9px) rotate(5deg)}}
-.pa.wavebig .pa-arm.waver{animation:pa-wave .36s ease-in-out 4}
-@keyframes pa-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
-.pa.pump .pa-arm.pumper{animation:pa-pump .3s ease-in-out 4}
-.pa.pump .pa-arm.pumper.r{animation-delay:.15s}
-@keyframes pa-pump{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+.pa.lookl .pa-hd{transform:translateX(-1.5px) rotate(-3deg)}
+.pa.lookr .pa-hd{transform:translateX(1.5px) rotate(3deg)}
+.pa.lookl .pa-face{transform:translateX(-3px)}
+.pa.lookr .pa-face{transform:translateX(3px)}
+.pa.lookup .pa-face{transform:translateY(-2.5px)}
+.pa.facein .pa-mouth{animation:pa-mpop .3s ease-out}
+@keyframes pa-mpop{0%{transform:scale(.72)}55%{transform:scale(1.14)}100%{transform:none}}
+/* a jump: crouch, push off, hang, land in a crouch, settle. hop is the small one, cheer the big one (same moves, higher) */
+.pa.hop{--jh:-22px;--jt:.66s}
+.pa.cheer{--jh:-42px;--jt:.82s}
+.pa.hop .pa-fid,.pa.cheer .pa-fid{animation:pa-j-y var(--jt)}
+@keyframes pa-j-y{0%,22%{transform:none;animation-timing-function:cubic-bezier(.15,.6,.4,1)}46%{transform:translateY(var(--jh));animation-timing-function:cubic-bezier(.6,0,.85,.5)}68%,100%{transform:none}}
+.pa.hop .pa-up,.pa.cheer .pa-up{animation:pa-j-up var(--jt) ease-in-out}
+@keyframes pa-j-up{15%{transform:translateY(calc(var(--leg) * .22)) scale(1.05,.95)}27%{transform:translateY(calc(var(--leg) * -.05)) scale(.965,1.045)}46%{transform:scale(1,1)}68%{transform:scale(.98,1.02)}77%{transform:translateY(calc(var(--leg) * .19)) scale(1.05,.95)}90%{transform:translateY(calc(var(--leg) * -.03)) scale(.99,1.01)}}
+.pa.hop .pa-low,.pa.cheer .pa-low{animation:pa-j-low var(--jt) ease-in-out}
+@keyframes pa-j-low{15%{transform:scale(1.06,.78)}27%{transform:scale(.97,1.05)}46%{transform:translateY(calc(var(--leg) * -.13)) scale(1.03,.87)}68%{transform:none}77%{transform:scale(1.06,.81)}90%{transform:scaleY(1.03)}}
+.pa.hop .pa-body,.pa.cheer .pa-body{animation:pa-j-hd var(--jt) ease-in-out}
+@keyframes pa-j-hd{14%{transform:translateY(2px)}30%{transform:translateY(5px)}50%{transform:translateY(-5px)}68%{transform:translateY(-3px)}82%{transform:translateY(7px)}93%{transform:translateY(-1.5px)}}
+.pa.hop .pa-hs,.pa.cheer .pa-hs{animation:pa-j-hs var(--jt) ease-in-out}
+@keyframes pa-j-hs{16%{transform:translateY(-2px)}33%{transform:translateY(7px) scale(.96,1.05)}57%{transform:translateY(-8px) scale(1.07,.95)}72%{transform:translateY(-10px) scale(1.08,.94)}86%{transform:translateY(6px) scale(.98,1.03)}}
+.pa.hop .pa-arm.dn:not(.nosway),.pa.cheer .pa-arm.dn:not(.nosway){animation:pa-j-al var(--jt) ease-in-out}
+.pa.hop .pa-arm.dn.r:not(.nosway),.pa.cheer .pa-arm.dn.r:not(.nosway){animation-name:pa-j-ar}
+@keyframes pa-j-al{16%{transform:rotate(-7deg)}34%{transform:rotate(4deg)}56%{transform:rotate(24deg)}70%{transform:rotate(18deg)}84%{transform:rotate(-6deg)}}
+@keyframes pa-j-ar{16%{transform:rotate(7deg)}34%{transform:rotate(-4deg)}56%{transform:rotate(-24deg)}70%{transform:rotate(-18deg)}84%{transform:rotate(6deg)}}
+.pa.hop .pa-skirt,.pa.cheer .pa-skirt{animation:pa-j-sk var(--jt) ease-in-out}
+@keyframes pa-j-sk{30%{transform:scale(.95,1.05)}62%{transform:scale(1.12,.88)}80%{transform:scale(.97,1.05)}}
+.pa.hop .pa-sh,.pa.cheer .pa-sh{animation:pa-j-sh var(--jt)}
+@keyframes pa-j-sh{15%{transform:scale(1.06)}22%{transform:none;opacity:.15}46%{transform:scale(.68);opacity:.07}68%{transform:none;opacity:.15}77%{transform:scale(1.08);opacity:.17}}
+.pa.hop .pa-wing,.pa.cheer .pa-wing,.pa.twirl .pa-wing{animation-duration:.26s}
+/* small moves for standing about */
+.pa.tilt .pa-body{animation:pa-tilt 1.6s cubic-bezier(.4,0,.3,1)}
+@keyframes pa-tilt{22%{transform:rotate(8.5deg)}32%,70%{transform:rotate(7deg)}86%{transform:rotate(-1.2deg)}}
+.pa.tilt .pa-hs{animation:pa-tilt-h 1.6s ease-in-out}
+@keyframes pa-tilt-h{16%{transform:rotate(-4deg)}38%{transform:rotate(2.5deg)}60%{transform:none}84%{transform:rotate(3deg)}}
+.pa.shift .pa-up{animation:pa-sf-up 2.2s cubic-bezier(.45,0,.35,1)}
+.pa.shift .pa-low{animation:pa-sf-low 2.2s cubic-bezier(.45,0,.35,1)}
+.pa.shift .pa-body{animation:pa-sf-hd 2.2s cubic-bezier(.45,0,.35,1) .06s}
+@keyframes pa-sf-up{22%,40%{transform:translateX(7px) rotate(2deg)}66%,82%{transform:translateX(-7px) rotate(-2deg)}}
+@keyframes pa-sf-low{22%,40%{transform:skewX(-5.6deg)}66%,82%{transform:skewX(5.6deg)}}
+@keyframes pa-sf-hd{24%,42%{transform:rotate(-3.4deg)}68%,84%{transform:rotate(3.4deg)}}
+.pa.tap .pa-foot.r{animation:pa-tap .46s ease-in-out 4}
+.pa.tap .pa-body,.pa.bob .pa-body{animation:pa-bob .46s ease-in-out 4}
+.pa.tap .pa-hs,.pa.bob .pa-hs{animation:pa-bob-h .46s ease-in-out .06s 4}
+@keyframes pa-tap{0%,100%{transform:none}45%{transform:rotate(15deg)}80%{transform:rotate(-1deg)}}
+@keyframes pa-bob{0%,100%{transform:translateY(4px) rotate(1.5deg)}50%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes pa-bob-h{0%,100%{transform:translateY(3px)}50%{transform:translateY(-4px) scaleX(1.03)}}
+.pa.bob .pa-up{animation:pa-kn-up .46s ease-in-out 4}
+.pa.bob .pa-low{animation:pa-kn-low .46s ease-in-out 4}
+@keyframes pa-kn-up{0%,100%{transform:translateY(calc(var(--leg) * .08)) scale(1.015,.985)}50%{transform:none}}
+@keyframes pa-kn-low{0%,100%{transform:scaleY(.92)}50%{transform:none}}
+.pa.bang .pa-body{animation:pa-bang .36s cubic-bezier(.5,0,.5,1) 5}
+.pa.bang .pa-hs{animation:pa-bang-h .36s ease-in-out .05s 5}
+.pa.bang .pa-up{animation:pa-kn-up .36s ease-in-out 5}
+.pa.bang .pa-low{animation:pa-kn-low .36s ease-in-out 5}
+@keyframes pa-bang{0%,100%{transform:translateY(-3px) rotate(-3deg)}38%{transform:translateY(11px) rotate(6deg)}}
+@keyframes pa-bang-h{0%,100%{transform:translateY(5px)}45%{transform:translateY(-11px) scale(1.06,.94)}}
+.pa.wavebig .pa-arm.waver{animation:pa-wave .4s ease-in-out 4}
+.pa.wavebig .pa-arm.waver .pa-hand{animation:pa-whand .4s ease-in-out .07s 4}
+@keyframes pa-wave{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-9deg)}}
+@keyframes pa-whand{0%,100%{transform:rotate(11deg)}50%{transform:rotate(-13deg)}}
+.pa.pump .pa-arm.pumper{animation:pa-pump .34s ease-in-out 4}
+.pa.pump .pa-arm.pumper.r{animation-delay:.17s}
+@keyframes pa-pump{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
 .pa.pump .pa-arm.pumper.l{animation-name:pa-pumpl}
-@keyframes pa-pumpl{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+@keyframes pa-pumpl{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+.pa.pump .pa-up{animation:pa-kn-up .34s ease-in-out 4}
+.pa.pump .pa-low{animation:pa-kn-low .34s ease-in-out 4}
+/* the smallest one, for a miss */
+.pa.oops .pa-up{animation:pa-op-up .4s ease-out}
+.pa.oops .pa-low{animation:pa-op-low .4s ease-out}
+@keyframes pa-op-up{40%{transform:translateY(calc(var(--leg) * .05)) scale(1.008,.99)}}
+@keyframes pa-op-low{40%{transform:scaleY(.95)}}
+/* a real spin: front, edge on, their back, edge on, front */
+.pa.twirl .pa-fid{animation:pa-twirl .84s}
+.pa.twirl .pa-fr{animation:pa-tw-f .84s steps(1)}
+.pa.twirl .pa-bk{display:inline;animation:pa-tw-b .84s steps(1)}
+.pa.twirl .pa-sh{animation:pa-tw-s .84s ease-in-out}
+@keyframes pa-twirl{0%{transform:none;animation-timing-function:ease-out}14%{transform:scale(1.05,.93);animation-timing-function:cubic-bezier(.5,0,.8,.6)}30%{transform:translateY(-15px) scaleX(.05);animation-timing-function:cubic-bezier(.2,.5,.5,1)}46%{transform:translateY(-22px) scaleX(1);animation-timing-function:cubic-bezier(.5,0,.8,.5)}62%{transform:translateY(-14px) scaleX(.05);animation-timing-function:cubic-bezier(.2,.5,.4,1)}80%{transform:none;animation-timing-function:ease-out}88%{transform:scale(1.05,.94)}100%{transform:none}}
+@keyframes pa-tw-f{0%{visibility:visible}30%{visibility:hidden}62%{visibility:visible}}
+@keyframes pa-tw-b{0%{visibility:hidden}30%{visibility:visible}62%{visibility:hidden}}
+@keyframes pa-tw-s{46%{transform:scale(.72);opacity:.09}}
+/* knocks and lunges */
 .pa-flash{opacity:0}
 .pa.hurt .pa-flash{animation:pa-flash .4s ease-out}
 @keyframes pa-flash{0%{opacity:.7}100%{opacity:0}}
 .pa.hurt .pa-hitg{animation:pa-hurt .5s cubic-bezier(.2,.8,.3,1)}
 @keyframes pa-hurt{0%{transform:none}15%{transform:translate(calc(var(--hd,1) * -20px),4px) rotate(calc(var(--hd,1) * -9deg)) scale(.93,1.06)}45%{transform:translate(calc(var(--hd,1) * 8px),0) rotate(calc(var(--hd,1) * 4deg))}100%{transform:none}}
-.pa.atk .pa-hitg{animation:pa-atk .55s cubic-bezier(.3,0,.2,1)}
-@keyframes pa-atk{0%{transform:none}35%{transform:translateX(calc(var(--ad,1) * 56px)) rotate(calc(var(--ad,1) * 7deg)) scale(1.07)}100%{transform:none}}
-.pa.cheer .pa-hitg{animation:pa-cheer .6s ease-out}
-@keyframes pa-cheer{0%,100%{transform:none}35%{transform:translateY(-26px) scale(.97,1.05)}60%{transform:translateY(0) scale(1.04,.96)}}
+.pa.atk .pa-hitg{animation:pa-atk .64s}
+@keyframes pa-atk{0%{transform:none;animation-timing-function:ease-out}24%{transform:translateX(calc(var(--ad,1) * -15px)) rotate(calc(var(--ad,1) * -5deg));animation-timing-function:cubic-bezier(.6,0,.3,1)}46%{transform:translateX(calc(var(--ad,1) * 60px)) rotate(calc(var(--ad,1) * 7deg)) scale(1.05);animation-timing-function:ease-in-out}58%{transform:translateX(calc(var(--ad,1) * 55px)) rotate(calc(var(--ad,1) * 5deg)) scale(1.04);animation-timing-function:ease-in-out}100%{transform:none}}
+.pa.atk .pa-up{animation:pa-atk-up .64s ease-in-out}
+.pa.atk .pa-low{animation:pa-atk-low .64s ease-in-out}
+.pa.atk .pa-body{animation:pa-atk-hd .64s ease-in-out}
+.pa.atk .pa-hs{animation:pa-atk-hs .64s ease-in-out}
+@keyframes pa-atk-up{24%{transform:translateY(calc(var(--leg) * .16)) scale(1.03,.97)}46%{transform:none}84%{transform:translateY(calc(var(--leg) * .08))}}
+@keyframes pa-atk-low{24%{transform:scaleY(.84)}46%{transform:scaleY(1)}84%{transform:scaleY(.92)}}
+@keyframes pa-atk-hd{28%{transform:rotate(calc(var(--ad,1) * 3deg))}42%{transform:rotate(calc(var(--ad,1) * -7deg))}60%{transform:translateY(4px) rotate(calc(var(--ad,1) * 6deg))}80%{transform:rotate(calc(var(--ad,1) * -2deg))}}
+@keyframes pa-atk-hs{42%{transform:translateX(calc(var(--ad,1) * -9px)) scaleX(1.04)}64%{transform:translateX(calc(var(--ad,1) * 5px))}84%{transform:translateX(calc(var(--ad,1) * 2px))}}
 .pa.ko .pa-hitg{animation:pa-ko .9s cubic-bezier(.3,0,.4,1) forwards}
 @keyframes pa-ko{0%{transform:none}35%{transform:translateY(-18px) rotate(-6deg)}100%{transform:translate(-16px,34px) rotate(-76deg)}}
-.pa.ko .pa-all,.pa.ko .pa-arm{animation:none}
+.pa.ko .pa-up,.pa.ko .pa-low,.pa.ko .pa-body,.pa.ko .pa-hs,.pa.ko .pa-arm{animation:none}
 .pa-body .d1,.pa-body .d2,.pa-body .d3,.pa-body .dko{opacity:0;transition:opacity .35s}
 .pa.st1 .d1,.pa.st2 .d2,.pa.st3 .d3,.pa.ko .dko{opacity:1}
 .pa.ko .d3{opacity:0}
@@ -1161,14 +1350,14 @@
     if(!live.size){ clearInterval(ticker); ticker = null; }
   }
   const SOLO_POSES = ["star", "rock", "cheer", "flex"];      // the moments a guitar player celebrates with a solo
-  const FIDGET_MS = { hop: 600, tilt: 1550, bob: 1750, bang: 1600, wavebig: 1500, pump: 1300 };
+  const FIDGET_MS = { hop: 680, cheer: 840, tilt: 1620, bob: 1860, bang: 1840, tap: 1860, shift: 2220, wavebig: 1620, pump: 1380 };
   // which fidgets suit which pose (repeats make one more likely)
   function fidgetsFor(cfg){
-    const base = ["look", "look", "hop", "tilt", "bob"];
-    if(cfg.pose === "hold" || cfg.pose === "solo") return base.concat(["solo", "solo", "bang", "bob"]);
-    if(cfg.pose === "wave") return base.concat(["wavebig", "wavebig"]);
+    const base = ["look", "look", "look", "tilt", "shift", "shift", "tap", "bob", "hop"];
+    if(cfg.pose === "hold" || cfg.pose === "solo") return base.concat(["solo", "solo", "bang", "bob", "tap"]);
+    if(cfg.pose === "wave") return base.concat(["wavebig", "wavebig", "wavebig"]);
     if(cfg.pose === "rock") return base.concat(["bang", "bang", "pump"]);
-    if(["cheer", "thumbs", "peace", "star", "flex"].includes(cfg.pose)) return base.concat(["pump", "pump"]);
+    if(["cheer", "thumbs", "peace", "star", "flex"].includes(cfg.pose)) return base.concat(["pump", "pump", "pump"]);
     return base;
   }
 
@@ -1192,7 +1381,7 @@
     if(!inList(c.mark, OPTIONS.marks)) c.mark = "none";
     if(!inList(c.eyewear, OPTIONS.eyewear)) c.eyewear = "none";
     if(!inList(c.acc, OPTIONS.acc)) c.acc = "none";
-    if(!inList(c.gear, OPTIONS.gear)) c.gear = "none";
+    if(!inList(c.gear, OPTIONS.gear) && c.gear !== "keytar") c.gear = "none";      // the keytar is Piano Along's: held in its scenes, not in the editor
     if(!inList(c.shoes, OPTIONS.shoes)) c.shoes = "sneakers";
     if(!inList(c.neck, OPTIONS.neck)) c.neck = "none";
     ["skin", "hairColor", "color", "pants", "accent", "accColor", "gearColor", "neckColor", "extraColor"].forEach(k => { if(!isHex(c[k])) c[k] = DEFAULTS[k]; });
@@ -1208,19 +1397,44 @@
     if(holding) cfg.pose = "hold";                   // holding an instrument: always holds it, even at rest
     else if(POSES[opts.pose]) cfg.pose = opts.pose;  // a game can choose the resting pose
     let b = build(cfg, true), shown = cfg.pose, poseT = null;
-    el.innerHTML = `<svg class="pa" viewBox="0 0 400 400" xmlns="${NS}" aria-hidden="true" style="--look:${b.look.toFixed(1)}px"><ellipse cx="200" cy="384" rx="92" ry="9" fill="${INK}" opacity=".14"/><g class="pa-hitg"><g class="pa-all"><g class="pa-fid">${b.svg}</g></g></g><g class="pa-fxl"></g></svg>`;
+    el.innerHTML = `<svg class="pa" viewBox="0 0 400 400" xmlns="${NS}" aria-hidden="true" style="--look:${b.look.toFixed(1)}px;--lid:${b.lid.toFixed(1)}px;--leg:${b.leg.toFixed(1)}px;--ph:-${(Math.random() * 2.9).toFixed(2)}s"><ellipse class="pa-sh" cx="200" cy="384" rx="92" ry="9" fill="${INK}"/><g class="pa-hitg"><g class="pa-all"><g class="pa-fid"><g class="pa-bk"></g><g class="pa-fr">${b.svg}</g></g></g></g><g class="pa-fxl"></g></svg>`;
     const svg = el.querySelector("svg"), timers = new Set();
-    let stage = 0, ko = false, dir = 1, idle = opts.idle;
+    let stage = 0, ko = false, dir = 1, idle = opts.idle, lastOops = 0;
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-    const ACTIONS = ["hurt", "atk", "cheer", "joy", "glad", "ko"], FIDGETS = ["hop", "tilt", "bob", "bang", "wavebig", "pump", "lookl", "lookr", "lookup"];
+    const ACTIONS = ["hurt", "atk", "cheer", "joy", "glad", "ko"], FIDGETS = ["hop", "tilt", "bob", "bang", "tap", "shift", "wavebig", "pump", "lookl", "lookr", "lookup", "oops", "twirl"];
     const busy = () => ACTIONS.some(c => svg.classList.contains(c));
-    const flick = (cls, ms) => { svg.classList.remove(cls); void svg.getBoundingClientRect(); svg.classList.add(cls); later(() => svg.classList.remove(cls), ms); };
+    const ends = {};       // one ending per class, so starting a move again never gets cut short by the last one's timer
+    const flick = (cls, ms) => { svg.classList.remove(cls); void svg.getBoundingClientRect(); svg.classList.add(cls); clearTimeout(ends[cls]); timers.delete(ends[cls]); ends[cls] = setTimeout(() => { timers.delete(ends[cls]); svg.classList.remove(cls); }, ms); timers.add(ends[cls]); };
     const calm = () => FIDGETS.forEach(c => svg.classList.remove(c));
     let pool = fidgetsFor(cfg);
-    // swap the drawn pose; damage and action classes live on the svg, so they carry over
-    function draw(p){
-      const c = Object.assign({}, cfg, { pose: p }); b = build(c, true); shown = p; pool = fidgetsFor(c);
-      svg.querySelector(".pa-fid").innerHTML = b.svg; svg.style.setProperty("--look", b.look.toFixed(1) + "px");
+    /* ---- from one pose to the next ----
+       go(p) takes the arms, legs and guitar from wherever they are now to pose p, redrawing just those limbs each frame for under half a
+       second: a small wind-up the other way, a quick swing, a little past the mark, then settle. The second arm runs a moment behind the
+       first. The rest of the character isn't touched, so its breathing, hair and face carry on. */
+    const g = AGES[cfg.body], q = c => svg.querySelector(".pa-fr " + c), slots = { low: q(".pa-low"), ab: q(".pa-ab"), gm: q(".pa-gm"), af: q(".pa-af") };
+    let at = poseState(cfg, g), tw = null, raf = 0;
+    const paint = (ps, p) => { const L = build(Object.assign({}, cfg, { pose: p, _ps: ps }), true); b.fx = L.fx;
+      for(const k in slots) if(slots[k]._h !== L.limbs[k]){ slots[k].innerHTML = L.limbs[k]; slots[k]._h = L.limbs[k]; } };
+    const snap = t => t <= 0 ? 0 : t >= 1 ? 1 : t < 0.2 ? -0.09 * Math.sin(Math.PI * t / 0.2) : (x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2))((t - 0.2) / 0.8);
+    const soft = t => t <= 0 ? 0 : t >= 1 ? 1 : (x => x + 0.05 * Math.sin(Math.PI * x) * x)(t * t * (3 - 2 * t));
+    function frame(now){
+      raf = 0; if(!tw || !svg.isConnected) return;
+      const t = (now - tw.t0) / tw.d; if(t >= 1.1){ at = tw.b; paint(at, tw.p); tw = null; return; }
+      at = mixPose(tw.a, tw.b, [tw.e(t - 0.1), tw.e(t)], g); paint(at, tw.p); raf = requestAnimationFrame(frame);
+    }
+    function go(p, easy){
+      shown = p; pool = fidgetsFor(Object.assign({}, cfg, { pose: p }));
+      const to = poseState(Object.assign({}, cfg, { pose: p }), g);
+      if(RM || document.hidden || !svg.isConnected){ tw = null; at = to; paint(at, p); return; }
+      tw = { a: at, b: to, p, t0: performance.now() + (easy ? 0 : 30), d: easy ? 380 : 430, e: easy ? soft : snap };
+      if(!raf) raf = requestAnimationFrame(frame);
+    }
+    // a borrowed eyes/mouth preset for a game moment (face()), then back to the player's own. The change happens behind a blink.
+    let tempFace = null, faceT = null;
+    function putFace(){
+      const c = Object.assign({}, cfg, tempFace || {}), put = () => { q(".pa-eyes").innerHTML = eyesSvg(c.eyes, g, PAINT_BASE[cfg.mark] || cfg.skin, true); q(".pa-mouth").innerHTML = mouthOn(g, c.mouth); };
+      if(RM){ put(); return; }
+      flick("blink", 130); later(() => { put(); flick("facein", 320); }, 75);
     }
     function fidget(name){
       if(name === "solo"){ ctl.pose("star", 2000); return; }
@@ -1235,7 +1449,7 @@
       step(now){
         if(ko || RM) return;
         if(now > nextBlink){ nextBlink = now + 2200 + Math.random() * 3200;
-          if(!busy()){ flick("blink", 120); if(Math.random() < 0.2) later(() => flick("blink", 110), 240); } }
+          if(!busy()){ flick("blink", 110); if(Math.random() < 0.22) later(() => flick("blink", 100), 260); } }
         if(idle && b.fx.fire && now > nextFire){ nextFire = now + 6000 + Math.random() * 6000; if(!busy()) ctl.fire(); }
         if(idle && now > nextFidget){ nextFidget = now + 3200 + Math.random() * 4200; if(!busy()) fidget(pool[Math.floor(Math.random() * pool.length)]); }
       },
@@ -1247,11 +1461,19 @@
       },
       hurt(){ if(ko) return; calm(); svg.classList.remove("joy", "glad"); dir = -dir; svg.style.setProperty("--hd", dir); flick("hurt", 560); },
       // an attack: a lunge, then notes (or sound waves, with the mic) fly off in direction d
-      attack(d){ if(ko) return; d = d || 1; calm(); svg.style.setProperty("--ad", d); flick("atk", 580);
-        later(() => spawn(svg, b.fx.kind, b.fx.pts || [b.fx.hands[d > 0 ? 1 : 0]], d), 180); },
-      cheer(){ if(ko) return; calm(); flick("cheer", 620); flick("joy", 1300); if(holding) flick("bang", 1600); },
+      attack(d){ if(ko) return; d = d || 1; calm(); svg.style.setProperty("--ad", d); flick("atk", 660);
+        later(() => spawn(svg, b.fx.kind, b.fx.pts || [b.fx.hands[d > 0 ? 1 : 0]], d), 265); },
+      cheer(){ if(ko) return; calm(); flick("cheer", 840); flick("joy", 1300); if(holding) later(() => { if(!ko) flick("bang", 1840); }, 800);
+        else if(shown === cfg.pose){ go("cheer"); later(() => { if(shown === "cheer" && !poseT && !ko) go(cfg.pose, true); }, 1300); } },      // (in a game moment's pose already: keep it, and jump)
+      /* oops: the smallest possible reaction to a miss (Dave, 15 Dec 2026: a miss or a fail never gets a big expression,
+         movement or noise). A tiny dip, face unchanged, and never twice within 3 seconds, so a run of misses stays quiet. */
+      oops(){ if(ko || RM) return; const now = performance.now(); if(now - lastOops < 3000 || busy()) return; lastOops = now; calm(); flick("oops", 420); },
+      // dance: a rare little celebration (a surprise after a win, never promised). About 3 seconds of hops, a twirl and pumps.
+      dance(){ if(ko || RM) return; calm(); ctl.mood("dance", 3400); flick("hop", 680);
+        const bk = svg.querySelector(".pa-bk"); if(!bk.firstChild) bk.innerHTML = (holding ? PlayerArt.playing(cfg) : PlayerArt.back(cfg).svg).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");      // their back, for the spin
+        later(() => flick("twirl", 860), 640); later(() => ctl.pose(holding ? "star" : "cheer", 1700), 1480); later(() => { calm(); flick("pump", 1380); if(holding) flick("bang", 1840); }, 2160); },
       // a little jump, for when something changes (the editor uses it). The face stays as chosen.
-      react(){ if(ko) return; calm(); flick("hop", 600); },
+      react(){ if(ko) return; calm(); flick("hop", 680); },
       fidget(name){ if(!ko && !busy()) fidget(name); },
       // flames from a Flying V (does nothing with any other gear, or if the device asks for reduced motion)
       fire(){ if(!ko && !RM && b.fx.fire) spawnFire(svg, b.fx.fire); },
@@ -1260,10 +1482,21 @@
         // a player holding an instrument keeps playing it: the big poses become a solo (guitar lifted high, with a headbang)
         if(holding) name = SOLO_POSES.includes(name) ? "solo" : "hold";
         if(poseT){ clearTimeout(poseT); timers.delete(poseT); poseT = null; }
-        if(shown !== name) draw(name);
-        calm(); flick("hop", 600); if(name === "solo") flick("bang", 1600);
-        if(ms > 0){ poseT = setTimeout(() => { timers.delete(poseT); poseT = null; if(!ko && shown !== cfg.pose) draw(cfg.pose); }, ms); timers.add(poseT); }
+        if(shown !== name) go(name);
+        calm(); flick("hop", 680); if(name === "solo") later(() => { if(shown === "solo" && !ko) flick("bang", 1840); }, 560);
+        if(ms > 0){ poseT = setTimeout(() => { timers.delete(poseT); poseT = null; if(!ko && shown !== cfg.pose) go(cfg.pose, true); }, ms); timers.add(poseT); }
       },
+      /* face(eyes, mouth, ms): borrow one of the editor's eye and mouth presets for a moment (Dave, 15 Dec 2026), then go back
+         to the face the player chose. Either can be null to keep the player's own. Games use it for good moments only. */
+      face(eyes, mouth, ms){
+        if(ko) return;
+        const f = {}; if(eyes && inList(eyes, OPTIONS.eyes)) f.eyes = eyes; if(mouth && inList(mouth, OPTIONS.mouths)) f.mouth = mouth;
+        if(faceT){ clearTimeout(faceT); timers.delete(faceT); faceT = null; }
+        tempFace = Object.keys(f).length ? f : null; putFace();
+        if(tempFace && ms > 0){ faceT = setTimeout(() => { timers.delete(faceT); faceT = null; tempFace = null; if(!ko) putFace(); }, ms); timers.add(faceT); }
+      },
+      // a face for a game moment, picked from PlayerArt.FACES so it isn't the same every time
+      mood(name, ms){ const l = PlayerArt.FACES[name]; if(!l) return; const [e, m] = l[Math.floor(Math.random() * l.length)]; ctl.face(e, m, ms === undefined ? 1200 : ms); },
       idle(on){ idle = on !== false; if(!idle) calm(); },
       ko(){ if(ko) return; ko = true; calm(); svg.classList.remove("joy", "glad", "hurt"); svg.classList.add("ko"); },
       moment(name, ms){
@@ -1271,8 +1504,8 @@
         ctl.pose(p, ms === undefined ? 1400 : ms);
         if(["win", "best", "cheer"].includes(name)) ctl.cheer();
       },
-      reset(){ ko = false; stage = 0; if(shown !== cfg.pose) draw(cfg.pose); svg.classList.remove("st1", "st2", "st3", "ko", "hurt", "atk", "cheer", "joy", "glad"); calm(); },
-      destroy(){ live.delete(ctl); timers.forEach(clearTimeout); timers.clear(); }
+      reset(){ ko = false; stage = 0; if(shown !== cfg.pose) go(cfg.pose, true); svg.classList.remove("st1", "st2", "st3", "ko", "hurt", "atk", "cheer", "joy", "glad"); calm(); },
+      destroy(){ live.delete(ctl); cancelAnimationFrame(raf); tw = null; timers.forEach(clearTimeout); timers.clear(); }
     };
     if(opts.tap){ let taps = 0; svg.style.cursor = "pointer";
       svg.addEventListener("click", () => { if(ko || busy()) return; calm(); taps++;
@@ -1282,6 +1515,117 @@
     if(!ticker) ticker = setInterval(tickAll, 120);
     return ctl;
   }
+  /* ---- the diamond cinematic (Dave, 15 Dec 2026) ----
+     PlayerArt.ascend(cfg, { diamond, onDiamond, reveal, count }) -> a Promise that resolves when it's gone.
+     reveal: html shown in place of the diamond (the weekly climb: last week's place). count: {from, to} ticks a place
+     number down at the top while they fly (16 Dec 2026).
+     The player, whole body and big on screen, in a superhero pose (one fist up, one hand on the hip), rushing upward through the sky: clouds and speed lines stream past and the sky darkens
+     as they climb. We never see where they're going. They shoot off the top, a flash, then the diamond appears with rays.
+     About 4 seconds; a tap skips it. With reduced motion it just shows the diamond. No words, no emojis. */
+  const ASC_CSS = `
+.pa-asc{position:fixed;inset:0;z-index:2147483000;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,#0d1640 0%,#2b4fb3 45%,#7fc3ff 100%);background-size:100% 300%;background-position:0 100%;animation:pa-asc-sky 2.3s ease-in forwards,pa-asc-in .25s ease-out}
+@keyframes pa-asc-sky{to{background-position:0 0}}
+@keyframes pa-asc-in{from{opacity:0}}
+.pa-asc.out{animation:pa-asc-out .4s ease-in forwards}
+@keyframes pa-asc-out{to{opacity:0}}
+.pa-asc .cl{position:absolute;top:-30%;opacity:.95;animation:pa-asc-fall linear infinite}
+.pa-asc .ln{position:absolute;top:-45%;width:3px;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.75));animation:pa-asc-fall linear infinite}
+@keyframes pa-asc-fall{to{transform:translateY(190vh)}}
+.pa-asc .me{position:absolute;left:50%;top:50%;width:min(92vw,72vh);aspect-ratio:.9;transform:translate(-50%,-50%);animation:pa-asc-shake .16s linear infinite}
+.pa-asc .me svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes pa-asc-shake{0%,100%{transform:translate(-50%,-50%) rotate(-.8deg)}50%{transform:translate(-50.5%,-50.8%) rotate(.8deg)}}
+.pa-asc .me.go{animation:pa-asc-go .5s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes pa-asc-go{to{transform:translate(-50%,-240%) scale(.75)}}
+.pa-asc .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.pa-asc .fl.on{animation:pa-asc-flash .7s ease-out}
+@keyframes pa-asc-flash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.pa-asc .dia{position:absolute;left:50%;top:50%;width:min(46vmin,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(0);opacity:0}
+.pa-asc .dia.on{animation:pa-asc-dia .8s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pa-asc-dia{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
+.pa-asc .dia img{width:100%;height:100%;object-fit:contain;position:relative;filter:drop-shadow(0 0 28px rgba(255,255,255,.9))}
+.pa-asc .rays{position:absolute;left:50%;top:50%;width:220%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,244,200,.55) 0 8deg,rgba(255,244,200,0) 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:pa-asc-spin 9s linear infinite}
+@keyframes pa-asc-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.pa-asc .spk{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:pa-asc-twinkle 1.2s ease-in-out infinite}
+@keyframes pa-asc-twinkle{0%,100%{transform:scale(.3);opacity:.3}50%{transform:scale(1.2);opacity:1}}
+.pa-asc .rv{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--head,system-ui),system-ui;font-weight:900}
+.pa-asc .rv big{font-size:min(34vmin,200px);line-height:1;color:#FFB805;-webkit-text-stroke:7px #26211F;paint-order:stroke fill;filter:drop-shadow(0 0 26px rgba(255,255,255,.85))}
+.pa-asc .rv span{font-size:clamp(18px,4.5vmin,28px);color:#fff;-webkit-text-stroke:4px #26211F;paint-order:stroke fill;margin-top:6px;white-space:nowrap}
+/* a place gained, power-ranking style: green arrow, big +N, then the words (16 Dec 2026, Dave: no yellow band) */
+.pa-asc .rv .climb{display:flex;align-items:center;gap:12px;margin-top:10px;animation:pa-asc-climb .6s .5s cubic-bezier(.3,1.7,.5,1) both}
+.pa-asc .rv .climb svg{width:clamp(54px,14vmin,96px);height:auto;flex:none;filter:drop-shadow(0 0 14px rgba(124,195,107,.8))}
+.pa-asc .rv .climb b{font-size:clamp(60px,17vmin,120px);line-height:1;color:#7CC36B;-webkit-text-stroke:5px #26211F;paint-order:stroke fill}
+.pa-asc .rv .climb em{font-style:normal;white-space:nowrap;font-size:clamp(20px,5vmin,32px);line-height:1.1;color:#fff;-webkit-text-stroke:4px #26211F;paint-order:stroke fill;text-align:left}
+@keyframes pa-asc-climb{from{transform:translateY(40px) scale(.6);opacity:0}}
+.pa-asc .cnt{position:absolute;top:7%;left:50%;transform:translateX(-50%);font-family:var(--head,system-ui),system-ui;font-weight:900;font-size:min(18vmin,110px);line-height:1;color:#fff;-webkit-text-stroke:5px #26211F;paint-order:stroke fill;z-index:2}
+.pa-asc.board .me{left:34%;width:min(64vw,72vh)}
+.pa-asc .brd{position:absolute;top:0;bottom:0;right:3%;width:min(34vw,230px);overflow:hidden;z-index:1;
+  -webkit-mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.pa-asc .brd-l{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:8px;will-change:transform,filter}
+.pa-asc .brd-r{height:62px;display:flex;align-items:center;gap:10px;padding:0 12px;box-sizing:border-box;flex:none;border-radius:14px;background:rgba(255,255,255,.9);border:3px solid #26211F;
+  font-family:var(--head,system-ui),system-ui;font-weight:900;font-size:26px;color:#26211F}
+.pa-asc .brd-r i{flex:1;height:12px;border-radius:6px;background:#D9D2C3}
+.pa-asc .brd-r.mine{background:#FFB805;transform:scale(1.08);box-shadow:0 0 0 6px rgba(255,255,255,.6),0 0 30px rgba(255,236,160,.95);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.pa-asc .brd-r.mine i{background:#fff}
+.pa-asc .brd-m{position:absolute;left:-4px;right:-4px;top:50%;height:72px;transform:translateY(-50%);border:4px solid #fff;border-radius:18px;box-shadow:0 0 24px rgba(255,255,255,.7);pointer-events:none}
+.pa-asc.end{background:radial-gradient(circle at 50% 50%,#ffe9a8 0%,#f4a35a 35%,#4a2b7a 100%);animation:none}
+`;
+  const CLOUD = w => `<svg viewBox="0 0 120 60" width="${w}" xmlns="${NS}"><path d="M20 52 Q2 52 6 38 Q8 26 24 28 Q28 10 48 12 Q62 2 76 14 Q96 8 100 28 Q118 30 114 44 Q112 54 98 52 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  PlayerArt.ascend = (cfg, opts) => new Promise(resolve => {
+    opts = Object.assign({ diamond: "diamond.svg", onDiamond: null, reveal: null, count: null, board: null, label: "Diamond!" }, opts || {});
+    if(!document.getElementById("pa-asc-css")){ const st = document.createElement("style"); st.id = "pa-asc-css"; st.textContent = ASC_CSS; document.head.appendChild(st); }
+    const c = norm(Object.assign({}, cfg, { eyes: "happy", mouth: "grin" }));
+    if(INSTRUMENTS.includes(c.gear)) c.gear = "none";       // both hands free for the superhero pose
+    const me = PlayerArt.svg(c, "full", "fly").replace(/viewBox="[^"]*"/, 'viewBox="20 -10 360 400"');      // the whole player, arms up (Dave: whole body)
+    const o = document.createElement("div"); o.className = "pa-asc" + (opts.board && !RM ? " board" : ""); o.setAttribute("role", "img"); o.setAttribute("aria-label", opts.label);
+    const r = (a, b) => a + Math.random() * (b - a);
+    let bits = "";
+    if(!RM){
+      for(let i = 0; i < 9; i++) bits += `<div class="cl" style="left:${r(-15, 85).toFixed(0)}%;animation-duration:${r(.55, 1).toFixed(2)}s;animation-delay:-${r(0, 1).toFixed(2)}s">${CLOUD(Math.round(r(110, 260)))}</div>`;
+      for(let i = 0; i < 16; i++) bits += `<div class="ln" style="left:${r(2, 98).toFixed(1)}%;height:${r(18, 45).toFixed(0)}vh;animation-duration:${r(.28, .5).toFixed(2)}s;animation-delay:-${r(0, .5).toFixed(2)}s"></div>`;
+      bits += `<div class="me">${me}</div>`;
+    }
+    if(!RM && opts.count && !opts.board) bits += `<div class="cnt">#${opts.count.from}</div>`;
+    // board: {from, to} a leaderboard beside them (places only, never names), scrolling from far below their place, slow at
+    // first, then a blur, then it lands on their row (16 Dec 2026, Dave)
+    if(!RM && opts.board){
+      let rows = ""; for(let n = 1; n <= opts.board.from; n++) rows += `<div class="brd-r" data-n="${n}">#${n}<i></i></div>`;
+      bits += `<div class="brd"><div class="brd-l">${rows}</div><div class="brd-m"></div></div>`;
+    }
+    o.innerHTML = bits + `<div class="fl"></div><div class="dia"><div class="rays"></div>${opts.reveal ? `<div class="rv">${opts.reveal}</div>` : `<img src="${opts.diamond}" alt="">`}</div>`;
+    document.body.appendChild(o);
+    let done = false, t = [];
+    const at = (ms, fn) => t.push(setTimeout(fn, ms));
+    const finish = () => { if(done) return; done = true; t.forEach(clearTimeout); o.classList.add("out"); setTimeout(() => { o.remove(); resolve(); }, 400); };
+    const showDiamond = () => {
+      o.querySelectorAll(".cl,.ln,.me,.cnt,.brd").forEach(e => e.remove());
+      o.classList.add("end"); o.querySelector(".fl").classList.add("on"); o.querySelector(".dia").classList.add("on");
+      for(let i = 0; i < 10; i++){ const s = document.createElement("i"); s.className = "spk"; s.style.cssText = `left:${r(15, 85)}%;top:${r(15, 85)}%;animation-delay:${r(0, 1.2).toFixed(2)}s`; o.appendChild(s); }
+      if(opts.onDiamond) try{ opts.onDiamond(); }catch(e){}
+    };
+    if(RM){ showDiamond(); at(1800, finish); }
+    else {
+      if(opts.count){      // the place ticks down from where they were to where they are, faster as they go
+        const cnt = o.querySelector(".cnt"), a = opts.count.from, b = opts.count.to, steps = Math.max(1, a - b);
+        for(let i = 1; i <= steps; i++) at(300 + 1900 * Math.sqrt(i / steps), () => { if(cnt) cnt.textContent = "#" + Math.round(a - (a - b) * i / steps); });
+      }
+      const B = opts.board ? 900 : 0;          // the board needs a moment on their row before they shoot off
+      if(opts.board){
+        const box = o.querySelector(".brd"), list = o.querySelector(".brd-l"), ROW = 70, a = opts.board.from, b = opts.board.to;
+        const yOf = n => box.clientHeight / 2 - ((n - 1) * ROW + 31);           // list offset that puts row n on the marker
+        const y0 = yOf(a), y1 = yOf(b), T = 2600;
+        // slow start, building to a blur, then a quick settle with a small overshoot (keyframes, so it runs even when busy)
+        const ease = t => t < .82 ? .9 * Math.pow(t / .82, 3) : .9 + .1 * (1 - Math.pow(1 - (t - .82) / .18, 2)) + .03 * Math.sin(Math.PI * (t - .82) / .18);
+        const N = 60, kf = []; let prev = y0;
+        for(let k = 0; k <= N; k++){ const y = y0 + (y1 - y0) * ease(k / N), v = Math.abs(y - prev) / (T / N / 16.7); prev = y;
+          kf.push({ transform: `translateY(${y.toFixed(1)}px)`, filter: k < N && v > 6 ? `blur(${Math.min(7, v / 9).toFixed(1)}px)` : "blur(0px)" }); }
+        list.style.transform = `translateY(${y0}px)`;
+        const an = list.animate(kf, { duration: T, easing: "linear", fill: "forwards" });
+        an.onfinish = () => { const me = list.querySelector(`[data-n="${b}"]`); if(me) me.classList.add("mine"); };
+      }
+      at(2300 + B, () => { const m = o.querySelector(".me"); if(m) m.classList.add("go"); }); at(2750 + B, showDiamond); at(4700 + B, finish); }
+    o.addEventListener("click", () => { if(o.classList.contains("end")) finish(); else { t.forEach(clearTimeout); t = []; showDiamond(); at(900, finish); } });
+  });
   PlayerArt.svg = (cfg, view, pose) => { cfg = norm(cfg); if(INSTRUMENTS.includes(cfg.gear)) cfg.pose = pose && SOLO_POSES.includes(pose) ? "solo" : "hold"; else if(pose && POSES[pose]) cfg.pose = pose; return `<svg viewBox="${viewBox(cfg, view)}" xmlns="${NS}"><g>${build(cfg, false).svg}</g></svg>`; };
   // one item of clothing on its own (part = "top" | "bottom" | "shoes" | "neck"), framed to fit, for the outfit menu
   PlayerArt.item = (cfg, part) => {
@@ -1298,9 +1642,14 @@
   };
   // the character seen from behind (Adventure walks away from the camera). Instruments are slung on the back.
   // hipY tells a game where the legs start, so it can step them one at a time.
-  PlayerArt.back = cfg => { cfg = norm(cfg); const g = AGES[cfg.body] || AGES.kid, hold = INSTRUMENTS.includes(cfg.gear);
-    const c = Object.assign({}, cfg, { _back: true, _gear: hold ? cfg.gear : null, _gearColor: cfg.gearColor, gear: "none", pose: "relax" });
+  PlayerArt.back = (cfg, pose) => { cfg = norm(cfg); const g = AGES[cfg.body] || AGES.kid, hold = INSTRUMENTS.includes(cfg.gear);
+    const c = Object.assign({}, cfg, { _back: true, _gear: hold ? cfg.gear : null, _gearColor: cfg.gearColor, gear: "none", pose: pose || "relax" });
     return { svg: `<svg viewBox="0 0 400 400" width="400" height="400" xmlns="${NS}"><g>${build(c, false).svg}</g></svg>`, hipY: g.tTop + g.tH - 10, headTop: g.hy - g.hry }; };
+  // playing to the crowd, seen from behind: the instrument is in front of them, so its neck and the edge of its body show past
+  // theirs, and it's the back of the neck you see (no frets or strings)
+  PlayerArt.playing = (cfg, solo) => { cfg = norm(cfg); const g = AGES[cfg.body] || AGES.kid, t = guitarAt(g, solo), k = t.k * (INSTR_SIZE[cfg.gear] || 1), end = cfg.gear === "bass" ? 162 : 128;
+    const neck = `<g transform="translate(${(400 - t.x).toFixed(1)} ${t.y.toFixed(1)}) scale(-1 1) rotate(${t.rot}) scale(${k.toFixed(3)})">${instrumentSvg(cfg.gear, cfg.gearColor)}${cfg.gear === "keytar" ? `<path d="M44 -15 L134 -11 Q158 -10 158 -2 Q158 7 134 7 L44 11Z" fill="${shade(cfg.gearColor, 0.6)}" ${sw(5)}/>` : `<rect x="18" y="-9" width="${end - 18}" height="14" rx="4" fill="#c98a4b" ${sw(5)}/>`}</g>`;
+    return PlayerArt.back(Object.assign({}, cfg, { gear: "none" }), solo ? "backsolo" : "backplay").svg.replace("<g>", "<g>" + neck).replace(/(<g class="pa-body"[^>]*>)(?![\s\S]*<g class="pa-body")/, `<path d="M${200 - g.tW * 0.36} ${g.tTop + 5} L${200 + g.tW * 0.44} ${g.tTop + g.tH - 12}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${200 - g.tW * 0.36} ${g.tTop + 5} L${200 + g.tW * 0.44} ${g.tTop + g.tH - 12}" stroke="#a8723c" stroke-width="6" stroke-linecap="round"/>$1`); };
   // the character as a set of parts for a jointed puppet (see the _puppet branch in build). Instruments are slung on the back.
   PlayerArt.puppet = cfg => { cfg = norm(cfg); const hold = INSTRUMENTS.includes(cfg.gear);
     return build(Object.assign({}, cfg, { _puppet: true, _gear: hold ? cfg.gear : null, _gearColor: cfg.gearColor, gear: hold ? "none" : cfg.gear, pose: "relax" }), false).puppet; };
@@ -1319,7 +1668,21 @@
     const c = PlayerArt(d, window.Player.get(), { tap: false }); setTimeout(() => c.moment(moment, 0), 150); return c;
   };
   // which pose each game moment uses (all poses stay friendly: there is no sad or losing pose)
-  PlayerArt.MOMENTS = { hello: "wave", wait: "hips", start: "thumbs", hit: "thumbs", streak: "flex", best: "star", win: "rock", cheer: "cheer", done: "peace" };
+  PlayerArt.MOMENTS = { hello: "wave", wait: "hips", start: "thumbs", hit: "thumbs", streak: "flex", comeback: "flex", best: "star", win: "rock", cheer: "cheer", done: "peace" };
+  // big moments (a streak, a win) take turns through these, so the same pose doesn't fire every time
+  PlayerArt.CELEBRATE = ["flex", "rock", "star", "cheer"];
+  /* Faces for game moments, borrowed from the editor's presets for a second or so (Dave, 15 Dec 2026). Good moments only:
+     a miss or a loss never changes the face. [eyes, mouth]; null keeps the player's own. */
+  PlayerArt.FACES = {
+    ready:    [["sly", "smirk"], ["calm", "smirk"], ["happy", "smile"]],
+    hit:      [["happy", null], [null, "open"], ["happy", "smile"]],
+    streak:   [["wide", "grin"], ["happy", "tongue"], ["wide", "open"], ["wink", "grin"]],
+    comeback: [["grumpy", "grin"], ["sly", "grin"], ["grumpy", "smirk"]],
+    surprise: [["wide", "wow"], ["wide", "open"]],
+    win:      [["happy", "grin"], ["happy", "tongue"], ["wink", "tongue"], ["wide", "grin"]],
+    dance:    [["wink", "tongue"], ["happy", "tongue"], ["sleepy", "grin"]]
+  };
+  PlayerArt.celebrate = (() => { let last = ""; return () => { const o = PlayerArt.CELEBRATE.filter(p => p !== last); last = o[Math.floor(Math.random() * o.length)]; return last; }; })();
   PlayerArt.presets = [];
   PlayerArt.norm = norm;
   PlayerArt.pullY = body => PULL_Y(AGES[body] || AGES.kid);     // in the 400 x 400 viewBox
