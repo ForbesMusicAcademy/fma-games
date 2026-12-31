@@ -330,7 +330,7 @@ html.editing,html.editing body{overflow:hidden}
 <script src="fma-student.js?v=25"></script>
 <script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=3"></script>
-<script src="player-art.js?v=44"></script>
+<script src="player-art.js?v=45"></script>
 <script src="fma-picks.js?v=15"></script>
 <script src="boss-anim.js?v=5"></script>
 <script src="fma-chords.js?v=6"></script>
@@ -369,7 +369,8 @@ const GAMES = {
   boss: ["Boss Battle", "boss.html", () => pic("#5C2C4A", `<path d="M100 76L20-20H70zM100 76L130-20h50zM100 76L240 40v50zM100 76L-40 50v50z" fill="#8A4272"/><circle cx="100" cy="80" r="58" fill="#E8775C"/>${bossPic()}`)],
   songs: ["Song Packs", "songs.html", () => pic("#CD499D", `<path d="M0 140V96L200 40V140z" fill="#B53A88"/><circle cx="128" cy="70" r="46" fill="${INK}"/><path d="M128 36a34 34 0 0 1 34 34M128 104a34 34 0 0 1-34-34" fill="none" stroke="#6B625C" stroke-width="4" stroke-linecap="round"/><circle cx="128" cy="70" r="16" fill="#8ECAE6"/><circle cx="128" cy="70" r="4" fill="${INK}"/><g transform="rotate(-6 74 70)"><rect x="28" y="22" width="94" height="94" rx="7" fill="#FFF3C4" ${o(4)}/><path d="M30 86L120 58V110Q120 114 116 114H34Q30 114 30 110z" fill="#4FA59F"/><rect x="28" y="22" width="94" height="94" rx="7" fill="none" ${o(4)}/>${quaver(66, 92, 1.35, "#CD499D")}</g>`)],
   hop: ["Rhythm Hop", "rhythm-hop.html", () => pic("#7DBF7F", `<path d="M0 74H200V140H0z" fill="#3E93A2"/><circle cx="30" cy="40" r="15" fill="#FBF7EF"/>${lily(46, 106, 38)}${lily(144, 98, 46)}<path d="M50 88Q68 30 104 46" fill="none" stroke="#FBF7EF" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 14"/>${FMAWorld.frog(144, 96, .95)}`)],
-  quiz: ["Note Quiz", "quiz.html", () => pic("#2C6E8F", `<g transform="translate(0 ${PIANO ? 16 : 26})">${PIANO ? keysPic(-8, 32, 216, 84, [[1, "D"], [5, "A"]]) : neckPic([[28, 72, "E"], [170, 66, "D"]])}</g><g transform="translate(9 11) scale(.91)"><path d="M66 18H134Q146 18 146 30V66Q146 78 134 78H110L98 96L88 78H66Q54 78 54 66V30Q54 18 66 18z" fill="#FBF7EF" ${o(4)}/><path d="M87 40Q88 29 100 29T113 40Q113 47 105 50Q100 52 100 57" fill="none" stroke="#CD499D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="69" r="5" fill="#CD499D"/></g>`)],
+  /* a trivia quiz: a question and four answers in the quiz's own colours (never a neck: it isn't a note-finding game. Dave, 31 Dec 2026) */
+  quiz: ["Note Quiz", "quiz.html", () => pic("#2C6E8F", [["#F49AD6", 20, 74], ["#8EC9E8", 104, 74], ["#9BD17F", 20, 106], ["#F6A27B", 104, 106]].map(([c, x, y], i) => `<rect x="${x}" y="${y}" width="76" height="26" rx="8" fill="${c}" ${o(4)}/>` + [`<circle cx="${x + 15}" cy="${y + 13}" r="5" fill="#FBF7EF" ${o(2.6)}/>`, `<rect x="${x + 10}" y="${y + 8}" width="10" height="10" fill="#FBF7EF" ${o(2.6)}/>`, `<path d="M${x + 15} ${y + 7}L${x + 21} ${y + 18}H${x + 9}Z" fill="#FBF7EF" ${o(2.6)}/>`, `<circle cx="${x + 15}" cy="${y + 13}" r="5" fill="${INK}"/>`][i] + `<path d="M${x + 30} ${y + 13}H${x + 62}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`).join("") + `<path d="M66 8H134Q146 8 146 20V50Q146 62 134 62H110L100 72L90 62H66Q54 62 54 50V20Q54 8 66 8z" fill="#FBF7EF" ${o(4)}/><path d="M88 28Q89 17 100 17T112 28Q112 34 105 37Q100 39.5 100 44" fill="none" stroke="#CD499D" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="54" r="4.4" fill="#CD499D"/>`)],
   grooves: ["Groove Lab", "grooves.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="66" fill="#FFC27C"/>${FMAWorld.amp(18, 34, 84, 86)}${nest(PlayerArt.gear("bass", "#CD499D"), 72, 6, 118, 118)}`)],
   guitarline: ["Guitar Along", "guitar-along.html", () => show("#4FA59F", "#A9DBD6", "#8A5A34", mine("guitar"))],
   pianoline: ["Piano Along", "piano-along.html", () => show("#6B8FCB", "#B9CDEE", "#8A5A34", mine("none", .46, 86, 100) + `<path d="M34 116H166V152H34z" fill="#8A2F6B" ${o(4)}/><path d="M30 92H170Q176 92 176 98V118H24V98Q24 92 30 92z" fill="#CD499D" ${o(4)}/>${Array.from({ length: 10 }, (_, i) => `<path d="M${33 + i * 13.4} 98h13.400v18h-13.400z" fill="#fff" ${o(2.5)}/>`).join("")}${[0, 1, 3, 4, 5, 7, 8].map(i => `<path d="M${42.4 + i * 13.4} 98h8v10h-8z" fill="${INK}"/>`).join("")}`)],
@@ -383,7 +384,7 @@ const LISTS = { guitar: ["guitarline", "chords", "boss", "songs", "hop", "quiz"]
    they've got, or "" if they haven't started (31 Dec 2026). Nothing is stored here */
 const some = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
 const WHAT = { guitarline: "Learn riffs, play gigs", bassline: "Learn bass lines, play gigs", pianoline: "Learn parts, play gigs", along: "Learn beats, play gigs", chords: "Learn new chords", boss: "Beat bosses with chords", songs: "Play whole tunes",
-  hop: "Jump in time", quiz: "Answer by playing notes", rudiments: "Learn sticking patterns" };
+  hop: "Jump in time", quiz: "Trivia: play your answer", rudiments: "Learn sticking patterns" };
 const alongSoFar = key => { const p = read(key) || {}, n = Object.values(p.r || {}).filter(r => r.w || Math.max(0, ...(r.b || [])) >= 70).length, g = Object.values(p.gb || {}).filter(x => x >= 70).length;
   return n || g ? [n ? some(n, "part") + (g ? "" : " learned") : "", g ? some(g, "gig") + " won" : ""].filter(Boolean).join(", ") : ""; };
 const SO_FAR = {

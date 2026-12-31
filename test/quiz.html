@@ -221,7 +221,7 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=3"></script>
-<script src="player-art.js?v=44"></script>
+<script src="player-art.js?v=45"></script>
 <script src="fma-picks.js?v=15"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
@@ -511,13 +511,12 @@ function reveal(now){
     const mult = 1 + [2, 4, 6].filter(n => streak.streak + 1 >= n).length;
     G.plain += pts; streak.score += pts * mult; G.right++; streak.hit();
     say("Yes! +" + (pts * mult).toLocaleString("en-AU"), true); yay(buddy, document.querySelector(".front"), document.querySelector(".me"), [2, 4, 6].includes(streak.streak));
-  }else{ streak.miss(); buddy.oops(); say("The answer: " + o.text + ", on " + NOTE_NAMES[o.pc]); }
+  }else{ streak.miss(); buddy.oops(); say("The answer: " + o.text); }
   $("bulbs").children[G.qi].className = ok ? "yes" : "no";
   G.bots.forEach(b => { if(b.ans === right) b.right++; }); drawRivals();
   $("tiles").classList.add("done");
   document.querySelectorAll(".tile").forEach((el, i) => { el.classList.toggle("right", i === right); el.classList.toggle("lock", !!G.lock && G.lock.i === i); });
   $("skip").hidden = true; drawHelp();
-  if(!ok){ $("app").classList.add("helping"); $("help").classList.add("open"); drawNeck($("neck"), [{ pc:o.pc, col:COL[right] }], { n:G.rank.n, pool:[o.pc] }); }     // where the right note lives
 }
 const stars = p => p >= 1 ? 4 : p >= .85 ? 3 : p >= .7 ? 2 : p >= .5 ? 1 : 0;
 const list = a => a.map(p => NOTE_NAMES[p]).join(", ").replace(/, ([^,]+)$/, " and $1");
@@ -533,11 +532,11 @@ function endGame(){
   $("stars").className = s === 4 ? "dia" : "";
   $("stars").setAttribute("aria-label", s === 4 ? "Diamond: every one right" : s + " of 3 stars");
   const now = G.rank, left = PASS - G.right;
-  $("prize").textContent = up ? "Rank " + now.n + "! " + (now.fresh.length ? (now.fresh.length > 1 ? "New notes: " : "New note: ") + list(now.fresh) : "Same notes, letters only")
+  $("prize").textContent = up ? "You're up to rank " + now.n + "!"
     : played.n === 7 && G.right >= PASS ? "All twelve notes. What a round!"
     : won ? "You won the race!" : isBest && best ? "New best!"
     : played.n >= G.top && played.n < 7 ? left + " more right and you move up" : "Good round!";
-  $("endNeck").hidden = true; if(up && now.fresh.length) drawNeck($("endNeck"), now.fresh.map((pc, i) => ({ pc, col:COL[i % 4] })), now);
+  $("endNeck").hidden = true;      // it is a trivia quiz: no neck on the result, or after a wrong answer (Dave, 31 Dec 2026)
   $("points").textContent = score.toLocaleString("en-AU") + " points" + (best ? ". Your best: " + Math.max(best, score).toLocaleString("en-AU") : "");
   const how = Math.max(s, up || won ? 2 : isBest && best ? 1 : 0); FMAStage.on($("buddy"), how); FMAStage.bow(buddy, how);
   if(up) chime();
