@@ -50,10 +50,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #CD49
 
 /* ---------- the games ---------- */
 .games{display:grid;gap:8px;padding:50px 16px 0;margin:0 auto}
-.tile{display:flex;align-items:center;gap:14px;height:58px;background:#fff;border:3px solid var(--fg);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;font-family:var(--head);font-weight:900;font-size:20px;line-height:1.1}
+.tile{display:flex;align-items:center;gap:14px;height:60px;background:#fff;border:3px solid var(--fg);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;font-family:var(--head);font-weight:900;font-size:20px;line-height:1.1}
 .tile .art{flex:none;width:84px;height:100%;border-right:3px solid var(--fg);overflow:hidden}
 .tile .art > svg{display:block;width:100%;height:100%}
 .tile:active{transform:translateY(2px)}
+/* the name, and one line under it: what the game is until they've played it, then how far they've got. The Along game comes first and biggest */
+.tile .tx{display:block;min-width:0;flex:1;padding-right:10px}.tile b{display:block}
+.tile i{display:block;margin-top:3px;font-family:var(--ui);font-style:normal;font-weight:600;font-size:15px;line-height:1.2;color:var(--muted);text-wrap:balance}
+.tile i.on{color:#2F6E3A;font-weight:700}
+.tile.top{height:80px;font-size:23px}.tile.top .art{width:112px}.tile.top i{font-size:16px}
 
 /* ---------- the quiet things ---------- */
 .rest{max-width:760px;margin:0 auto;padding:14px 16px 0;text-align:center;color:var(--muted)}
@@ -107,26 +112,28 @@ body.picking main{display:none}
   .next{left:50%;right:auto;width:max-content;max-width:86%;padding:10px 34px;translate:-50% 0;bottom:-30px;font-size:clamp(22px,2.6vw,28px);min-height:72px}
   .games{grid-template-columns:1fr 1fr;gap:14px;padding:56px 24px 0;max-width:900px}
   .tile{height:112px;font-size:23px;gap:18px;border-width:4px;border-radius:20px}.tile .art{width:164px;border-right-width:4px}
-  .tile:last-child:nth-child(odd){grid-column:1/-1}
+  .tile.top{grid-column:1/-1;height:136px;font-size:30px}.tile.top .art{width:228px}.tile.top i{font-size:19px;margin-top:6px}.tile i{font-size:17px}
+  .tile:last-child:nth-child(even){grid-column:1/-1}
   #playingAs.asking{padding-top:16px}
 }
 /* a computer, or an iPad on its side: the whole stage as one picture, the games in a row under it */
 @media (min-width:900px) and (orientation:landscape) and (min-height:561px){
-  .place{width:min(100%,calc((100dvh - 284px)*1200/675));min-width:640px;margin:0 auto}
+  .place{width:min(100%,calc((100dvh - 326px)*1200/675));min-width:640px;margin:0 auto}
   .place .scene{border:4px solid var(--fg);border-top:0;border-radius:0 0 26px 26px}
-  .games{grid-template-columns:repeat(var(--n,5),minmax(0,210px));justify-content:center;gap:16px;max-width:1160px;padding-top:52px}
-  .tile,.tile:last-child:nth-child(odd){display:block;height:auto;grid-column:auto;font-size:19px;text-align:center}
-  .tile .art{display:block;width:100%;height:auto;aspect-ratio:200/112;border-right:0;border-bottom:4px solid var(--fg)}
-  .tile b{display:block;padding:8px 4px 9px}
+  .games{grid-template-columns:minmax(0,1.35fr) repeat(calc(var(--n,5) - 1),minmax(0,1fr));justify-content:center;gap:14px;max-width:min(1240px,calc(var(--n,5)*212px + 90px));padding-top:52px}
+  .tile,.tile.top,.tile:last-child:nth-child(even){display:flex;flex-direction:column;align-items:stretch;gap:0;height:auto;grid-column:auto;font-size:19px;text-align:center}
+  .tile .tx{flex:none;padding:7px 6px 9px}.tile i{font-size:15px;margin-top:2px}.tile .art > svg{position:absolute;inset:0}
+  .tile.top{font-size:24px}.tile.top i{font-size:16px}.tile .art,.tile.top .art{width:100%;height:auto;flex:1 0 auto}.tile.top .art{aspect-ratio:200/112}
+  .tile .art{display:block;position:relative;aspect-ratio:200/112;border-right:0;border-bottom:4px solid var(--fg)}
 }
 /* a phone on its side */
 @media (orientation:landscape) and (max-height:560px){
   .place{height:calc(100dvh - 148px);min-height:210px;aspect-ratio:auto}
   .next{left:50%;right:auto;width:max-content;max-width:86%;padding:4px 28px;translate:-50% 0;bottom:-22px;font-size:20px;min-height:48px}
   .games{grid-template-columns:repeat(var(--n,5),minmax(0,190px));justify-content:center;gap:10px;padding:34px 14px 0;max-width:none}
-  .tile,.tile:last-child:nth-child(odd){display:block;height:104px;grid-column:auto;font-size:16px;text-align:center;border-width:3px;border-radius:14px}
-  .tile .art{display:block;width:100%;height:66px;border-right:0;border-bottom:3px solid var(--fg)}
-  .tile b{display:block;padding:5px 2px}
+  .tile,.tile.top,.tile:last-child:nth-child(even){display:block;height:118px;grid-column:auto;font-size:16px;text-align:center;border-width:3px;border-radius:14px}
+  .tile .art,.tile.top .art{display:block;width:100%;height:58px;border-right:0;border-bottom:3px solid var(--fg)}
+  .tile .tx{padding:4px 2px 0}.tile i,.tile.top i{font-size:14px;margin-top:0;line-height:1.1}
   .pick .four{grid-template-columns:repeat(4,1fr);max-width:none}
   .pick .four button{font-size:19px}
 }
@@ -286,7 +293,7 @@ html.editing,html.editing body{overflow:hidden}
 <script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="boss-anim.js?v=3"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
@@ -327,7 +334,24 @@ const GAMES = {
   rudiments: ["Rudiment Rush", "rudiments.html", () => pic("#A4523F", `<path d="M58 0H142L236 140H-36z" fill="#3B3240" ${o(4)}/><path d="M100 0V34" stroke="#7B6C80" stroke-width="3"/>${[["R", 124, 20, "#CD499D", "#fff"], ["L", 72, 34, "#8ECAE6", INK]].map(([t, x, y, c, f]) => `<ellipse cx="${x}" cy="${y}" rx="19" ry="11" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="${f}">${t}</text>`).join("")}${nest(FMAWorld.snare(2), 38, 34, 124, 104)}`)],
   along: ["Drum Along", "drum-along.html", () => pic("#6B4E8E", `<circle cx="100" cy="66" r="70" fill="#8A6BB0"/><path d="M0 116H200V140H0z" fill="#9C6638" ${o(4)}/>${FMAWorld.kit(100, 126, .78)}`)]
 };
-const LISTS = { guitar: ["guitarline", "chords", "boss", "songs", "hop", "quiz"], piano: ["pianoline", "chords", "boss", "songs", "hop", "quiz"], bass: ["bassline", "hop", "quiz"], drums: ["rudiments", "along", "hop"] };
+const LISTS = { guitar: ["guitarline", "chords", "boss", "songs", "hop", "quiz"], piano: ["pianoline", "chords", "boss", "songs", "hop", "quiz"], bass: ["bassline", "hop", "quiz"], drums: ["along", "rudiments", "hop"] };
+/* The line under each game's name. WHAT = for someone who hasn't played it. SO_FAR reads what the game itself saves and says how far
+   they've got, or "" if they haven't started (31 Dec 2026). Nothing is stored here */
+const some = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+const WHAT = { guitarline: "Learn riffs, play gigs", bassline: "Learn bass lines, play gigs", pianoline: "Learn parts, play gigs", along: "Learn beats, play gigs", chords: "Learn new chords", boss: "Beat bosses with chords", songs: "Play whole tunes",
+  hop: "Jump in time", quiz: "Answer by playing notes", rudiments: "Learn sticking patterns" };
+const alongSoFar = key => { const p = read(key) || {}, n = Object.values(p.r || {}).filter(r => r.w || Math.max(0, ...(r.b || [])) >= 70).length, g = Object.values(p.gb || {}).filter(x => x >= 70).length;
+  return n || g ? [n ? some(n, "part") + (g ? "" : " learned") : "", g ? some(g, "gig") + " won" : ""].filter(Boolean).join(", ") : ""; };
+const SO_FAR = {
+  guitarline: () => alongSoFar("fma-guitar-along-v1"), bassline: () => alongSoFar("fma-bass-along-v1"), pianoline: () => alongSoFar("fma-piano-along-v1"), along: () => alongSoFar("fma-drum-along-v1"),
+  chords(){ const c = (read(FMAChords.storeKey) || {}).cards || {}, n = FMAChords.list.filter(x => c[x.name] && c[x.name].grad).length; return n ? some(n, "chord") + " learned" : ""; },
+  boss(){ const l = FMATour.bosses(), n = l.filter(b => b.beaten).length, w = l.reduce((a, b) => a + b.won, 0); return n ? `${n} of ${l.length} bosses beaten` : w ? some(w, "fight") + " won" : ""; },
+  songs(){ const s = (read(PIANO ? "fma-keys-v1" : "fma-tabs-v2") || {}).songs || {}, n = Object.values(s).filter(x => x && x.stars >= 1).length; return n ? some(n, "song") + " learned" : ""; },
+  hop(){ const s = (read("fma-rhythm-hop-v1") || {}).s || {}, n = [1, 2, 3, 4, 5, 6, 7].filter(w => (s[w + "-5"] || {}).bd > 0).length; return n ? `${n} of 7 worlds` : Object.values(s).some(x => x && x.p) ? "World 1 of 7" : ""; },
+  quiz(){ const s = read("fma-note-quiz-v1") || {}, k = Number((s.rk || {})[INST]) || 0; return s.n && k ? `Rank ${k} of 7` : ""; },
+  rudiments(){ const n = Object.values((read("fma-rudiments-v1") || {}).r || {}).filter(x => x && x.s > 0).length; return n ? `${n} of 40 rudiments` : ""; }
+};
+const soFar = k => { try{ return SO_FAR[k](); }catch(e){ return ""; } };
 
 /* ============================================================ what do you play? ============================================================
    The very first visit is only this: four pictures. One tap goes to the menu. The button in the top corner opens it again. */
@@ -568,14 +592,17 @@ $("next").onclick = $("games").onclick = playGame;
 function drawMenu(){
   const list = LISTS[INST] || LISTS.guitar;
   $("games").style.setProperty("--n", list.length);
-  $("games").innerHTML = list.map(k => `<a class="tile" href="${GAMES[k][1]}"><span class="art">${GAMES[k][2]()}</span><b>${GAMES[k][0]}</b></a>`).join("");
+  $("games").innerHTML = list.map((k, i) => `<a class="tile${i ? "" : " top"}" href="${GAMES[k][1]}" data-k="${k}"><span class="art">${GAMES[k][2]()}</span><span class="tx"><b>${GAMES[k][0]}</b><i></i></span></a>`).join("");
+  const lines = () => $("games").querySelectorAll(".tile").forEach(t => { const s = soFar(t.dataset.k), e = t.querySelector("i"); e.textContent = s || WHAT[t.dataset.k]; e.className = s ? "on" : ""; });
+  lines();
+
   $("instBtn").textContent = INST_NAME[INST]; $("instBtn").setAttribute("aria-label", "You play " + INST + ". Change instrument"); $("instBtn").onclick = askInstrument;
-  $("mapLink").hidden = INST !== "guitar";
+  $("mapLink").hidden = true;      // the skill map is benched for now (Dave, 31 Dec 2026). To bring it back: INST !== "guitar". road.html itself is untouched
   $("tuneLink").hidden = !["guitar", "bass"].includes(INST); $("tuneLink").onclick = () => put("fma-tuneup-day", todayStr());      // any time, not only when it asks
   $("midiSlot").hidden = !["piano", "bass"].includes(INST);      // guitar and drums: no "Got a keyboard?"
   drawYou(true); drawNext(); layout();
   // the pieces of the stage come from the chord and boss saves, once the chord list is in
-  FMAChords.load().then(() => { pieces = FMATour.pieces(); }).catch(() => {}).then(drawStage);
+  FMAChords.load().then(() => { pieces = FMATour.pieces(); lines(); }).catch(() => {}).then(drawStage);
 }
 if(INST) drawMenu(); else askInstrument();
 if(INST && location.hash === "#character") openEditor();
@@ -630,5 +657,7 @@ FMAStudent.challenge({ lastWeek: wantClimb }).then(c => {
   if(done && c.mine > 0 && c.picks) FMAPicks.milestone("studio:" + c.week, c.picks, "the Academy Challenge");
 }).catch(() => {});
 </script>
+<script>addEventListener("pageshow", e => { if(e.persisted) location.reload(); });      // back from a game: bring their progress up to date</script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

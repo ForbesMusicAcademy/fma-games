@@ -167,7 +167,7 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 <script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
 <script src="fma-world.js?v=1"></script>
@@ -365,7 +365,7 @@ const round = { dots: [], news: [], hits: 0, pairs: [] };
 let paused = false, running = false, streak = 0;
 function drawDots(el, now){ el.innerHTML = Array.from({ length: ROUND }, (_, i) => `<i class="${round.dots[i] === undefined ? (i === now ? "now" : "") : round.dots[i] ? "hit" : "try"}"></i>`).join("");
   el.setAttribute("aria-label", `${round.hits} right, ${round.dots.length} of ${ROUND} played`); }
-function newRound(first){ Object.assign(round, { dots: [], news: [], hits: 0, pairs: [] }); streak = 0; world.lift(0); focus = first == null ? target().i : first; $("toast").innerHTML = ""; }
+function newRound(first){ Object.assign(round, { dots: [], news: [], hits: 0, pairs: [] }); streak = 0; world.lift(0); round.from = focus = first == null ? target().i : first; $("toast").innerHTML = ""; }
 // two learned chords to change between: the newest learned one and another, different each time
 function pickPair(){
   const got = CHORDS.map((c, i) => i).filter(i => i < P.unlocked && gradOf(i)); if(got.length < 2) return null;
@@ -489,7 +489,8 @@ function roundDone(){
     : open ? `New chord: ${open.nm}` : round.hits ? `${round.hits} chord${round.hits === 1 ? "" : "s"} right` : "Good practice");
   const nx = CHORDS[P.unlocked];
   $("rewardSub").textContent = nb(w && nx ? `Use ${L(CHORDS[P.unlocked - 1].name)} in a boss fight to open ${L(nx.name)}.` : open && learned.length ? `New chord: ${open.nm}` : "");
-  $("nextStep").textContent = st.label; $("nextStep").onclick = () => { if(st.href) location.href = st.href; else play(st.i); };
+  const same = st.i != null && st.i === round.from && !learned.length;      // still on the chord this round was about: say so, don't start it from the top
+  $("nextStep").textContent = same ? st.label.replace(/^Learn /, "Keep learning ") : st.label; $("nextStep").onclick = () => { if(st.href) location.href = st.href; else play(st.i); };
   $("sAgain").hidden = !st.href; drawSteps($("doneSteps"), !!st.href);
   show("done");
   if(learned.length || medal){ me.pose(PlayerArt.celebrate(), 2400); me.cheer(); setTimeout(victory, 250); } else me.moment("done", 2000);
@@ -625,5 +626,6 @@ function playTest(c, cents){
 }
 window.__home = {game, det, score, round, target, nextStep, maybeUnlock, play, deal, roundDone, drawHome, applyResult, get P(){ return P; }, get CHORDS(){ return CHORDS; }, buildChords, load, pickChord};
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

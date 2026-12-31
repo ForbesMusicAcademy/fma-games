@@ -195,7 +195,7 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 <script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
 <script src="fma-world.js?v=1"></script>
@@ -497,6 +497,8 @@ function endGame(){
   $("points").textContent = score.toLocaleString("en-AU") + " points" + (best ? ". Your best: " + Math.max(best, score).toLocaleString("en-AU") : "");
   setTimeout(() => buddy.moment(up || won ? "win" : isBest && best ? "best" : "done", 0), 300);
   if(up) chime();
+  // the button says what it does: up a rank, have another go at this one, or just another round
+  $("again").textContent = up ? "Play rank " + now.n : played.n >= G.top && G.right < PASS && played.n < RANKS.length ? "Try again" : "Next round";
   $("savedMsg").textContent = ""; drawPicks();
   if(!SIM && window.FMAStudent){        // score goes in on the same scale as before the streaks (1000 a question at most)
     const sent = FMAStudent.send("note-quiz", {level:played.n, mode:G.bots.length ? "cpu" : "solo", score:G.plain, right:G.right, total:G.qs.length, improved:isBest && score > 0});
@@ -600,5 +602,6 @@ if(SIM){
   document.addEventListener("keyup", () => { simNote = -1; });
 }
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

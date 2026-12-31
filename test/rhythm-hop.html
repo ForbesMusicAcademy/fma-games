@@ -153,7 +153,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 <script>/* a drum kit's cable is read by fma-drums.js; every other instrument's by fma-midi.js (which would play a piano note for each drum) */
 document.write('<script src="' + (fmaInstrument.get() === "drums" ? "fma-drums.js?v=2" : "fma-midi.js?v=1") + '"><\/script>');</script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="adv-engine.js?v=8"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
@@ -916,5 +916,6 @@ home(); frame();
 if(document.fonts && document.fonts.load) document.fonts.load(`${FS}px Bravura`, U.head).then(() => { if(rhythm && !$("playView").hidden) drawPaper(lastDots); }).catch(() => {});
 })();
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

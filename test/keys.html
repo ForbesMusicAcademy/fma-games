@@ -138,7 +138,7 @@ h3.lvl{margin:14px 2px 8px;font-size:20px}
 <script src="fma-icons.js?v=1"></script>
 <script src="fma-midi.js?v=2"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script>
 /* ============================================================
    Falling Notes (piano). Songs come from piano-songs.json, built from the royalty-free song bank
@@ -632,5 +632,6 @@ if (window.FMAMidi) FMAMidi.mount($("midiSlot"));
 if (window.FMAStudent && FMAStudent.mount && $("playingAs")) FMAStudent.mount($("playingAs"));
 window.__keys = window.__packs = { begin, openSong, get SONGS(){ return SONGS; }, get running(){ return running; }, get mode(){ return mode + ":" + speed; }, get view(){ return view; }, get climb(){ return climb.join(); }, get stage(){ return stage; }, get notes(){ return notes; }, stats, press, get pos(){ return songPos(); }, get P(){ return P; } };
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

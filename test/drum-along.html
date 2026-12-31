@@ -69,7 +69,7 @@
 <script src="fma-student.js?v=25"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="fma-drums.js?v=2"></script>
 <script src="fma-streak.js?v=1"></script>
 <script src="rudiments-data.js?v=2"></script>
@@ -94,7 +94,7 @@
 <script src="bass-hero.js?v=10"></script>
 <script src="bass-diamond.js?v=9"></script>
 <script src="gig-cards.js?v=6"></script>
-<script src="along.js?v=10"></script>
+<script src="along.js?v=11"></script>
 <script src="gig-film.js?v=6"></script>
 <script>
 (function(){
@@ -116,6 +116,7 @@
    ============================================================ */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TRY = Q.has("try"), OPEN = TRY || Q.has("teacher") || window.FMA_UNLOCK_ALL;
 // ?g=rock&bpm=80: set by the teacher (routine.html), so it opens on that groove at that speed, and goes back to the practice list
+if(DrumAlong.G[Q.get("g")]) window.FMA_LEAVE = true;      // its Back leaves the page (fma-back.js)
 const FROM = DrumAlong.G[Q.get("g")] ? Q.get("g") : null, SET_BPM = cl0(Number(Q.get("bpm")) || 0); function cl0(v){ return v ? Math.max(30, Math.min(220, Math.round(v))) : 0; }
 const { SETS, G, DRUMS, PADS, compile, repeat, KitJudge, ownBar } = DrumAlong;
 const { esc, cl, RATE, read, write, bar } = Along, RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -343,5 +344,6 @@ if(FROM){ sel = setBy(FROM, SET_BPM); openSel(); } else map();
 window.__dt = { drums, get plan(){ return plan; }, get piece(){ return piece; }, get src(){ return src; }, still(t){ window.__still = 1; draw(t); }, open(s){ sel = s; openSel(); }, P, meter, get sel(){ return sel; }, judged, get kitJ(){ return J; }, get ac(){ return ac; }, suggest, map, begin, onHit, A };        // for tests
 })();
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

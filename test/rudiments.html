@@ -221,7 +221,7 @@ h3{margin:0;font-family:var(--head);font-weight:900;font-size:20px}
 <script src="fma-student.js?v=25"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="fma-drums.js?v=2"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
@@ -256,7 +256,7 @@ h3{margin:0;font-family:var(--head);font-weight:900;font-size:20px}
    It opens up as it does for a student, but only remembers until the tab closes, and nothing is sent.
    ============================================================ */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
-const FROM = window.Rudiments && Rudiments.RUDS[Q.get("r")] ? Number(Q.get("r")) : 0;
+const FROM = window.Rudiments && Rudiments.RUDS[Q.get("r")] ? Number(Q.get("r")) : 0; if(FROM) window.FMA_LEAVE = true;      // its Back leaves the page (fma-back.js)
 // on localhost (the preview on our own computer) the arrow keys just work, and progress is kept; nothing is sent
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), TRY = Q.has("try") || LOCAL, TEMP = Q.has("try"), OPEN = Q.has("teacher");      // not FMA_UNLOCK_ALL: the test copy should show how it opens up
 const HOME = Q.has("see") ? "routine.html?see" : "routine.html", goHome = () => { location.href = HOME; };
@@ -943,5 +943,6 @@ if(FROM){ sel = homeSel(); openSel(); }
 if(Q.has("debug")) window.__rr = { drums, get plan(){ return plan; }, get J(){ return J; }, get sel(){ return sel; }, set sel(v){ sel = v; }, openSel, begin, drawMap, showWon, owned, mine, headsWon, hoopOf, suggest, isOpen, stopOpen, get meter(){ return meter; }, get lastHit(){ return lastHit; }, ears, get P(){ return P; }, get CAL(){ return CAL; }, lat, heard };
 })();
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

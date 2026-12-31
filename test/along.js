@@ -60,7 +60,7 @@ function make(h){
   }
   const setOf = s => s.kind === "gig" ? s.set : s.id ? L[s.id].set : 0, songOf = s => SETS[setOf(s)].song, inLevel = s => lvl(setOf(s)) ? ", " + LEVELS[lvl(setOf(s))] : "";
   const nameOf = s => s.taste ? "A taste of the gig" : s.kind === "gig" ? SETS[s.set].name + " gig" : s.kind === "warm" ? "Warm-up" : s.kind === "own" ? "My beat" : L[s.id].name;
-  const goTo = s => { h.sel = s; h.open(); }, start = s => { goTo(s); h.begin(); }, forward = s => h.home ? ["My practice", h.home] : ["Next: " + nameOf(s), () => goTo(s)];
+  const goTo = s => { h.sel = s; h.open(); }, start = s => { goTo(s); h.begin(); }, forward = (s, was) => h.home ? ["My practice", h.home] : [(was != null && setOf(s) !== was && s.kind === "line" && !did(s.id) ? "New song: " + songOf(s).name : "Next: " + nameOf(s)), () => goTo(s)];      // was = the song they've just played: moving to a different one says so
 
   /* ---------- the menu ---------- */
   const NEXT = '<span class="nxt">Next</span>', LOCK = '<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="10" width="16" height="11" rx="3" fill="currentColor"/></svg>', at = {};
@@ -152,7 +152,7 @@ function make(h){
       facts = (res.tip || "") + `<div class="facts"><div class="wide"><b><span>Timing</span><span>${word(res.med)}</span></b>${timeStrip(res.hits)}</div>${res.facts}<div><b><span>Best streak</span><span>${res.best}</span></b></div></div>` + (res.after || "");
     }
     // one next step, and at most one quieter choice beside it
-    const again = () => { h.sel = now; h.begin(); }, at = sp => ["Try " + SPEEDS[sp], () => start(pick(now.id, sp))], full = h.full(now), next = forward(suggest()), more = ["Play it again", again], hard = res.heard ? h.hard(now, res) : null, slow = ["Slow it down", () => start(Object.assign({}, now, { easy: 1 }))]; let big, alt = null;
+    const again = () => { h.sel = now; h.begin(); }, at = sp => ["Try " + SPEEDS[sp], () => start(pick(now.id, sp))], full = h.full(now), next = forward(suggest(), setOf(now)), more = ["Play it again", again], hard = res.heard ? h.hard(now, res) : null, slow = ["Slow it down", () => start(Object.assign({}, now, { easy: 1 }))]; let big, alt = null;
     const go = l => [l[0], () => start(l[1])], left = k === "gig" && ids(now.set).find(x => !did(x) && (fails[x] || 0) < STUCK), other = setOf(suggest()) !== setOf(now) ? ["Try another song", next[1]] : next;      // left = a part they haven't tried, not one they're stuck on
     if(!res.heard) big = h.check ? [h.checkText, h.check] : ["Try again", again], alt = h.check ? ["Try again", again] : null;
     else if(k === "own") big = more, alt = h.ownAlt;

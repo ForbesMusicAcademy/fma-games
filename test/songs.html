@@ -194,7 +194,7 @@ body.playing #place{height:clamp(150px,27vh,260px);border-radius:22px 22px 0 0;b
 <script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="fma-world.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
@@ -577,7 +577,7 @@ function drawHome(p){
 }
 const drawView = () => { $("viewPick").hidden = INST !== "piano" || LAB; $("vStaff").setAttribute("aria-pressed", PK.view !== "falling"); $("vFall").setAttribute("aria-pressed", PK.view === "falling"); };
 const LAB_NAMES = ["Straight Notes", "Palm Mutes", "Slides", "Hammer-ons", "Pull-offs", "Bends", "Vibrato", "Power Zone", "Lead Zone", "The Box"];
-const setHash = p => history.replaceState(null, "", location.pathname + location.search + (p ? "#" + p.id : ""));
+const setHash = p => history.replaceState(history.state, "", location.pathname + location.search + (p ? "#" + p.id : ""));
 function openPack(p){ stopRun(); cur = null; encores = false; $("pop").hidden = true; setHash(p === currentPack() ? null : p); drawHome(p); window.scrollTo(0, 0); }
 $("songList").onclick = e => {
   if (e.target.closest("#moreBtn")) { encores = !encores; drawHome(); return; }
@@ -654,7 +654,7 @@ if (LAB && INST === "piano") {
   const p = PACKS.find(p => p.id === location.hash.slice(1));
   drawHome(p && packState(p) === "open" ? p : currentPack());
   // back from Falling Notes with "Next song": any prize first, otherwise straight on (?next=the song just played)
-  if (q.has("next")) { const nx = nextIn(pack, q.get("next")), u = new URLSearchParams(q); u.delete("next"); history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : "") + location.hash);
+  if (q.has("next")) { const nx = nextIn(pack, q.get("next")), u = new URLSearchParams(q); u.delete("next"); history.replaceState(history.state, "", location.pathname + (u.toString() ? "?" + u : "") + location.hash);
     if (nx && !newPrizes().length && !(slowDone(pack) && currentPack() !== pack)) { launch(nx.id, false); return; } if (slowDone(pack)) drawHome(currentPack()); }
   checkTrophies();      // badges can come from Falling Notes too, or from before the prize moved to the Slow badges
 }).catch(e => { console.error(e); $("listErr").hidden = false; $("listErr").textContent = "Couldn't load the songs. Check your connection and refresh."; });
@@ -1304,8 +1304,8 @@ function scoreCard(d){
   lastCard = d; const id = cur.id, r = look(pack, id), st = r.stars || 0, prize = newPrizes().includes(pack), w = d.went || {};
   const nx = nextIn(pack, id), moveOn = pack.lv && slowDone(pack) && currentPack() !== pack && currentPack().lv > (pack.lv || 0);
   const goOn = moveOn ? { t: "On to " + word + " " + currentPack().lv, f: () => openPack(currentPack()) }
-    : nx ? { t: "Next: " + nameOf(nx.id), f: () => launch(nx.id, true) } : { t: "Keep playing", f: () => openPack(currentPack()) };
-  const chal = { t: "Challenge", f: () => begin("challenge") }, redo = { t: "Learn it again", f: () => { again = true; begin("learn"); } };
+    : nx ? { t: "Next: " + nameOf(nx.id), f: () => launch(nx.id, true) } : { t: "Pick a song", f: () => openPack(currentPack()) };
+  const chal = { t: "Challenge", f: () => begin("challenge") }, redo = { t: "Go note by note", f: () => { again = true; begin("learn"); } };
   let head, line = "", main, alt = null, rows = true;
   if (!d.done) { head = st ? "Your scores" : "Learn it first"; main = st ? chal : { t: "Learn", f: () => begin("learn") }; if (st) alt = redo; }
   else if (stage === "learn") {
@@ -1362,5 +1362,6 @@ window.__packs = { get notes(){ return notes; }, get PACKS(){ return PACKS; }, o
   begin, get stage(){ return stage; }, get view(){ return view; }, get climb(){ return climb.join(); }, finish,
   get mode(){ return mode + ":" + speed; }, get running(){ return running; }, toTab, staffShift, SONGS, checkTrophies, drawHome, drawPacks: drawHome, packState, songOpen, speedOpen, isGold, isWon, currentPack, nextIn };
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>

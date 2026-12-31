@@ -214,8 +214,10 @@
       "max-width:calc(100% - 32px);transition:opacity .4s,transform .4s;opacity:0;pointer-events:none";
     t.innerHTML = `${ICON(20)} +${small ? "" : n} picks <span style="font-weight:600;font-size:14px;color:#6B6558">· you have ${balance}</span>`
       + (small ? "" : `<div style="font:600 13px 'Work Sans',system-ui,sans-serif;color:#6B6558">For ${list.map(x => x[1]).join(", ").replace(/, ([^,]*)$/, " and $1")}</div>`);
+    // on a phone the full message covered the title and the Back button: just the picks, in the gap at the right of the header (31 Dec 2026)
+    if(innerWidth < 600){ t.innerHTML = `${ICON(18)} +${small ? "" : n} picks`; Object.assign(t.style, { left: "auto", right: "60px", top: "max(9px,env(safe-area-inset-top))", padding: "5px 12px", fontSize: "16px", transform: "translateY(-20px)" }); }
     document.body.append(t);
-    requestAnimationFrame(() => { t.style.opacity = "1"; t.style.transform = "translate(-50%,0)"; });
+    requestAnimationFrame(() => { t.style.opacity = "1"; t.style.transform = innerWidth < 600 ? "none" : "translate(-50%,0)"; });
     setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 500); }, 3600);
   }
   // what's been found in Adventure on this device (for the editor's collection)

@@ -148,7 +148,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 <script src="fma-midi.js?v=2"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=13"></script>
+<script src="fma-picks.js?v=14"></script>
 <script src="fma-place.js?v=1"></script>
 <script>
 /* ============================================================
@@ -285,7 +285,7 @@ function drawLevels(){
 }
 $("levels").onclick = e => { const b = e.target.closest(".lv"); if (!b) return; const l = LEVELS[Number(b.dataset.n) - 1]; if (levelOpen(l)) openLevel(l); };
 function openLevel(l){
-  stopRound(); level = l; show("levelView"); lab.tone(l.col); document.body.classList.remove("busy"); history.replaceState(null, "", "#" + l.n);
+  stopRound(); level = l; show("levelView"); lab.tone(l.col); document.body.classList.remove("busy"); history.replaceState(history.state, "", "#" + l.n);
   $("back").textContent = "Back"; $("back").href = "#";
   $("levelHead").innerHTML = `<h2>Level ${l.n}: ${esc(l.name)}</h2><p style="margin-top:0"><b>${esc(l.style)}.</b> ${esc(l.skill)}</p><div class="tip">${esc(l.tip)}</div>
     <div class="bar"><i style="width:${Math.round(100 * levelStars(l) / 9)}%"></i></div><p style="margin-bottom:0">${levelStars(l)} of 9 stars${l.n < 10 ? ` · ${NEED} open Level ${l.n + 1}` : ""}</p>`;
@@ -295,7 +295,7 @@ function openLevel(l){
 $("grooveList").onclick = e => { const b = e.target.closest(".groove"); if (b) openGroove(level.grooves.find(g => g.id === b.dataset.id)); };
 $("back").onclick = e => {
   if (!$("playView").hidden){ e.preventDefault(); stopRound(); openLevel(level); }
-  else if (!$("levelView").hidden){ e.preventDefault(); level = null; show("levelsView"); drawLevels(); $("back").textContent = "Games"; $("back").href = "./"; history.replaceState(null, "", location.pathname + location.search); }
+  else if (!$("levelView").hidden){ e.preventDefault(); level = null; show("levelsView"); drawLevels(); $("back").textContent = "Games"; $("back").href = "./"; history.replaceState(history.state, "", location.pathname + location.search); }
 };
 
 const lab = FMAPlace($("place"), "lab");
@@ -577,5 +577,6 @@ drawLevels();
 const startL = LEVELS[Number(location.hash.slice(1)) - 1];
 if (startL && levelOpen(startL)) openLevel(startL);
 </script>
+<script src="fma-back.js?v=1"></script>
 </body>
 </html>
