@@ -27,6 +27,27 @@ const BAND = {
 if(window.ALONG === "guitar") BAND.gtr = BAND.bass;                          // Guitar Along: the student is the guitarist and stands where the bass player did, so the bass player has the other side
 const PIANO = window.ALONG === "piano"; if(PIANO) BAND.keys = BAND.bass;             // Piano Along: the same, but it's the keys player's spot the bass player has
 const guard = (skin, hair, acc) => ({ body: "adult", skin, hair, hairColor: "#2b2623", top: "tee", color: "#3f3737", bottom: "pants", pants: "#3a3a3d", shoes: "boots", accent: "#2b2623", acc, accColor: "#3f3737", gear: "none" });
+/* ---------- people who are pictures, made to move (31 Dec 2026) ----------
+   Fig.geo(cfg)   a flat square for a 400-unit picture of cfg, with folds at the ankles, hips and neck, and the two legs apart
+   Fig.bend(geo, c, lean, l, r)   c = how far the knees bend (0.1 = a bounce, 0.25 = a crouch; the feet stay put), lean = sideways from
+                  the ankles, as a share of their height, l and r = how far each foot is off the ground, as a share of the leg
+   Fig.between(cfg, a, b, view)   three drawings on the way from pose a to pose b: spread them in with the "rest" and "up" pictures
+   Fig.mover()    works out which picture to show and the crouch that goes with it: step(want, now, has) -> [picture, crouch]. It only goes
+                  by the time it's given, so a film can be drawn from any moment. */
+const Fig = { geo(cfg){
+    const m = cfg ? PlayerArt.marks(cfg) : { neck: 200, hip: 280, ankle: 340 }, R = [0, m.neck, m.hip, m.ankle, 400], g = new T.BufferGeometry(), uv = [], ix = [];
+    for(const y of R) for(const x of [0, .5, .5, 1]) uv.push(x, 1 - y / 400);
+    for(let r = 0; r < 4; r++) for(const c of [0, 2]){ const a = r * 4 + c; ix.push(a, a + 4, a + 1, a + 4, a + 5, a + 1); }
+    g.setAttribute("position", new T.BufferAttribute(new Float32Array(60), 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.userData = { R }; Fig.bend(g, 0, 0, 0, 0); g.boundingSphere = new T.Sphere(new T.Vector3(0, .4, 0), 1.2); return g; },
+  bend(g, c, lean, l, r){ const R = g.userData.R, p = g.attributes.position, leg = (R[3] - R[2]) / 400;
+    for(let i = 0; i < 5; i++){ const y = (370 - R[i]) / 400, x = (lean || 0) * [1, .84, .36, 0, 0][i]; for(let k = 0; k < 4; k++) p.setXY(i * 4 + k, [-.5, 0, 0, .5][k] + x, y + (i < 3 ? -c * leg : (k < 2 ? l || 0 : r || 0) * leg)); } p.needsUpdate = true; },
+  between: (cfg, a, b, view) => ({ a1: PlayerArt.between(cfg, a, b, .36, view), a2: PlayerArt.between(cfg, a, b, .74, view), a3: PlayerArt.between(cfg, a, b, 1.07, view) }),
+  mover(){ let was = null, from = null, at = -9, seen = -9; return { step(want, now, has){
+    if(now < seen - .02 || now > seen + .5){ was = from = want; at = -9; } else if(want !== was){ from = was; was = want; at = now; } seen = now;
+    const e = now - at, up = want === "up"; if(e > .55 || !(up || from === "up")) return [want, 0];
+    const pic = up ? e < .07 ? from : e < .115 ? "a1" : e < .165 ? "a2" : e < .27 ? "a3" : want : e < .06 ? "a2" : e < .13 ? "a1" : want;
+    const k = [[0, 0], [.07, up ? .17 : .03], [.16, up ? -.05 : .1], [.3, up ? .07 : .04], [.55, 0]]; let i = 1; while(i < 4 && e > k[i][0]) i++; const u = Math.min(1, (e - k[i - 1][0]) / (k[i][0] - k[i - 1][0])), q = u * u * (3 - 2 * u);
+    return [has(pic) ? pic : want, k[i - 1][1] + (k[i][1] - k[i - 1][1]) * q]; } }; } };
 const art = (c, pose) => PlayerArt.svg(c, "full", pose), inner = s => s.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
 const canvas = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; if(f) f(c.getContext("2d"), w, h); return c; };
 const tex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; return t; };
@@ -111,17 +132,18 @@ function make(scene, set, without){ set %= 6;
   }
 
   /* ---------- people with their own moves: the band, security, shoulder rides, a crowd surfer ---------- */
-  function person(frames, tall, x, y, z, tint, w, h){                                         // frames = { name: svg }; h = height of the picture for a w-wide one
-    const g = new T.Group(), f = {}, up = (h || w) / w; g.position.set(x, y, z); S.add(g);
-    for(const n in frames){ const c = canvas(w, h || w), t = own(tex(c)), m = new T.Mesh(quad, new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, color: tint })), s = tall * FIG / 300; m.scale.set(s, s * up, 1); if(up > 1) m.position.y = -s * (up - 1) * 30 / FIG + s * (up - 1) * 30 / FIG; m.visible = false; m.renderOrder = z; m.userData.ok = false; g.add(m); f[n] = m;
-      load(frames[n], w, h || w, i => { if(!live || !i) return; c.getContext("2d").drawImage(i, 0, 0, w, h || w); t.needsUpdate = true; m.userData.ok = true; }); }
-    return { g, x, y, z, f, use(n){ for(const k in f) f[k].visible = k === n && f[k].userData.ok; } };
+  function person(frames, tall, x, y, z, tint, w, h, cfg){                                         // frames = { name: svg }; h = height of the picture for a w-wide one
+    const g = new T.Group(), f = {}, up = (h || w) / w, geo = cfg && own(Fig.geo(cfg)), mv = Fig.mover(); let extra = 0; g.position.set(x, y, z); S.add(g);
+    for(const n in frames){ const half = /^a\d$/.test(n) ? .5 : 1, W = w * half, H = (h || w) * half, c = canvas(W, H), t = own(tex(c)), m = new T.Mesh(geo || quad, new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, color: tint })), s = tall * FIG / 300; m.scale.set(s, s * up, 1); if(up > 1) m.position.y = -s * (up - 1) * 30 / FIG + s * (up - 1) * 30 / FIG; m.visible = false; m.renderOrder = z; m.userData.ok = false; g.add(m); f[n] = m;
+      load(frames[n], W, H, i => { if(!live || !i) return; c.getContext("2d").drawImage(i, 0, 0, W, H); t.needsUpdate = true; m.userData.ok = true; }); }
+    return { g, x, y, z, f, tall, use(n){ const [pic, c] = mv.step(n, performance.now() / 1000, k => f[k] && f[k].userData.ok); extra = c; for(const k in f) f[k].visible = k === pic && f[k].userData.ok; },
+      bend(c, lean){ if(geo) Fig.bend(geo, c + extra, lean); } };
   }
   const B = BAND, P = {
-    sing: person({ rest: PlayerArt.back(B.sing, "hips").svg, up: PlayerArt.back(B.sing, "cheer").svg }, 1.42, .1, FLOOR, -3.05, 0xffffff, 512),
-    gtr: person({ rest: PlayerArt.playing(B.gtr), up: PlayerArt.playing(B.gtr, true) }, 1.6, -2.05, FLOOR, -2.75, 0xffffff, 512),
-    bass: person({ rest: PlayerArt.playing(B.bass), up: PlayerArt.playing(B.bass, true) }, 1.45, 1.95, FLOOR, -2.85, 0xffffff, 512),
-    keys: person(PIANO ? { rest: PlayerArt.playing(B.keys), up: PlayerArt.playing(B.keys, true) } : { rest: PlayerArt.back(B.keys, "hips").svg, up: PlayerArt.back(B.keys, "cheer").svg }, 1.55, 3.45, FLOOR, -2.6, 0xffffff, 512) };
+    sing: person({ rest: PlayerArt.back(B.sing, "hips").svg, up: PlayerArt.back(B.sing, "cheer").svg, ...Fig.between(B.sing, "hips", "cheer", "back") }, 1.42, .1, FLOOR, -3.05, 0xffffff, 512, 0, B.sing),
+    gtr: person({ rest: PlayerArt.playing(B.gtr), up: PlayerArt.playing(B.gtr, true), ...Fig.between(B.gtr, 0, 0, "playing") }, 1.6, -2.05, FLOOR, -2.75, 0xffffff, 512, 0, B.gtr),
+    bass: person({ rest: PlayerArt.playing(B.bass), up: PlayerArt.playing(B.bass, true), ...Fig.between(B.bass, 0, 0, "playing") }, 1.45, 1.95, FLOOR, -2.85, 0xffffff, 512, 0, B.bass),
+    keys: person(PIANO ? { rest: PlayerArt.playing(B.keys), up: PlayerArt.playing(B.keys, true), ...Fig.between(B.keys, 0, 0, "playing") } : { rest: PlayerArt.back(B.keys, "hips").svg, up: PlayerArt.back(B.keys, "cheer").svg, ...Fig.between(B.keys, "hips", "cheer", "back") }, 1.55, 3.45, FLOOR, -2.6, 0xffffff, 512, 0, B.keys) };
   if(without) P[without].g.visible = false;                                  // Bass Along: the player is the bass player, so that spot is empty
   put(new T.CylinderGeometry(.012, .012, 1.1, 8), flat(0x8f8aa5), .1, FLOOR + .55, -3.3); put(new T.SphereGeometry(.05, 12, 10), flat(0xb5b0c8), .1, FLOOR + 1.12, -3.28);
   if(!PIANO){ const kb = box(1.25, .1, .34, 0xcd499d, 3.45, FLOOR + .74, -2.95, 0, 0x17131c); const keys = new T.Mesh(new T.PlaneGeometry(1.2, .2), flat(0xffffff, { map: own(tex(canvas(256, 32, (x, w, h) => { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = "#17131c"; for(let i = 0; i < 21; i++){ x.fillRect(i * 12.2, 0, 1.5, h); if(![2, 6].includes(i % 7)) x.fillRect(i * 12.2 + 9, 0, 6, h * .6); } }))) })); keys.rotation.x = -Math.PI / 2; keys.position.set(0, .068, .05); kb.add(keys);
@@ -131,8 +153,8 @@ function make(scene, set, without){ set %= 6;
   const guards = [["#9b6a45", "buzz", "none", -5.15], ["#f6c9a2", "none", "none", -1.55], ["#6d4730", "crop", "cap", 1.5], ["#e5ab7f", "bun", "none", 4.1]].map(([s, h, a, x]) => person({ rest: PlayerArt.back(guard(s, h, a), "hips").svg.replace(/<\/g><\/svg>$/, badge + "</g></svg>") }, 1.8, x, PIT + .05, -4.75, 0xd6d0ea, 384));
   // somebody up on a friend's shoulders: the rider behind the friend's head, their legs over the front
   const pr = pickr(31 + set), pair = i => { const low = Object.assign(fan(200 + i * 7, pr), { body: "adult", acc: "none" }), top = Object.assign(fan(300 + i * 5, pr), { body: i % 2 ? "teen" : "kid" }), k = i % 2 ? .82 : .74, leg = sg => { const d = `M${200 + sg * 34} 338 C${200 + sg * 86} 330 ${200 + sg * 88} 400 ${200 + sg * 34} 462`; return `<path d="${d}" fill="none" stroke="#26211f" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${top.pants}" stroke-width="18" stroke-linecap="round"/><ellipse cx="${200 + sg * 32}" cy="470" rx="17" ry="14" fill="#fff" stroke="#26211f" stroke-width="6"/>`; };
-    const both = pose => `<svg viewBox="0 0 400 640" xmlns="http://www.w3.org/2000/svg"><g transform="translate(${200 - 200 * k} ${346 - 276 * k}) scale(${k})">${inner(art(top, pose))}</g><g transform="translate(0 240)">${inner(art(low, "hips"))}</g>${leg(-1)}${leg(1)}</svg>`;
-    return { rest: both("wave"), up: both(i % 2 ? "rock" : "cheer") }; };
+    const both = (pose, u) => `<svg viewBox="0 0 400 640" xmlns="http://www.w3.org/2000/svg"><g transform="translate(${200 - 200 * k} ${346 - 276 * k}) scale(${k})">${inner(u ? PlayerArt.between(top, "wave", pose, u) : art(top, pose))}</g><g transform="translate(0 240)">${inner(art(low, "hips"))}</g>${leg(-1)}${leg(1)}</svg>`;
+    const to = i % 2 ? "rock" : "cheer"; return { rest: both("wave"), up: both(to), a1: both(to, .36), a2: both(to, .74), a3: both(to, 1.07) }; };
   const rides = [[-2.2, 1], [1.75, 1], [-6.0, 2], [6.2, 2], [4.2, 4]].slice(0, 4 + (set > 2)).map(([x, r], i) => Object.assign(person(pair(i), TALL.adult * 1.14, x, rowY(r) + .22, rowZ(r) + .08, 0xf0eafc, 256, 410), { off: i * .21, r }));
   // crowd surfers: passed along on everybody's hands, one at a time
   const surfers = [0, 1].map(i => { const c = Object.assign(fan(400 + i * 9, pr), { body: i ? "adult" : "teen", acc: "none", mouth: "grin", eyes: "happy" }), o = person({ rest: art(c, "star") }, TALL[c.body], 0, 0, rowZ(2) + .1, 0xffffff, 384); return o; });
@@ -164,10 +186,11 @@ function make(scene, set, without){ set %= 6;
       U.uB.value = b; U.uH.value = h; U.uWild.value = wild ? 1 : 0; U.uOn.value = on ? 1 : 0; U.uCalm.value = k; U.uGlow.value = go < 1 ? .8 : 1 + .16 * pulse * k;
       // the band
       const big = wild || (on && bar % 8 === 7), sway = (o, x, y, a) => { o.g.position.set(o.x + x, o.y + y, o.z); o.g.rotation.z = a; };
-      sway(P.sing, on ? .16 * Math.sin(b * Math.PI / 8) * k : 0, .035 * go * k * hop(b), .04 * Math.sin(b * Math.PI / 2) * go * k); P.sing.use(wild || (on && bar % 4 === 3) ? "up" : "rest");
-      sway(P.gtr, .09 * Math.sin(b * Math.PI / 4) * k * go, .05 * go * k * hop(b / 2) * (big ? 2.4 : 1), .07 * Math.sin(b * Math.PI + .5) * go * k); P.gtr.use(big ? "up" : "rest");
-      sway(P.bass, .05 * Math.sin(b * Math.PI / 8 + 2) * k * go, .03 * go * k * hop(b + .5), .05 * Math.sin(b * Math.PI / 2 + 1) * go * k); P.bass.use(wild || (on && bar % 8 === 3) ? "up" : "rest");
-      sway(P.keys, 0, .03 * go * k * hop(b + .15), .045 * Math.sin(b * Math.PI / 2 + 2.4) * go * k); P.keys.use(wild ? "up" : "rest");
+      const groove = (o, x, beat, knees, lean, jump, pose) => { const h = hop(beat); o.g.position.set(o.x + x, o.y + (jump || 0) * h * k, o.z); o.use(pose); o.bend((knees * go + (jump ? .1 : 0)) * k * (1 - h) * (1 - h), -lean * go * k); };
+      groove(P.sing, on ? .16 * Math.sin(b * Math.PI / 8) * k : 0, b, .11, .05 * Math.sin(b * Math.PI / 2), wild ? .07 : 0, wild || (on && bar % 4 === 3) ? "up" : "rest");
+      groove(P.gtr, .09 * Math.sin(b * Math.PI / 4) * k * go, big ? b / 2 : b, .13, .07 * Math.sin(b * Math.PI / 2 + .5), big ? .13 : 0, big ? "up" : "rest");
+      groove(P.bass, .05 * Math.sin(b * Math.PI / 8 + 2) * k * go, b + .5, .1, .05 * Math.sin(b * Math.PI / 2 + 1), wild ? .06 : 0, wild || (on && bar % 8 === 3) ? "up" : "rest");
+      groove(P.keys, 0, b + .15, .09, .045 * Math.sin(b * Math.PI / 2 + 2.4), wild ? .05 : 0, wild ? "up" : "rest");
       guards.forEach((o, i) => { sway(o, .05 * Math.sin(now * .5 + i * 2) * k, 0, .015 * Math.sin(now * .7 + i) * k); o.use("rest"); });
       rides.forEach((o, i) => { sway(o, .06 * Math.sin((b + o.off) * Math.PI / 2) * k, .05 * go * k * hop(b + o.off), .04 * Math.sin((b + o.off) * Math.PI / 2) * go * k); o.use(wild || (on && (Math.floor(b / 2) + i) % 3 !== 0) ? "up" : "rest"); });
       // a surfer sets off every 12 bars or so and takes 8 to cross
@@ -190,5 +213,5 @@ function make(scene, set, without){ set %= 6;
       confetti.visible = wild && !calm; if(wild) confetti.material.uniforms.uTime.value = clap;
     } };
 }
-window.DrumStage = { make, surfAt: [PIT + 2 * .078, -6.15 - 2 * .74 - 4 * .012] };
+window.DrumStage = { Fig, make, surfAt: [PIT + 2 * .078, -6.15 - 2 * .74 - 4 * .012] };
 })();

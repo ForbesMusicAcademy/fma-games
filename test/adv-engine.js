@@ -50,9 +50,10 @@ function rig(cfg, wear){
 }
 const CO = 18;   // centre of the body, above the hip
 // ar stretches the arms (cartoon rubber-hose), so hands can reach past the big head when hanging
+// lag: how far loose hair trails behind the head (+ = streaming back); lift: how far off the ground a running stride floats
 // brot / bflip: a skateboard's tilt and kickflip turn (or any ridden thing's), smoothed with the rest of the pose
-const KEYS = ["t", "hd", "sB", "eB", "sF", "eF", "hB", "kB", "hF", "kF", "rot", "sq", "spark", "ar", "brot", "bflip"];
-const BASE = { t: 0, hd: 0, sB: -6, eB: 14, sF: 6, eF: 14, hB: -4, kB: -2, hF: 4, kF: -2, rot: 0, sq: 1, spark: 0, ar: 1, brot: 0, bflip: 0 };
+const KEYS = ["t", "hd", "sB", "eB", "sF", "eF", "hB", "kB", "hF", "kF", "rot", "sq", "spark", "ar", "brot", "bflip", "lag", "lift"];
+const BASE = { t: 0, hd: 0, sB: -6, eB: 14, sF: 6, eF: 14, hB: -4, kB: -2, hF: 4, kF: -2, rot: 0, sq: 1, spark: 0, ar: 1, brot: 0, bflip: 0, lag: 0, lift: 0 };
 /* Things the character rides or carries, filled in by the levels. VEH[kind](p, J, st) returns { under, over }: SVG in the rider's
    own frame (hip at 0,0, before the body's spin), drawn under and over the rider. PROPS[kind](st) is drawn beside a character
    standing facing you (a skateboard leaning on their leg...). */
@@ -80,7 +81,7 @@ function lowestAll(p){
   m = Math.max(m, rotV([J.hc[0], J.hc[1] + CO], p.rot)[1] + LEN.head);
   return m + 3;
 }
-const plantCY = (p, g) => g - lowest(p) - CO * cos(p.rot);
+const plantCY = (p, g) => g - lowest(p) - CO * cos(p.rot) - (p.lift || 0);
 const rollCY = (p, g) => g - lowestAll(p);
 function centreFor(p, local, wx, wy){ const v = rotV([0 - local[0], -CO - local[1]], p.rot); return [wx + v[0], wy + v[1]]; }
 const hipOf = (cx, cy, rot) => [cx - CO * sin(rot), cy + CO * cos(rot)];
@@ -131,6 +132,8 @@ function bodyGear(g, wear){
   return s;
 }
 
+// the shaded side of a limb: a soft darker line down its lower right, like the front view's (page units w)
+const limbShade = (pts, w) => `<path d="M${pts.map(q => f1(q[0] + w * .24) + " " + f1(q[1] + w * .16)).join(" L")}" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="${f1(w * .42)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 /* ---- an arm or a leg, built from the character's own sleeves, hands, trousers and shoes ---- */
 function armSVG(Z, a, angle, kind, wear, far){
   const sl = Z.sleeve, AW = 12 * S, SW = (13 + (sl.puffy ? 7 : 0)) * S, col = Z.col, cuff = sl.cuffC || shade(col, 0.82);
@@ -144,20 +147,28 @@ function armSVG(Z, a, angle, kind, wear, far){
     if(sl.long) s += pl([mix(a[1], a[2], 0.55), mix(a[1], a[2], 0.72)], cuff, SW);
     if(sl.stripe) s += pl(sleevePts, "#fff", 3.4 * S);
   }
+  s += limbShade(a, AW);
   if(Z.band) s += tubeW([mix(a[1], a[2], 0.74), mix(a[1], a[2], 0.86)], Z.band, SW + 3 * S);
   // the hand, turned to point along the forearm (fingers up = -y in hand space)
   const g = Z.g;
   s += `<g transform="translate(${f1(a[2][0])} ${f1(a[2][1])}) rotate(${f1(180 - angle)}) scale(${far ? -S : S} ${S}) translate(0 ${f1(-12 * g.hand)})">${Z.hand(kind, handC)}</g>`;
   return s;
 }
-function legSVG(Z, l, h, k){
-  const skirt = ["skirt", "pleated", "tutu"].includes(Z.bottom), shorts = Z.bottom === "shorts";
-  const LW = (Z.legW || 15) * S;
-  let s = pl(l, INK, LW + OL) + pl(l, skirt || shorts ? Z.skin : Z.pants, LW);
-  if(shorts) s += pl([l[0], mix(l[0], l[1], 0.8)], INK, LW + OL) + pl([l[0], mix(l[0], l[1], 0.8)], Z.pants, LW);
-  if(Z.knees) s += `<ellipse cx="${f1(l[1][0] + 2)}" cy="${f1(l[1][1])}" rx="${f1(LW * .62)}" ry="${f1(LW * .55)}" fill="${Z.knees}" stroke="${INK}" stroke-width="2.5"/>`;
-  s += `<g transform="translate(${f1(l[2][0])} ${f1(l[2][1])}) rotate(${f1(-(h + k))}) scale(${S})">${Z.shoe(false)}</g>`;
+// trousers, or bare legs with straight-cut shorts. The leg stops inside the shoe: drawn all the way to the ankle point, its round end
+// came out through the sole (Dave, 21 Dec 2026: "walking on stumps").
+function legParts(Z, l, back){
+  const skirt = ["skirt", "pleated", "tutu"].includes(Z.bottom), shorts = Z.bottom === "shorts", LW = (Z.legW || 15) * S;
+  const d = Math.hypot(l[2][0] - l[1][0], l[2][1] - l[1][1]) || 1, pts = [l[0], l[1], mix(l[2], l[1], Math.min(.8, 14 * S / d))];
+  let s = pl(pts, INK, LW + OL) + pl(pts, skirt || shorts ? Z.skin : Z.pants, LW) + limbShade(pts, LW);
+  if(shorts){
+    const a = l[0], k = mix(l[0], l[1], 0.86), dx = k[0] - a[0], dy = k[1] - a[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n, q = (p, w) => f1(p[0] + nx * w * S) + " " + f1(p[1] + ny * w * S);
+    s += `<path d="M${q(a, 9)} L${q(k, 12.5)} L${q(k, -12.5)} L${q(a, -9)}Z" fill="${Z.pants}" stroke="${INK}" stroke-width="${f1(OL / 2)}" stroke-linejoin="round"/>`;
+  }
+  if(Z.knees) s += `<ellipse cx="${f1(l[1][0] + (back ? 0 : 2))}" cy="${f1(l[1][1])}" rx="${f1(LW * .62)}" ry="${f1(LW * .55)}" fill="${Z.knees}" stroke="${INK}" stroke-width="2.5"/>`;
   return s;
+}
+function legSVG(Z, l, h, k){
+  return legParts(Z, l) + `<g transform="translate(${f1(l[2][0])} ${f1(l[2][1])}) rotate(${f1(-(h + k))}) scale(${S})">${Z.shoe(false)}</g>`;
 }
 const handKind = (p, angle, moving) => angle > 100 ? "open" : moving ? "fist" : "rest";
 
@@ -171,7 +182,7 @@ function sideSVG(p, cfg, wear, id){
   if(Z.extraBack) s += `<g transform="${torsoT}">${Z.extraBack}</g>`;
   s += far(legSVG(Z, J.lB, p.hB, p.kB) + armSVG(Z, J.aB, p.sB + p.eB, handKind(p, p.sB + p.eB, moving), wear, true));
   if(Z.slung) s += `<g transform="rotate(${f1(p.t)}) scale(${S}) translate(${f1(-200 - g.tW * 0.3)} ${f1(-Z.hipY - g.tH * 0.42)})">${Z.slung}</g>`;
-  if(Z.hairBack) s += `<g transform="${headT}"><g transform="translate(${f1(200 - g.hrx * 0.3)} 0) scale(.8 1) translate(-200 0)">${Z.hairBack}</g></g>`;
+  if(Z.hairBack) s += `<g transform="${headT}"><g transform="rotate(${f1(p.lag || 0)} 200 ${f1(g.hy - g.hry * .5)}) translate(${f1(200 - g.hrx * 0.3)} 0) scale(.8 1) translate(-200 0)">${Z.hairBack}</g></g>`;
   s += legSVG(Z, J.lF, p.hF, p.kF);
   s += `<g transform="${torsoT}">${Z.torso}${bodyGear(g, wear)}${Z.extraMid}</g>`;
   s += `<g transform="${headT}">${Z.headSide}${headGear(g, wear, true)}</g>`;
@@ -188,14 +199,11 @@ function ik(a, b, l1, l2, out){
 }
 function backSVG(st, cfg, wear, id){
   const Z = rig(cfg, wear), g = Z.g, page = `scale(${S}) translate(-200 ${-Z.hipY})`;
-  const skirt = ["skirt", "pleated", "tutu"].includes(Z.bottom), shorts = Z.bottom === "shorts", LW = (Z.legW || 15) * S;
   let s = "";
   if(Z.extraBack && /pa-cape/.test(Z.extraBack)) s += `<g transform="${page}">${Z.extraBack}</g>`;
   [-1, 1].forEach((sd, i) => {
     const root = [sd * g.tW * 0.2 * S, 0], foot = st.f[i], knee = ik(root, foot, LEN.th, LEN.sh, sd), l = [root, knee, foot];
-    s += pl(l, INK, LW + OL) + pl(l, skirt || shorts ? Z.skin : Z.pants, LW);
-    if(shorts) s += pl([root, mix(root, knee, 0.8)], INK, LW + OL) + pl([root, mix(root, knee, 0.8)], Z.pants, LW);
-    if(Z.knees) s += `<ellipse cx="${f1(knee[0])}" cy="${f1(knee[1])}" rx="${f1(LW * .6)}" ry="${f1(LW * .55)}" fill="${Z.knees}" stroke="${INK}" stroke-width="2.5"/>`;
+    s += legParts(Z, l, true);
     s += `<g transform="translate(${f1(foot[0])} ${f1(foot[1])}) scale(${S * 0.86})">${Z.shoe(sd < 0)}</g>`;
   });
   s += `<g transform="${page}">${Z.torsoBack}${bodyGear(g, Object.assign({}, wear, { strap: false }))}${Z.extraMid}${Z.hairBack}${Z.extraBack && !/pa-cape/.test(Z.extraBack) ? Z.extraBack : ""}${Z.slung}</g>`;
@@ -230,19 +238,22 @@ const CR = (a, b, c, d, s) => .5 * (2 * b + (-a + c) * s + (2 * a - 5 * b + 4 * 
 function runPose(ph, a){
   a = a === undefined ? 1 : a;
   const s = Math.sin(ph), c = Math.cos(ph), s2 = -s, c2 = -c;
-  return P({ t: 15 * a, hd: -10 * a, hF: 36 * s * a, kF: (-10 - 78 * Math.max(0, c)) * a, hB: 36 * s2 * a, kB: (-10 - 78 * Math.max(0, c2)) * a,
-    sF: -50 * s * a + 6, eF: 78 * a + 12, sB: 50 * s * a - 6, eB: 78 * a + 12 });
+  // two bounces a stride: up and floating with the legs apart, down over the planted foot; the head and hair arrive late.
+  // The arms stay bent with the hands swinging at the waist, never up over the face (Dave's film note, 21 Dec 2026).
+  const up = Math.sin(ph) ** 2, late = Math.sin(2 * ph - 1.1), fwd = x => (x > 0 ? 42 : 34) * x;
+  return P({ t: (16 - 3 * up) * a, hd: (-11 + 3 * up + 1.6 * late) * a, hF: fwd(s) * a, kF: (-10 - 84 * Math.max(0, c)) * a, hB: fwd(s2) * a, kB: (-10 - 84 * Math.max(0, c2)) * a,
+    sF: (-40 * s - 12) * a + 6, eF: (62 + 10 * s) * a + 12, sB: (40 * s - 4) * a - 6, eB: (62 - 10 * s) * a + 12, lift: 6 * up * up * a, lag: (13 + 5 * late) * a });
 }
 const STRIDE = 13;   // world px per radian of run cycle
 const RUNAT = x => runPose(x / STRIDE);
 const STAND = P({});
-const CROUCH = P({ t: 30, hd: -16, sB: -58, eB: 38, sF: -46, eF: 36, hB: 62, kB: -114, hF: 58, kF: -110, sq: .94 });
-const LAUNCH = P({ t: 10, hd: -24, ar: 1.3, sB: 152, eB: 14, sF: 166, eF: 10, hB: -12, kB: -26, hF: 34, kF: -72 });
-const REACHUP = P({ t: 8, hd: -34, ar: 1.6, sB: 160, eB: 6, sF: 166, eF: 4, hB: -16, kB: -34, hF: 30, kF: -70 });
-const TUCK = P({ t: 40, hd: 20, sB: 56, eB: 96, sF: 66, eF: 92, hB: 118, kB: -146, hF: 124, kF: -148 });
-const LEAP = P({ t: 18, hd: -8, sB: -72, eB: 42, sF: 132, eF: 26, hB: -38, kB: -72, hF: 84, kF: -28 });
-const REACH = P({ t: 10, hd: -4, sB: 96, eB: 22, sF: 112, eF: 20, hB: 30, kB: -40, hF: 44, kF: -30 });
-const LANDC = P({ t: 32, hd: -10, sB: 38, eB: 42, sF: 62, eF: 40, hB: 60, kB: -116, hF: 66, kF: -110, sq: .86 });
+const CROUCH = P({ lag: -5, t: 30, hd: -16, sB: -58, eB: 38, sF: -46, eF: 36, hB: 62, kB: -114, hF: 58, kF: -110, sq: .94 });
+const LAUNCH = P({ lag: -3, t: 10, hd: -24, ar: 1.3, sB: 152, eB: 14, sF: 166, eF: 10, hB: -12, kB: -26, hF: 34, kF: -72 });
+const REACHUP = P({ lag: 6, t: 8, hd: -34, ar: 1.6, sB: 160, eB: 6, sF: 166, eF: 4, hB: -16, kB: -34, hF: 30, kF: -70 });
+const TUCK = P({ lag: 12, t: 40, hd: 20, sB: 56, eB: 96, sF: 66, eF: 92, hB: 118, kB: -146, hF: 124, kF: -148 });
+const LEAP = P({ lag: 12, t: 18, hd: -8, sB: -72, eB: 42, sF: 132, eF: 26, hB: -38, kB: -72, hF: 84, kF: -28 });
+const REACH = P({ lag: 16, t: 10, hd: -4, sB: 96, eB: 22, sF: 112, eF: 20, hB: 30, kB: -40, hF: 44, kF: -30 });
+const LANDC = P({ lag: -9, t: 32, hd: -10, sB: 38, eB: 42, sF: 62, eF: 40, hB: 60, kB: -116, hF: 66, kF: -110, sq: .86 });
 
 // a move from keyframes: { u (0..1), p (pose), x (centre x), y (centre y) or g (ground to stand on) or roll (ground to roll on) }
 // tag: extra fields for every state of the move, e.g. { veh: "board" } for a move done on a skateboard
