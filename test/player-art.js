@@ -68,20 +68,26 @@
   /* ---- the three ages: proportions only (kids have the biggest heads and the shortest legs) ---- */
   const AGES = {
     kid:   { hy: 152, hrx: 86, hry: 78, tTop: 226, tH: 62, tW: 86, hand: 1.08, arm: 72, tilt: 0 },
-    teen:  { hy: 140, hrx: 72, hry: 68, tTop: 204, tH: 80, tW: 90, hand: 1.16, arm: 82, tilt: -9 },
-    adult: { hy: 128, hrx: 62, hry: 60, tTop: 182, tH: 96, tW: 94, hand: 1.26, arm: 94, tilt: -18 }
+    teen:  { hy: 140, hrx: 72, hry: 68, tTop: 204, tH: 80, tW: 90, hand: 1.16, arm: 82, tilt: -9, lift: 5, wide: 2, jaw: 0.5 },
+    adult: { hy: 128, hrx: 62, hry: 60, tTop: 182, tH: 96, tW: 94, hand: 1.26, arm: 94, tilt: -18, lift: 11, wide: 5, jaw: 1 }
   };
-  Object.values(AGES).forEach(a => { a.oy = a.hy + a.hrx - a.hry; });   // the unit head circle's centre (its top lines up with the real head)
+  /* What makes teens and adults look older, in the drawing only (every measured point stays where it was): lift = the top's hem and the
+     hips sit higher, for longer legs; wide = the shoulders set further out; jaw = a squarer jaw and chin. */
+  Object.values(AGES).forEach(a => { a.oy = a.hy + a.hrx - a.hry; });
   const FEET = 344;           // ankles; shoes sit just below
   const EYE_X = 0.33, EYE_R = 0.25;   // in head units: big eyes that almost touch
+
+  // the head: an ellipse for kids; older faces get a squarer jaw and a flatter chin. inset: that much smaller all round
+  const headD = (g, inset) => { const x = g.hrx - (inset || 0), y = g.hry - (inset || 0), j = g.jaw || 0, K = 0.5523, n = v => +v.toFixed(1), a = n(x * K), dn = n(y * (K + 0.17 * j)), ch = n(x * (K - 0.02 * j));
+    return `M${200 - x} ${g.hy} C${200 - x} ${n(g.hy - y * K)} ${200 - a} ${g.hy - y} 200 ${g.hy - y} C${200 + a} ${g.hy - y} ${200 + x} ${n(g.hy - y * K)} ${200 + x} ${g.hy} C${200 + x} ${g.hy + dn} ${200 + ch} ${g.hy + y} 200 ${g.hy + y} C${200 - ch} ${g.hy + y} ${200 - x} ${g.hy + dn} ${200 - x} ${g.hy}Z`; };
 
   /* ---- eyes: always a white circle with a black dot; only the lids change. Lids are skin-coloured and clipped to the eye. ---- */
   function eyesSvg(style, g, skin, anim){
     const R = g.hrx * EYE_R, cy = g.oy + g.hrx * 0.0, xs = [200 - g.hrx * EYE_X, 200 + g.hrx * EYE_X];
     const eye = (x, side, kind) => {            // side: -1 for the left eye on screen, +1 for the right
       const id = "pe" + (++uid), lw = Math.max(3.2, R * 0.2);
-      const pupil = kind === "wide" ? R * 0.2 : R * 0.36;
-      const dotY = kind === "tired" ? cy + R * 0.32 : kind === "sleepy" || kind === "sly" ? cy + R * 0.12 : cy;
+      const pupil = kind === "wide" ? R * 0.24 : R * 0.44;
+      const dotY = kind === "tired" ? cy + R * 0.32 : kind === "happy" ? cy - R * 0.06 : kind === "sleepy" || kind === "sly" ? cy + R * 0.12 : cy;
       // a lid covers the top (or bottom) of the eye along a line from the outer corner to the inner corner
       const upper = (yOuter, yInner) => { const xo = x + side * R * 1.2, xi = x - side * R * 1.2;
         return `<path d="M${xo.toFixed(1)} ${(cy + yOuter * R).toFixed(1)} L${xi.toFixed(1)} ${(cy + yInner * R).toFixed(1)} L${xi.toFixed(1)} ${cy - R * 1.4} L${xo.toFixed(1)} ${cy - R * 1.4}Z" fill="${skin}" ${sw(lw)}/>`; };
@@ -93,12 +99,12 @@
         case "grumpy": lid = upper(-0.72, -0.02); break;          // slants down towards the nose
         case "sad": lid = upper(-0.12, -0.72); break;             // droops at the outside
         case "winkopen": lid = `<path d="M${x - R * 1.2} ${cy + R * 0.5} Q${x} ${cy + R * 0.14} ${x + R * 1.2} ${cy + R * 0.5} L${x + R * 1.2} ${cy + R * 1.4} L${x - R * 1.2} ${cy + R * 1.4}Z" fill="${skin}" ${sw(lw)}/>`; break;
-        case "happy": lid = `<path d="M${x - R * 1.2} ${cy + R * 0.28} Q${x} ${cy - R * 0.5} ${x + R * 1.2} ${cy + R * 0.28} L${x + R * 1.2} ${cy + R * 1.4} L${x - R * 1.2} ${cy + R * 1.4}Z" fill="${skin}" ${sw(lw)}/>`; break;
+        case "happy": lid = `<path d="M${x - R * 1.2} ${cy + R * 0.4} Q${x} ${cy - R * 0.34} ${x + R * 1.2} ${cy + R * 0.4} L${x + R * 1.2} ${cy + R * 1.4} L${x - R * 1.2} ${cy + R * 1.4}Z" fill="${skin}" ${sw(lw)}/>`; break;
       }
       const blinkLid = anim ? `<path class="pa-lid" d="M${x - R * 1.3} ${cy - R * 3.8} H${x + R * 1.3} V${cy - R * 1.2} Q${x} ${cy - R * 0.94} ${x - R * 1.3} ${cy - R * 1.2}Z" fill="${skin}" ${sw(lw)}/>` : "";
       return `<g class="pa-eye" style="transform-origin:${x}px ${cy}px"><clipPath id="${id}"><circle cx="${x}" cy="${cy}" r="${R}"/></clipPath><circle cx="${x}" cy="${cy}" r="${R}" fill="#fff"/><g clip-path="url(#${id})"><g class="pa-pup"><circle cx="${x}" cy="${dotY}" r="${pupil}" fill="${INK}"/><circle cx="${x + pupil * 0.36}" cy="${dotY - pupil * 0.38}" r="${pupil * 0.3}" fill="#fff"/></g></g><g clip-path="url(#${id})"><path d="M${x - R} ${cy - R * 1.1} H${x + R} V${cy - R * 0.2} Q${x} ${cy - R * 0.96} ${x - R} ${cy - R * 0.2}Z" fill="${INK}" opacity=".1"/>${lid}${blinkLid}</g><circle cx="${x}" cy="${cy}" r="${R}" fill="none" ${sw(Math.max(3.4, R * 0.2))}/></g>`;
     };
-    const closed = (x) => `<path d="M${x - R * 0.9} ${cy + R * 0.1} Q${x} ${cy + R * 0.6} ${x + R * 0.9} ${cy + R * 0.1}" fill="none" ${sw(Math.max(3.6, R * 0.24))}/>`;
+    const closed = (x) => { const d = `<path d="M${x - R * 0.9} ${cy + R * 0.1} Q${x} ${cy + R * 0.6} ${x + R * 0.9} ${cy + R * 0.1}"`; return `${d} fill="none" ${sw(Math.max(3.6, R * 0.24))}/>`; };
     if(style === "wink") return eye(xs[0], -1, "winkopen") + closed(xs[1]);
     // exhausted: dark bags under both eyes
     const bags = style !== "tired" ? "" : xs.map(x => `<path d="M${x - R * 1.0} ${cy + R * 0.86} Q${x} ${cy + R * 1.78} ${x + R * 1.0} ${cy + R * 0.86} Q${x} ${cy + R * 1.2} ${x - R * 1.0} ${cy + R * 0.86}Z" fill="${shade(skin, 0.5)}" opacity=".6"/>`
@@ -120,7 +126,8 @@
     }
   }
 
-  const mouthOn = (g, style) => { const m = g.hrx * 0.27 / 32; return `<g transform="translate(${(200 - 200 * m).toFixed(1)} ${(g.oy + g.hrx * 0.5).toFixed(1)}) scale(${m.toFixed(3)})">${mouthSvg(style, 0)}</g>`; };
+  // Mouths are the same plain ink line on every skin tone: never a lighter line or patch round them (Dave, 31 Dec 2026).
+  const mouthOn = (g, style, skin) => { const m = (g.hrx * 0.22 + 5.4) / 32, d = mouthSvg(style, 0); return `<g transform="translate(${(200 - 200 * m).toFixed(1)} ${(g.oy + g.hrx * 0.5).toFixed(1)}) scale(${m.toFixed(3)})">${d}</g>`; };
 
   /* ---- hair, in head units ---- */
   // a fluffy cloud of circles, outlined as one shape (the outline goes down first, the fill on top)
@@ -128,7 +135,7 @@
   // hats that cover the crown: the lower edge of each hat (head units, before the hat's lift). All hair above that edge is hidden,
   // right across, so nothing sticks up out of the crown or puffs out over the sides; hair below the edge (fringes, curls round
   // the ears, long hair) still shows, the way hair comes out from under a hat. (Oct 2026: puffs and spikes used to poke through.)
-  const HAT_BASE = { pumpkin: -0.46, beanie: -0.12, cap: -0.2, fmacap: -0.2, sidecap: -0.2, bucket: -0.1, santa: -0.12, elf: -0.14, pirate: -0.22, hardhat: -0.24, skatehelmet: -0.22 };
+  const HAT_BASE = { pumpkin: -0.46, beanie: -0.12, cap: -0.2, fmacap: -0.2, sidecap: -0.2, bucket: -0.1, santa: -0.12, elf: -0.14, pirate: -0.24, hardhat: -0.24, skatehelmet: -0.22 };
   const HAT_HALF = { pumpkin: 1.16, beanie: 1.16, cap: 1.1, fmacap: 1.1, sidecap: 1.1, bucket: 1.34, santa: 1.18, elf: 1.16, pirate: 1.4, hardhat: 1.32, skatehelmet: 1.16 };     // half the hat's width at that edge
   const HAT_LIFT = ["pumpkin", "beanie", "cap", "fmacap", "sidecap", "visor", "bucket", "santa", "elf", "pirate", "band"];
   const SKULL = "M-0.97 -0.12 C-1.0 -0.72 -0.58 -1.0 0 -1.0 C0.58 -1.0 1.0 -0.72 0.97 -0.12 C0.8 -0.42 0.48 -0.56 0 -0.56 C-0.48 -0.56 -0.8 -0.42 -0.97 -0.12Z";
@@ -180,11 +187,14 @@
     const ln = (d, c, w, op) => d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${W(w)}" stroke-linecap="round"${op ? ` stroke-opacity="${op}"` : ""}/>` : "";
     const tex = (dark, light) => ln(dark, dk, 2.6) + ln(light, lt, 3.4, 0.85);      // the strand lines that give hair its texture
     const curl = (x, y, r) => `M${n3(x - r * 0.5)} ${n3(y + r * 0.1)} A${n3(r * 0.5)} ${n3(r * 0.5)} 0 1 1 ${n3(x + r * 0.1)} ${n3(y + r * 0.45)}`;
+    // the shaded underside of a curl: with a light on top it reads as a round lock (little rings looked like a pattern)
+    const lock = (x, y, r) => `M${n3(x + r * 0.72)} ${n3(y - r * 0.1)} A${n3(r * 0.76)} ${n3(r * 0.76)} 0 0 1 ${n3(x - r * 0.3)} ${n3(y + r * 0.66)}`;
+    const glint = (x, y, r) => `M${n3(x - r * 0.62)} ${n3(y - r * 0.12)} A${n3(r * 0.64)} ${n3(r * 0.64)} 0 0 1 ${n3(x - r * 0.08)} ${n3(y - r * 0.62)}`;
     const shape = (outer, pts, b) => `<path d="${outer} ${edge(pts[0], pts.slice(1), b)}Z"/>`;
     switch(style){
       case "buzz": {             // a see-through cap: the colour of the hair, the skin showing through, a fine stubble texture
         let dots = ""; for(let y = -0.92; y < -0.5; y += 0.12) for(let x = -0.86; x <= 0.86; x += 0.14){ const yy = y + Math.abs(x) * 0.36 * (y < -0.8 ? 0 : 1); if(x * x + (yy + 0.1) * (yy + 0.1) < 0.88) dots += `M${n3(x + (y * 7 % 0.05))} ${n3(yy)}h0.001`; }
-        return { back: "", front: T(`<path d="${SKULL}" fill-opacity=".55" stroke="none"/>`) + T(ln(dots, dk, 2.4, 0.28) + ln("M-0.8 -0.42 C-0.5 -0.6 0.5 -0.6 0.8 -0.42", color, 4, 0.5)) };
+        return { back: "", front: T(`<path d="M-0.98 0.02 C-1.04 -0.7 -0.6 -1.0 0 -1.0 C0.6 -1.0 1.04 -0.7 0.98 0.02 L0.86 -0.02 C0.88 -0.2 0.82 -0.32 0.7 -0.46 Q0.36 -0.62 0 -0.56 Q-0.36 -0.62 -0.7 -0.46 C-0.82 -0.32 -0.88 -0.2 -0.86 -0.02Z" fill-opacity=".5" stroke="none"/><path d="M-0.86 -0.42 C-0.74 -0.84 -0.42 -1.0 0 -1.0 C0.42 -1.0 0.74 -0.84 0.86 -0.42 Q0.5 -0.74 0 -0.7 Q-0.5 -0.74 -0.86 -0.42Z" fill-opacity=".55" stroke="none"/>`) + T(ln(dots, dk, 3, 0.34) + ln("M-0.6 -0.78 Q-0.4 -0.92 -0.12 -0.94", "#fff", 4, 0.3)) };
       }
       case "balding": {         // grandpa style: a bald, shiny dome, and buzz-cut hair only round the sides, above and round the ears
         const side = sg => { const P = (x, y) => `${n3(sg * x)} ${y}`;
@@ -232,13 +242,13 @@
       case "curly": {            // a mop of tight curls
         const cs = [[-1.0, -0.08, 0.24], [-0.98, -0.48, 0.26], [-0.8, -0.86, 0.27], [-0.5, -1.08, 0.28], [-0.14, -1.18, 0.28], [0.22, -1.16, 0.28], [0.56, -1.04, 0.27], [0.84, -0.8, 0.26], [1.0, -0.44, 0.25], [1.02, -0.06, 0.23],
           [-0.62, -0.64, 0.22], [-0.24, -0.74, 0.22], [0.14, -0.74, 0.22], [0.5, -0.66, 0.22], [0, -0.92, 0.42]];
-        return { back: "", front: T(cloud(cs, W(11)) + ln(cs.slice(0, 14).map(([x, y, r]) => curl(x, y, r)).join(" "), dk, 2.6) + ln("M-0.6 -1.18 A0.2 0.2 0 0 1 -0.36 -1.28 M0.1 -1.36 A0.2 0.2 0 0 1 0.34 -1.36", lt, 3.4, 0.85)) };
+        return { back: "", front: T(cloud(cs, W(11)) + ln(cs.slice(0, 14).concat([[-0.32, -0.98, 0.2], [0.34, -0.94, 0.2]]).map(([x, y, r]) => lock(x, y, r)).join(" "), dk, 4.4) + ln([1, 2, 3, 4, 5, 10, 11, 12].map(i => glint(...cs[i])).join(" "), lt, 3.4, 0.6)) };
       }
       case "afro": {
         const cs = [[0, -0.62, 0.98], [-0.82, -0.28, 0.6], [0.82, -0.28, 0.6], [-0.62, -1.02, 0.58], [0.62, -1.02, 0.58], [0, -1.3, 0.56], [-1.02, 0.2, 0.42], [1.02, 0.2, 0.42]];
         const spots = [[-1.2, -0.3], [-0.96, -0.86], [-0.5, -1.36], [0.1, -1.6], [0.62, -1.34], [1.06, -0.8], [1.24, -0.2], [-1.2, 0.3], [1.2, 0.36], [-0.3, -1.1], [0.36, -1.12]];
-        return { back: T(cloud(cs, W(11)) + ln(spots.map(([x, y]) => curl(x, y, 0.18)).join(" "), dk, 2.6) + ln("M-0.86 -1.2 A0.5 0.5 0 0 1 -0.36 -1.56", lt, 4, 0.7)),
-          front: T(`<path d="M-1.05 0.02 C-1.12 -0.6 -0.7 -1.04 0 -1.04 C0.7 -1.04 1.12 -0.6 1.05 0.02 ${edge([1.05, 0.02], [[0.9, -0.34], [0.72, -0.5], [0.4, -0.62], [0, -0.66], [-0.4, -0.62], [-0.72, -0.5], [-0.9, -0.34], [-1.05, 0.02]], -0.14)}Z"/>` + ln([[-0.6, -0.8], [-0.2, -0.86], [0.2, -0.86], [0.6, -0.8]].map(([x, y]) => curl(x, y, 0.16)).join(" "), dk, 2.6)) };
+        return { back: T(cloud(cs, W(11)) + ln(spots.map(([x, y]) => lock(x, y, 0.22)).join(" "), dk, 4.4) + ln("M-1.02 -1.16 A0.5 0.5 0 0 1 -0.72 -1.42 M-0.36 -1.62 A0.5 0.5 0 0 1 0.02 -1.74", lt, 5, 0.6)),
+          front: T(`<path d="M-1.05 0.02 C-1.12 -0.6 -0.7 -1.04 0 -1.04 C0.7 -1.04 1.12 -0.6 1.05 0.02 ${edge([1.05, 0.02], [[0.9, -0.34], [0.72, -0.5], [0.4, -0.62], [0, -0.66], [-0.4, -0.62], [-0.72, -0.5], [-0.9, -0.34], [-1.05, 0.02]], -0.14)}Z"/>` + ln([[-0.62, -0.78], [-0.2, -0.86], [0.24, -0.86], [0.64, -0.76]].map(([x, y]) => lock(x, y, 0.16)).join(" "), dk, 4)) };
       }
       case "mohawk": {           // shaved sides (a see-through cap) and a crest of locks down the middle
         const crest = [[-0.5, -1.4], [-0.24, -1.2], [-0.16, -1.76], [0.06, -1.32], [0.24, -1.84], [0.3, -1.3], [0.58, -1.46]];
@@ -298,45 +308,56 @@
       case "grunge": {           // long, straggly and centre-parted, a stray strand or two across the face
         return { back: T(`<path d="M-1.02 -0.4 C-1.32 0.3 -1.32 1.1 -1.16 1.62 ${edge([-1.16, 1.62], [[-1.0, 1.4], [-0.92, 1.68], [-0.76, 1.42], [-0.62, 1.6]], 0.14)} L-0.56 0.4Z"/><path d="M1.02 -0.4 C1.32 0.3 1.3 1.0 1.2 1.52 ${edge([1.2, 1.52], [[1.04, 1.36], [0.94, 1.64], [0.8, 1.38], [0.66, 1.54]], -0.14)} L0.56 0.4Z"/>` + ln("M-1.06 0.4 Q-1.1 1.0 -0.98 1.4 M1.08 0.4 Q1.12 0.9 1.04 1.3 M-0.84 0.6 Q-0.86 1.0 -0.8 1.3", dk2, 3), under),
           front: T(`<path d="M-1.08 0.36 C-1.18 -0.8 -0.6 -1.24 0 -1.22 C0.6 -1.24 1.18 -0.8 1.08 0.36 C1.02 -0.1 0.84 -0.48 0.42 -0.62 C0.24 -0.66 0.08 -0.7 0 -0.82 C-0.08 -0.7 -0.24 -0.66 -0.42 -0.62 C-0.84 -0.48 -1.02 -0.1 -1.08 0.36Z"/>`
-            + tex("M-0.5 -0.92 Q-0.78 -0.5 -0.88 0 M0.5 -0.92 Q0.8 -0.5 0.9 0.05 M-0.18 -1.06 Q-0.36 -0.82 -0.46 -0.64 M0.2 -1.06 Q0.5 -0.9 0.66 -0.56 M-0.3 -0.7 Q-0.2 -0.4 -0.26 -0.1", "M-0.7 -1.0 Q-0.94 -0.7 -1.0 -0.3")) };
+            + tex("M-0.5 -1.0 Q-0.84 -0.74 -0.98 -0.2 M0.5 -1.0 Q0.84 -0.74 0.98 -0.2 M-0.18 -1.08 Q-0.4 -0.92 -0.6 -0.66 M0.18 -1.08 Q0.4 -0.92 0.6 -0.66", "M-0.7 -1.0 Q-0.94 -0.7 -1.0 -0.3")) };
       }
     }
     return { back: "", front: "" };
   }
 
   /* ---- things worn on the head (hats, ears, halo, horns), in head units ---- */
-  function headSvg(kind, g, c){
+  function headSvg(kind, g, c, back){      // back = seen from behind: a cap shows its strap instead of its peak, and the pirate hat is plain
     // hats that sit on the forehead are lifted so they stay above the big eyes
     const lift = HAT_LIFT.includes(kind) ? -0.16 : 0;
     const dk = shade(c, 0.72), W = x => (x / g.hrx).toFixed(4), U = body => `<g transform="translate(200 ${g.oy}) scale(${g.hrx})" ${ST} stroke-width="${W(5)}"><g transform="translate(0 ${lift})">${body}</g></g>`;
+    // the light on a hat: a dark band down its right side and a short highlight, top left
+    const vol = top => `<path d="M0.52 ${top + 0.2} C0.9 ${top + 0.42} 1.02 -0.6 1.0 -0.2 L1.08 -0.22 C1.12 -0.8 0.96 ${top + 0.24} 0.52 ${top + 0.12}Z" fill="#000" stroke="none" opacity=".16"/><path d="M-0.78 ${top + 0.42} Q-0.62 ${top + 0.18} -0.34 ${top + 0.12}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${W(6)}"/>`;
+    // a peak seen from the front: the top of it in the hat's colour, its shaded underside showing below
+    const peak = back ? `<path d="M-0.42 -0.2 C-0.4 -0.62 0.4 -0.62 0.42 -0.2Z" fill="${INK}" stroke-width="${W(3)}"/><path d="M-0.5 -0.27 Q0 -0.2 0.5 -0.27" fill="none" stroke-width="${W(13)}"/><path d="M-0.5 -0.27 Q0 -0.2 0.5 -0.27" fill="none" stroke="${dk}" stroke-width="${W(7)}"/>` : `<path d="M-1.0 -0.24 Q0 -0.54 1.0 -0.24 C1.1 -0.06 0.72 0.03 0 0.03 C-0.72 0.03 -1.1 -0.06 -1.0 -0.24Z" fill="${shade(c, 0.9)}"/><path d="M-1.02 -0.14 Q0 0.02 1.02 -0.14 C0.98 -0.04 0.66 0.01 0 0.01 C-0.66 0.01 -0.98 -0.04 -1.02 -0.14Z" fill="${dk}" stroke="none"/>`;
+    // a peak turned to one side (+x): it grows out of the hat's rim, comes round the corner and points away
+    const sidePeak = `<path d="M0.22 -0.26 Q0.7 -0.24 1.08 -0.3 C1.4 -0.36 1.58 -0.22 1.48 -0.06 C1.36 0.1 0.62 0.14 0.22 -0.26Z" fill="${shade(c, 0.9)}"/><path d="M0.42 -0.11 C0.8 -0.02 1.24 -0.04 1.47 -0.14 Q1.46 -0.02 1.3 0.01 C0.98 0.08 0.64 0.04 0.42 -0.11Z" fill="${dk}" stroke="none"/><path d="M0.84 -0.17 Q1.06 -0.18 1.24 -0.23" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${W(4)}"/>`;
+    const btn = `<path d="M-0.13 -1.36 Q0 -1.5 0.13 -1.36Z" fill="${dk}" stroke-width="${W(4)}"/>`;
     const dome = (top, base) => `M-1.1 ${base} C-1.18 ${top + 0.08} -0.6 ${top} 0 ${top} C0.6 ${top} 1.18 ${top + 0.08} 1.1 ${base}Z`;
     switch(kind){
-      case "bow": return U(`<g transform="translate(0.62 -1.0) rotate(18)"><path d="M0 0 C-0.3 -0.5 -0.85 -0.4 -0.78 0.04 C-0.7 0.46 -0.3 0.4 0 0Z" fill="${c}"/><path d="M0 0 C0.3 -0.5 0.85 -0.4 0.78 0.04 C0.7 0.46 0.3 0.4 0 0Z" fill="${c}"/><circle cx="0" cy="0" r="0.15" fill="${dk}"/></g>`);
+      case "bow": return U(`<g transform="translate(0.62 -1.0) rotate(18)"><path d="M0 0 C-0.3 -0.5 -0.85 -0.4 -0.78 0.04 C-0.7 0.46 -0.3 0.4 0 0Z" fill="${c}"/><path d="M0 0 C0.3 -0.5 0.85 -0.4 0.78 0.04 C0.7 0.46 0.3 0.4 0 0Z" fill="${c}"/><path d="M-0.16 -0.06 L-0.42 -0.14 M-0.16 0.06 L-0.4 0.16 M0.16 -0.06 L0.42 -0.14 M0.16 0.06 L0.4 0.16" fill="none" stroke="${dk}" stroke-width="${W(4)}"/><ellipse cx="0" cy="0" rx="0.13" ry="0.17" fill="${dk}"/></g>`);
       case "flower": return U(`<g transform="translate(-0.66 -0.9)">${[0, 1, 2, 3, 4].map(i => { const a = i * 72 * Math.PI / 180; return `<circle cx="${(Math.sin(a) * 0.2).toFixed(3)}" cy="${(-Math.cos(a) * 0.2).toFixed(3)}" r="0.17" fill="${c}"/>`; }).join("")}<circle r="0.13" fill="#ffc42b"/></g>`);
-      case "halo": return U(`<ellipse cx="0" cy="-1.5" rx="0.62" ry="0.16" fill="none" stroke="${INK}" stroke-width="${W(15)}"/><ellipse cx="0" cy="-1.5" rx="0.62" ry="0.16" fill="none" stroke="#ffd34d" stroke-width="${W(8)}"/>`);
-      case "bunny": return U(`<g transform="rotate(-9 -0.4 -1)"><ellipse cx="-0.4" cy="-1.62" rx="0.2" ry="0.66" fill="#f7f4ee"/><ellipse cx="-0.4" cy="-1.6" rx="0.09" ry="0.46" fill="#ffaabd" stroke="none"/></g><g transform="rotate(9 0.4 -1)"><ellipse cx="0.4" cy="-1.62" rx="0.2" ry="0.66" fill="#f7f4ee"/><ellipse cx="0.4" cy="-1.6" rx="0.09" ry="0.46" fill="#ffaabd" stroke="none"/></g>`);
+      case "halo": return U(`<ellipse cx="0" cy="-1.5" rx="0.62" ry="0.16" fill="none" stroke="${INK}" stroke-width="${W(15)}"/><ellipse cx="0" cy="-1.5" rx="0.62" ry="0.16" fill="none" stroke="#ffd34d" stroke-width="${W(8)}"/><path d="M-0.5 -1.6 Q-0.3 -1.65 -0.06 -1.66" fill="none" stroke="#fff" stroke-width="${W(3)}"/>`);
+      case "bunny": return U(`<g transform="rotate(-9 -0.4 -1)"><ellipse cx="-0.4" cy="-1.34" rx="0.2" ry="0.47" fill="#f7f4ee"/><ellipse cx="-0.4" cy="-1.32" rx="0.09" ry="0.31" fill="#ffaabd" stroke="none"/></g><path d="M0.22 -0.98 C0.14 -1.5 0.34 -1.82 0.6 -1.74 C0.82 -1.68 1.16 -1.5 1.14 -1.2 C1.12 -1.0 0.9 -1.02 0.8 -1.2 C0.74 -1.34 0.66 -1.4 0.6 -1.4 C0.54 -1.3 0.56 -1.1 0.5 -0.94Z" fill="#f7f4ee"/><path d="M0.62 -1.62 C0.84 -1.56 1.04 -1.4 1.03 -1.22 C0.98 -1.14 0.92 -1.2 0.88 -1.28 C0.8 -1.44 0.7 -1.5 0.58 -1.52Z" fill="#ffaabd" stroke="none"/>`);
       case "cat": return U(`<path d="M-0.98 -0.5 L-0.86 -1.5 L-0.28 -1.0Z" fill="${c}"/><path d="M-0.8 -0.9 L-0.78 -1.2 L-0.52 -1.0Z" fill="#ffaabd" stroke="none"/><path d="M0.98 -0.5 L0.86 -1.5 L0.28 -1.0Z" fill="${c}"/><path d="M0.8 -0.9 L0.78 -1.2 L0.52 -1.0Z" fill="#ffaabd" stroke="none"/>`);
       // Legendary (picks): an ice-blue diamond crown with gems and a sparkle
-      case "diamondcrown": return U(`<path d="M-0.76 -0.86 L-0.94 -1.56 L-0.46 -1.16 L0 -1.72 L0.46 -1.16 L0.94 -1.56 L0.76 -0.86 Q0 -0.7 -0.76 -0.86Z" fill="#bfe9ff"/><path d="M-0.62 -0.95 L-0.7 -1.3 L-0.4 -1.06 L0 -1.46 L0.4 -1.06 L0.7 -1.3 L0.62 -0.95" fill="none" stroke="#fff" stroke-width="${W(4)}" opacity=".8"/><path d="M0 -1.04 L0.12 -0.92 L0 -0.8 L-0.12 -0.92Z" fill="#4aa8ff"/><circle cx="-0.94" cy="-1.56" r="0.09" fill="#ff6fa3" stroke="none"/><circle cx="0" cy="-1.72" r="0.1" fill="#fff" stroke="none"/><circle cx="0.94" cy="-1.56" r="0.09" fill="#ff6fa3" stroke="none"/><path d="M0.42 -1.62 l0.05 0.12 l0.12 0.05 l-0.12 0.05 l-0.05 0.12 l-0.05 -0.12 l-0.12 -0.05 l0.12 -0.05Z" fill="#fff" stroke="none"/>`);
-      case "crown": return U(`<path d="M-0.72 -0.86 L-0.88 -1.5 L-0.42 -1.14 L0 -1.62 L0.42 -1.14 L0.88 -1.5 L0.72 -0.86 Q0 -0.7 -0.72 -0.86Z" fill="#ffc42b"/><circle cx="-0.88" cy="-1.5" r="0.08" fill="#e8433f" stroke="none"/><circle cx="0" cy="-1.62" r="0.08" fill="#4aa8ff" stroke="none"/><circle cx="0.88" cy="-1.5" r="0.08" fill="#e8433f" stroke="none"/>`);
-      case "party": return U(`<g transform="rotate(10)"><path d="M-0.62 -0.86 L0.1 -2.0 L0.66 -0.8 Q0 -0.55 -0.62 -0.86Z" fill="${c}"/><path d="M-0.4 -1.14 Q0.05 -0.98 0.45 -1.12 M-0.2 -1.5 Q0.1 -1.4 0.3 -1.5" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="${W(5)}"/><circle cx="0.1" cy="-2.02" r="0.16" fill="#ffc42b"/></g>`);
-      case "beanie": return U(`<path d="${dome(-1.5, -0.3)}" fill="${c}"/><rect x="-1.16" y="-0.58" width="2.32" height="0.46" rx="0.16" fill="${c}"/><path d="M-0.84 -0.54 V-0.16 M-0.56 -0.54 V-0.16 M-0.28 -0.54 V-0.16 M0 -0.54 V-0.16 M0.28 -0.54 V-0.16 M0.56 -0.54 V-0.16 M0.84 -0.54 V-0.16" fill="none" stroke-opacity=".28" stroke-width="${W(3)}"/><circle cx="0" cy="-1.58" r="0.24" fill="#fff"/>`);
-      case "cap": return U(`<path d="${dome(-1.38, -0.16)}" fill="${c}"/><path d="M0 -1.34 V-0.2" fill="none" stroke-opacity=".25" stroke-width="${W(3)}"/><circle cx="0" cy="-1.38" r="0.07" fill="${dk}"/><path d="M-0.98 -0.2 C-0.5 0.16 0.5 0.16 0.98 -0.2 C0.5 -0.4 -0.5 -0.4 -0.98 -0.2Z" fill="${dk}"/>`);
+      case "diamondcrown": return U(`<path d="M-0.74 -0.84 L-0.92 -1.42 L-0.44 -1.12 L0 -1.58 L0.44 -1.12 L0.92 -1.42 L0.74 -0.84 Q0 -0.66 -0.74 -0.84Z" fill="#bfe9ff"/><path d="M0 -1.5 L0.44 -1.06 L0.88 -1.34 L0.72 -0.88 Q0.36 -0.78 0 -0.76Z" fill="#8fcdf2" stroke="none"/><path d="M-0.8 -1.28 L-0.68 -0.98" fill="none" stroke="#ffffff" stroke-width="${W(5)}"/><path d="M0 -1.44 L-0.2 -1.08 L0 -0.8 L0.2 -1.08Z" fill="#fff" stroke="none"/><path d="M-0.76 -0.92 Q0 -0.72 0.76 -0.92 L0.73 -0.68 Q0 -0.5 -0.73 -0.68Z" fill="#e4f6ff"/><circle cx="-0.92" cy="-1.44" r="0.1" fill="#ff6fa3" stroke-width="${W(3.6)}"/><circle cx="0" cy="-1.6" r="0.12" fill="#ffffff" stroke-width="${W(3.6)}"/><circle cx="0.92" cy="-1.44" r="0.1" fill="#ff6fa3" stroke-width="${W(3.6)}"/><path d="M0 -0.84 L0.13 -0.68 L0 -0.52 L-0.13 -0.68Z" fill="#4aa8ff" stroke-width="${W(3.4)}"/><path d="M-0.44 -0.74 v0.01 M0.44 -0.74 v0.01" stroke="#ff6fa3" stroke-width="${W(11)}"/>`);
+      case "crown": return U(`<path d="M-0.74 -0.84 L-0.92 -1.42 L-0.44 -1.12 L0 -1.58 L0.44 -1.12 L0.92 -1.42 L0.74 -0.84 Q0 -0.66 -0.74 -0.84Z" fill="#ffc42b"/><path d="M0 -1.5 L0.44 -1.06 L0.88 -1.34 L0.72 -0.88 Q0.36 -0.78 0 -0.76Z" fill="#e59a14" stroke="none"/><path d="M-0.8 -1.28 L-0.68 -0.98" fill="none" stroke="#fff0a8" stroke-width="${W(5)}"/><path d="M-0.76 -0.92 Q0 -0.72 0.76 -0.92 L0.73 -0.68 Q0 -0.5 -0.73 -0.68Z" fill="#ffd860"/><circle cx="-0.92" cy="-1.44" r="0.1" fill="#e8433f" stroke-width="${W(3.6)}"/><circle cx="0" cy="-1.6" r="0.12" fill="#4aa8ff" stroke-width="${W(3.6)}"/><circle cx="0.92" cy="-1.44" r="0.1" fill="#e8433f" stroke-width="${W(3.6)}"/><path d="M0 -0.84 L0.13 -0.68 L0 -0.52 L-0.13 -0.68Z" fill="#e8433f" stroke-width="${W(3.4)}"/><path d="M-0.44 -0.74 v0.01 M0.44 -0.74 v0.01" stroke="#4aa8ff" stroke-width="${W(11)}"/>`);
+      case "party": return U(`<g transform="rotate(8)"><path d="M-0.56 -0.84 L0.02 -1.6 Q0.06 -1.66 0.1 -1.6 L0.6 -0.8 Q0 -0.55 -0.56 -0.84Z" fill="${c}"/><path d="M-0.42 -1.02 Q0.04 -0.84 0.5 -0.98 L0.42 -1.12 Q0.04 -1.0 -0.3 -1.18Z M-0.17 -1.36 Q0.08 -1.24 0.3 -1.32 L0.22 -1.44 Q0.08 -1.38 -0.07 -1.48Z" fill="#f7f4ee" stroke="none"/><path d="M0.08 -1.6 L0.56 -0.82 Q0.44 -0.76 0.34 -0.74Z" fill="#000" stroke="none" opacity=".16"/><path d="M-0.56 -0.84 L0.02 -1.6 Q0.06 -1.66 0.1 -1.6 L0.6 -0.8 Q0 -0.55 -0.56 -0.84Z" fill="none"/><circle cx="0.06" cy="-1.62" r="0.15" fill="#ffc42b"/></g>`);
+      case "beanie": return U(`<path d="${dome(-1.5, -0.3)}" fill="${c}"/><rect x="-1.16" y="-0.58" width="2.32" height="0.46" rx="0.16" fill="${c}"/><path d="M-0.84 -0.54 V-0.16 M-0.56 -0.54 V-0.16 M-0.28 -0.54 V-0.16 M0 -0.54 V-0.16 M0.28 -0.54 V-0.16 M0.56 -0.54 V-0.16 M0.84 -0.54 V-0.16" fill="none" stroke-opacity=".28" stroke-width="${W(3)}"/>${vol(-1.5).replace("-0.2 L1.08 -0.22", "-0.62 L1.08 -0.62")}<circle cx="0" cy="-1.47" r="0.19" fill="#fff"/><path d="M0.14 -1.47 Q0.1 -1.34 -0.02 -1.32" fill="none" stroke="#cfc8ba" stroke-width="${W(5)}"/>`);
+      case "cap": return U(`<path d="${dome(-1.38, -0.16)}" fill="${c}"/>${vol(-1.38)}<path d="M-0.14 -1.34 C-0.5 -1.1 -0.6 -0.7 -0.6 -0.36 M0.14 -1.34 C0.5 -1.1 0.6 -0.7 0.6 -0.36" fill="none" stroke-opacity=".35" stroke-width="${W(3)}"/>${btn}<path d="M-0.86 -0.78 v0.01 M0.86 -0.78 v0.01" stroke="${dk}" stroke-width="${W(8)}"/>${peak}`);
       // the academy's own cap: chunky FMA letters on the front in the logo's colours (mustard F, white M, pink A), outlined in black
       case "fmacap": { const L = "M-0.5 -0.6 V-1.0 H-0.26 M-0.5 -0.81 H-0.3 M-0.16 -0.6 V-1.0 L-0.01 -0.8 L0.14 -1.0 V-0.6 M0.24 -0.6 L0.38 -1.0 L0.52 -0.6 M0.3 -0.74 H0.46";
         const one = (d, col) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${W(6)}"/>`;
-        return U(`<path d="${dome(-1.38, -0.16)}" fill="${c}"/><circle cx="0" cy="-1.38" r="0.07" fill="${dk}"/>`
+        return U(`<path d="${dome(-1.38, -0.16)}" fill="${c}"/>${vol(-1.38)}${btn}`
           + `<path d="${L}" fill="none" stroke-width="${W(14)}"/>` + one("M-0.5 -0.6 V-1.0 H-0.26 M-0.5 -0.81 H-0.3", "#f5a800") + one("M-0.16 -0.6 V-1.0 L-0.01 -0.8 L0.14 -1.0 V-0.6", "#fff") + one("M0.24 -0.6 L0.38 -1.0 L0.52 -0.6 M0.3 -0.74 H0.46", "#d94aa6")
-          + `<path d="M-0.98 -0.2 C-0.5 0.16 0.5 0.16 0.98 -0.2 C0.5 -0.4 -0.5 -0.4 -0.98 -0.2Z" fill="${dk}"/>`); }
+          + peak); }
       // worn sideways: the brim sticks out over one ear
-      case "sidecap": return U(`<path d="${dome(-1.38, -0.16)}" fill="${c}"/><path d="M0.2 -1.34 Q0.5 -0.8 0.6 -0.2" fill="none" stroke-opacity=".25" stroke-width="${W(3)}"/><circle cx="0" cy="-1.38" r="0.07" fill="${dk}"/><path d="M0.82 -0.44 C1.22 -0.66 1.74 -0.5 1.76 -0.26 C1.56 -0.1 1.12 -0.12 0.9 -0.18Z" fill="${dk}"/>`);
-      case "visor": return U(`<path d="M-1.06 -0.44 Q0 -0.86 1.06 -0.44 L1.06 -0.18 Q0 -0.6 -1.06 -0.18Z" fill="${c}"/><path d="M-0.86 -0.4 C-1.26 -0.64 -1.78 -0.48 -1.8 -0.24 C-1.6 -0.08 -1.14 -0.1 -0.92 -0.16Z" fill="${dk}"/>`);
+      case "sidecap": return U(`<path d="${dome(-1.38, -0.16)}" fill="${c}"/>${vol(-1.38)}<path d="M0.02 -1.36 C0.36 -1.1 0.5 -0.7 0.52 -0.34 M-0.1 -1.34 C-0.56 -1.1 -0.8 -0.7 -0.84 -0.2" fill="none" stroke-opacity=".35" stroke-width="${W(3)}"/>${btn}${sidePeak}`);
+      case "visor": return U(`<path d="M-1.06 -0.44 Q0 -0.86 1.06 -0.44 L1.06 -0.14 Q0 -0.54 -1.06 -0.14Z" fill="${c}"/><path d="M-0.2 -0.58 Q0.4 -0.6 0.96 -0.38" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${W(5)}"/><g transform="scale(-1 1)">${sidePeak}</g>`);
       case "bucket": return U(`<path d="M-0.86 -0.42 C-0.9 -1.18 -0.52 -1.38 0 -1.38 C0.52 -1.38 0.9 -1.18 0.86 -0.42Z" fill="${c}"/><path d="M-1.34 -0.08 C-1.16 -0.5 -0.64 -0.56 0 -0.56 C0.64 -0.56 1.16 -0.5 1.34 -0.08 C0.8 -0.24 -0.8 -0.24 -1.34 -0.08Z" fill="${c}"/><path d="M-0.86 -0.62 Q0 -0.8 0.86 -0.62" fill="none" stroke="${dk}" stroke-width="${W(6)}"/><path d="M-0.5 -1.2 Q-0.2 -1.3 0.1 -1.28" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="${W(5)}"/>`);
-      case "band": return U(`<path d="M-1.04 -0.36 Q0 -0.74 1.04 -0.36 L1.04 -0.12 Q0 -0.5 -1.04 -0.12Z" fill="${c}"/><path d="M0.82 -0.4 L1.3 -0.66 L1.24 -0.04Z" fill="${c}"/>`);
-      case "phones": return U(`<path d="M-1.02 -0.04 C-1.12 -1.5 1.12 -1.5 1.02 -0.04" fill="none" stroke="${INK}" stroke-width="${W(12)}"/><path d="M-1.02 -0.04 C-1.12 -1.5 1.12 -1.5 1.02 -0.04" fill="none" stroke="${c}" stroke-width="${W(6)}"/><rect x="-1.2" y="-0.28" width="0.3" height="0.62" rx="0.14" fill="${c}"/><rect x="0.9" y="-0.28" width="0.3" height="0.62" rx="0.14" fill="${c}"/>`);
-      case "santa": return U(`<path d="M-1.1 -0.3 C-1.18 -1.1 -0.5 -1.55 0.2 -1.5 C0.9 -1.45 1.5 -1.1 1.56 -0.5 C1.2 -0.95 0.8 -1.08 0.4 -1.08 C-0.2 -1.0 -0.8 -0.7 -1.1 -0.3Z" fill="${c}"/><path d="M-1.1 -0.3 C-1.18 -1.1 -0.5 -1.5 0.3 -1.2 C0.8 -1.0 1.1 -0.7 1.1 -0.3Z" fill="${c}"/><rect x="-1.18" y="-0.62" width="2.36" height="0.5" rx="0.25" fill="#fff"/><circle cx="1.58" cy="-0.36" r="0.24" fill="#fff"/>`);
-      case "elf": return U(`<path d="M-1.1 -0.3 C-1.16 -1.0 -0.9 -1.5 -1.5 -1.95 C-0.7 -1.85 0.4 -1.6 0.8 -1.1 C1.1 -0.8 1.14 -0.5 1.1 -0.3Z" fill="${c}"/><rect x="-1.16" y="-0.6" width="2.32" height="0.46" rx="0.16" fill="#e8433f"/><circle cx="-1.52" cy="-1.98" r="0.16" fill="#ffc42b"/>`);
-      case "pirate": return U(`<path d="M-1.5 -0.32 C-1.1 -0.95 -0.55 -1.4 0 -1.4 C0.55 -1.4 1.1 -0.95 1.5 -0.32 C1.0 -0.14 0.5 -0.5 0 -0.5 C-0.5 -0.5 -1.0 -0.14 -1.5 -0.32Z" fill="#2a2a2e"/><path d="M-1.38 -0.4 C-0.95 -0.12 -0.45 -0.5 0 -0.5 C0.45 -0.5 0.95 -0.12 1.38 -0.4" fill="none" stroke="#ffc42b" stroke-width="${W(7)}"/><circle cx="0" cy="-0.95" r="0.18" fill="#fff"/><path d="M-0.34 -0.7 L0.34 -0.7 M-0.3 -0.6 L0.3 -0.6" fill="none" stroke="#fff" stroke-width="${W(4)}"/>`);
+      case "band": return U(`<path d="M0.94 -0.36 C1.16 -0.26 1.36 -0.02 1.44 0.3 L1.22 0.32 C1.14 0.06 1.04 -0.1 0.9 -0.22Z" fill="${dk}"/><path d="M0.96 -0.36 C1.1 -0.1 1.16 0.24 1.1 0.56 L0.9 0.46 C0.94 0.2 0.94 0 0.86 -0.2Z" fill="${c}"/><path d="M-1.04 -0.38 Q0 -0.76 1.04 -0.38 L1.04 -0.1 Q0 -0.48 -1.04 -0.1Z" fill="${c}"/><path d="M-0.82 -0.36 Q-0.4 -0.5 0.02 -0.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${W(5)}"/><ellipse cx="0.98" cy="-0.26" rx="0.13" ry="0.17" fill="${dk}"/>`);
+      case "phones": return U(`<path d="M-1.02 -0.04 C-1.14 -1.54 1.14 -1.54 1.02 -0.04" fill="none" stroke-width="${W(17)}"/><path d="M-1.02 -0.04 C-1.14 -1.54 1.14 -1.54 1.02 -0.04" fill="none" stroke="${c}" stroke-width="${W(9)}"/><path d="M-0.6 -0.98 Q-0.3 -1.16 0.02 -1.16" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="${W(3.4)}"/>`
+        + [-1, 1].map(sg => `<rect x="${sg > 0 ? 0.84 : -1.02}" y="-0.32" width="0.18" height="0.66" rx="0.09" fill="#3a3a3d"/><path d="M${sg * 0.98} -0.38 C${sg * 1.3} -0.4 ${sg * 1.36} -0.2 ${sg * 1.36} 0.02 C${sg * 1.36} 0.24 ${sg * 1.3} 0.42 ${sg * 0.98} 0.4Z" fill="${c}"/><circle cx="${sg * 1.16}" cy="0.01" r="0.1" fill="${dk}" stroke-width="${W(3)}"/>`).join(""));
+      case "santa": return U(`<path d="M-1.08 -0.3 C-1.16 -1.1 -0.5 -1.54 0.16 -1.5 C0.86 -1.46 1.36 -1.0 1.36 -0.3 L1.14 -0.2 C1.1 -0.62 0.96 -0.86 0.72 -1.0 L1.08 -0.3Z" fill="${c}"/><path d="M0.72 -1.0 C0.96 -0.8 1.06 -0.6 1.08 -0.3 L0.6 -0.3 C0.76 -0.5 0.8 -0.76 0.72 -1.0Z" fill="#000" stroke="none" opacity=".18"/><path d="M0.3 -1.24 Q0.6 -1.16 0.76 -0.96" fill="none" stroke-width="${W(4)}"/><path d="M-0.8 -0.92 Q-0.62 -1.24 -0.26 -1.34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${W(6)}"/>`
+        + `<path d="M-1.16 -0.36 C-1.2 -0.62 -0.96 -0.68 -0.84 -0.62 C-0.72 -0.72 -0.5 -0.72 -0.4 -0.64 C-0.28 -0.74 -0.06 -0.74 0.04 -0.65 C0.16 -0.74 0.38 -0.72 0.48 -0.64 C0.6 -0.72 0.8 -0.7 0.88 -0.6 C1.04 -0.64 1.2 -0.56 1.16 -0.36 C1.18 -0.16 1.0 -0.08 0.86 -0.14 C0.6 -0.2 -0.6 -0.2 -0.86 -0.14 C-1.0 -0.08 -1.18 -0.16 -1.16 -0.36Z" fill="#fff"/><path d="M-0.7 -0.28 Q0.1 -0.38 0.98 -0.26" fill="none" stroke="#d8d2c4" stroke-width="${W(5)}"/><circle cx="1.27" cy="-0.1" r="0.2" fill="#fff"/><path d="M1.4 -0.06 Q1.34 0.04 1.22 0.04" fill="none" stroke="#d8d2c4" stroke-width="${W(4)}"/>`);
+      case "elf": return U(`<path d="M-1.08 -0.3 C-1.14 -1.02 -0.76 -1.44 -0.2 -1.54 C0.3 -1.64 0.86 -1.62 1.2 -1.3 C1.3 -1.2 1.22 -1.12 1.1 -1.14 C0.98 -1.16 0.86 -1.12 0.8 -1.04 C1.02 -0.84 1.1 -0.6 1.08 -0.3Z" fill="${c}"/><path d="M0.36 -1.2 Q0.6 -1.16 0.8 -1.04 C1.0 -0.84 1.08 -0.6 1.06 -0.36 L0.72 -0.36 C0.86 -0.7 0.72 -1.0 0.36 -1.2Z" fill="#000" stroke="none" opacity=".18"/><path d="M-0.82 -0.9 Q-0.66 -1.24 -0.3 -1.38" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${W(6)}"/>`
+        + `<path d="M-1.14 -0.56 L1.14 -0.56 L1.1 -0.2 L0.86 -0.04 L0.6 -0.26 L0.32 -0.04 L0.04 -0.26 L-0.24 -0.04 L-0.52 -0.26 L-0.8 -0.04 L-1.1 -0.2Z" fill="#e8433f"/><circle cx="1.22" cy="-1.18" r="0.15" fill="#ffc42b"/>`);
+      case "pirate": return U(`<path d="M-1.5 -0.3 C-1.14 -0.9 -0.6 -1.46 0 -1.46 C0.6 -1.46 1.14 -0.9 1.5 -0.3 C1.0 -0.1 0.5 -0.32 0 -0.32 C-0.5 -0.32 -1.0 -0.1 -1.5 -0.3Z" fill="#2a2a2e"/><path d="M-1.34 -0.36 C-0.95 -0.16 -0.45 -0.4 0 -0.4 C0.45 -0.4 0.95 -0.16 1.34 -0.36" fill="none" stroke="#ffc42b" stroke-width="${W(7)}"/><path d="M-0.86 -0.92 Q-0.6 -1.18 -0.34 -1.28" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="${W(6)}"/>`
+        + (back ? "" : `<path d="M-0.36 -0.98 L0.36 -0.62 M0.36 -0.98 L-0.36 -0.62" fill="none" stroke="#f7f4ee" stroke-width="${W(8)}"/><path d="M-0.21 -0.92 C-0.21 -1.24 0.21 -1.24 0.21 -0.92 C0.21 -0.82 0.14 -0.8 0.12 -0.7 H-0.12 C-0.14 -0.8 -0.21 -0.82 -0.21 -0.92Z" fill="#f7f4ee" stroke="none"/><circle cx="-0.08" cy="-0.94" r="0.05" fill="${INK}" stroke="none"/><circle cx="0.08" cy="-0.94" r="0.05" fill="${INK}" stroke="none"/>`));
       // a ring of little flowers across the top of the head, with leaves between
       case "flowers": { const at = x => -1.1 + 0.4 * x * x, pcs = [c, "#ff6fa3", "#f7f4ee", "#a070e8", "#ffc42b"];
         const leaves = [-0.6, -0.2, 0.2, 0.6].map(x => `<ellipse cx="${x}" cy="${n3(at(x) - 0.04)}" rx="0.13" ry="0.06" transform="rotate(${x * 40} ${x} ${n3(at(x) - 0.04)})" fill="#4fb86a" stroke-width="${W(3)}"/>`).join("");
@@ -344,12 +365,12 @@
       // a hippie headband worn low across the forehead, a zigzag woven in, its long tails hanging down one side
       case "hippy": { const zc = ["#ffc42b", "#ffd34d", "#ff8a1c"].includes(c) ? "#e8433f" : "#ffc42b";
         let zig = ""; for(let i = 0; i <= 12; i++){ const x = -0.96 + i * 0.16; zig += `${i ? "L" : "M"}${n3(x)} ${n3(-0.58 + 0.17 * x * x + (i % 2 ? -0.05 : 0.05))} `; }
-        return U(`<path d="M0.98 -0.48 C1.14 -0.16 1.3 0.3 1.36 0.74 L1.2 0.8 C1.14 0.38 1.04 -0.06 0.9 -0.4Z" fill="${c}"/><path d="M0.94 -0.44 C1.02 -0.08 1.06 0.4 1.06 0.88 L0.9 0.88 C0.9 0.42 0.88 0.02 0.82 -0.36Z" fill="${dk}"/>`
-          + `<path d="M-1.06 -0.5 Q0 -0.86 1.06 -0.5 L1.06 -0.28 Q0 -0.64 -1.06 -0.28Z" fill="${c}"/><path d="${zig}" fill="none" stroke="${zc}" stroke-width="${W(4)}"/><circle cx="1.0" cy="-0.42" r="0.09" fill="${dk}"/>`); }
+        return U(`<path d="M0.98 -0.48 C1.2 -0.2 1.3 0.24 1.46 0.6 L1.28 0.66 L1.2 0.8 C1.12 0.38 1.04 -0.06 0.9 -0.4Z" fill="${dk}"/><path d="M0.96 -0.46 C1.08 -0.1 1.06 0.4 1.16 0.9 L1.0 0.86 L0.88 0.96 C0.9 0.46 0.92 0.02 0.84 -0.36Z" fill="${c}"/>`
+          + `<path d="M-1.06 -0.5 Q0 -0.86 1.06 -0.5 L1.06 -0.28 Q0 -0.64 -1.06 -0.28Z" fill="${c}"/><path d="${zig}" fill="none" stroke="${zc}" stroke-width="${W(4)}"/><ellipse cx="0.98" cy="-0.38" rx="0.12" ry="0.15" fill="${dk}"/>`); }
       // Rust Row (Adventure) gear: a yellow hard hat with a ridge and a wide brim
       case "hardhat": return U(`<path d="M-1.14 -0.24 C-1.2 -1.8 1.2 -1.8 1.14 -0.24Z" fill="#ffc42b"/><path d="M-0.5 -1.12 Q-0.2 -1.22 0.1 -1.24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${W(7)}"/><path d="M0 -1.32 V-0.26" fill="none" stroke-opacity=".35" stroke-width="${W(5)}"/><path d="M-1.32 -0.24 H1.32" stroke-width="${W(20)}"/><path d="M-1.32 -0.24 H1.32" stroke="#ffc42b" stroke-width="${W(11)}"/>`);
       // Skate City (Adventure): a round skate helmet in your colour, with vents, stickers and a chin strap
-      case "skatehelmet": return U(`<path d="M-1.02 -0.06 Q-1.0 0.3 -0.86 0.5" fill="none" stroke-width="${W(6)}"/><path d="M-1.16 -0.22 C-1.22 -1.76 1.22 -1.76 1.16 -0.22 Q0 -0.06 -1.16 -0.22Z" fill="${c}"/><path d="M-0.5 -1.18 Q-0.2 -1.28 0.12 -1.28" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${W(7)}"/>`
+      case "skatehelmet": return U(`<path d="M-1.0 -0.14 Q-1.0 0.3 -0.88 0.46 M1.0 -0.14 Q1.0 0.3 0.88 0.46" fill="none" stroke-width="${W(7)}"/><path d="M-1.16 -0.22 C-1.22 -1.76 1.22 -1.76 1.16 -0.22 Q0 -0.06 -1.16 -0.22Z" fill="${c}"/><path d="M-0.5 -1.18 Q-0.2 -1.28 0.12 -1.28" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${W(7)}"/>`
         + `<path d="M-0.36 -1.26 V-1.04 M0 -1.3 V-1.08 M0.36 -1.26 V-1.04" fill="none" stroke-width="${W(8)}"/><path d="${star(0.62, -0.7, 0.16, 0.07, 3)}" fill="#ffc42b" stroke-width="${W(3)}"/><circle cx="-0.62" cy="-0.66" r="0.13" fill="#4fd0c0" stroke-width="${W(3)}"/>`);
       // Backstage Pass (Adventure): a crew headset, one earcup and a mic on a boom
       case "headset": return U(`<path d="M-1.02 -0.06 C-1.1 -1.42 1.1 -1.42 1.02 -0.06" fill="none" stroke="${INK}" stroke-width="${W(11)}"/><path d="M-1.02 -0.06 C-1.1 -1.42 1.1 -1.42 1.02 -0.06" fill="none" stroke="#3a3a3d" stroke-width="${W(5)}"/>`
@@ -358,11 +379,11 @@
       case "tuningcrown": return U(`<path d="M-0.82 -0.84 Q0 -1.02 0.82 -0.84 L0.8 -0.66 Q0 -0.84 -0.8 -0.66Z" fill="#ffc42b"/>` + [-0.6, -0.3, 0, 0.3, 0.6].map(x => { const y = -0.92 - (0.36 - x * x) * 0.3;
           return `<path d="M${x} ${n3(y + 0.04)} V${n3(y - 0.18)}" stroke-width="${W(7)}"/><ellipse cx="${x}" cy="${n3(y - 0.3)}" rx="0.11" ry="0.16" fill="#dfe3e8" stroke-width="${W(4)}"/><circle cx="${x}" cy="${n3(y - 0.3)}" r="0.035" fill="${INK}" stroke="none"/>`; }).join(""));
       // Song Packs prize (finish Spooky Season): a little jack-o'-lantern worn as a hat, ridged, with a curly stem and leaf
-      case "pumpkin": return U(`<g transform="translate(0 -0.3) scale(0.94)"><path d="M-1.14 -0.2 C-1.3 -0.9 -0.9 -1.5 -0.36 -1.46 C-0.2 -1.56 0.2 -1.56 0.36 -1.46 C0.9 -1.5 1.3 -0.9 1.14 -0.2 Q0 0.02 -1.14 -0.2Z" fill="#ff8a1c"/>`
+      case "pumpkin": return U(`<g transform="translate(0 -0.3) scale(0.94 0.75)"><path d="M-1.14 -0.2 C-1.3 -0.9 -0.9 -1.5 -0.36 -1.46 C-0.2 -1.56 0.2 -1.56 0.36 -1.46 C0.9 -1.5 1.3 -0.9 1.14 -0.2 Q0 0.02 -1.14 -0.2Z" fill="#ff8a1c"/>`
         + `<path d="M-0.36 -1.44 Q-0.62 -0.8 -0.5 -0.14 M0.36 -1.44 Q0.62 -0.8 0.5 -0.14 M0 -1.5 V-0.1" fill="none" stroke="#c45a0a" stroke-width="${W(5)}"/>`
-        + `<path d="M-0.08 -1.48 C-0.1 -1.7 0 -1.84 0.16 -1.9" fill="none" stroke="#4f7a2a" stroke-width="${W(11)}" stroke-linecap="round"/><path d="M0.06 -1.62 C0.3 -1.86 0.62 -1.8 0.7 -1.62 C0.46 -1.5 0.24 -1.52 0.06 -1.62Z" fill="#6fbf4a" stroke-width="${W(3.4)}"/>`
+        + `<path d="M-0.08 -1.48 C-0.1 -1.64 -0.02 -1.74 0.14 -1.78" fill="none" stroke="#4f7a2a" stroke-width="${W(11)}" stroke-linecap="round"/><path d="M0.06 -1.62 C0.3 -1.86 0.62 -1.8 0.7 -1.62 C0.46 -1.5 0.24 -1.52 0.06 -1.62Z" fill="#6fbf4a" stroke-width="${W(3.4)}"/>`
         + `<path d="M-0.62 -0.86 L-0.42 -1.08 L-0.24 -0.86Z M0.24 -0.86 L0.42 -1.08 L0.62 -0.86Z" fill="#3a2410" stroke="none"/><path d="M-0.5 -0.56 L-0.3 -0.44 L-0.12 -0.58 L0.06 -0.44 L0.26 -0.58 L0.5 -0.44 Q0 -0.3 -0.5 -0.56Z" fill="#3a2410" stroke="none"/></g>`);
-      case "horns": return U(`<path d="M-0.5 -0.95 C-0.72 -1.3 -0.56 -1.62 -0.26 -1.8 C-0.32 -1.5 -0.18 -1.25 -0.12 -1.0Z" fill="#d7262f"/><path d="M0.5 -0.95 C0.72 -1.3 0.56 -1.62 0.26 -1.8 C0.32 -1.5 0.18 -1.25 0.12 -1.0Z" fill="#d7262f"/>`);
+      case "horns": return U(`<path d="M-0.72 -0.76 C-0.98 -1.14 -0.92 -1.46 -0.62 -1.7 C-0.64 -1.4 -0.5 -1.16 -0.26 -1.0 Q-0.46 -0.8 -0.72 -0.76Z" fill="#d7262f"/><path d="M0.72 -0.76 C0.98 -1.14 0.92 -1.46 0.62 -1.7 C0.64 -1.4 0.5 -1.16 0.26 -1.0 Q0.46 -0.8 0.72 -0.76Z" fill="#d7262f"/><path d="M-0.78 -1.02 Q-0.86 -1.24 -0.74 -1.42 M0.44 -0.92 Q0.34 -0.98 0.32 -1.02" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${W(5)}"/>`);
     }
     return "";
   }
@@ -414,7 +435,7 @@
       case "stubble": { const id = "sb" + (++uid), id2 = "sf" + (++uid); let dots = "", i = 0;
         for(let y = 0.24; y < chin + 0.06; y += 0.062, i++) for(let x = -1 + (i % 2) * 0.034; x < 1; x += 0.068){ const j = ((i * 31 + Math.round(x * 100) * 17) % 11) / 11 - 0.5;
           dots += `<circle cx="${n3(x + j * 0.02)}" cy="${n3(y + j * 0.016)}" r="0.017"/>`; }
-        return U(`<clipPath id="${id}"><path d="${jaw(0.02, 0.8, 0.74, 0)}"/>${tache.replace(` fill="${hc}"`, "")}</clipPath><clipPath id="${id2}"><ellipse cx="0" cy="${f(cy)}" rx="0.95" ry="${f(ry - 0.05)}"/></clipPath>`
+        return U(`<clipPath id="${id}"><path d="${jaw(0.02, Math.min(0.8, chin - 0.1), 0.74, 0)}"/>${tache.replace(` fill="${hc}"`, "")}</clipPath><clipPath id="${id2}"><ellipse cx="0" cy="${f(cy)}" rx="0.95" ry="${f(ry - 0.05)}"/></clipPath>`
           + `<g clip-path="url(#${id2})"><g clip-path="url(#${id})"><rect x="-1.2" y="-0.4" width="2.4" height="2.4" fill="${hc}" fill-opacity=".26" stroke="none"/><g fill="${hc}" stroke="none">${dots.replace(/r="0.017"/g, 'r="0.022"')}</g></g></g>`); }
       case "moustache": return U(tache);
       case "handlebar": { const half = `<path d="M0 0.4 C-0.12 0.3 -0.36 0.31 -0.48 0.42 C-0.56 0.48 -0.66 0.42 -0.62 0.3 C-0.72 0.4 -0.66 0.58 -0.48 0.53 C-0.32 0.48 -0.14 0.5 0 0.45Z" fill="${hc}"/>`;
@@ -458,42 +479,51 @@
   // a spike (or stud) on a jacket: base centred on x,y, pointing along angle a (radians)
   const spike = (x, y, a, len, w) => { const c = Math.cos(a), sn = Math.sin(a), f = n => n.toFixed(1);
     return `<path d="M${f(x - sn * w)} ${f(y + c * w)} L${f(x + c * len)} ${f(y + sn * len)} L${f(x + sn * w)} ${f(y - c * w)}Z" fill="#dfe3e8" ${sw(2.2)}/><path d="M${f(x - sn * w * 0.3)} ${f(y + c * w * 0.3)} L${f(x + c * len * 0.7)} ${f(y + sn * len * 0.7)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`; };
-  function instrumentSvg(kind, c){
-    // Rust Row's Rust Bucket: a beaten-up Strat, rust orange with spots of rust
-    // Inside the Amp's Thunderbolt: a glowing teal Strat with a lightning bolt
-    if(kind === "lightning") return `<g opacity=".35"><circle cx="-26" cy="-2" r="54" fill="#4fd0c0"/></g>` + instrumentSvg("guitar", "#4fd0c0") + `<path d="M-30 -24 L-42 0 L-30 0 L-40 22 L-18 -6 L-30 -6 L-22 -24Z" fill="#ffd34d" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    // Legendary (picks, 14 Oct 2026): a gold Flying V with a glow, and an ice-blue diamond double neck, both sparkling
-    const twinkles = (pts, col) => `<g fill="${col || "#fff"}">${pts.map(([x, y, r]) => `<path d="${star(x, y, r, r * 0.38)}"/>`).join("")}</g>`;
-    if(kind === "goldv") return `<g opacity=".3"><circle cx="-22" cy="-2" r="58" fill="#ffd34d"/></g>` + instrumentSvg("flyingv", "#ffc42b")
-      + `<path d="M-50 -34 L4 -12" stroke="#fff6c8" stroke-width="4" stroke-linecap="round" opacity=".8"/>` + twinkles([[-46, -30, 7], [-40, 28, 6], [8, -18, 5], [-58, 10, 4]]);
-    if(kind === "diamondneck") return `<g opacity=".28"><circle cx="-20" cy="-2" r="62" fill="#9fe3ff"/></g>` + instrumentSvg("doubleneck", "#bfe9ff")
-      + `<g fill="#fff" opacity=".9"><path d="M-58 -30 L-44 -40 L-36 -22Z"/><path d="M-62 14 L-48 4 L-44 24Z"/><path d="M-30 30 L-18 20 L-14 38Z"/></g>` + twinkles([[-50, -44, 7], [-66, 30, 6], [10, -36, 5], [-20, 46, 5]], "#ffffff");
-    // Backstage Pass's Glitter guitar: a sparkly purple Strat
-    if(kind === "glitter") return instrumentSvg("guitar", "#a070e8") + `<g fill="#fff">${[[-44, -12], [-30, 10], [-52, 6], [-20, -20], [4, 16], [-38, -24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4"/>`).join("")}</g><path d="${star(-34, -4, 8, 3.4)}" fill="#ffd34d" stroke="${INK}" stroke-width="2"/>`;
-    // Skate City's Sticker Bomb: a white Strat covered in stickers
-    if(kind === "stickerbomb") return instrumentSvg("guitar", "#f7f4ee") + `<g stroke="${INK}" stroke-width="2"><circle cx="-44" cy="-14" r="7" fill="#e8433f"/><path d="${star(-30, 14, 9, 4)}" fill="#ffc42b"/><rect x="-56" y="2" width="14" height="10" rx="2" fill="#4aa8ff" transform="rotate(-14 -49 7)"/><circle cx="6" cy="18" r="5" fill="#9be04a"/><path d="M-22 -26 l8 0 l-4 8z" fill="#ff6fa3"/></g>`;
-    if(kind === "rustbucket") return instrumentSvg("guitar", "#b5562c") + `<g fill="#7a3a1c"><circle cx="-40" cy="10" r="5"/><circle cx="-26" cy="-22" r="3.5"/><circle cx="-50" cy="-8" r="3"/><circle cx="8" cy="18" r="3.5"/></g>`;
+  function instrumentSvg(kind, c, x){      // x = extras for the special ones (its own body, a paint job, a scratchplate colour)
+    x = x || {};
+    /* The special ones each have their own shape or finish. No glow discs: they shine because of flat facets, a light edge and a
+       couple of twinkles on the body. fin(path, paint) lays a finish over a body, clipped to it, with the outline back on top. */
+    const fin = (d, paint) => { const id = "pi" + (++uid); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${paint}</g><path d="${d}" fill="none" ${sw(5)}/>`; };
+    const spark = (pts, col) => `<path d="${pts.map(([x, y, r]) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = (i + 1) * Math.PI / 4, q = i % 2 ? r * 0.24 : r; return `${i ? "L" : "M"}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }).join(" ") + "Z").join(" ")}" fill="${col || "#fff"}" stroke="${col || "#fff"}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    // Inside the Amp's Thunderbolt: a jagged teal body with a big yellow bolt for a scratchplate
+    if(kind === "lightning") return instrumentSvg("guitar", "#4fd0c0", { body: "M44 -28 L-2 -25 L-30 -48 L-80 -32 L-58 -8 L-84 32 L-34 26 L-8 42 L36 22 L18 8 L18 -10Z", guard: "M17 -22 L-22 -24 L-48 7 L-22 6 L-42 38 L17 4 L-2 -2Z", guardC: "#ffd34d", bolt: true });
+    // Legendary (picks, 14 Oct 2026): a gold Flying V, bevelled light and dark; and an ice-blue double neck cut like a diamond
+    if(kind === "goldv") return instrumentSvg("flyingv", "#ffc42b", { gold: true }) + spark([[-56, -41, 11], [-48, 27, 8]], "#fffbe6");
+    if(kind === "diamondneck") return instrumentSvg("doubleneck", "#bfe9ff", { ice: true }) + spark([[-52, -36, 13], [14, 36, 9]]);
+    // Backstage Pass's Glitter guitar: a purple Strat full of chunky glitter, a pink scratchplate and star inlays
+    if(kind === "glitter") return instrumentSvg("guitar", "#a070e8", { guardC: "#ffb3d1", stars: true, paint: [["#d9c2ff", 5], ["#ffd34d", 4.4], ["#7a45cc", 6], ["#ff6fa3", 4.4]].map(([c, r], i) => `<path d="${[[-70, -8], [-60, 20], [-50, -30], [-36, 32], [-24, -30], [2, -30], [10, 28], [-76, 12], [-44, 12], [30, 24], [-62, -22], [-18, 30], [26, -30], [-52, 34], [-46, -14], [-72, 26]].filter((_, k) => k % 4 === i).map(([x, y]) => `M${x} ${y - r}l${r * 0.8} ${r}l${-r * 0.8} ${r}l${-r * 0.8} ${-r}Z`).join(" ")}" fill="${c}"/>`).join("") }) + spark([[-62, -18, 12], [26, 27, 8], [30, -32, 7]]);
+    // Skate City's Sticker Bomb: a white Strat covered in big stickers, hanging over the edges
+    if(kind === "stickerbomb") return instrumentSvg("guitar", "#f7f4ee", { paint: `<g ${sw(2.6)}><circle cx="-66" cy="-20" r="15" fill="#e8433f"/><circle cx="-66" cy="-20" r="6" fill="#f7f4ee"/><path d="M-84 6 L-56 -2 L-50 16 L-78 24Z" fill="#4aa8ff"/><path d="M-80 14 L-54 6" stroke="#fff" stroke-width="4"/><path d="${star(-50, 32, 15, 7)}" fill="#ffc42b"/><path d="M-34 -44 L-14 -40 L-24 -20Z" fill="#ff6fa3"/><circle cx="14" cy="31" r="11" fill="#9be04a"/><path d="M8 -40 L34 -36 L28 -20 L2 -22Z" fill="#a070e8"/><path d="M-26 40 L-10 36 L-6 22 L-22 24Z" fill="#4fd0c0"/></g>` });
+    // Rust Row's Rust Bucket: a beaten-up old Strat, bare metal showing, a bolted-on patch, tape round the horn
+    if(kind === "rustbucket") return instrumentSvg("guitar", "#b5562c", { guardC: "#aeb4bb", paint: `<path d="M-84 20 Q-60 8 -50 26 Q-40 40 -20 30 L-20 50 L-84 50Z" fill="#7a3a1c"/><path d="M-80 -30 Q-62 -34 -56 -20 Q-66 -10 -80 -12Z" fill="#d9824a"/><path d="M12 36 Q20 22 40 26 L40 44Z" fill="#7a3a1c"/><path d="M14 -44 L28 -42 L34 -16 L20 -14Z" fill="#c9ccd2" ${sw(2.6)}/><g transform="rotate(-10 -56 2)"><rect x="-70" y="-8" width="20" height="22" rx="2" fill="#8d949c" ${sw(2.6)}/>${[[-66, -4], [-54, -4], [-66, 10], [-54, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="${INK}"/>`).join("")}</g>` });
     const dark = "#2a2a2e", guard = c === "#f7f4ee" ? dark : "#f7f4ee", nl = kind === "bass" ? 34 : 0, end = 128 + nl;
-    const frets = n => { let d = ""; for(let x = 50; x < end - 8; x += 22) d += `M${x} -9 V5 `; return `<path d="${d}" stroke="${INK}" stroke-opacity=".4" stroke-width="2"/>`; };
-    const neck = from => `<rect x="${from}" y="-9" width="${end - from}" height="14" rx="4" fill="#e0bf82" ${sw(5)}/>${frets()}`;
-    const pegs = (n, x, y, gap) => { let o = ""; for(let i = 0; i < n; i++) o += `<circle cx="${x + i * gap}" cy="${y}" r="2.5" fill="#fff"/>`; return o; };
+    const frets = () => { let d = "", m = ""; for(let q = 50, i = 0; q < end - 8; q += 18, i++){ d += `M${q} -8 V4 `; if(i % 2) m += x.stars ? `<path d="${star(q + 9, -2, 5.4, 2.4)}" fill="#fff"/>` : `<circle cx="${q + 9}" cy="-2" r="2.5" fill="#fff7e2"/>`; } return `<path d="${d}" stroke="#fff7e2" stroke-opacity=".55" stroke-width="1.8"/>${m}`; };
+    const neck = from => `<rect x="${from}" y="-9" width="${end - from}" height="14" rx="4" fill="#e0bf82" ${sw(5)}/><rect x="${from}" y="-6.6" width="${end - from - 1}" height="9.4" fill="#8a5a34"/>${frets()}`;
+    const pegs = (n, x, y, gap) => { let o = ""; for(let i = 0; i < n; i++) o += `<circle cx="${x + i * gap}" cy="${y}" r="2.9" fill="#e6e9ee" stroke="${INK}" stroke-width="1.4"/>`; return o; };
+    // tuners: metal ears standing off the edge of the headstock (drawn before it, so they tuck in behind)
+    const ears = (n, x, y, gap, dx) => { let o = ""; for(let i = 0; i < n; i++) o += `<ellipse cx="${(x + i * gap).toFixed(1)}" cy="${(y + i * (dx || 0)).toFixed(1)}" rx="${gap > 8 ? 4 : 2.7}" ry="4.6" fill="#dfe3e8" ${sw(2.6)}/>`; return o; };
     const strings = (from, n) => { let d = ""; for(let i = 0; i < n; i++){ const y = -6 + i * 8 / Math.max(1, n - 1); d += `M${from} ${y.toFixed(1)} L${end} ${y.toFixed(1)} `; } return `<path d="${d}" stroke="#fff" stroke-opacity=".6" stroke-width="1.1"/>`; };
-    // Strat-style double cutaway: the upper horn (the -y side) reaches further along the neck than the lower one
-    const STRAT = "M40 -21 C30 -31 12 -28 4 -22 C-6 -32 -28 -38 -44 -32 C-62 -24 -64 4 -56 18 C-48 32 -28 36 -14 28 C-4 22 8 28 20 25 C31 22 34 15 28 11 C21 9 15 6 15 -1 L15 -7 C16 -13 30 -12 40 -21Z";
+    // Strat-style double cutaway with a real waist: the upper horn (the -y side) reaches further along the neck than the lower one
+    const STRAT = "M48 -32 C36 -42 20 -39 8 -31 C0 -26 -8 -26 -18 -33 C-32 -43 -56 -44 -68 -30 C-81 -14 -79 16 -66 30 C-54 43 -34 42 -22 33 C-13 26 -5 28 5 33 C17 39 34 36 39 25 C33 23 19 19 18 7 L18 -11 C20 -22 38 -22 48 -32Z";
+    // the bass is longer and leans: the top horn runs well up the neck, the hips are offset
+    const JBASS = "M62 -33 C46 -43 26 -39 12 -31 C2 -26 -10 -32 -22 -38 C-42 -47 -68 -40 -77 -20 C-85 2 -74 28 -58 37 C-42 45 -28 34 -14 31 C0 28 10 40 26 39 C40 38 46 29 45 21 C32 22 19 19 18 7 L18 -11 C21 -25 46 -23 62 -33Z";
+    // an acoustic: a small top bout, a waist and a big round bottom one
+    const ACO = "M36 -2 C36 -20 25 -31 10 -31 C-1 -31 -6 -25 -15 -27 C-24 -38 -36 -42 -48 -41 C-69 -39 -79 -21 -79 -2 C-79 17 -69 35 -48 37 C-36 38 -24 34 -15 23 C-6 21 -1 27 10 27 C25 27 36 16 36 -2Z";
+    const lit = (d, op) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${op || 0.5}" stroke-width="4" stroke-linecap="round"/>`;
+
     switch(kind){
-      case "acoustic": case "ukulele": {      // round bouts, a sound hole and a bridge; slotted headstock
-        const n = kind === "ukulele" ? 4 : 6;
-        return neck(24) + `<path d="M${end - 2} -12 H${end + 30} Q${end + 34} -12 ${end + 34} -8 V4 Q${end + 34} 8 ${end + 30} 8 H${end - 2}Z" fill="${shade(c, 0.6)}" ${sw(5)}/>${pegs(n / 2, end + 6, -7, 10)}${pegs(n / 2, end + 6, 3, 10)}
-          <g fill="${c}" ${sw(5)}><circle cx="-26" cy="-2" r="34"/><circle cx="14" cy="-2" r="25"/></g><g fill="${c}" stroke="none"><circle cx="-26" cy="-2" r="31.5"/><circle cx="14" cy="-2" r="22.5"/></g>
-          <path d="M-58 -2 A32 32 0 0 1 -26 -34" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
-          <ellipse cx="-8" cy="11" rx="12" ry="7" fill="${shade(c, 0.6)}"/><circle cx="4" cy="-2" r="12" fill="none" stroke="${shade(c, 0.6)}" stroke-width="3"/><circle cx="4" cy="-2" r="9" fill="${dark}"/>
-          <rect x="-40" y="-14" width="8" height="24" rx="3" fill="#5b3a1e" ${sw(3)}/>${strings(-36, n === 6 ? 3 : 2)}`; }
+      case "acoustic": case "ukulele": {      // round bouts with a pale edge all round, a sound hole, a pickguard and a bridge; slotted headstock
+        const n = kind === "ukulele" ? 4 : 6, hk = shade(c, 0.55);
+        return ears(n / 2, end + 7, -14, 10) + ears(n / 2, end + 7, 10, 10) + neck(24) + `<path d="M${end - 2} -11 L${end + 4} -14 H${end + 30} Q${end + 35} -14 ${end + 35} -9 V5 Q${end + 35} 10 ${end + 30} 10 H${end + 4} L${end - 2} 7Z" fill="${hk}" ${sw(5)}/><path d="M${end + 8} -6 H${end + 27} M${end + 8} 2 H${end + 27}" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="${ACO}" fill="#fff3d6" ${sw(5)}/><path d="${ACO}" fill="${c}" transform="translate(-20 -2) scale(.9) translate(20 2)"/><path d="M-73 10 C-70 28 -60 33 -48 33.5 C-36 34 -25 29 -17 19 C-6 17 0 23 10 23 C20 23 28 17 31 8 C24 14 16 15 8 14 C-2 12 -8 10 -18 14 C-30 24 -44 26 -56 22 C-64 20 -70 16 -73 10Z" fill="#000" opacity=".14"/>
+          <path d="M-4 12 C-14 9 -24 14 -23 22 C-20 26 -12 17 0 18Z" fill="${hk}"/><circle cx="4" cy="-2" r="13.5" fill="#fff3d6"/><circle cx="4" cy="-2" r="10.5" fill="${dark}"/>
+          <path d="M-48 -16 Q-45 -2 -48 12 L-40 12 Q-37 -2 -40 -16Z" fill="#5b3a1e" ${sw(3)}/>${lit("M-69 -12 C-66 -26 -58 -32 -48 -33")}${strings(-43, n === 6 ? 3 : 2)}`; }
       case "flyingv": {                       // a V with its point at the neck, two wings swept back
-        return neck(14) + `<path d="M${end - 2} -9 L${end + 34} -16 L${end + 26} -2 L${end + 34} 12 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>${pegs(3, end + 6, -8, 9)}${pegs(3, end + 6, 4, 9)}
-          <path d="M26 -11 L-56 -44 Q-66 -43 -63 -33 L-18 -2 L-63 29 Q-66 39 -56 40 L26 7 Q32 -2 26 -11Z" fill="${c}" ${sw(5)}/>
-          <path d="M18 -12 L-6 -21 L-36 -3 L-6 17 L18 8Z" fill="${guard}" ${sw(3)}/>
+        return ears(3, end + 8, -14, 9, -1) + ears(3, end + 8, 10, 9, 1) + neck(14) + `<path d="M${end - 2} -9 L${end + 36} -18 L${end + 26} -2 L${end + 36} 14 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>${pegs(3, end + 7, -8, 9)}${pegs(3, end + 7, 4, 9)}
+          <path d="M28 -13 L-62 -50 Q-74 -50 -71 -38 L-20 -2 L-71 34 Q-74 46 -62 46 L28 9 Q34 -2 28 -13Z" fill="${c}" ${sw(5)}/><path d="M27 7 L-62 43 Q-69 43 -68.5 36 L-18 0 L24 0Z" fill="${x.gold ? "#e08a12" : "#000"}" opacity="${x.gold ? 1 : 0.16}"/>${x.gold ? `<path d="M22 -13 L-62 -47 Q-69 -47 -68 -40 L-55 -31Z" fill="#fff0a8"/>` : ""}
+          <path d="M20 -13 L-6 -23 L-37 -3 L-6 18 L20 9Z" fill="${x.gold ? "#f7f4ee" : guard}" ${sw(3)}/><circle cx="-36" cy="22" r="3.4" fill="${dark}"/><circle cx="-47" cy="29" r="3.4" fill="${dark}"/>
           <rect x="-4" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="10" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="-16" y="-7" width="5" height="10" rx="1" fill="#c9ccd2" ${sw(1.6)}/>
-          <path d="M-50 -38 L10 -14" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>${strings(-13, 3)}`; }
+          ${x.gold ? "" : lit("M-58 -42 L4 -17")}${strings(-13, 3)}`; }
       case "violin": {                        // a violin-shaped hollow-body bass: two round bouts with a waist, sunburst, two pickups, a small headstock
         const VIOLIN = "M24 -2 C24 -18 14 -22 6 -20 C0 -19 -4 -14 -12 -14 C-20 -14 -24 -30 -44 -30 C-62 -30 -66 -14 -66 -2 C-66 10 -62 26 -44 26 C-24 26 -20 10 -12 10 C-4 10 0 15 6 16 C14 18 24 14 24 -2Z";
         return neck(14) + `<path d="M${end - 2} -11 H${end + 24} Q${end + 30} -11 ${end + 30} -5 V1 Q${end + 30} 7 ${end + 24} 7 H${end - 2}Z" fill="${shade(c, 0.5)}" ${sw(5)}/>${pegs(2, end + 8, -7, 12)}${pegs(2, end + 8, 3, 12)}
@@ -505,7 +535,7 @@
         const hs = `<path d="M${end - 2} -9 L${end + 24} -15 Q${end + 34} -16 ${end + 33} -8 L${end + 30} 2 Q${end + 24} 6 ${end + 14} 5 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>`;
         const NECKS = [[-14, true], [12, false]];
         return NECKS.map(([dy, twelve]) => `<g transform="translate(0 ${dy})">${neck(14)}${hs}${pegs(6, end + 2, -10, 5.4)}${twelve ? pegs(6, end + 2, 2, 5.4) : ""}</g>`).join("")
-          + `<path d="M36 -40 C28 -52 10 -50 4 -44 C-12 -56 -44 -58 -60 -46 C-76 -32 -76 30 -60 44 C-44 56 -12 54 4 42 C10 48 28 48 36 36 C28 32 22 28 22 22 L22 -26 C22 -32 28 -36 36 -40Z" fill="${c}" ${sw(5)}/>`
+          + `<path d="M36 -40 C28 -52 10 -50 4 -44 C-12 -56 -44 -58 -60 -46 C-76 -32 -76 30 -60 44 C-44 56 -12 54 4 42 C10 48 28 48 36 36 C28 32 22 28 22 22 L22 -26 C22 -32 28 -36 36 -40Z" fill="${c}" ${sw(5)}/>` + (x.ice ? fin("M36 -40 C28 -52 10 -50 4 -44 C-12 -56 -44 -58 -60 -46 C-76 -32 -76 30 -60 44 C-44 56 -12 54 4 42 C10 48 28 48 36 36 C28 32 22 28 22 22 L22 -26 C22 -32 28 -36 36 -40Z", `<path d="M-80 -60 L-44 -26 L-30 -60Z M-80 60 L-44 22 L-76 -6Z M-44 -26 L-10 -34 L8 -60 L-30 -60Z M-44 22 L-10 30 L-24 60Z" fill="#fff"/><path d="M-80 60 L-44 22 L-24 60Z M-10 30 L8 60 L40 60 L40 26Z M-44 -26 L-44 22 L-76 -6Z" fill="#7cc4ef"/><path d="M-10 30 L-24 60 L8 60Z M-10 -34 L8 -60 L40 -60 L40 -30Z" fill="#9fd8f7"/>`) : `<path d="M-68 14 C-66 30 -60 40 -50 44 C-36 50 -10 48 6 37 C14 42 26 42 31 36 C24 31 18 26 16 20 C4 32 -20 38 -40 34 C-54 32 -64 26 -68 14Z" fill="#000" opacity=".14"/>`)
           + NECKS.map(([dy]) => `<g transform="translate(0 ${dy})"><rect x="-6" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="8" y="-11" width="10" height="18" rx="2" fill="${dark}"/><rect x="-22" y="-8" width="5" height="12" rx="1" fill="#c9ccd2" ${sw(1.6)}/>${strings(-19, 3)}</g>`).join("")
           + `<circle cx="-52" cy="24" r="3.4" fill="${dark}"/><circle cx="-42" cy="32" r="3.4" fill="${dark}"/><circle cx="-30" cy="38" r="3.4" fill="${dark}"/><circle cx="-54" cy="-30" r="3" fill="#fff" ${sw(1.6)}/>
           <path d="M-62 -30 C-70 -14 -70 14 -64 28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`; }
@@ -515,17 +545,19 @@
           <path d="M-66 -34 L44 -30 Q58 -29 58 -16 L56 14 Q55 28 42 29 L-60 36 Q-74 37 -75 23 L-79 -20 Q-80 -34 -66 -34Z" fill="${c}" ${sw(5)}/><path d="M-66 -27 L40 -23" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
           <circle cx="-58" cy="-17" r="4.4" fill="${dark}"/><circle cx="-46" cy="-17" r="4.4" fill="${dark}"/><circle cx="-34" cy="-17" r="4.4" fill="${dark}"/><rect x="-20" y="-21" width="30" height="9" rx="2" fill="#bff3ea" ${sw(2)}/>
           <rect x="-66" y="-9" width="114" height="35" rx="3" fill="${dark}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${(w(i)).toFixed(1)}" y="-7" width="12" height="30" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`).join("")}${[0, 1, 3, 4, 5].map(i => `<rect x="${(w(i) + 8.6).toFixed(1)}" y="-8" width="8" height="18" rx="1.5" fill="${dark}"/>`).join("")}`; }
-      case "bass": {                          // a long neck, four big tuners, one split pickup
-        return neck(14) + `<path d="M${end - 2} -9 L${end + 34} -12 Q${end + 40} -10 ${end + 38} -2 L${end + 30} 6 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>${pegs(4, end + 4, -13, 9)}
-          <path d="${STRAT}" fill="${c}" ${sw(5)}/><path d="M12 -12 C0 -16 -14 -18 -24 -12 L-30 4 C-24 18 -8 20 2 16 L12 8Z" fill="${guard}" ${sw(3)}/>
-          <rect x="-12" y="-11" width="8" height="10" rx="2" fill="${dark}"/><rect x="-6" y="-2" width="8" height="10" rx="2" fill="${dark}"/><rect x="-48" y="-10" width="7" height="16" rx="1.5" fill="#c9ccd2" ${sw(1.6)}/>
-          <circle cx="-34" cy="18" r="3.2" fill="${dark}"/><circle cx="-24" cy="22" r="3.2" fill="${dark}"/><path d="M-50 -28 C-58 -18 -58 4 -52 14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>${strings(-44, 2)}`; }
+      case "bass": {                          // a long neck, four big tuners, a leaning body, two fat pickups and a chrome control plate
+        return ears(4, end + 7, -14, 9) + neck(14) + `<path d="M${end - 2} -9 L${end + 5} -13 H${end + 35} Q${end + 43} -11 ${end + 40} -2 Q${end + 36} 8 ${end + 24} 6 L${end - 2} 5Z" fill="${shade(c, 0.62)}" ${sw(5)}/>${pegs(4, end + 8, -7, 8.5)}
+          <path d="${JBASS}" fill="${c}" ${sw(5)}/><path d="M-79 2 C-78 22 -68 33 -56 35 C-42 38 -28 28 -14 26 C2 24 12 36 26 35 C36 34 41 29 42 23 C34 24 24 22 18 16 C10 22 -2 14 -16 16 C-32 19 -42 27 -56 23 C-68 20 -76 14 -79 2Z" fill="#000" opacity=".15"/>
+          <path d="M16 -14 C4 -20 -12 -22 -22 -16 L-26 4 C-20 16 -2 20 16 14Z" fill="${guard}" ${sw(3)}/><path d="M-50 13 Q-40 10 -31 14 L-29 23 Q-40 21 -50 25Z" fill="#dfe3e8" ${sw(2.6)}/><circle cx="-44.5" cy="18.5" r="2.6" fill="${dark}"/><circle cx="-35" cy="18" r="2.6" fill="${dark}"/>
+          <rect x="-8" y="-13" width="11" height="22" rx="3" fill="${dark}"/><rect x="-40" y="-13" width="11" height="22" rx="3" fill="${dark}"/><rect x="-62" y="-12" width="10" height="20" rx="2.5" fill="#dfe3e8" ${sw(2.4)}/>${lit("M-70 -12 C-66 -26 -56 -32 -44 -32")}${strings(-56, 2)}`; }
       default: {                              // "guitar": the Strat, three single-coil pickups and a white scratchplate
-        return neck(14) + `<path d="M${end - 2} -9 L${end + 24} -15 Q${end + 34} -16 ${end + 33} -8 L${end + 30} 2 Q${end + 24} 6 ${end + 14} 5 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>${pegs(6, end + 2, -10, 5.4)}
-          <path d="${STRAT}" fill="${c}" ${sw(5)}/><path d="M14 -10 C2 -17 -18 -20 -30 -14 L-36 6 C-28 20 -10 22 4 18 L14 8Z" fill="${guard}" ${sw(3)}/>
-          ${[-24, -12, 0].map((x, i) => `<rect x="${x + (i ? 0 : -2)}" y="-10" width="5" height="16" rx="2.5" fill="${dark}" transform="rotate(${i ? 0 : -8} ${x} -2)"/>`).join("")}
-          <rect x="-46" y="-11" width="8" height="18" rx="1.5" fill="#c9ccd2" ${sw(1.6)}/><circle cx="-26" cy="14" r="3" fill="#fff" ${sw(1.4)}/><circle cx="-16" cy="16" r="3" fill="#fff" ${sw(1.4)}/>
-          <path d="M-50 -28 C-58 -18 -58 4 -52 14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>${strings(-42, 3)}`; }
+        const B = x.body || STRAT;
+        return ears(6, end + 4, -13.5, 5.3, -0.8) + neck(14) + `<path d="M${end - 2} -9 L${end + 26} -16 Q${end + 39} -18 ${end + 38} -8 Q${end + 36} 3 ${end + 26} 1 Q${end + 20} 7 ${end + 12} 6 L${end - 2} 5Z" fill="${shade(c, 0.7)}" ${sw(5)}/>${pegs(5, end + 5, -5, 6)}
+          <path d="${B}" fill="${c}" ${sw(5)}/>${x.body ? `<path d="M-80 30 L-60 14 L-30 18 L-6 32 L20 14 L33 21 L-8 38.5 L-34 23Z" fill="#000" opacity=".16"/>` : `<path d="M-77 0 C-76 20 -66 34 -52 35 C-38 36 -30 30 -22 26 C-12 21 -4 24 6 28 C16 33 28 32 34 26 C26 24 18 20 15 13 C6 20 -6 12 -18 15 C-32 20 -42 27 -56 22 C-68 18 -74 12 -77 0Z" fill="#000" opacity=".15"/>`}${x.paint ? fin(B, x.paint) : ""}
+          ${x.guard ? `<path d="${x.guard}" fill="${x.guardC}" ${sw(3)}/>` : `<path d="M17 -14 C4 -21 -18 -23 -29 -15 L-34 5 C-27 20 -6 24 17 12Z" fill="${x.guardC || guard}" ${sw(3)}/>`}
+          ${(x.bolt ? [-24] : [-24, -10, 4]).map((q, i) => `<rect x="${q + (i ? 0 : -1)}" y="-11.5" width="6.5" height="19" rx="3" fill="${x.guardC && !x.bolt || guard !== dark ? dark : "#f7f4ee"}" transform="rotate(${i ? 0 : -8} ${q} -2)"/>`).join("")}
+          <rect x="-54" y="-12.5" width="11" height="21" rx="2" fill="#dfe3e8" ${sw(2.4)}/><circle cx="-19" cy="14.5" r="3.6" fill="${x.guardC && !x.bolt || guard !== dark ? "#fff" : "#c9ccd2"}" ${sw(1.8)}/><circle cx="-8" cy="16" r="3.6" fill="#fff" ${sw(1.8)}/>
+          ${x.body ? lit("M-70 -30 L-34 -41") : lit("M-70 -10 C-68 -24 -60 -33 -48 -34")}${strings(-48, 3)}`; }
     }
   }
   /* ---- gear worn on the body: guitar on a strap, a headset mic, a cape. ---- */
@@ -534,7 +566,7 @@
     switch(kind){
       case "guitar": case "bass": case "ukulele": case "acoustic": case "flyingv": case "doubleneck": case "violin": case "rustbucket": case "stickerbomb": case "glitter": case "lightning": case "goldv": case "diamondneck": case "keytar": {
         const ga = guitarAt(g, solo), k = ga.k * (INSTR_SIZE[kind] || 1), strap = `M${x0 + 6} ${g.tTop + 4} L${(ga.x + 4 * s).toFixed(1)} ${(ga.y + 6 * s).toFixed(1)}`;
-        return { mid: `<path d="${strap}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${strap}" stroke="#a8723c" stroke-width="7" stroke-linecap="round"/>
+        return { mid: `<path d="${strap}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${strap}" stroke="#a8723c" stroke-width="7.6" stroke-linecap="round"/><path d="${strap}" stroke="#e6bd7f" stroke-width="2" stroke-dasharray="5 4"/>
         <g transform="translate(${ga.x.toFixed(1)} ${ga.y.toFixed(1)}) rotate(${ga.rot}) scale(${k.toFixed(3)})">${instrumentSvg(kind, c)}</g>` }; }
       case "mic": { const W = x => (x / g.hrx).toFixed(4), U = body => `<g transform="translate(200 ${g.oy}) scale(${g.hrx})" fill="none" ${ST} stroke-width="${W(6)}">${body}</g>`;
         return { head: U(`<path d="M-1.02 -0.1 C-1.1 -1.3 1.1 -1.3 1.02 -0.1" stroke-width="${W(7)}"/><circle cx="-1.04" cy="0.1" r="0.2" fill="${c}"/><path d="M-1.0 0.28 C-0.98 0.9 -0.6 1.04 -0.26 0.9" stroke-width="${W(6)}"/><circle cx="-0.2" cy="0.9" r="0.13" fill="#2a2a2e"/>`) }; }
@@ -545,16 +577,21 @@
   }
 
   /* ---- accessories: back = behind everything, mid = over the top (under the arms), band = sweatbands on the wrists ---- */
-  function extraSvg(kind, g, c){
-    const x0 = 200 - g.tW / 2, x1 = 200 + g.tW / 2, tBot = g.tTop + g.tH;
+  // the back of a backpack: a carry loop, a shaded side, a lid with a buckle, and a zipped pocket with a pull tab
+  const packBack = (a, b, t, e, c) => { const h = e - t, lid = t + h * 0.4, p = t + h * 0.58, w = (b - a) * 0.3, X = v => v.toFixed(1);
+    return `<path d="M188 ${t} q0 -10 12 -10 t12 10" fill="none" ${sw(4)}/><path d="M${b - 3} ${X(t + 14)} V${X(e - 14)} Q${b - 3} ${e - 3} ${b - 15} ${e - 3} H${b - 26} Q${b - 13} ${e - 14} ${b - 13} ${X(lid)}Z" fill="${tone(c, 0.82)}"/>
+      <path d="M${a} ${X(lid - 12)} Q${a + 4} ${X(lid)} ${a + 18} ${X(lid)} H${b - 18} Q${b - 4} ${X(lid)} ${b} ${X(lid - 12)}" fill="none" ${sw(4)}/><path d="${rrect(200 - w, p, 200 + w, e - 7, 7)}" fill="${tone(c, 0.9)}" ${sw(3.6)}/>
+      <path d="M${X(200 - w + 8)} ${X(p + 9)} H${X(200 + w - 8)} M${X(200 + w - 12)} ${X(p + 9)} v7" fill="none" ${sw(2.6)}/><rect x="192" y="${X(lid - 7)}" width="16" height="13" rx="3" fill="#e6e8ec" ${sw(3)}/><path d="M${a + 13} ${t + 10} q6 -4 14 -4" fill="none" stroke="${tint(c, 0.55)}" stroke-width="4" stroke-linecap="round"/>`; };
+  function extraSvg(kind, g, c, behind){      // behind = seen from the back, where a backpack shows its lid, pocket and buckle
+    const x0 = 200 - g.tW / 2, x1 = 200 + g.tW / 2, tBot = g.tTop + g.tH - (g.lift || 0);
     switch(kind){
       case "cape": return gearSvg("cape", g, c);
       case "goldwings": return extraSvg("wings", g, "#ffc42b");      // Legendary (picks)
       case "wings": { const wing = sg => `<g class="pa-wing ${sg > 0 ? "r" : "l"}" style="transform-origin:${200 + sg * 12}px ${g.tTop + 24}px">${wing0(sg)}</g>`, wing0 = sg => { const bx = 200 + sg * 10, by = g.tTop + 16, tx = 200 + sg * (g.tW / 2 + 82), ty = g.tTop - 44;
           return `<path d="M${bx} ${by} C${bx + sg * 30} ${ty - 6} ${tx - sg * 14} ${ty - 12} ${tx} ${ty} C${tx + sg * 6} ${ty + 20} ${tx - sg * 4} ${ty + 30} ${tx - sg * 14} ${ty + 34} C${tx - sg * 4} ${ty + 48} ${tx - sg * 16} ${ty + 62} ${tx - sg * 30} ${ty + 62} C${tx - sg * 24} ${ty + 84} ${tx - sg * 42} ${ty + 100} ${tx - sg * 60} ${ty + 98} C${bx + sg * 18} ${g.tTop + g.tH * 0.8} ${bx} ${by + 30} ${bx} ${by}Z" fill="${c}" ${sw(5)}/><path d="M${tx - sg * 14} ${ty + 34} Q${bx + sg * 40} ${ty + 26} ${bx + sg * 16} ${by} M${tx - sg * 30} ${ty + 62} Q${bx + sg * 34} ${ty + 56} ${bx + sg * 12} ${by + 14}" fill="none" stroke="${shade(c, 0.78)}" stroke-width="3" stroke-linecap="round"/>`; };
         return { back: wing(-1) + wing(1) }; }
-      case "backpack": return { back: `<path d="${rrect(x0 - 12, g.tTop + 10, x1 + 12, tBot - 2, 16)}" fill="${c}" ${sw(5)}/>`,
-          mid: [x0 + 14, x1 - 14].map(x => `<path d="M${x} ${g.tTop + 1} L${x - (x < 200 ? 4 : -4)} ${g.tTop + g.tH * 0.8}" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${x} ${g.tTop + 1} L${x - (x < 200 ? 4 : -4)} ${g.tTop + g.tH * 0.8}" fill="none" stroke="${shade(c, 0.75)}" stroke-width="5" stroke-linecap="round"/>`).join("") };
+      case "backpack": return { back: `<path d="${rrect(x0 - 12, g.tTop + 10, x1 + 12, tBot - 2, 16)}" fill="${c}" ${sw(5)}/>${behind ? packBack(x0 - 12, x1 + 12, g.tTop + 10, tBot - 2, c) : ""}`,
+          mid: [-1, 1].map(sg => { const x = 200 + sg * (g.tW / 2 - 13), d = `M${x} ${g.tTop + 1} Q${x + sg * 2} ${g.tTop + g.tH * 0.4} ${x + sg * 8} ${tBot - 11}`; return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13"/><path d="${d}" fill="none" stroke="${shade(c, 0.86)}" stroke-width="7"/>`; }).join("") };
       case "bumbag": return { mid: `<path d="M${x0 + 2} ${tBot - 14} L${x1 - 2} ${tBot - 22}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M${x0 + 2} ${tBot - 14} L${x1 - 2} ${tBot - 22}" fill="none" stroke="#3a3a3d" stroke-width="4" stroke-linecap="round"/><path d="${rrect(200 - 19, tBot - 26, 200 + 19, tBot - 4, 9)}" fill="${c}" ${sw(4.5)}/><path d="M${200 - 13} ${tBot - 18} Q200 ${tBot - 21} ${200 + 13} ${tBot - 18}" fill="none" ${sw(2.4)}/><circle cx="${200 + 13}" cy="${tBot - 18}" r="2.4" fill="#d9d9de" ${sw(1.6)}/>` };
       case "belt": { let studs = ""; for(let x = x0 + 9; x < x1 - 4; x += 10) if(Math.abs(x - 200) > 10) studs += `<circle cx="${x.toFixed(1)}" cy="${tBot - 8}" r="2.2" fill="#e6e8ec" ${sw(1.4)}/>`;
         return { mid: `<path d="M${x0 + 1} ${tBot - 14} H${x1 - 1} V${tBot - 2} H${x0 + 1}Z" fill="${c}" ${sw(4)}/>${studs}<rect x="${200 - 9}" y="${tBot - 16}" width="18" height="16" rx="3" fill="#ffc42b" ${sw(3)}/><rect x="${200 - 4}" y="${tBot - 11}" width="8" height="6" rx="1" fill="${c}"/>` }; }
@@ -594,15 +631,17 @@
   const restHand = (g, sg) => [200 + sg * (g.tW / 2 + 16), g.tTop + g.tH * 0.9, "rest"];
   const POSES = {
     wave: g => [restHand(g, -1), [...reach(g, 1, 60, 1.06), "open", { cls: "waver" }]],
-    cheer: g => [-1, 1].map(sg => [...reach(g, sg, 66, 1.06), "open", { cls: "pumper" }]),
+    cheer: g => [-1, 1].map(sg => [...(g === AGES.kid ? reach(g, sg, 60, 1.42) : reach(g, sg, 66, 1.06)), "open", { cls: "pumper" }]),
     thumbs: g => [-1, 1].map(sg => { const x = 200 + sg * (g.tW / 2 + 38); return [x, g.tTop + 22, "thumbs", { ang: 6, C: [x - sg * 2, g.tTop + g.tH * 0.95], cls: "pumper" }]; }),
     peace: g => [restHand(g, -1), [...reach(g, 1, 66, 1.02), "peace", { cls: "pumper" }]],
     star: g => [-1, 1].map(sg => [...reach(g, sg, 78, 1.1), "open", { cls: "pumper" }]),
     hips: g => [hipHand(g, -1), hipHand(g, 1)],
     flex: g => [-1, 1].map(sg => { const S = shoulder(g, sg > 0); return [S[0] + sg * 54, S[1] - 38, "fist", { C: [S[0] + sg * 62, S[1] + 12], cls: "pumper", flex: true }]; }),
     rock: g => [-1, 1].map(sg => [...reach(g, sg, 64, 1.06), "rock", { cls: "pumper" }]),
-    // one fist punched up, the other hand on the hip (31 Dec 2026)
+    // one fist punched up, the other hand on the hip; and the disco: one arm up and out, the other down and out, one long slant (31 Dec 2026)
     punch: g => [hipHand(g, -1), [...reach(g, 1, g === AGES.kid ? 47 : 38, 1.65), "fist", { cls: "pumper", front: true }]],
+    disco: g => discoArms(g, 1),
+    discol: g => discoArms(g, -1),
     relax: g => [restHand(g, -1), restHand(g, 1)],
     // seen from behind with an instrument (Drum Along's gig): the left hand out along the neck, the right one round the front
     backplay: g => { const [x, y] = guitarPt(g, 92, -2); return [[400 - x, y, "fist", { C: [200 - g.tW / 2 - 26, g.tTop + g.tH * 0.78], nosway: true }], hipHand(g, 1)]; },
@@ -614,6 +653,7 @@
     pullr: g => pullHands(g, 1),
     pulll: g => pullHands(g, -1)
   };
+  const discoArms = (g, up) => [-1, 1].map(sg => sg === up ? [...reach(g, sg, g === AGES.kid ? 56 : 48, 1.35), "open", { cls: "pumper" }] : [...reach(g, sg, 122 - g.tilt, 1.12), "open", {}]);
   function pullHands(g, sg){
     const y = PULL_Y(g), edge = 200 + sg * g.tW / 2;
     const near = [edge + sg * 60, y, "fist", { C: [edge + sg * 18, y - 4], nosway: true }];
@@ -663,7 +703,7 @@
     return { st: l(a.st, b.st, m), held: b.held, solo: l(a.solo, b.solo, m), arms: b.held || !a.arms ? b.arms : b.arms.map((B, i) => { const A = a.arms[i], k = uu[i], S = shoulder(g, i === 1), sg = i ? 1 : -1, late = k > 0.5;
       let d = (B.ang - A.ang) % 360; if(d > 180) d -= 360; if(d < -180) d += 360;
       return { H: swing(S, sg, A.H, B.H, k), C: swing(S, sg, A.C, B.C, k), ang: A.ang + d * k, k: late ? B.k : A.k, o: Object.assign({}, late ? B.o : A.o, { flex: late && B.o.flex && k > 0.85 }) }; }) }; };
-  const STANCE = { star: 24, rock: 10, hips: 10, flex: 12, punch: 14, hold: 8, solo: 18 };      // how far apart the feet are
+  const STANCE = { star: 24, rock: 10, hips: 10, flex: 12, punch: 14, disco: 20, discol: 20, hold: 8, solo: 18 };      // how far apart the feet are
   /* Hands are drawn as ONE silhouette, the same trick as the curly hair: every part's thick ink outline goes down first,
      then every part's skin fill on top, so fingers fuse into the palm and only the outer edge gets a line.
      Drawn in hand space: the hand's centre at 0,0, fingers pointing up (-y), thumb towards the body (-x), wrist at WRIST.
@@ -673,14 +713,15 @@
      thumb. Smooth, no knuckle lines or nails. The thumb always sits on the inner side (towards the body); folded fingers are
      just bumps along the top of the fist. */
   const THUMB_IN = ["M-9 4 Q-14.5 1 -13.5 -5.5", 8.2];         // a thumb tucked up the inner side of a fist
+  const HAND_K = 0.86;                         // hands are drawn a little smaller than their old size, about the same centre, so every hand point stays put
   const HANDS = {
     // palm out, three fingers fanned, thumb out low on the inner side: the wave / cheer hand
     open: { wrist: [0, 13], parts: [["M-6 -3 L-10.8 -23.5", 9], ["M0 -5 L0.4 -28.5", 9.4], ["M6 -3 L11 -22.5", 8.8], ["M-8.5 7 Q-16 7 -20.5 -1", 9.2], ["M0 1.5 L0 2", 24]],
       detail: () => "" },
     // fingers together, hanging easy at the side. A hanging hand is turned upside down, so this one is drawn mirrored
     // (thumb on +x): that keeps the thumb on the inner side, towards the body, instead of sticking out like a big pinky.
-    rest: { wrist: [0, 13.8], parts: [["M5.6 -3 Q6.4 -13 5.8 -20.5", 8.4], ["M0 -4 Q0.2 -15 -0.4 -23", 8.6], ["M-5.6 -3 Q-6.2 -12 -6.4 -19.5", 8.2], ["M8.4 4 Q13 0 13.2 -6.5", 7.8], ["M0 1 L0 1.6", 23]],
-      detail: () => `<path d="M2.9 -20.5 V-16.5 M-3.1 -19.5 V-15.5" fill="none" ${sw(1.8)}/>` },
+    rest: { wrist: [0, 13.8], parts: [["M3.4 -3 L2.6 -17.5", 8.6], ["M-3.8 -3 L-4.6 -16.5", 8.6], ["M5 6 Q13.5 4 14.6 -4.5", 8], ["M0 2 L0 4", 19]],
+      detail: () => `<path d="M-1 -19 L-0.7 -10" fill="none" ${sw(2.2)}/>` },
     // thumbs up: a fist seen from the front, three curled fingers stacked on the outside, thumb straight up on the inside
     thumbs: { wrist: [0, 16], parts: [["M-1 3 L1 3", 24.5], ["M7 -4.5 L10.5 -4.5", 9], ["M7.5 3 L11 3", 9], ["M7.5 10 L10.5 10", 8.6], ["M-5 -6 Q-6.5 -18 -3.5 -27", 10.4]],
       detail: () => `<path d="M3.5 -0.8 L11 -0.8 M3.5 6.6 L11 6.6" fill="none" ${sw(2)}/>` },
@@ -698,10 +739,10 @@
   // things a hand can hold, in hand space, drawn before the hand so the fingers wrap over them
   const HOLD = {
   };
-  function handSvg(kind, c, armW, hold){
+  function handSvg(kind, c, armW, hold, cuffed){
     const h = HANDS[kind] || HANDS.open, [wx, wy] = h.wrist, cap = (d, w, col) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const ink = h.parts.map(([d, w]) => cap(d, w + HAND_OL, INK)).join(""), skin = h.parts.map(([d, w]) => cap(d, w, c)).join("");
-    const stub = `<path d="M${wx} ${wy + 6} L${wx * 0.4} ${wy * 0.4}" fill="none" stroke="${c}" stroke-width="${armW}" stroke-linecap="butt"/>`;
+    const stub = `<path d="M${wx} ${wy + (cuffed ? 0 : 6)} L${wx * 0.4} ${wy * 0.4}" fill="none" stroke="${c}" stroke-width="${armW}" stroke-linecap="butt"/>`;
     return (HOLD[hold] || "") + ink + skin + stub + h.detail(c);
   }
   // a limb drawn as a tube: dark outline underneath, colour on top
@@ -714,7 +755,7 @@
   }
   /* one arm: shoulder -> elbow bend -> wrist, sleeve and cuff on top, then the hand. Returns the SVG and where the hand ended up. */
   function armSvg(spec, right, g, skin, col, sleeve){
-    const [hx, hy, hnd, o = {}] = spec, sgn = right ? 1 : -1, S = shoulder(g, right), H = [hx, hy], hsz = g.hand, AW = 12, W = (HANDS[hnd] || HANDS.open).wrist;
+    const [hx, hy, hnd, o = {}] = spec, sgn = right ? 1 : -1, S0 = shoulder(g, right), S = [S0[0] + sgn * (g.wide || 0), S0[1]], H = [hx, hy], hsz = g.hand * HAND_K, AW = 12, W = (HANDS[hnd] || HANDS.open).wrist;
     const C = o.C || [S[0] + sgn * Math.abs(H[0] - S[0]) * 0.9, S[1] + (H[1] > S[1] ? (H[1] - S[1]) * 0.25 : 6)];
     const ang = o.abs !== undefined ? o.abs : o.ang !== undefined ? sgn * o.ang : Math.atan2(H[0] - C[0], -(H[1] - C[1])) * 180 / Math.PI;
     // the wrist, in page space: the hand's wrist point carried through the same rotate/scale as the hand
@@ -724,34 +765,43 @@
     const L = (Math.hypot(E[0] - S[0], E[1] - S[1]) + Math.hypot(C[0] - S[0], C[1] - S[1]) + Math.hypot(E[0] - C[0], E[1] - C[1])) / 2;
     const tAt = px => Math.max(0.3, Math.min(0.95, 1 - px / L));
     let arm = sleeve.only ? "" : tube(whole, AW, skin);
-    const SW = AW + 1 + (sleeve.puffy ? 7 : 0);
-    if(sleeve.long){ const sl = qsplit(S, C, E, tAt(26)), cf = qsplit(S, C, E, tAt(15)); arm += tube(cf.head, SW, sleeve.cuffC || shade(col, 0.82)) + tube(sl.head, SW, col);
+    const SW = AW + 1 + (sleeve.wide || 0);
+    if(sleeve.long){      // a sleeve to the wrist (or rolled up to the elbow: sleeve.roll), the pattern running round the arm, and a cuff
+      const t1 = sleeve.roll ? 0.6 : tAt(7), sl = qsplit(S, C, E, t1), end = sl.head.split(" ").slice(-2).map(Number), k = qsplit(S, C, E, Math.max(0.2, t1 - 6 / L)).head.split(" ").slice(-2).map(Number), dl = Math.hypot(end[0] - k[0], end[1] - k[1]) || 1, ux = (end[0] - k[0]) / dl, uy = (end[1] - k[1]) / dl, cw = SW + (sleeve.roll ? 4 : sleeve.puffy ? -5 : 2);
+      const cuffD = (a, b) => `M${(end[0] - ux * a).toFixed(1)} ${(end[1] - uy * a).toFixed(1)} L${(end[0] + ux * b).toFixed(1)} ${(end[1] + uy * b).toFixed(1)}`;
+      const round = (w, c, dash, op) => `<path d="${sl.head}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}"${op ? ` stroke-opacity="${op}"` : ""}/>`;
+      arm += tube(sl.head, SW, col);
+      if(sleeve.bands) arm += round(SW, sleeve.bands, "0 7 6 6 6 6 6 60");
+      if(sleeve.plaid) arm += round(SW, sleeve.plaid, "0 8 6 60", 0.75) + `<path d="${sl.head}" fill="none" stroke="${sleeve.plaid}" stroke-opacity=".5" stroke-width="4"/>`;
+      if(sleeve.puffy) arm += round(SW + 2, INK, "0 13 2.6 11 2.6 11 2.6 60");
+      if(sleeve.fringe){ const d = [0.4, 0.62, 0.84].map(u => { const p = qsplit(S, C, E, u * t1).head.split(" ").slice(-2).map(Number); return `M${p[0].toFixed(1)} ${(p[1] + 4).toFixed(1)} l${sgn * 2.5} 13`; }).join(" "); arm = `<path d="${d}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>` + arm + `<path d="${d}" fill="none" stroke="${sleeve.fringe}" stroke-width="4" stroke-linecap="round"/>`; }
+      arm += `<path d="${cuffD(5, 7)}" fill="none" stroke="${INK}" stroke-width="${cw + 6.4}"/><path d="${cuffD(1.4, 4)}" fill="none" stroke="${sleeve.cuffC || tone(col, 0.76)}" stroke-width="${cw - 1}"/>`;
       if(sleeve.epaulette){    // a gold epaulette on the shoulder with a fringe hanging off it
         const ec = sleeve.cuffC, ex = S[0] + sgn * 4, ey = S[1] - 6; let fr = "";
         for(let i = -2; i <= 2; i++) fr += `M${(ex + i * 4.4).toFixed(1)} ${ey + 4} v8 `;
         arm += `<path d="${fr}" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="${fr}" stroke="${ec}" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="${ex}" cy="${ey}" rx="13" ry="6.5" fill="${ec}" ${sw(3.4)}/>`; }
       if(sleeve.spikes){      // a row of spikes along the top of the shoulder, pointing outwards
         const at = t => [(1 - t) * (1 - t) * S[0] + 2 * (1 - t) * t * C[0] + t * t * E[0], (1 - t) * (1 - t) * S[1] + 2 * (1 - t) * t * C[1] + t * t * E[1]];
-        arm += [0.06, 0.2, 0.34].map(t => { const p = at(t), q = at(t + 0.02); let nx = -(q[1] - p[1]), ny = q[0] - p[0];
+        arm += [0.08, 0.36].map(t => { const p = at(t), q = at(t + 0.02); let nx = -(q[1] - p[1]), ny = q[0] - p[0];
           if(nx * sgn - ny < 0){ nx = -nx; ny = -ny; } const n = Math.hypot(nx, ny) || 1;
-          return spike(p[0] + nx / n * (SW / 2 + 3), p[1] + ny / n * (SW / 2 + 3), Math.atan2(ny, nx), 10, 3.4); }).join(""); }
-      if(sleeve.stripe) arm += `<path d="${sl.head}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`;
-      if(sleeve.puffy){ const k = qsplit(S, C, E, 0.5).head.split(" ").slice(-2).join(" "); arm += `<circle cx="${k.split(" ")[0]}" cy="${k.split(" ")[1]}" r="2.6" fill="${shade(col, 0.7)}"/>`; } }
+          return spike(p[0] + nx / n * (SW / 2 + 3), p[1] + ny / n * (SW / 2 + 3), Math.atan2(ny, nx), 13, 5); }).join(""); }
+      if(sleeve.stripe) arm += `<path d="${sl.head}" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="butt"/>`;
+    }
     else if(!sleeve.none){      // a short sleeve: round at the shoulder, cut square at the hem and a little wider than the arm
       const q = qsplit(S, C, E, 0.38), qi = qsplit(S, C, E, Math.min(0.6, 0.38 + 4 / L)), TW = SW + 3, but = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/><circle cx="${S[0]}" cy="${S[1]}" r="${w / 2}" fill="${c}"/>`;
       arm += but(qi.head, TW + 9, INK) + but(q.head, TW, col);
       const p = q.head.split(" ").slice(-2).map(Number), k = qsplit(S, C, E, 0.3).head.split(" ").slice(-2).map(Number), n = Math.hypot(p[0] - k[0], p[1] - k[1]) || 1, nx = -(p[1] - k[1]) / n * TW / 2, ny = (p[0] - k[0]) / n * TW / 2;
       arm += `<path d="M${(k[0] - nx).toFixed(1)} ${(k[1] - ny).toFixed(1)} L${(k[0] + nx).toFixed(1)} ${(k[1] + ny).toFixed(1)}" fill="none" stroke="${shade(col, 0.74)}" stroke-width="2.2"/>`; }
     // the light comes from the top left, so every limb has a soft shade along its lower right side
-    { const d = !sleeve.only ? whole : sleeve.long ? qsplit(S, C, E, tAt(26)).head : sleeve.none ? "" : qsplit(S, C, E, 0.33).head;
+    { const d = !sleeve.only ? whole : sleeve.long ? qsplit(S, C, E, sleeve.roll ? 0.6 : tAt(7)).head : sleeve.none ? "" : qsplit(S, C, E, 0.33).head;
       if(d) arm += `<path d="${d}" transform="translate(2.6 2.4)" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="4.6" stroke-linecap="round"/>`; }
     if(sleeve.band && !sleeve.only){      // a sweatband round the wrist
       const at = t => [(1 - t) * (1 - t) * S[0] + 2 * (1 - t) * t * C[0] + t * t * E[0], (1 - t) * (1 - t) * S[1] + 2 * (1 - t) * t * C[1] + t * t * E[1]];
-      const p0 = at(tAt(sleeve.long ? 14 : 12)), p1 = at(tAt(5)); arm += tube(`M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`, SW + 3, sleeve.band); }
+      const p0 = at(tAt(12)), p1 = at(tAt(5)); arm += tube(`M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`, SW + 3, sleeve.band); }
     if(o.flex && !sleeve.only){ const t = qsplit(S, C, E, 0.62).head.split(" ").slice(-2).map(Number);      // a little bicep bump on a flexed arm
       arm += `<path d="M${(t[0] - sgn * 16).toFixed(1)} ${(t[1] - 4).toFixed(1)} Q${(t[0] - sgn * 6).toFixed(1)} ${(t[1] - 22).toFixed(1)} ${(t[0] + sgn * 6).toFixed(1)} ${(t[1] - 8).toFixed(1)}" fill="${sleeve.long ? col : skin}" ${sw(4.5)}/>`; }
     // the left hand is mirrored so the thumb always points in towards the body
-    const hand = sleeve.only || o.nohand ? "" : `<g class="pa-hand" style="transform-origin:${E[0].toFixed(1)}px ${E[1].toFixed(1)}px"><g transform="translate(${H[0].toFixed(1)} ${H[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(right ? hsz : -hsz).toFixed(2)} ${hsz})">${handSvg(hnd, sleeve.glove || skin, (AW / hsz).toFixed(2), o.hold)}</g></g>`;
+    const hand = sleeve.only || o.nohand ? "" : `<g class="pa-hand" style="transform-origin:${E[0].toFixed(1)}px ${E[1].toFixed(1)}px"><g transform="translate(${H[0].toFixed(1)} ${H[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(right ? hsz : -hsz).toFixed(2)} ${hsz})">${handSvg(hnd, sleeve.glove || skin, (AW / hsz).toFixed(2), o.hold, sleeve.long && !sleeve.roll && !sleeve.band)}</g></g>`;
     const cls = ["pa-arm", right ? "r" : "l", o.cls || "", o.nosway ? "nosway" : "", H[1] > S[1] + 24 ? "dn" : ""].join(" ").trim();
     return { svg: `<g class="${cls}" style="transform-origin:${S[0]}px ${S[1]}px">${arm}${hand}</g>`, front: !!o.front, hand: H };
   }
@@ -764,13 +814,13 @@
     const shine = `<path d="M-12 -9 Q-6 -13 0 -12.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`;
     let body;
     if(style === "spark")            // Inside the Amp (Adventure): electric-blue high-tops with a lightning bolt
-      body = `<g transform="translate(${SHAFT} 0)"><path d="M-15 -8 L-14 -30 Q-3 -34 8 -30 L9 -10Z" fill="#4aa8ff" ${sw(5)}/></g><path d="${FOOT}" fill="#4aa8ff" ${sw(5)}/><path d="M-20 5 C-20 12 24 13 26 5 L26 8 C24 14 -20 14 -20 8Z" fill="#f7f4ee" ${sw(3.4)}/><path d="M-2 -14 L-8 -2 L-2 -2 L-6 8 L6 -6 L0 -6 L4 -14Z" fill="#ffd34d" ${sw(2)}/>`;
+      body = `<g transform="translate(${SHAFT} 0)"><path d="M-15 -8 L-14 -30 Q-3 -34 8 -30 L9 -10Z" fill="#4aa8ff" ${sw(5)}/></g><path d="${FOOT}" fill="#4aa8ff" ${sw(5)}/><path d="M-20 3.5 C-20 5 26 5 26.5 3.5 C27 12 21 14 3 14 C-15 14 -21.5 12 -20 3.5Z" fill="#f7f4ee" ${sw(3.4)}/><path d="M-2 -14 L-8 -2 L-2 -2 L-6 8 L6 -6 L0 -6 L4 -14Z" fill="#ffd34d" ${sw(2)}/>`;
     else if(style === "lightup")          // Backstage Pass (Adventure): sneakers with glowing lights round the sole
-      body = `<path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-20 5 C-20 12 24 13 26 5 L26 8 C24 14 -20 14 -20 8Z" fill="#f7f4ee" ${sw(3.4)}/>` + [-14, -6, 2, 10, 18].map((x, i) => `<circle cx="${x}" cy="9.5" r="2.6" fill="${["#4fd0c0", "#ff6fa3", "#ffd34d", "#9be04a", "#4aa8ff"][i]}"/>`).join("");
+      body = `<path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-20 3.5 C-20 5 26 5 26.5 3.5 C27 12 21 14 3 14 C-15 14 -21.5 12 -20 3.5Z" fill="#f7f4ee" ${sw(3.4)}/>` + [-14, -6, 2, 10, 18].map((x, i) => `<circle cx="${x}" cy="9.4" r="3" fill="${["#4fd0c0", "#ff6fa3", "#ffd34d", "#9be04a", "#4aa8ff"][i]}"/>`).join("");
     else if(style === "skate")            // Skate City (Adventure): puffy skate shoes with a thick gum sole and a side stripe
       body = `<path d="M-21 2 C-24 -14 -8 -20 6 -18 C21 -16 30 -5 28 5 C26 12 -21 13 -21 2Z" fill="${c}" ${sw(5)}/><path d="M-22 4 H29 Q30 13 25 14 H-18 Q-23 14 -22 4Z" fill="#f2d39a" ${sw(3.6)}/><path d="M-12 -5 Q2 -2 16 -9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M2 -16 L8 -10 M7 -17 L12 -11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
     else if(style === "hightops")         // basketball high-tops: a padded ankle, white sole and toe cap, laces
-      body = `<g transform="translate(${SHAFT} 0)"><path d="M-15 -8 L-14 -32 Q-3 -36 8 -32 L9 -10Z" fill="${c}" ${sw(5)}/></g><path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-20 5 C-20 12 24 13 26 5 L26 8 C24 14 -20 14 -20 8Z" fill="#f7f4ee" ${sw(3.4)}/><path d="M13 -10 C20 -8 25 -3 25.5 3 L16 3 Q14 -3 13 -10Z" fill="#f7f4ee" ${sw(3)}/><path transform="translate(${SHAFT} 0)" d="M-9 -27 L3 -24 M-9 -21 L3 -18 M-8 -15 L4 -12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`;
+      body = `<g transform="translate(${SHAFT} 0)"><path d="M-15 -8 L-14 -32 Q-3 -36 8 -32 L9 -10Z" fill="${c}" ${sw(5)}/></g><path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-20 3.5 C-20 5 26 5 26.5 3.5 C27 12 21 14 3 14 C-15 14 -21.5 12 -20 3.5Z" fill="#f7f4ee" ${sw(3.4)}/><path d="M13 -10 C20 -8 25 -3 25.5 3 L16 3 Q14 -3 13 -10Z" fill="#f7f4ee" ${sw(3)}/><path transform="translate(${SHAFT} 0)" d="M-9 -27 L3 -24 M-9 -21 L3 -18 M-8 -15 L4 -12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`;
     else if(style === "boots")       // chunky lace-up boots on a thick sole
       body = `<g transform="translate(${SHAFT} 0)"><path d="M-16 -6 L-15 -34 Q-3 -38 9 -34 L10 -8Z" fill="${c}" ${sw(5)}/></g><path d="${FOOT}" fill="${c}" ${sw(5)}/><path d="M-22 4 H28 Q29 15 24 15 H-19 Q-23 15 -22 4Z" fill="#2a2a2e" ${sw(3.4)}/><path transform="translate(${SHAFT} 0)" d="M-10 -28 L2 -25 M-10 -21 L2 -18 M-9 -14 L3 -11" fill="none" stroke="#ffc42b" stroke-width="2.6" stroke-linecap="round"/><path d="M-21 9 H27" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>`;
     else if(style === "chelsea")     // 60s Chelsea boots: ankle height, a pointed toe, a stacked heel and an elastic panel at the side
@@ -783,6 +833,16 @@
         + `<path d="M-20 3.5 C-20 5 26 5 26.5 3.5 C27 11.5 21 13 3 13 C-15 13 -21.5 11.5 -20 3.5Z" fill="${sole}" ${sw(3.4)}/>` + (back ? "" : `<path d="M1 -13.5 L8 -8.5 M7 -14.5 L12.5 -9.5" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M1 -13.5 L8 -8.5 M7 -14.5 L12.5 -9.5" fill="none" stroke="${lace}" stroke-width="2.6" stroke-linecap="round"/>`); }
     return `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">${body}${style && style !== "sneakers" ? shine : ""}</g>`;
   }
+  // a darker tone for pockets, cuffs and collars; on black clothes it's a lighter one instead, or the detail would vanish
+  const tone = (c, f) => f < 1 && parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5, 7), 16) < 210 ? tint(c, (1 - f) * 0.6) : shade(c, f);
+  // a big, bold check that still reads as plaid at small sizes: wide dark bands both ways, darker where they cross, a thin light line between
+  const plaidSvg = (col, x0, y0, x1, y1) => { let v = "", h = "", l = ""; for(let x = x0 + 12; x < x1; x += 23){ v += `M${x.toFixed(1)} ${y0} V${y1} `; l += `M${(x + 11.5).toFixed(1)} ${y0} V${y1} `; } for(let y = y0 + 16; y < y1; y += 23){ h += `M${x0 - 6} ${y} H${x1 + 6} `; l += `M${x0 - 6} ${y + 11.5} H${x1 + 6} `; }
+    return `<path d="${v}" stroke="${tone(col, 0.5)}" stroke-opacity=".62" stroke-width="8"/><path d="${h}" stroke="${tone(col, 0.5)}" stroke-opacity=".62" stroke-width="8"/><path d="${l}" stroke="${tint(col, 0.6)}" stroke-width="2"/>`; };
+  // the tie-dye swirl: ten solid curved petals turning out from the middle, flat colour so it stays clean when it's small
+  const swirlSvg = (cx, cy, base, R) => { const cs = ["#e8433f", "#ffc42b", "#f7f4ee", "#4fb86a", "#a070e8"].map(c => c === base ? "#4aa8ff" : c), P = (a, k) => `${(cx + Math.cos(a) * R * k).toFixed(1)} ${(cy + Math.sin(a) * R * k).toFixed(1)}`, n = 10, w = 2 * Math.PI / n;
+    return `<rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="${base}"/>` + [0, 2, 4, 6, 8].map((i, k) => { const a = i * w; return `<path d="M${cx} ${cy} Q${P(a + 0.1, 0.42)} ${P(a + 0.95, 0.72)} L${P(a + 1.7, 1.25)} L${P(a + w + 1.7, 1.25)} L${P(a + w + 0.95, 0.72)} Q${P(a + w + 0.1, 0.42)} ${cx} ${cy}Z" fill="${cs[k]}"/>`; }).join(""); };
+  // a row of chunky suede tassels
+  const fringeSvg = (xa, xb, y, len, c) => { const n = Math.max(2, Math.round((xb - xa) / 7.5)); let d = ""; for(let i = 0; i <= n; i++) d += `M${(xa + (xb - xa) * i / n).toFixed(1)} ${y.toFixed(1)} v${(len - (i % 2) * 3).toFixed(1)} `; return `<path d="${d}" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`; };
   const rrect = (x0, y0, x1, y1, r) => `M${x0 + r} ${y0} H${x1 - r} Q${x1} ${y0} ${x1} ${y0 + r} V${y1 - r} Q${x1} ${y1} ${x1 - r} ${y1} H${x0 + r} Q${x0} ${y1} ${x0} ${y1 - r} V${y0 + r} Q${x0} ${y0} ${x0 + r} ${y0}Z`;
   function star(cx, cy, r1, r2, dp){
     let d = ""; for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + Math.PI * i / 5, r = i % 2 ? r2 : r1; d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(dp || 1) + " " + (cy + r * Math.sin(a)).toFixed(dp || 1); }
@@ -792,10 +852,10 @@
   /* ---- the whole character. anim = the live version (expressions, alternate arms, animation hooks); off for thumbnails. ---- */
   // only = "top" | "bottom" | "shoes" | "neck": draw just that item of clothing, for the outfit menu
   function build(cfg, anim, only){
-    const g = AGES[cfg.body] || AGES.kid, skin = cfg.skin, col = cfg.color, pants = cfg.pants, shoeC = cfg.accent;
-    const tBot = g.tTop + g.tH, x0 = 200 - g.tW / 2, x1 = 200 + g.tW / 2, r = g.tW * 0.26;
+    const g = AGES[cfg.body] || AGES.kid, skin = cfg.skin, col = cfg.color, topC = cfg.top === "circuit" ? "#2f8f5b" : col, pants = cfg.pants, shoeC = cfg.accent;
+    const tBot = g.tTop + g.tH - (g.lift || 0), x0 = 200 - g.tW / 2, x1 = 200 + g.tW / 2, r = g.tW * 0.26;
     const lite = !!cfg._ps && !cfg._full;       // part-way through a move only the limbs are redrawn, so skip the head
-    const hair = lite ? { back: "", front: "" } : hairSvg(cfg.hair, cfg.hairColor, g, cfg.acc), headAcc = lite ? "" : headSvg(cfg.acc, g, cfg.accColor), gear = gearSvg(cfg.gear, g, cfg.gearColor, cfg._ps ? cfg._ps.solo : cfg.pose === "solo"), extra = extraSvg(cfg.extra, g, cfg.extraColor);
+    const hair = lite ? { back: "", front: "" } : hairSvg(cfg.hair, cfg.hairColor, g, cfg.acc), headAcc = lite ? "" : headSvg(cfg.acc, g, cfg.accColor), gear = gearSvg(cfg.gear, g, cfg.gearColor, cfg._ps ? cfg._ps.solo : cfg.pose === "solo"), extra = extraSvg(cfg.extra, g, cfg.extraColor, cfg._back || cfg._puppet);
 
     // legs and shoes; some poses stand with their feet apart
     const ps = cfg._ps || poseState(cfg, g), st = ps.st, hipY = tBot - 10, lx = 200 - g.tW * 0.2, rx = 200 + g.tW * 0.2, lf = lx - st, rf = rx + st;
@@ -805,42 +865,43 @@
       return tube(legD(xa, xb, hipY, y1), w, c) + `<path d="${legD(xa + o, xb + o, hipY + 6, y1)}" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="${f1(w * 0.42)}"/><path d="${legD(xa, xb, tBot, tBot + 7)}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="${w}"/>`; };
     // shorts: straight-cut, wider at the hem than at the hip
     const shortsLeg = (xa, xb) => { const y = tBot + 24, x = legX(xa, xb, y), p = `M${f1(xa - 9)} ${hipY} L${f1(x - 12.5)} ${y} Q${f1(x)} ${y + 4} ${f1(x + 12.5)} ${y} L${f1(xa + 9)} ${hipY}Z`;
-      return `<path d="${p}" fill="${pants}" ${sw(5)}/><path d="M${f1(xa + 3)} ${tBot + 2} L${f1(x + 4)} ${y + 1} L${f1(x + 10.5)} ${y - 0.5} L${f1(xa + 8)} ${tBot + 2}Z" fill="#000" opacity=".13"/><path d="M${f1(x - 11)} ${y - 5} Q${f1(x)} ${y - 1.5} ${f1(x + 11)} ${y - 5}" fill="none" stroke="${shade(pants, 0.7)}" stroke-width="2"/><path d="M${f1(xa - 6)} ${tBot + 3.5} H${f1(xa + 6)}" stroke="#000" stroke-opacity=".2" stroke-width="7"/>`; };
-    const LEGW = { baggy: 25, cargo: 19, trackies: 17, ripped: 13, leggings: 13, flares: 15, stage: 14 }, bw = LEGW[cfg.bottom] || 15, both = fn => fn(lx, lf, -1) + fn(rx, rf, 1);
+      return `<path d="${p}" fill="${pants}" ${sw(5)}/><path d="M${f1(xa + 3)} ${tBot + 2} L${f1(x + 4)} ${y + 1} L${f1(x + 10.5)} ${y - 0.5} L${f1(xa + 8)} ${tBot + 2}Z" fill="#000" opacity=".13"/><path d="M${f1(x - 11)} ${y - 5} Q${f1(x)} ${y - 1.5} ${f1(x + 11)} ${y - 5}" fill="none" stroke="${tone(pants, 0.7)}" stroke-width="2"/><path d="M${f1(xa - 6)} ${tBot + 3.5} H${f1(xa + 6)}" stroke="#000" stroke-opacity=".2" stroke-width="7"/>`; };
+    const LEGW = { pants: 18, baggy: 26, cargo: 22, trackies: 21, ripped: 15.5, leggings: 14.5, flares: 16, stage: 16 }, bw = LEGW[cfg.bottom] || 15, both = fn => fn(lx, lf, -1) + fn(rx, rf, 1);
     let legs;
-    if(cfg.bottom === "pants") legs = leg(lx, lf, FEET, pants) + leg(rx, rf, FEET, pants)
-      + both((xa, xb) => { const x = legX(xa, xb, FEET - 17); return `<path d="M${f1(x - 6)} ${FEET - 19} Q${f1(x)} ${FEET - 16} ${f1(x + 4)} ${FEET - 18} M${f1(x - 3)} ${FEET - 13} Q${f1(x + 2)} ${FEET - 11} ${f1(x + 6)} ${FEET - 14}" fill="none" stroke="${shade(pants, 0.68)}" stroke-width="2" stroke-linecap="round"/>`; });
-    else if(LEGW[cfg.bottom]){
-      legs = both((xa, xb) => leg(xa, xb, FEET, pants, bw));
-      const kneeY = hipY + (FEET - hipY) * 0.55;
-      if(cfg.bottom === "baggy")       // wide, slouchy jeans: a roomy seat, turned-up cuffs, double stitching
-        legs = `<path d="${rrect(lx - bw / 2 - 4, hipY - 6, rx + bw / 2 + 4, hipY + 22, 9)}" fill="${pants}" ${sw(5)}/>` + legs
-          + both((xa, xb) => { const x = legX(xa, xb, FEET - 6); return `<path d="${rrect(x - bw / 2 - 6, FEET - 13, x + bw / 2 + 6, FEET + 1, 4)}" fill="${shade(pants, 0.8)}" ${sw(4.5)}/>`; })
-          + both((xa, xb, sg) => `<path d="${legD(xa + sg * (bw / 2 - 4), xb + sg * (bw / 2 - 4), hipY + 14, FEET - 16)}" fill="none" stroke="${shade(pants, 1.4)}" stroke-width="1.6" stroke-dasharray="4 3"/>`)
-          // crinkles where the denim bunches up at the knees and ankles
-          + both((xa, xb) => [kneeY - 4, kneeY + 4, FEET - 34, FEET - 26, FEET - 19].map((y, i) => { const x = legX(xa, xb, y), w = bw / 2 - 3, dir = i % 2 ? -1 : 1;
-              return `<path d="M${(x - w).toFixed(1)} ${y} Q${(x - w * 0.2).toFixed(1)} ${y + 3 * dir} ${(x + w * 0.5).toFixed(1)} ${y - 1}" fill="none" stroke="${shade(pants, 0.62)}" stroke-width="2.2" stroke-linecap="round"/>`; }).join(""))
-          // a wallet chain looping from the belt to the back pocket
-          + (() => { const xa = rx + bw / 2 - 1, d = `M${xa.toFixed(1)} ${hipY + 2} C${(xa + 18).toFixed(1)} ${hipY + 22} ${(xa + 14).toFixed(1)} ${hipY + 44} ${(xa - 4).toFixed(1)} ${hipY + 36}`;
-              return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d9dde3" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 2.4"/>`; })();
-      if(cfg.bottom === "cargo")       // pockets on the side of each thigh
-        legs += both((xa, xb, sg) => { const y = hipY + 26, x = legX(xa, xb, y) + sg * 2; return `<path d="${rrect(x - 8, y, x + 8, y + 20, 3)}" fill="${shade(pants, 0.86)}" ${sw(3)}/><path d="M${x - 8} ${y + 6} H${x + 8}" fill="none" ${sw(2.4)}/>`; });
-      if(cfg.bottom === "ripped")      // skinny jeans torn at the knees, a little skin and white threads showing
-        legs += both((xa, xb) => { const x = legX(xa, xb, kneeY); return `<path d="M${x - 5} ${kneeY - 4} L${x - 2} ${kneeY - 7} L${x + 1} ${kneeY - 4} L${x + 4} ${kneeY - 6} L${x + 5} ${kneeY + 3} L${x + 1} ${kneeY + 6} L${x - 3} ${kneeY + 4} Z" fill="${skin}" ${sw(2.2)}/><path d="M${x - 4} ${kneeY - 1} H${x + 4} M${x - 4} ${kneeY + 2} H${x + 4}" stroke="#fff" stroke-width="1.6"/>`; });
-      if(cfg.bottom === "leggings")    // skin-tight, with a soft sheen down each leg
-        legs += both((xa, xb) => `<path d="${legD(xa - 2, xb - 2, hipY + 10, FEET - 6)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.6" stroke-linecap="round"/>`);
-      if(cfg.bottom === "flares")      // bell-bottoms: fitted to the knee, then flaring out wide
-        legs += both((xa, xb) => { const xk = legX(xa, xb, kneeY), xf = legX(xa, xb, FEET); return `<path d="M${(xk - 7.5).toFixed(1)} ${kneeY} L${(xf - 17).toFixed(1)} ${FEET + 1} Q${xf.toFixed(1)} ${FEET + 5} ${(xf + 17).toFixed(1)} ${FEET + 1} L${(xk + 7.5).toFixed(1)} ${kneeY}Z" fill="${pants}" ${sw(4.5)}/><path d="M${xf.toFixed(1)} ${kneeY + 10} V${FEET - 2}" stroke="${shade(pants, 1.4)}" stroke-width="1.6" stroke-dasharray="4 3"/>`; });
-      if(cfg.bottom === "stage"){      // fitted stage trousers with a bold stripe down the outside of each leg (red, or white on red)
-        const sc = pants === "#e8433f" ? "#f7f4ee" : "#e8433f";
-        legs += both((xa, xb, sg) => `<path d="${legD(xa + sg * (bw / 2 - 3.5), xb + sg * (bw / 2 - 3.5), hipY + 6, FEET - 3)}" fill="none" stroke="${sc}" stroke-width="4.4" stroke-linecap="round"/>`); }
-      if(cfg.bottom === "trackies")    // a white stripe down the outside of each leg
-        legs += both((xa, xb, sg) => `<path d="${legD(xa + sg * (bw / 2 - 3), xb + sg * (bw / 2 - 3), hipY + 6, FEET - 3)}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`);
+    if(LEGW[cfg.bottom]){
+      /* Trousers are one cut-out shape: a seat that joins two shaped legs [width at the thigh, knee, hem], all the ink first and the
+         colour on top, so they fork at the crotch like real trousers instead of being two tubes. */
+      const CUT = { pants: [21, 18.5, 19], leggings: [18, 14, 11.5], ripped: [18.5, 15, 13.5], cargo: [24, 23, 21], trackies: [24, 22, 17], stage: [19, 14.5, 17], flares: [19, 15.5, 33], baggy: [28, 27, 28] }[cfg.bottom], kneeY = hipY + (FEET - hipY) * 0.55, dkP = tone(pants, 0.72), ltP = tint(pants, 0.35);
+      const over = OVER_SHOES.includes(cfg.bottom), hemY = cfg.bottom === "leggings" ? FEET - 14 : over ? FEET + 2 : FEET - 3, [w0, w1, w2] = CUT.map(w => w / 2);
+      const cut = (xa, xb) => { const k = legX(xa, xb, kneeY), h = legX(xa, xb, hemY); return `M${f1(xa - w0)} ${hipY} C${f1(xa - w0)} ${hipY + 18} ${f1(k - w1)} ${kneeY - 12} ${f1(k - w1)} ${f1(kneeY)} L${f1(h - w2)} ${hemY} Q${f1(h)} ${hemY + 4} ${f1(h + w2)} ${hemY} L${f1(k + w1)} ${f1(kneeY)} C${f1(k + w1)} ${kneeY - 12} ${f1(xa + w0)} ${hipY + 18} ${f1(xa + w0)} ${hipY}Z`; };
+      const seat = `M${f1(lx - w0)} ${hipY - 6} V${hipY + 10} L${f1(lx + w0 - 3)} ${tBot + 7} Q200 ${tBot + 12} ${f1(rx - w0 + 3)} ${tBot + 7} L${f1(rx + w0)} ${hipY + 10} V${hipY - 6}Z`, all = `${cut(lx, lf)} ${cut(rx, rf)} ${seat}`;
+      const band = (xa, xb, y0, y1, w, c) => { const a = legX(xa, xb, y0), b = legX(xa, xb, y1); return `<path d="M${f1(a - w)} ${y0} H${f1(a + w)} L${f1(b + w)} ${y1} Q${f1(b)} ${y1 + 3.5} ${f1(b - w)} ${y1}Z" fill="${c}" ${sw(3.6)}/>`; };
+      legs = (cfg.bottom === "leggings" ? leg(lx, lf, FEET, skin, 11) + leg(rx, rf, FEET, skin, 11) : "") + `<path d="${all}" fill="${INK}" ${sw(9)}/><path d="${all}" fill="${pants}"/>`
+        + both((xa, xb) => { const k = legX(xa, xb, kneeY), h = legX(xa, xb, hemY); return `<path d="M${f1(xa + w0 * 0.35)} ${tBot} L${f1(k + w1 * 0.35)} ${f1(kneeY)} L${f1(h + w2 * 0.4)} ${hemY + 1.5} L${f1(h + w2)} ${hemY} L${f1(k + w1)} ${f1(kneeY)} L${f1(xa + w0)} ${tBot}Z" fill="#000" opacity=".14"/>`; })
+        + `<path d="M${f1(lx - w0)} ${tBot + 3} H${f1(rx + w0)}" stroke="#000" stroke-opacity=".2" stroke-width="7"/>`;
+      const fold = (y, c) => both((xa, xb, sg) => { const x = legX(xa, xb, y); return `<path d="M${f1(x - sg * w1)} ${f1(y)} Q${f1(x - sg * w1 * 0.2)} ${f1(y + 3.5)} ${f1(x + sg * w1 * 0.4)} ${f1(y + 1)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`; });
+      if(cfg.bottom === "pants") legs += fold(kneeY, dkP) + both((xa, xb) => band(xa, xb, FEET - 15, FEET - 6, w2 + 1, ltP));      // straight, with a turned-up hem
+      if(cfg.bottom === "baggy")       // wide, slouchy jeans: a roomy seat, big turned-up cuffs, stitching, a wallet chain
+        legs += fold(kneeY - 3, dkP) + fold(FEET - 24, dkP) + both((xa, xb) => band(xa, xb, FEET - 12, FEET + 2, w2 + 3, ltP))
+          + (() => { const xa = rx + w0 - 3, d = `M${f1(xa - 14)} ${tBot + 5} C${f1(xa - 8)} ${tBot + 24} ${f1(xa + 8)} ${tBot + 24} ${f1(xa + 5)} ${tBot + 4}`;
+              return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#dfe3e8" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="3.4 2.4"/>`; })();
+      if(cfg.bottom === "cargo")       // big flap pockets that stand out from the side of each thigh
+        legs += both((xa, xb, sg) => { const y = tBot + 11, x = legX(xa, xb, y + 9) + sg * 5; return `<path d="${rrect(x - 9, y, x + 9, y + 20, 3)}" fill="${tone(pants, 0.84)}" ${sw(3.6)}/><path d="${rrect(x - 10.5, y - 3, x + 10.5, y + 6, 2.5)}" fill="${ltP}" ${sw(3.2)}/>`; });
+      if(cfg.bottom === "ripped" && !cfg._back)      // skinny jeans torn open at the knees (one higher than the other), white threads across
+        legs += both((xa, xb, sg) => { const y = kneeY - 3 + sg * 4, x = legX(xa, xb, y); return `<path d="M${f1(x - 6.5)} ${y - 4} L${f1(x - 2)} ${y - 7} L${f1(x + 6.5)} ${y - 5} L${f1(x + 5.5)} ${y + 5} L${f1(x)} ${y + 7} L${f1(x - 6)} ${y + 5}Z" fill="${skin}" ${sw(2.8)}/><path d="M${f1(x - 5)} ${y - 1} L${f1(x + 5)} ${y - 2} M${f1(x - 5)} ${y + 3} H${f1(x + 5)}" stroke="#fff" stroke-width="2"/>`; });
+      if(cfg.bottom === "leggings")    // skin-tight, stopping above the ankle, a soft sheen down each leg
+        legs += both((xa, xb) => `<path d="${legD(xa - 3, xb - 3, tBot + 10, FEET - 24)}" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/>`);
+      if(cfg.bottom === "flares")      // bell-bottoms: fitted to the knee, a lighter panel let in where they flare
+        legs += both((xa, xb) => { const xk = legX(xa, xb, kneeY + 6), xf = legX(xa, xb, hemY); return `<path d="M${f1(xk)} ${f1(kneeY + 6)} L${f1(xf - 7)} ${hemY + 2} Q${f1(xf)} ${hemY + 3} ${f1(xf + 7)} ${hemY + 2}Z" fill="${ltP}" ${sw(2.6)}/>`; });
+      if(cfg.bottom === "stage" || cfg.bottom === "trackies"){      // a bold stripe down the outside: fitted stage trousers (red, or white on red), or trackies (white, with a gathered ankle)
+        const sc = cfg.bottom === "trackies" ? (pants === "#f7f4ee" ? "#e8433f" : "#f7f4ee") : pants === "#e8433f" ? "#f7f4ee" : "#e8433f", q = cfg.bottom === "stage" ? 2.2 : 3.6;
+        legs += both((xa, xb, sg) => { const k = legX(xa, xb, kneeY), h = legX(xa, xb, hemY), o = (x, w) => f1(x + sg * (w - q)); return `<path d="M${o(xa, w0)} ${tBot + 5} L${o(k, w1)} ${f1(kneeY)} L${o(h, w2)} ${hemY}" fill="none" stroke="${sc}" stroke-width="4.6" stroke-linejoin="round"/>`; });
+        if(cfg.bottom === "trackies") legs += fold(kneeY, dkP) + both((xa, xb) => band(xa, xb, FEET - 14, FEET - 6, 7.5, dkP)); }
     }
     else if(cfg.bottom === "shorts") legs = leg(lx, lf, FEET, skin) + leg(rx, rf, FEET, skin) + shortsLeg(lx, lf) + shortsLeg(rx, rf);
     else legs = leg(lx, lf, FEET, skin) + leg(rx, rf, FEET, skin);
     // skirts (legs show underneath)
-    const pl = shade(pants, 0.72), tut = (y, sp, col) => { let d = `M${x0 - sp} ${y}`; const n = 7, w = (g.tW + 2 * sp) / n; for(let i = 0; i < n; i++) d += ` q${(w / 2).toFixed(1)} 13 ${w.toFixed(1)} 0`; return `<path d="M${x0 + 2} ${tBot - 10} L${x0 - sp} ${y} ${d.slice(d.indexOf("q"))} L${x1 - 2} ${tBot - 10}Z" fill="${col}" ${sw(4.5)}/>`; };
+    const pl = tone(pants, 0.72), tut = (y, sp, col) => { let d = `M${x0 - sp} ${y}`; const n = 7, w = (g.tW + 2 * sp) / n; for(let i = 0; i < n; i++) d += ` q${(w / 2).toFixed(1)} 13 ${w.toFixed(1)} 0`; return `<path d="M${x0 + 2} ${tBot - 10} L${x0 - sp} ${y} ${d.slice(d.indexOf("q"))} L${x1 - 2} ${tBot - 10}Z" fill="${col}" ${sw(4.5)}/>`; };
     const SKIRTS = {
       skirt: `<path d="M${x0 - 2} ${tBot - 8} L${x0 - 20} ${tBot + 36} Q200 ${tBot + 46} ${x1 + 20} ${tBot + 36} L${x1 + 2} ${tBot - 8}Z" fill="${pants}" ${sw(5)}/><path d="M${x0 - 14} ${tBot + 30} Q200 ${tBot + 39} ${x1 + 14} ${tBot + 30}" fill="none" stroke="${pl}" stroke-width="3.5" stroke-linecap="round"/>`,
       pleated: `<path d="M${x0 - 1} ${tBot - 8} L${x0 - 16} ${tBot + 28} H${x1 + 16} L${x1 + 1} ${tBot - 8}Z" fill="${pants}" ${sw(5)}/><path d="${[-0.66, -0.33, 0, 0.33, 0.66].map(k => `M${(200 + k * g.tW * 0.5).toFixed(1)} ${tBot - 4} L${(200 + k * (g.tW * 0.5 + 16)).toFixed(1)} ${tBot + 27}`).join(" ")}" fill="none" stroke="${pl}" stroke-width="2.6"/><path d="M${x0} ${tBot - 4} H${x1}" stroke="${pl}" stroke-width="4"/>`,
@@ -855,103 +916,97 @@
 
     // torso and top, with a soft shadow down one side
     let torso = `<path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="${col}" ${sw(6)}/>`;
-    if(cfg.top === "tee" || cfg.top === "bolt") torso += `<path d="M${x0 + 4} ${tBot - 8} Q200 ${tBot - 4} ${x1 - 4} ${tBot - 8}" fill="none" stroke="${shade(col, 0.74)}" stroke-width="2.2"/><path d="M${x0 + 10} ${g.tTop + g.tH * 0.52} q9 2 13 9 M${x1 - 10} ${g.tTop + g.tH * 0.5} q-8 2 -12 10" fill="none" stroke="${shade(col, 0.74)}" stroke-width="2.2" stroke-linecap="round"/>`;
-    const mid = g.tTop + g.tH / 2;
+    if(cfg.top === "tee" || cfg.top === "bolt") torso += `<path d="M${x0 + 4} ${tBot - 8} Q200 ${tBot - 4} ${x1 - 4} ${tBot - 8}" fill="none" stroke="${tone(col, 0.74)}" stroke-width="2.2"/><path d="M${x0 + 10} ${g.tTop + g.tH * 0.52} q9 2 13 9 M${x1 - 10} ${g.tTop + g.tH * 0.5} q-8 2 -12 10" fill="none" stroke="${tone(col, 0.74)}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const mid = g.tTop + g.tH / 2, T = g.tTop, H = tBot - g.tTop, tw = g.tW, white = col === "#f7f4ee" ? "#3a3a3d" : "#f7f4ee";
+    // a hood lying behind the neck: it shows as a soft roll on each shoulder, either side of the head
+    const hoodUp = () => `<path d="M${x0 - 1} ${T + 13} C${x0 - 8} ${T - 18} ${x0 + 14} ${T - 24} 200 ${T - 22} C${x1 - 14} ${T - 24} ${x1 + 8} ${T - 18} ${x1 + 1} ${T + 13} Q200 ${T + 34} ${x0 - 1} ${T + 13}Z" fill="${tone(col, 0.84)}" ${sw(5)}/><path d="M${x0 + 14} ${T + 12} Q200 ${T + 25} ${x1 - 14} ${T + 12}" fill="none" stroke="${tone(col, 0.6)}" stroke-width="3" stroke-linecap="round"/>`;
+    const hem = (c, h) => `<path d="M${x0 + 1} ${tBot - h - 2} Q200 ${tBot - h + 2} ${x1 - 1} ${tBot - h - 2} L${x1 - 6} ${tBot - 3} Q200 ${tBot + 3} ${x0 + 6} ${tBot - 3}Z" fill="${c}" ${sw(3.4)}/>`;
+    const cords = () => cfg.neck !== "none" && cfg.neck !== "bowtie" ? "" : [-1, 1].map(sg => { const d = `M${200 + sg * 9} ${T + 18} L${200 + sg * 10} ${T + H * (sg < 0 ? 0.56 : 0.5)}`; return `<path d="${d}" stroke="${INK}" stroke-width="7.6" stroke-linecap="round"/><path d="${d}" stroke="${white}" stroke-width="3.6" stroke-linecap="round"/>`; }).join("");
+    const pouch = () => `<path d="M${200 - tw * 0.2} ${tBot - H * 0.4} H${200 + tw * 0.2} L${200 + tw * 0.32} ${tBot - 13} H${200 - tw * 0.32}Z" fill="${tone(col, 0.84)}" ${sw(3.6)}/>`;
     let nameOn = true, nameFill = darkText(col) ? INK : "#fff";
-    if(cfg.top === "stripes"){ for(let i = 1; i <= 3; i++){ const y = g.tTop + (g.tH * i) / 4; torso += `<path d="M${x0 + 3} ${y} H${x1 - 3}" stroke="${shade(col, 0.6)}" stroke-width="${g.tH * 0.12}" fill="none"/>`; } torso += `<path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="none" ${sw(6)}/>`; }
-    if(cfg.top === "hoodie"){ torso += `<path d="M${200 - g.tW * 0.34} ${tBot - g.tH * 0.42} H${200 + g.tW * 0.34} L${200 + g.tW * 0.4} ${tBot - 8} H${200 - g.tW * 0.4}Z" fill="${shade(col, 0.88)}" ${sw(4)}/><path d="M${200 - 8} ${g.tTop + 8} V${g.tTop + g.tH * 0.38} M${200 + 8} ${g.tTop + 8} V${g.tTop + g.tH * 0.38}" ${sw(3.4)} fill="none"/>`; }
-    if(cfg.top === "overalls"){ nameFill = darkText(pants) ? INK : "#fff"; torso += `<path d="M${x0 + 6} ${g.tTop + g.tH * 0.4} H${x1 - 6} V${tBot - 2} H${x0 + 6}Z" fill="${pants}" ${sw(4.5)}/><path d="M${x0 + 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3} M${x1 - 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${x0 + 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3} M${x1 - 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3}" fill="none" stroke="${pants}" stroke-width="7" stroke-linecap="round"/><circle cx="${x0 + 18}" cy="${g.tTop + g.tH * 0.4 + 6}" r="3.6" fill="#ffc42b"/><circle cx="${x1 - 18}" cy="${g.tTop + g.tH * 0.4 + 6}" r="3.6" fill="#ffc42b"/>`; }
+    if(cfg.top === "stripes"){ for(let i = 1; i <= 3; i++){ const y = g.tTop + (g.tH * i) / 4; torso += `<path d="M${x0 + 3} ${y} H${x1 - 3}" stroke="${tone(col, 0.6)}" stroke-width="${g.tH * 0.12}" fill="none"/>`; } torso += `<path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="none" ${sw(6)}/>`; }
+    if(cfg.top === "hoodie") torso += hem(tone(col, 0.76), 7) + pouch() + hoodUp() + cords();
+    if(cfg.top === "overalls"){ nameFill = darkText(pants) ? INK : "#fff"; torso += `<path d="M${x0 + 6} ${g.tTop + g.tH * 0.4} H${x1 - 6} V${tBot - 2} H${x0 + 6}Z" fill="${pants}" ${sw(4.5)}/><path d="M${x0 + 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3} M${x1 - 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${x0 + 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3} M${x1 - 18} ${g.tTop + g.tH * 0.4} V${g.tTop + 3}" fill="none" stroke="${pants}" stroke-width="7" stroke-linecap="round"/><circle cx="${x0 + 18}" cy="${g.tTop + g.tH * 0.4 + 6}" r="4.4" fill="#ffc42b" ${sw(2)}/><circle cx="${x1 - 18}" cy="${g.tTop + g.tH * 0.4 + 6}" r="4.4" fill="#ffc42b" ${sw(2)}/><path d="M${200 - tw * 0.15} ${T + H * 0.54} H${200 + tw * 0.15} V${T + H * 0.78} Q200 ${T + H * 0.9} ${200 - tw * 0.15} ${T + H * 0.78}Z" fill="${tone(pants, 0.84)}" ${sw(3)}/>`; }
     // an open front: the shirt underneath down the middle, with lapels or a collar either side
-    const openFront = (tee, lapel) => { const iw = g.tW * 0.17;
-      return `<path d="M${200 - iw} ${g.tTop + 3} H${200 + iw} V${tBot - 3} H${200 - iw}Z" fill="${tee}"/><path d="M${200 - iw} ${g.tTop + 3} V${tBot - 2} M${200 + iw} ${g.tTop + 3} V${tBot - 2}" fill="none" ${sw(4)}/>`
-        + [-1, 1].map(sg => `<path d="M${200 + sg * iw} ${g.tTop + 1} L${200 + sg * iw} ${g.tTop + g.tH * 0.46} L${200 + sg * g.tW * 0.33} ${g.tTop + 2}Z" fill="${lapel}" ${sw(4)}/>`).join(""); };
+    // the number on a jersey is always an 8: it reads the same if the picture is ever flipped
+    const eight = (c, y) => `<g transform="translate(200 ${y.toFixed(1)})" fill="none" stroke="${c}" stroke-width="5.4"><circle cy="-6.6" r="5.6"/><circle cy="6.4" r="7"/></g>`;
+    const openFront = (tee, lapel, long) => { const iw = tw * 0.17, ly = T + H * (long || 0.5);
+      return `<path d="M${200 - iw} ${T + 3} H${200 + iw} V${tBot - 3} H${200 - iw}Z" fill="${tee}"/><path d="M${200 - iw + 1} ${T + 6} H${200 - iw + 7} V${tBot - 3} H${200 - iw + 1}Z" fill="#000" opacity=".12"/><path d="M${200 - iw} ${T + 3} V${tBot - 2} M${200 + iw} ${T + 3} V${tBot - 2}" fill="none" ${sw(4)}/>`
+        + [-1, 1].map(sg => `<path d="M${200 + sg * iw * 0.7} ${T + 1} L${200 + sg * iw} ${ly} L${200 + sg * tw * 0.36} ${T + H * 0.3} L${200 + sg * tw * 0.36} ${T - 2}Z" fill="${lapel}" ${sw(4)}/>`).join(""); };
+    const sequins = (xa, ya, xb, yb) => { let a = "", b = ""; for(let y = ya + 7, n = 0; y < yb; y += 11, n++) for(let x = xa + 5 + (n % 2) * 6.5, k = 0; x < xb; x += 13, k++) (k + n) % 2 ? a += `M${x.toFixed(1)} ${y}h.01` : b += `M${x.toFixed(1)} ${y}h.01`;
+      return `<path d="${a}" stroke="${tint(col, 0.6)}" stroke-width="7" stroke-linecap="round"/><path d="${b}" stroke="${tone(col, 0.7)}" stroke-width="7" stroke-linecap="round"/>`; };
     const clip = body => { const id = "pt" + (++uid); return `<clipPath id="${id}"><path d="${rrect(x0, g.tTop, x1, tBot, r)}"/></clipPath><g clip-path="url(#${id})">${body}</g><path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="none" ${sw(6)}/>`; };
-    const white = col === "#f7f4ee" ? "#3a3a3d" : "#f7f4ee";
-    if(cfg.top === "jacket"){        // open jacket over a tee: the tee down the middle, lapels, a zip edge each side
-      nameOn = false; torso += openFront(white, shade(col, 0.8));
-      torso += `<path d="M${x0 + 12} ${tBot - g.tH * 0.3} h${g.tW * 0.14}" fill="none" ${sw(3.4)}/><circle cx="${x1 - 14}" cy="${g.tTop + g.tH * 0.62}" r="4" fill="#ffc42b" ${sw(2.6)}/>`; }
-    if(cfg.top === "leather"){       // punk leather jacket: open over a tee, shiny creases, a belt at the hem, spikes up both lapels
-      nameOn = false; const iw = g.tW * 0.17;
-      torso += clip(`<path d="M${x0 + 10} ${g.tTop + 10} Q${x0 + 16} ${mid} ${x0 + 12} ${tBot - 14} M${x1 - 22} ${g.tTop + 12} Q${x1 - 16} ${mid} ${x1 - 20} ${tBot - 16}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3.4" stroke-linecap="round"/>`);
-      torso += openFront(white, shade(col, 0.72));
-      torso += `<path d="M${x0 + 2} ${tBot - 13} H${200 - iw} M${200 + iw} ${tBot - 13} H${x1 - 2}" fill="none" ${sw(3)}/><rect x="${x0 + 8}" y="${tBot - 12}" width="9" height="9" rx="1.5" fill="none" stroke="#dfe3e8" stroke-width="2.4"/>`;
-      torso += `<path d="M${x1 - 12} ${g.tTop + g.tH * 0.3} L${x1 - 24} ${g.tTop + g.tH * 0.42}" fill="none" stroke="#dfe3e8" stroke-width="2.6" stroke-linecap="round"/>`;
-      torso += [-1, 1].map(sg => [0.25, 0.5, 0.75].map(t => { const ax = 200 + sg * iw, ay = g.tTop + g.tH * 0.46, bx = 200 + sg * g.tW * 0.33, by = g.tTop + 2;
-        let nx = by - ay, ny = -(bx - ax); if(nx * sg < 0){ nx = -nx; ny = -ny; }      // the lapel edge's outward side
-        return spike(ax + (bx - ax) * t, ay + (by - ay) * t, Math.atan2(ny, nx), 11, 3.8); }).join("")).join(""); }
-    if(cfg.top === "flannel"){       // 90s grunge: an open plaid flannel shirt over a white tee, chest pocket
-      nameOn = false; let a = "", b = "";
-      for(let x = x0 + 7; x < x1; x += 16){ a += `M${x} ${g.tTop} V${tBot} `; b += `M${x + 6} ${g.tTop} V${tBot} `; }
-      for(let y = g.tTop + 7; y < tBot; y += 16){ a += `M${x0} ${y} H${x1} `; b += `M${x0} ${y + 6} H${x1} `; }
-      torso += clip(`<path d="${a}" stroke="${shade(col, 0.55)}" stroke-width="6.5" opacity=".6"/><path d="${b}" stroke="${shade(col, 1.6)}" stroke-width="1.6" opacity=".7"/>`);
-      torso += openFront("#f7f4ee", shade(col, 0.75));
-      torso += `<path d="${rrect(x1 - g.tW * 0.3, g.tTop + g.tH * 0.3, x1 - g.tW * 0.08, g.tTop + g.tH * 0.52, 3)}" fill="${shade(col, 0.85)}" ${sw(3)}/>`; }
+    if(cfg.top === "jacket"){        // a denim-style jacket, open over a tee: big collar, a flap pocket each side, a waistband
+      nameOn = false; const iw = tw * 0.17, d8 = tone(col, 0.76), st = tint(col, 0.55);
+      torso += hem(d8, 9) + openFront(white, d8);
+      torso += [-1, 1].map(sg => { const a = 200 + sg * (iw + 5), b = 200 + sg * tw * 0.42, y = T + H * 0.54; return `<path d="M${a} ${y} H${b} V${y + H * 0.13} L${(a + b) / 2} ${y + H * 0.2} L${a} ${y + H * 0.13}Z" fill="${d8}" ${sw(3)}/><circle cx="${(a + b) / 2}" cy="${y + H * 0.08}" r="2.2" fill="${st}"/>`; }).join(""); }
+    if(cfg.top === "leather"){       // a punk leather jacket: wide studded lapels, a slanted zip, a buckled belt; spikes on the shoulders
+      nameOn = false; const iw = tw * 0.17, d8 = tone(col, 0.66);
+      torso += clip(`<path d="M${x0 + 13} ${T + H * 0.42} Q${x0 + 17} ${T + H * 0.6} ${x0 + 12} ${tBot - 18}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>`);
+      torso += openFront(white, d8, 0.66);
+      torso += [-1, 1].map(sg => [0.24, 0.42].map(k => `<circle cx="${200 + sg * tw * 0.27}" cy="${T + H * k}" r="3" fill="#dfe3e8" ${sw(1.8)}/>`).join("")).join("");
+      torso += `<path d="M${x1 - 10} ${T + H * 0.44} L${200 + iw + 7} ${T + H * 0.68}" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M${x1 - 10} ${T + H * 0.44} L${200 + iw + 7} ${T + H * 0.68}" fill="none" stroke="#dfe3e8" stroke-width="2.8" stroke-dasharray="3 2"/>`;
+      torso += `<path d="M${x0 + 2} ${tBot - 13} H${200 - iw} V${tBot - 2} H${x0 + 8}Z M${x1 - 2} ${tBot - 13} H${200 + iw} V${tBot - 2} H${x1 - 8}Z" fill="${d8}" ${sw(3)}/><rect x="${200 - iw - 9}" y="${tBot - 14}" width="12" height="12" rx="2" fill="none" stroke="${INK}" stroke-width="6"/><rect x="${200 - iw - 9}" y="${tBot - 14}" width="12" height="12" rx="2" fill="none" stroke="#dfe3e8" stroke-width="3"/>`; }
+    if(cfg.top === "flannel"){       // 90s grunge: a plaid flannel shirt worn open over a white tee, sleeves rolled up, the shirt tails hanging out
+      nameOn = false; const iw = tw * 0.17, id = "pf" + (++uid), side = [-1, 1].map(sg => `M${200 + sg * iw} ${T} V${tBot + 6} Q${200 + sg * tw * 0.3} ${tBot + 17} ${200 + sg * (tw / 2 + 1)} ${tBot + 4} V${T + 20} Q${200 + sg * tw / 2} ${T} ${200 + sg * tw * 0.3} ${T}Z`).join(" ");
+      torso = `<path d="${rrect(x0 + 6, T, x1 - 6, tBot, r)}" fill="#f7f4ee" ${sw(6)}/><path d="${side}" fill="${col}" ${sw(5)}/><clipPath id="${id}"><path d="${side}"/></clipPath><g clip-path="url(#${id})">${plaidSvg(col, x0, T, x1, tBot + 14)}</g><path d="${side}" fill="none" ${sw(4.5)}/>`
+        + [-1, 1].map(sg => `<path d="M${200 + sg * iw * 0.7} ${T + 1} L${200 + sg * iw * 1.1} ${T + H * 0.46} L${200 + sg * tw * 0.36} ${T + H * 0.26} L${200 + sg * tw * 0.36} ${T - 2}Z" fill="${tint(col, 0.35)}" ${sw(4)}/>`).join(""); }
     if(cfg.top === "jersey"){        // a sleeveless basketball jersey with contrast trim
       const tr = darkText(col) ? INK : "#f7f4ee";
       torso += `<path d="M${200 - g.tW * 0.2} ${g.tTop + 1} Q200 ${g.tTop + g.tH * 0.36} ${200 + g.tW * 0.2} ${g.tTop + 1}" fill="${skin}" stroke="${tr}" stroke-width="5"/>`;
       torso += [-1, 1].map(sg => `<path d="M${200 + sg * (g.tW / 2 - 4)} ${g.tTop + 6} Q${200 + sg * (g.tW / 2 - 20)} ${g.tTop + g.tH * 0.3} ${200 + sg * (g.tW / 2 - 3)} ${g.tTop + g.tH * 0.5}" fill="none" stroke="${tr}" stroke-width="4.5" stroke-linecap="round"/>`).join("");
-      torso += `<path d="M${x0 + 4} ${tBot - 7} H${x1 - 4}" stroke="${tr}" stroke-width="4"/>`; }
-    if(cfg.top === "track"){         // a zip-up tracksuit top: stripes down the sides and arms, a stand-up collar
+      torso += `<path d="M${x0 + 4} ${tBot - 7} H${x1 - 4}" stroke="${tr}" stroke-width="4"/>` + eight(tr, T + H * 0.56); }
+    if(cfg.top === "track"){         // a zip-up tracksuit top: a bold white yoke across the chest, stripes down the arms, a stand-up collar
       nameOn = false;
-      torso += clip(`<path d="M${x0 + 9} ${g.tTop} V${tBot} M${x1 - 9} ${g.tTop} V${tBot}" stroke="#fff" stroke-width="4"/>`);
-      torso += `<path d="M200 ${g.tTop + 8} V${tBot - 2}" fill="none" ${sw(2.8)}/><rect x="196" y="${g.tTop + 14}" width="8" height="11" rx="2" fill="#d9d9de" ${sw(2.4)}/>`;
-      torso += `<path d="M${200 - g.tW * 0.24} ${g.tTop - 2} L${200 - g.tW * 0.2} ${g.tTop + 10} H${200 + g.tW * 0.2} L${200 + g.tW * 0.24} ${g.tTop - 2}Z" fill="${shade(col, 0.82)}" ${sw(3.6)}/>`; }
-    if(cfg.top === "puffer"){        // a big quilted puffer jacket with a high collar
-      nameOn = false;
-      torso += clip([0.25, 0.5, 0.75].map(k => `<path d="M${x0} ${g.tTop + g.tH * k} H${x1}" stroke="${shade(col, 0.68)}" stroke-width="3.4"/>`).join("") + [0.12, 0.37, 0.62, 0.87].map(k => `<path d="M${x0 + 12} ${g.tTop + g.tH * k - 3} Q${x0 + 28} ${g.tTop + g.tH * k - 7} ${x0 + 40} ${g.tTop + g.tH * k - 3}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`).join(""));
-      torso += `<path d="M200 ${g.tTop + 10} V${tBot - 2}" fill="none" ${sw(2.8)}/>`;
-      torso += `<path d="${rrect(200 - g.tW * 0.3, g.tTop - 6, 200 + g.tW * 0.3, g.tTop + 12, 8)}" fill="${col}" ${sw(4)}/>`; }
-    if(cfg.top === "sequin"){        // a sparkly pop-star jacket, open over a black top
-      nameOn = false; let dots = "";
-      for(let y = g.tTop + 6, row = 0; y < tBot; y += 9, row++) for(let x = x0 + 4 + (row % 2) * 4.5; x < x1; x += 9) dots += `M${x.toFixed(1)} ${y}h0.01`;
-      torso += clip(`<path d="${dots}" stroke="${shade(col, 1.45)}" stroke-width="4.4" stroke-linecap="round" opacity=".75"/><path d="${dots}" stroke="${shade(col, 0.7)}" stroke-width="1.4" stroke-linecap="round" transform="translate(1.6 1.6)" opacity=".6"/>`);
-      torso += openFront("#2a2a2e", shade(col, 0.72));
-      torso += [[x0 + 14, g.tTop + g.tH * 0.62, 7], [x1 - 14, g.tTop + g.tH * 0.3, 5.5]].map(([x, y, k]) => `<path d="M${x} ${y - k} Q${x} ${y} ${x + k} ${y} Q${x} ${y} ${x} ${y + k} Q${x} ${y} ${x - k} ${y} Q${x} ${y} ${x} ${y - k}Z" fill="#fff"/>`).join(""); }
-    if(cfg.top === "tiedye"){        // a hippie tie-dye tee: rainbow arms spiralling out from the middle, the tee colour showing between
-      nameOn = false; const cx = 200 + g.tW * 0.04, cy = mid + 2;
-      let d = ""; for(let t = 0; t <= 11; t += 0.25){ const rr = 2 + t * 5.6; d += `${t ? "L" : "M"}${(Math.cos(t) * rr).toFixed(1)} ${(Math.sin(t) * rr).toFixed(1)} `; }
-      torso += clip(["#e8433f", "#ff8a1c", "#ffc42b", "#4fb86a", "#a070e8"].map((c, i) => `<path d="${d}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${i * 60})" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`).join("")
-        + `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="#fff" opacity=".7"/>`); }
-    if(cfg.top === "fringe"){        // a hippie suede jacket: open over a tee, fringe across the chest and along the hem
-      nameOn = false; const fc = shade(col, 0.82), iw = g.tW * 0.17, yy = g.tTop + g.tH * 0.5;
-      const fr = (xa, xb, y, len) => { let d = ""; for(let x = xa; x <= xb; x += 5) d += `M${x.toFixed(1)} ${y.toFixed(1)} l0.6 ${len} `; return `<path d="${d}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="${d}" stroke="${fc}" stroke-width="2.6" stroke-linecap="round"/>`; };
-      torso += openFront("#f7f4ee", fc);
-      torso += `<path d="M${x0 + 3} ${yy} H${200 - iw} M${200 + iw} ${yy} H${x1 - 3}" fill="none" ${sw(3)}/>` + fr(x0 + 7, 200 - iw - 4, yy + 2, 9) + fr(200 + iw + 4, x1 - 7, yy + 2, 9)
-        + fr(x0 + 12, 200 - iw - 2, tBot - 2, 14) + fr(200 + iw + 2, x1 - 12, tBot - 2, 14); }
-    if(cfg.top === "military"){      // a stadium-rock military jacket: open over a white vest, buckled straps across, a stand-up collar
-      nameOn = false; const iw = g.tW * 0.15, dk = shade(col, 0.72);
-      torso += `<path d="M${200 - iw} ${g.tTop + 3} H${200 + iw} V${tBot - 3} H${200 - iw}Z" fill="#f7f4ee"/><path d="M${200 - iw} ${g.tTop + 3} V${tBot - 2} M${200 + iw} ${g.tTop + 3} V${tBot - 2}" fill="none" ${sw(4)}/>`;
-      torso += [0.3, 0.52, 0.74].map(k => { const y = g.tTop + g.tH * k, w = iw + 12;
-        return `<rect x="${(200 - w).toFixed(1)}" y="${(y - 3.5).toFixed(1)}" width="${(2 * w).toFixed(1)}" height="7" rx="2" fill="${dk}" ${sw(2.4)}/><rect x="${(200 + iw - 6).toFixed(1)}" y="${(y - 5.5).toFixed(1)}" width="10" height="11" rx="2" fill="none" stroke="#dfe3e8" stroke-width="2.6"/>`
-          + [-1, 1].map(sg => `<circle cx="${(200 + sg * w).toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#dfe3e8" ${sw(1.6)}/>`).join(""); }).join("");
-      torso += [-1, 1].map(sg => `<path d="M${200 + sg * g.tW * 0.26} ${g.tTop - 4} L${200 + sg * g.tW * 0.22} ${g.tTop + 9} L${200 + sg * iw} ${g.tTop + 9} L${200 + sg * iw} ${g.tTop - 1}Z" fill="${dk}" ${sw(3.4)}/>`).join(""); }
-    if(cfg.top === "collarless"){    // a 60s collarless suit jacket: a round neckline with piping, buttoned down the front, a white shirt and skinny tie at the neck
-      nameOn = false; const nw = g.tW * 0.2, nb = g.tTop + g.tH * 0.26, pc = shade(col, 0.62);
-      torso += `<path d="M${200 - nw} ${g.tTop + 2} Q200 ${nb + 6} ${200 + nw} ${g.tTop + 2}Z" fill="#f7f4ee"/><path d="M${200 - nw * 0.5} ${g.tTop + 2} L200 ${g.tTop + 9} L${200 + nw * 0.5} ${g.tTop + 2}" fill="#f7f4ee" ${sw(2.4)}/>`
-        + `<path d="M197 ${g.tTop + 9} H203 L204.5 ${nb - 1} L200 ${nb + 3} L195.5 ${nb - 1}Z" fill="${INK}"/>`
-        + `<path d="M${200 - nw} ${g.tTop + 2} Q200 ${nb + 6} ${200 + nw} ${g.tTop + 2} M200 ${(nb + 3).toFixed(1)} V${tBot - 2}" fill="none" stroke="${pc}" stroke-width="3.2" stroke-linecap="round"/>`
-        + [0.46, 0.64, 0.82].map(k => `<circle cx="206" cy="${(g.tTop + g.tH * k).toFixed(1)}" r="2.8" fill="${pc}" ${sw(1.4)}/>`).join(""); }
+      torso += clip(`<path d="M${x0 - 4} ${T + H * 0.3} L200 ${T + H * 0.62} L${x1 + 4} ${T + H * 0.3} V${T + H * 0.5} L200 ${T + H * 0.82} L${x0 - 4} ${T + H * 0.5}Z" fill="${white}"/>`) + hem(tone(col, 0.76), 7);
+      torso += `<path d="M200 ${T + 8} V${tBot - 2}" fill="none" ${sw(3.4)}/>`;
+      torso += `<path d="M${200 - tw * 0.38} ${T - 7} L${200 - tw * 0.3} ${T + 14} H${200 + tw * 0.3} L${200 + tw * 0.38} ${T - 7}Z" fill="${tone(col, 0.76)}" ${sw(4)}/><rect x="195.5" y="${T + 12}" width="9" height="13" rx="3" fill="#d9d9de" ${sw(2.6)}/>`; }
+    if(cfg.top === "puffer"){        // a big quilted puffer jacket: three fat rolls wider than the body, and a high collar
+      nameOn = false; const rh = H / 3, roll = i => rrect(x0 - 5 + (i === 2 ? 2 : 0), T + rh * i - 1, x1 + 5 - (i === 2 ? 2 : 0), T + rh * (i + 1) + 1.5, 11);
+      torso = [2, 1, 0].map(i => `<path d="${roll(i)}" fill="${col}" ${sw(5)}/><path d="M${x0 + 14} ${T + rh * i + 7} Q${x0 + 26} ${T + rh * i + 3.5} ${x0 + 34} ${T + rh * i + 6}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round"/><path d="M${x0 + 8} ${T + rh * (i + 1) - 3.4} Q200 ${T + rh * (i + 1) + 0.6} ${x1 - 8} ${T + rh * (i + 1) - 3.4}" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>`).join("");
+      torso += `<path d="M200 ${T + 10} V${tBot - 1}" fill="none" ${sw(3.4)}/>`;
+      torso += `<path d="${rrect(200 - tw * 0.42, T - 12, 200 + tw * 0.42, T + 14, 11)}" fill="${tone(col, 0.86)}" ${sw(4.5)}/><rect x="195.5" y="${T + 12}" width="9" height="12" rx="3" fill="#d9d9de" ${sw(2.6)}/>`; }
+    if(cfg.top === "sequin"){        // a sparkly pop-star jacket, open over a black top: big sequins, light and dark, and satin lapels
+      nameOn = false; torso += clip(sequins(x0, T, x1, tBot));
+      torso += openFront("#2a2a2e", tone(col, 0.66), 0.72);
+      torso += [[x0 + 15, T + H * 0.72, 9], [x1 - 14, T + H * 0.52, 7]].map(([x, y, k]) => `<path d="M${x} ${y - k} Q${x} ${y} ${x + k} ${y} Q${x} ${y} ${x} ${y + k} Q${x} ${y} ${x - k} ${y} Q${x} ${y} ${x} ${y - k}Z" fill="#fff" stroke="#fff" stroke-width="1.6"/>`).join(""); }
+    if(cfg.top === "tiedye"){        // a hippie tie-dye tee: a rainbow swirl over the tee colour
+      nameOn = false; torso += clip(swirlSvg(200, mid + 3, col, tw * 0.62)); }
+    if(cfg.top === "fringe"){        // a hippie suede jacket: open over a tee, a darker yoke with a long fringe hanging off it, and off the sleeves
+      nameOn = false; const fc = tone(col, 0.7), iw = tw * 0.17, yy = T + H * 0.44;
+      torso += openFront("#f7f4ee", fc, 0.3) + fringeSvg(200 + iw + 6, x1 - 5, yy, H * 0.3, fc) + fringeSvg(x0 + 5, 200 - iw - 6, yy, H * 0.3, fc)
+        + [-1, 1].map(sg => `<path d="M${200 + sg * iw} ${T + 3} V${yy + 5} L${200 + sg * tw * 0.47} ${yy - 2} V${T + 10} L${200 + sg * tw * 0.34} ${T}Z" fill="${fc}" ${sw(3.6)}/>`).join(""); }
+    if(cfg.top === "military"){      // a stadium-rock military jacket: open over a white vest, two wide buckled straps across, a stand-up collar, shoulder boards
+      nameOn = false; const iw = tw * 0.17, dk = tone(col, 0.6);
+      torso += `<path d="M${200 - iw} ${T + 3} H${200 + iw} V${tBot - 3} H${200 - iw}Z" fill="#f7f4ee"/><path d="M${200 - iw} ${T + 3} V${tBot - 2} M${200 + iw} ${T + 3} V${tBot - 2}" fill="none" ${sw(4)}/>`;
+      torso += [0.42, 0.72].map(k => { const y = T + H * k, w = tw * 0.36;
+        return `<rect x="${(200 - w).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="${(2 * w).toFixed(1)}" height="10" rx="3" fill="${dk}" ${sw(3)}/><rect x="192" y="${(y - 6.5).toFixed(1)}" width="16" height="13" rx="3" fill="${dk}" stroke="${INK}" stroke-width="7"/><rect x="192" y="${(y - 6.5).toFixed(1)}" width="16" height="13" rx="3" fill="${dk}" stroke="#dfe3e8" stroke-width="3.4"/>`; }).join("");
+      torso += [-1, 1].map(sg => `<path d="M${200 + sg * tw * 0.36} ${T - 8} L${200 + sg * tw * 0.3} ${T + 13} L${200 + sg * iw * 0.7} ${T + 13} V${T - 2}Z" fill="${dk}" ${sw(3.6)}/><path d="M${200 + sg * tw * 0.47} ${T + 9} L${200 + sg * tw * 0.38} ${T + 14}" stroke="#dfe3e8" stroke-width="4" stroke-linecap="round"/>`).join(""); }
+    if(cfg.top === "collarless"){    // a 60s collarless suit jacket: a deep round neckline with dark piping, a white shirt and skinny tie, three big buttons
+      nameOn = false; const nw = tw * 0.27, nb = T + H * 0.5, pc = tone(col, 0.5);
+      torso += `<path d="M${200 - nw} ${T + 2} Q${200 - nw * 0.7} ${nb} 200 ${nb} Q${200 + nw * 0.7} ${nb} ${200 + nw} ${T + 2}Z" fill="#f7f4ee"/><path d="M195 ${T + 6} H205 L204 ${T + 13} L206.5 ${nb - 3} H193.5 L196 ${T + 13}Z" fill="${INK}"/>`
+        + `<path d="M${200 - nw} ${T + 2} Q${200 - nw * 0.7} ${nb} 200 ${nb} Q${200 + nw * 0.7} ${nb} ${200 + nw} ${T + 2} M200 ${nb} V${tBot - 3} M${x0 + 8} ${tBot - 7} Q200 ${tBot - 3} ${x1 - 8} ${tBot - 7}" fill="none" stroke="${pc}" stroke-width="4.4" stroke-linecap="round"/>`
+        + [0.62, 0.8].map(k => `<circle cx="208.5" cy="${(T + H * k).toFixed(1)}" r="3.8" fill="${pc}"/>`).join(""); }
     if(cfg.top === "pepper"){        // a psychedelic marching-band jacket: bright satin, gold braid looped across the chest, gold collar and cuffs, epaulettes
       nameOn = false; const gold = ["#ffc42b", "#ffd34d", "#ff8a1c"].includes(col) ? "#e8433f" : "#ffc42b";
       torso += clip(`<path d="M${x0 + 12} ${g.tTop + 10} Q${x0 + 18} ${mid} ${x0 + 14} ${tBot - 12}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/>`);
       torso += `<path d="M200 ${g.tTop + 10} V${tBot - 2}" fill="none" ${sw(2.6)}/>`;
-      torso += [0.3, 0.46, 0.62, 0.78].map(k => { const y = (g.tTop + g.tH * k).toFixed(1), w = g.tW * 0.27;
-        return `<path d="M${(200 - w).toFixed(1)} ${y} H${(200 + w).toFixed(1)}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${(200 - w).toFixed(1)} ${y} H${(200 + w).toFixed(1)}" stroke="${gold}" stroke-width="3" stroke-linecap="round"/>`
-          + [-1, 1].map(sg => `<circle cx="${(200 + sg * w).toFixed(1)}" cy="${y}" r="3.6" fill="none" stroke="${INK}" stroke-width="5"/><circle cx="${(200 + sg * w).toFixed(1)}" cy="${y}" r="3.6" fill="none" stroke="${gold}" stroke-width="2.4"/>`).join(""); }).join("");
+      torso += [0.36, 0.58, 0.8].map(k => { const y = (g.tTop + g.tH * k).toFixed(1), w = g.tW * 0.27;
+        return `<path d="M${(200 - w).toFixed(1)} ${y} H${(200 + w).toFixed(1)}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${(200 - w).toFixed(1)} ${y} H${(200 + w).toFixed(1)}" stroke="${gold}" stroke-width="4.6" stroke-linecap="round"/>`
+          + [-1, 1].map(sg => `<circle cx="${(200 + sg * w).toFixed(1)}" cy="${y}" r="6" fill="${gold}" ${sw(2.6)}/><circle cx="${(200 + sg * w).toFixed(1)}" cy="${y}" r="1.8" fill="${INK}"/>`).join(""); }).join("");
       torso += `<path d="${rrect(200 - g.tW * 0.24, g.tTop - 5, 200 + g.tW * 0.24, g.tTop + 9, 5)}" fill="${gold}" ${sw(3.4)}/>`; }
-    if(cfg.top === "circuit"){       // Inside the Amp (Adventure): a circuit-board tee, gold traces and little chips
-      nameOn = false; torso = `<path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="#2f8f5b" ${sw(6)}/>` + clip(`<path d="M${x0} ${g.tTop + 16} H${x0 + 24} V${g.tTop + 34} H${200 + 4} M${x1} ${g.tTop + 22} H${x1 - 20} V${tBot - 20} H${200 + 10} M${x0} ${tBot - 14} H${x0 + 30} V${g.tTop + 46}" fill="none" stroke="#ffc42b" stroke-width="3"/>`
-        + [[200 - 8, g.tTop + 28], [200 + 4, tBot - 28]].map(([x, y]) => `<rect x="${x}" y="${y}" width="18" height="12" fill="#26211f"/><path d="M${x + 3} ${y - 3} v3 M${x + 9} ${y - 3} v3 M${x + 15} ${y - 3} v3 M${x + 3} ${y + 12} v3 M${x + 9} ${y + 12} v3 M${x + 15} ${y + 12} v3" stroke="#dfe3e8" stroke-width="2"/>`).join("")
-        + [[x0 + 24, g.tTop + 34], [x1 - 20, tBot - 20], [x0 + 30, g.tTop + 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#ffc42b"/>`).join("")); }
-    if(cfg.top === "graffiti"){      // Skate City (Adventure): a hoodie sprayed with colourful tags
-      nameOn = false;
-      torso += clip(`<path d="M${x0 + 6} ${g.tTop + 18} q8 -10 14 0 t14 0" fill="none" stroke="#ff6fa3" stroke-width="5" stroke-linecap="round"/><path d="M${x1 - 34} ${g.tTop + 14} l10 18 l8 -14 l10 16" fill="none" stroke="#9be04a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M${x0 + 10} ${tBot - 16} c10 -14 26 6 38 -8" fill="none" stroke="#ffc42b" stroke-width="5" stroke-linecap="round"/><path d="${star(x1 - 18, tBot - 18, 9, 4)}" fill="#4fd0c0" ${sw(2.4)}/>`);
-      torso += `<path d="M${200 - g.tW * 0.34} ${tBot - g.tH * 0.42} H${200 + g.tW * 0.34} L${200 + g.tW * 0.4} ${tBot - 8} H${200 - g.tW * 0.4}Z" fill="${shade(col, 0.88)}" ${sw(4)}/>`; }
+    if(cfg.top === "circuit"){       // Inside the Amp (Adventure): a circuit-board tee: one big chip, thick gold traces running off it
+      nameOn = false; const cy = T + H * 0.56;
+      torso = `<path d="${rrect(x0, T, x1, tBot, r)}" fill="#2f8f5b" ${sw(6)}/>` + clip([-1, 1].map(sg => `<path d="M${200 + sg * 14} ${cy - 6} H${200 + sg * 28} V${T - 2} M${200 + sg * 14} ${cy + 6} H${200 + sg * 24} V${tBot - 9} H${200 + sg * 50}" fill="none" stroke="#ffc42b" stroke-width="4"/>`).join(""))
+        + `<path d="M191 ${cy - 16} v32 M200 ${cy - 16} v32 M209 ${cy - 16} v32" stroke="#dfe3e8" stroke-width="4"/><rect x="183" y="${cy - 11}" width="34" height="22" rx="3" fill="#26211f"/><circle cx="190" cy="${cy - 5}" r="2.4" fill="#ffc42b"/>` + [[-28, T + 14], [24, tBot - 9]].map(([dx, y]) => `<circle cx="${200 + dx}" cy="${y}" r="4.6" fill="#ffc42b"/>`).join(""); }
+    if(cfg.top === "graffiti"){      // Skate City (Adventure): a hoodie with three big sprayed tags
+      nameOn = false; const tag = (d, c) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      torso += hem(tone(col, 0.76), 7) + clip(tag(`M${x0 + 12} ${tBot - 30} q7 -14 14 0 t14 0`, "#ff6fa3") + tag(`M${x1 - 34} ${T + H * 0.44} l7 14 l7 -12 l9 14`, "#9be04a") + tag(`M${x0 + 20} ${tBot - 13} q12 -8 22 0 t22 -2`, "#ffc42b")) + hoodUp() + cords(); }
     if(cfg.top === "hivis"){         // Rust Row (Adventure): a sleeveless hi-vis safety vest, orange whatever the colour, two silver stripes
       nameOn = false; torso = `<path d="${rrect(x0, g.tTop, x1, tBot, r)}" fill="#ff8a1c" ${sw(6)}/>` + clip([0.36, 0.68].map(k => `<path d="M${x0} ${g.tTop + g.tH * k} H${x1}" stroke="#e8e8e8" stroke-width="${g.tH * 0.11}"/>`).join("")) + `<path d="M200 ${g.tTop + 4} V${tBot - 4}" stroke="${INK}" stroke-opacity=".4" stroke-width="3"/>`; }
     if(cfg.top === "bolt"){          // a band tee with a big lightning bolt instead of the name
-      nameOn = false; const k = g.tH / 64, bc = darkText(col) ? INK : "#ffc42b";
-      torso += `<path transform="translate(200 ${mid}) scale(${k.toFixed(3)})" d="M4 -22 L-11 3 L-1 3 L-6 22 L11 -5 L1 -5 L8 -22Z" fill="${bc}" ${sw(4 / k)}/>`; }
+      nameOn = false; const k = g.tH / 58, bc = darkText(col) ? INK : "#ffc42b";
+      torso += `<path transform="translate(200 ${mid + 3}) scale(${k.toFixed(3)})" d="M4 -22 L-11 3 L-1 3 L-6 22 L11 -5 L1 -5 L8 -22Z" fill="${bc}" ${sw(4 / k)}/>`; }
     // (the name is no longer printed on the shirt: it shows under the character instead, Oct 2026)
     const name = "";
     // the light comes from the top left: a rounded shade down the right side of whatever top they wear, and the big head's shadow across the shoulders
@@ -980,7 +1035,9 @@
       : cfg.neck === "peace" ? (() => { const py = g.tTop + g.tH * 0.44, d = `M${200 - g.tW * 0.24} ${ny - 2} Q200 ${(2 * (py - 9) - (ny - 2)).toFixed(1)} ${200 + g.tW * 0.24} ${ny - 2}`, sign = "M0 -9 V9 M0 1.5 L-6.4 6.4 M0 1.5 L6.4 6.4";
           return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a8723c" stroke-width="2.6" stroke-linecap="round"/>
             <g transform="translate(200 ${py.toFixed(1)})"><circle r="9" fill="none" stroke="${INK}" stroke-width="7"/><path d="${sign}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle r="9" fill="none" stroke="${nc}" stroke-width="3.4"/><path d="${sign}" fill="none" stroke="${nc}" stroke-width="2.6" stroke-linecap="round"/></g>`; })()
-      : cfg.neck === "scarf" ? `<path d="${rrect(200 - g.tW * 0.3, g.tTop - 6, 200 + g.tW * 0.3, g.tTop + 10, 8)}" fill="${nc}" ${sw(4)}/><path d="M${200 + g.tW * 0.08} ${g.tTop + 4} L${200 + g.tW * 0.06} ${g.tTop + g.tH * 0.6} L${200 + g.tW * 0.24} ${g.tTop + g.tH * 0.58} L${200 + g.tW * 0.24} ${g.tTop + 6}Z" fill="${nc}" ${sw(4)}/><path d="M${200 + g.tW * 0.09} ${g.tTop + g.tH * 0.6 + 2} v5 M${200 + g.tW * 0.15} ${g.tTop + g.tH * 0.6 + 1} v5 M${200 + g.tW * 0.21} ${g.tTop + g.tH * 0.59 + 1} v5" fill="none" ${sw(2.4)}/><path d="M${200 + g.tW * 0.07} ${g.tTop + g.tH * 0.35} H${200 + g.tW * 0.24}" stroke="${shade(nc, 0.7)}" stroke-width="3"/>`
+      : cfg.neck === "scarf" ? (() => { const a = g.tW * 0.32, ty = g.tTop + g.tH * 0.62, tx = 200 + g.tW * 0.1, tw = g.tW * 0.18;      // one fat wrap, and one tail (none over backpack straps or an open jacket: too much going on)
+          const tail = cfg.extra === "backpack" || ["jacket", "leather", "fringe", "sequin", "flannel", "military", "pepper"].includes(cfg.top) ? "" : `<path d="M${tx} ${g.tTop + 4} L${tx - 2} ${ty} H${tx + tw + 3} L${tx + tw} ${g.tTop + 4}Z" fill="${nc}" ${sw(4)}/><path d="M${tx} ${ty - 9} H${tx + tw}" stroke="${tone(nc, 0.7)}" stroke-width="5"/>`;
+          return `${tail}<path d="M${200 - a} ${g.tTop - 6} Q200 ${g.tTop + 4} ${200 + a} ${g.tTop - 6} Q${200 + a + 8} ${g.tTop + 4} ${200 + a - 2} ${g.tTop + 10} Q200 ${g.tTop + 23} ${200 - a + 2} ${g.tTop + 10} Q${200 - a - 8} ${g.tTop + 4} ${200 - a} ${g.tTop - 6}Z" fill="${nc}" ${sw(4)}/><path d="M${200 - a * 0.6} ${g.tTop + 7} Q200 ${g.tTop + 15} ${200 + a * 0.5} ${g.tTop + 8}" fill="none" stroke="${tone(nc, 0.7)}" stroke-width="3" stroke-linecap="round"/>`; })()
       // Skate City (Adventure): a bandana tied round the neck, with a little pattern
       // Backstage Pass (Adventure): an Access All Areas laminate on a lanyard, and a glow-stick necklace
       // Inside the Amp (Adventure): a guitar pick on a silver chain
@@ -993,10 +1050,13 @@
       : cfg.neck === "bowtie" ? `<g transform="translate(200 ${ny + 4})"><path d="M0 0 L-15 -9 Q-18 0 -15 9Z M0 0 L15 -9 Q18 0 15 9Z" fill="${nc}" ${sw(3.6)}/><rect x="-4.5" y="-5" width="9" height="10" rx="3" fill="${shade(nc, 0.78)}" ${sw(3)}/></g>` : "";
 
     // arms. The live version also carries a second, arms-up set for celebrating (shown by the "joy" class).
-    const sleeve = { only: only === "top", band: extra.band, glove: extra.glove, long: ["hoodie", "graffiti", "stripes", "jacket", "flannel", "track", "puffer", "sequin", "leather", "fringe", "military", "pepper", "collarless"].includes(cfg.top), spikes: cfg.top === "leather", none: cfg.top === "jersey" || cfg.top === "hivis", stripe: cfg.top === "track", puffy: cfg.top === "puffer",
-      epaulette: cfg.top === "pepper", cuffC: cfg.top === "pepper" ? (["#ffc42b", "#ffd34d", "#ff8a1c"].includes(col) ? "#e8433f" : "#ffc42b") : null };
+    const LONG = { hoodie: 4, graffiti: 4, stripes: 2, jacket: 3, flannel: 4, track: 3, puffer: 9, sequin: 2, leather: 3, fringe: 3, military: 2, pepper: 2, collarless: 2 };      // long sleeves, and how much roomier than the arm
+    const warmC = ["#ffc42b", "#ffd34d", "#ff8a1c"].includes(col);
+    const sleeve = { only: only === "top", band: extra.band, glove: extra.glove, long: cfg.top in LONG, wide: LONG[cfg.top] || 0, spikes: cfg.top === "leather", none: cfg.top === "jersey" || cfg.top === "hivis", stripe: cfg.top === "track", puffy: cfg.top === "puffer",
+      bands: cfg.top === "stripes" ? tone(col, 0.6) : null, plaid: cfg.top === "flannel" ? tone(col, 0.55) : null, roll: cfg.top === "flannel", fringe: cfg.top === "fringe" ? tone(col, 0.7) : null,
+      epaulette: cfg.top === "pepper", cuffC: cfg.top === "pepper" ? (warmC ? "#e8433f" : "#ffc42b") : cfg.top === "track" ? (col === "#f7f4ee" ? "#3a3a3d" : "#f7f4ee") : cfg.top === "flannel" ? tint(col, 0.35) : null };
     const pose = ps.held ? holdPose(g, cfg.gear, ps.solo) : ps.arms.map(a => [a.H[0], a.H[1], a.k, Object.assign({}, a.o, { C: a.C, abs: a.ang })]);
-    const armSet = specs => specs.map((sp, i) => armSvg(sp, i === 1, g, skin, col, sleeve));
+    const armSet = specs => specs.map((sp, i) => armSvg(sp, i === 1, g, skin, topC, sleeve));
     const main = armSet(pose), behind = main.filter(a => !a.front).map(a => a.svg).join(""), front = main.filter(a => a.front).map(a => a.svg).join("");
     // (a player holding an instrument keeps hold of it when celebrating)
     const fingers = pose.fingers ? pose.fingers(extra.glove || skin) : "";      // fretting fingertips over the neck (see holdPose)
@@ -1020,9 +1080,9 @@
       // the fringe's own shape, slid down and to the right, in the skin's shadow colour (see-through hair casts none)
       const cast = hb !== undefined ? (() => { const y = oy + (hb + (HAT_LIFT.includes(cfg.acc) ? -0.16 : 0) + 0.17) * rx; return `<path d="M${200 - rx * 1.2} ${oy - rx * 1.4} H${200 + rx * 1.2} V${k(y - rx * 0.06)} Q200 ${k(y + rx * 0.05)} ${200 - rx * 1.2} ${k(y - rx * 0.06)}Z" fill="${sh}"/>`; })()
         : ["none", "buzz", "balding", "mohawk", "shortsides"].includes(cfg.hair) ? "" : `<g transform="translate(${k(rx * 0.035)} ${k(rx * 0.1)})">${(hairShapes(cfg.hair, cfg.hairColor, g).front.replace(/<path [^>]*fill="none"[^>]*\/>/g, "")).replace(/(fill|stroke)="#[0-9a-f]{3,6}"/gi, `$1="${sh}"`)}</g>`;
-      return `<ellipse cx="200" cy="${g.hy}" rx="${rx}" ry="${ry}" fill="${faceSkin}" ${sw(6)}/><clipPath id="${id}"><ellipse cx="200" cy="${g.hy}" rx="${rx - 2.6}" ry="${ry - 2.6}"/></clipPath><g clip-path="url(#${id})">`
+      return `<path d="${headD(g)}" fill="${faceSkin}" ${sw(6)}/><clipPath id="${id}"><path d="${headD(g, 2.6)}"/></clipPath><g clip-path="url(#${id})">`
         + `<path d="M0 0H400V400H0Z M${k(200 - rx * 1.12)} ${k(g.hy - ry * 0.1)} a${k(rx * 1.03)} ${k(ry * 1.02)} 0 1 0 ${k(rx * 2.06)} 0 a${k(rx * 1.03)} ${k(ry * 1.02)} 0 1 0 ${k(-rx * 2.06)} 0Z" fill-rule="evenodd" fill="${sh}" opacity=".75"/>${cast}</g>`; })();
-    const mouthAt = style => mouthOn(g, style);
+    const mouthAt = style => mouthOn(g, style, PAINT_BASE[cfg.mark] || skin);
     const R = g.hrx * EYE_R, ex = g.hrx * EYE_X;
     const eyeList = [[200 - ex, oy], [200 + ex, oy]], ew = Math.max(4.4, R * 0.3).toFixed(1);
     // expressions that take over the face for a moment: ouch (> <) and joy (^ ^)
@@ -1034,7 +1094,7 @@
       <g class="d3">${eyeList.map(e => `<circle cx="${e[0]}" cy="${e[1]}" r="${R}" fill="#fff" ${sw(3.6)}/><path d="M${e[0]} ${e[1]} m0 0 a${R * 0.1} ${R * 0.1} 0 1 1 ${R * 0.2} 0 a${R * 0.25} ${R * 0.25} 0 1 1 -${R * 0.5} 0 a${R * 0.4} ${R * 0.4} 0 1 1 ${R * 0.8} 0 a${R * 0.55} ${R * 0.55} 0 1 1 -${R * 1.1} 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`).join("")}</g>
       <g class="dko">${eyeList.map(e => `<circle cx="${e[0]}" cy="${e[1]}" r="${R}" fill="#fff" ${sw(3.6)}/><path d="M${e[0] - R * 0.55} ${e[1] - R * 0.55} L${e[0] + R * 0.55} ${e[1] + R * 0.55} M${e[0] + R * 0.55} ${e[1] - R * 0.55} L${e[0] - R * 0.55} ${e[1] + R * 0.55}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`).join("")}</g>
       <g class="dko pa-stars"><g transform="translate(200 ${Math.max(26, g.hy - g.hry - 34)})"><path d="${star(0, 0, 11, 5)}" fill="#ffc42b" ${sw(2.6)} transform="translate(-48 8)"/><path d="${star(0, 0, 13, 6)}" fill="#ffc42b" ${sw(2.6)} transform="translate(0 -8)"/><path d="${star(0, 0, 11, 5)}" fill="#ffc42b" ${sw(2.6)} transform="translate(48 8)"/></g></g>` : "";
-    const flash = anim ? `<g class="pa-flash" fill="#ff3b3b"><ellipse cx="200" cy="${g.hy}" rx="${g.hrx}" ry="${g.hry}"/><path d="${rrect(x0, g.tTop, x1, tBot, r)}"/></g>` : "";
+    const flash = anim ? `<g class="pa-flash" fill="#ff3b3b"><path d="${headD(g)}"/><path d="${rrect(x0, g.tTop, x1, tBot, r)}"/></g>` : "";
     const eyesIn = eyesSvg(cfg.eyes, g, faceSkin, anim), mouthIn = mouthAt(cfg.mouth);
     const face = `${paintSvg(cfg.mark, g)}<g class="pa-eyes">${eyesIn}</g>${faceSvg(cfg.mark, cfg.eyewear, g, cfg.hairColor)}${beardSvg(cfg.beard, g, cfg.hairColor)}<g class="pa-mouth" style="transform-origin:200px ${my.toFixed(1)}px">${mouthIn}</g>`;
     // the eyewear sits over the expression overlays, so shades stay on when you get hit
@@ -1043,37 +1103,37 @@
     if(cfg._back || cfg._puppet){
       const hc = cfg.hairColor, hx = g.hrx, hy = g.hy, hr = g.hry, dkH = shade(hc, 0.72);
       const strands = [-0.5, -0.17, 0.17, 0.5].map(k => `M${(200 + k * hx).toFixed(1)} ${(hy - hr * 0.9).toFixed(1)} Q${(200 + k * hx * 1.15).toFixed(1)} ${hy.toFixed(1)} ${(200 + k * hx * 0.9).toFixed(1)} ${(hy + hr * 0.75).toFixed(1)}`).join(" ");
-      const curls = [[-0.45, -0.35], [0.1, -0.45], [0.55, -0.2], [-0.15, -0.02], [-0.6, 0.15], [0.35, 0.2], [-0.2, 0.42], [0.2, 0.62]].map(k => `M${(200 + k[0] * hx - 6).toFixed(1)} ${(hy + k[1] * hr).toFixed(1)} a6.5 6.5 0 1 1 6 7`).join(" ");
+      const curls = [[-0.45, -0.35], [0.1, -0.45], [0.55, -0.2], [-0.15, -0.02], [-0.6, 0.15], [0.35, 0.2], [-0.2, 0.42], [0.2, 0.62]].map(k => `M${(200 + k[0] * hx - 6).toFixed(1)} ${(hy + k[1] * hr).toFixed(1)} m12 -3 a8.5 8.5 0 0 1 -10 9`).join(" ");
       const cover = cfg.hair === "none" ? ""
-        : cfg.hair === "buzz" ? `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${hc}" opacity=".55"/>`
+        : cfg.hair === "buzz" ? `<path d="${headD(g)}" fill="${hc}" opacity=".55"/>`
         : cfg.hair === "balding" ? `<path d="M${200 - hx * 0.98} ${hy + hr * 0.05} Q200 ${hy - hr * 0.2} ${200 + hx * 0.98} ${hy + hr * 0.05} Q${200 + hx * 0.8} ${hy + hr * 0.8} 200 ${hy + hr} Q${200 - hx * 0.8} ${hy + hr * 0.8} ${200 - hx * 0.98} ${hy + hr * 0.05}Z" fill="${hc}"/>`
         : cfg.hair === "mohawk" ? `<path d="M${200 - hx * 0.24} ${hy - hr * 1.02} Q${200 - hx * 0.2} ${hy + hr * 0.3} 200 ${hy + hr * 0.86} Q${200 + hx * 0.2} ${hy + hr * 0.3} ${200 + hx * 0.24} ${hy - hr * 1.02}Z" fill="${hc}" ${sw(4)}/>`
-        : `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${hc}"/><path d="${["curly", "afro"].includes(cfg.hair) ? curls : strands}" fill="none" stroke="${dkH}" stroke-width="3.4" stroke-linecap="round"/><path d="M${200 - hx * 0.3} ${hy - hr * 0.7} Q200 ${hy - hr * 0.86} ${200 + hx * 0.2} ${hy - hr * 0.74}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>`;
-      const nape = cfg.hair === "none" || cfg.hair === "balding" ? "" : ["buzz", "mohawk"].includes(cfg.hair) ? `<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="none" ${sw(6)}/>`
+        : `<path d="${headD(g)}" fill="${hc}"/><path d="${["curly", "afro"].includes(cfg.hair) ? curls : strands}" fill="none" stroke="${dkH}" stroke-width="3.4" stroke-linecap="round"/><path d="M${200 - hx * 0.3} ${hy - hr * 0.7} Q200 ${hy - hr * 0.86} ${200 + hx * 0.2} ${hy - hr * 0.74}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>`;
+      const nape = cfg.hair === "none" || cfg.hair === "balding" ? "" : ["buzz", "mohawk"].includes(cfg.hair) ? `<path d="${headD(g)}" fill="none" ${sw(6)}/>`
         : `<path d="M${200 - hx} ${hy} A${hx} ${hr} 0 0 0 ${200 + hx} ${hy}" fill="none" ${sw(6)}/>`;
       /* The back of whatever top they wear: no zips, lapels, pockets or strings, but the pattern carries round (Dave, 21 Dec 2026:
          "outfits are now on backwards"). */
       const backTop = (() => {
         const tc = cfg.top === "hivis" ? "#ff8a1c" : cfg.top === "circuit" ? "#2f8f5b" : col, dk = shade(tc, 0.78), box = rrect(x0, g.tTop, x1, tBot, r), id = "pb" + (++uid), T = g.tTop, H = g.tH;
         const seam = `<path d="M200 ${T + H * 0.34} V${tBot - 5}" fill="none" stroke="${dk}" stroke-width="2.6"/><path d="M${x0 + 3} ${T + H * 0.32} Q200 ${T + H * 0.42} ${x1 - 3} ${T + H * 0.32}" fill="none" stroke="${dk}" stroke-width="2.8"/>`;
-        const hood = `<path d="M${200 - g.tW * 0.33} ${T + 1} Q${200 - g.tW * 0.3} ${T + H * 0.5} 200 ${T + H * 0.52} Q${200 + g.tW * 0.3} ${T + H * 0.5} ${200 + g.tW * 0.33} ${T + 1}Z" fill="${shade(col, 0.88)}" ${sw(4)}/><path d="M${200 - g.tW * 0.17} ${T + 8} Q200 ${T + H * 0.36} ${200 + g.tW * 0.17} ${T + 8}" fill="none" stroke="${shade(col, 0.68)}" stroke-width="2.6" stroke-linecap="round"/>`;
+        const hood = `<path d="M${200 - g.tW * 0.33} ${T + 1} Q${200 - g.tW * 0.3} ${T + H * 0.5} 200 ${T + H * 0.52} Q${200 + g.tW * 0.3} ${T + H * 0.5} ${200 + g.tW * 0.33} ${T + 1}Z" fill="${tone(col, 0.88)}" ${sw(4)}/><path d="M${200 - g.tW * 0.17} ${T + 8} Q200 ${T + H * 0.36} ${200 + g.tW * 0.17} ${T + 8}" fill="none" stroke="${tone(col, 0.68)}" stroke-width="2.6" stroke-linecap="round"/>`;
         const rows = (ks, w, c) => ks.map(k => `<path d="M${x0} ${T + H * k} H${x1}" stroke="${c}" stroke-width="${w}"/>`).join("");
         let pat = "", over = "";
         switch(cfg.top){
-          case "stripes": pat = rows([0.25, 0.5, 0.75], H * 0.12, shade(col, 0.6)); break;
-          case "puffer": pat = rows([0.25, 0.5, 0.75], 3.4, shade(col, 0.68)); break;
+          case "stripes": pat = rows([0.25, 0.5, 0.75], H * 0.12, tone(col, 0.6)); break;
+          case "puffer": pat = rows([0.34, 0.67], 5, INK); break;
           case "hivis": pat = rows([0.36, 0.68], H * 0.11, "#e8e8e8"); break;
           case "tiedye": return plainTorso;
-          case "flannel": { let a = "", b = ""; for(let x = x0 + 7; x < x1; x += 16){ a += `M${x} ${T} V${tBot} `; b += `M${x + 6} ${T} V${tBot} `; } for(let y = T + 7; y < tBot; y += 16){ a += `M${x0} ${y} H${x1} `; b += `M${x0} ${y + 6} H${x1} `; }
-            pat = `<path d="${a}" stroke="${shade(col, 0.55)}" stroke-width="6.5" opacity=".6"/><path d="${b}" stroke="${shade(col, 1.6)}" stroke-width="1.6" opacity=".7"/>`; break; }
-          case "sequin": { let d = ""; for(let y = T + 6, n = 0; y < tBot; y += 9, n++) for(let x = x0 + 4 + (n % 2) * 4.5; x < x1; x += 9) d += `M${x.toFixed(1)} ${y}h0.01`; pat = `<path d="${d}" stroke="${shade(col, 1.45)}" stroke-width="4.4" stroke-linecap="round" opacity=".75"/>`; break; }
-          case "track": pat = `<path d="M${x0 + 9} ${T} V${tBot} M${x1 - 9} ${T} V${tBot}" stroke="#fff" stroke-width="4"/>`; break;
+          case "flannel": pat = plaidSvg(col, x0, T, x1, tBot); break;
+          case "sequin": pat = sequins(x0, T, x1, tBot); break;
+          case "jersey": over = eight(darkText(col) ? INK : "#f7f4ee", T + H * 0.56); break;
+          case "track": pat = `<path d="M${x0} ${T + H * 0.42} H${x1}" stroke="${white}" stroke-width="${H * 0.18}"/>`; break;
           case "overalls": over = `<path d="M${x0 + 6} ${T + H * 0.52} H${x1 - 6} V${tBot - 2} H${x0 + 6}Z" fill="${pants}" ${sw(4.5)}/>` + [[13, INK], [7, pants]].map(([w, c]) => `<path d="M${x0 + 18} ${T + 3} L${200 + 9} ${T + H * 0.54} M${x1 - 18} ${T + 3} L${200 - 9} ${T + H * 0.54}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join(""); break;
           case "hoodie": case "graffiti": over = hood; break;
           case "jacket": case "leather": case "fringe": case "military": case "pepper": case "collarless": over = seam; break;
         }
         if(cfg.top === "leather") over += `<path d="M${x0 + 2} ${tBot - 13} H${x1 - 2}" fill="none" ${sw(3)}/>`;
-        if(cfg.top === "fringe"){ let d = ""; for(let x = x0 + 9; x <= x1 - 8; x += 5) d += `M${x.toFixed(1)} ${(T + H * 0.4).toFixed(1)} l0.6 9 `; over += `<path d="${d}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="${d}" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/>`; }
+        if(cfg.top === "fringe") over = fringeSvg(x0 + 8, x1 - 8, T + H * 0.44, H * 0.3, tone(col, 0.7)) + `<path d="M${x0 + 2} ${T + 14} Q${x0 + 4} ${T + 2} ${x0 + 18} ${T + 1} H${x1 - 18} Q${x1 - 4} ${T + 2} ${x1 - 2} ${T + 14} V${T + H * 0.4} Q200 ${T + H * 0.62} ${x0 + 2} ${T + H * 0.4}Z" fill="${tone(col, 0.7)}" ${sw(3.6)}/>`;
         return `<path d="${box}" fill="${tc}" ${sw(6)}/>` + (pat ? `<clipPath id="${id}"><path d="${box}"/></clipPath><g clip-path="url(#${id})">${pat}</g><path d="${box}" fill="none" ${sw(6)}/>` : "") + over;
       })() + topShade();
       const scarfB = cfg.neck === "scarf" ? `<path d="${rrect(200 - g.tW * 0.32, g.tTop - 6, 200 + g.tW * 0.32, g.tTop + 11, 8)}" fill="${nc}" ${sw(4)}/>` : "";
@@ -1091,7 +1151,8 @@
       const flows = ["long", "wavy", "bob", "grunge", "afro"].includes(cfg.hair), tails = ["ponytail", "pigtails", "plait"].includes(cfg.hair);
       const curtain = !flows ? "" : (cfg.hair === "grunge" ? hairSvg("long", hc, g, cfg.acc).back : hair.back).split(under || "none").join(hc);
       const seen = flows ? `${mir(hair.front)}${mir(curtain)}${mir(hair.front.split(`stroke="${INK}"`).join('stroke="none"'))}${cover}` : `${hair.back && !tails ? hair.back : ""}${cfg.hair === "balding" ? "" : mir(hair.front)}${cover}${nape}${tails ? mir(cfg.hair === "plait" ? hair.back.replace(/<path d="M-1\.08[^>]*\/>/, "") : hair.back) : ""}`;
-      const headB = `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px">${ears}<ellipse cx="200" cy="${hy}" rx="${hx}" ry="${hr}" fill="${skin}" ${sw(6)}/>${seen}${cfg.acc === "fmacap" ? headAcc : mir(headAcc)}</g>`;
+      const hatB = lite ? "" : headSvg(cfg.acc, g, cfg.accColor, true);
+      const headB = `<g class="pa-body" style="transform-origin:200px ${g.tTop + 6}px">${ears}<path d="${headD(g)}" fill="${skin}" ${sw(6)}/>${seen}${cfg.acc === "fmacap" ? hatB : mir(hatB)}</g>`;
       if(cfg._puppet){
         /* The parts of this exact character, for a jointed puppet (the side-scrolling levels). Everything is in the usual
            400-unit page space; the puppet places each part on its own joint. The side view is a three-quarter turn to the
@@ -1101,7 +1162,8 @@
         const turn = `translate(${(200 + g.hrx * 0.3).toFixed(1)} 0) scale(0.86 1) translate(-200 0)`;
         const hipY = tBot - 10;
         return { puppet: {
-          g, hipY, FEET, skin, col: cfg.top === "hivis" ? "#ff8a1c" : col, pants, shoeC, bottom: cfg.bottom, legW: bw, sleeve, band: extra.band, glove: extra.glove || null, knees: extra.knees || null,
+          // the body as it's drawn: the raised hem, and the smaller hands
+          g: Object.assign({}, g, { tH: tBot - g.tTop, hand: g.hand * HAND_K, lift: 0 }), hipY, FEET, skin, col: cfg.top === "hivis" ? "#ff8a1c" : topC, pants, shoeC, bottom: cfg.bottom, legW: bw, sleeve, band: extra.band, glove: extra.glove || null, knees: extra.knees || null,
           hairBack: hair.back || "",
           headSide: `${ear1}${head}<g transform="${turn}">${face}${eyewearSvg(cfg.eyewear, g)}</g>${hair.front}${headAcc}${gear.head || ""}`,
           headBack: headB,
@@ -1110,7 +1172,7 @@
           // a shoe with its ankle (where the leg comes in) at 0,0, toe pointing +x
           shoe: flip => `<g transform="translate(${flip ? 6 : -6} -12)">${shoe(shoeC, 0, 0, flip, cfg.shoes)}</g>`,
           // a hand in hand space (fingers up -y, wrist at +y), at the age's hand size
-          hand: (kind, c) => `<g transform="scale(${g.hand})">${handSvg(kind, c || skin, (12 / g.hand).toFixed(2))}</g>`,
+          hand: (kind, c) => `<g transform="scale(${(g.hand * HAND_K).toFixed(3)})">${handSvg(kind, c || skin, (12 / g.hand / HAND_K).toFixed(2))}</g>`,
           tube
         } };
       }
@@ -1214,7 +1276,7 @@
 .pa.hop .pa-body,.pa.cheer .pa-body{animation:pa-j-hd var(--jt) ease-in-out}
 @keyframes pa-j-hd{14%{transform:translateY(2px)}30%{transform:translateY(5px)}50%{transform:translateY(-5px)}68%{transform:translateY(-3px)}82%{transform:translateY(7px)}93%{transform:translateY(-1.5px)}}
 .pa.hop .pa-hs,.pa.cheer .pa-hs{animation:pa-j-hs var(--jt) ease-in-out}
-@keyframes pa-j-hs{16%{transform:translateY(-2px)}33%{transform:translateY(7px) scale(.96,1.05)}57%{transform:translateY(-8px) scale(1.07,.95)}72%{transform:translateY(-10px) scale(1.08,.94)}86%{transform:translateY(6px) scale(.98,1.03)}}
+@keyframes pa-j-hs{16%{transform:translateY(-2px)}33%{transform:translateY(7px) scale(.96,1.05)}57%{transform:translateY(-8px) scale(1.07,.95)}72%{transform:translateY(-10px) rotate(-1.6deg) scale(1.08,.94)}86%{transform:translateY(6px) rotate(2deg) scale(.98,1.03)}95%{transform:translateY(-2px) rotate(-.8deg)}}
 .pa.hop .pa-arm.dn:not(.nosway),.pa.cheer .pa-arm.dn:not(.nosway){animation:pa-j-al var(--jt) ease-in-out}
 .pa.hop .pa-arm.dn.r:not(.nosway),.pa.cheer .pa-arm.dn.r:not(.nosway){animation-name:pa-j-ar}
 @keyframes pa-j-al{16%{transform:rotate(-7deg)}34%{transform:rotate(4deg)}56%{transform:rotate(24deg)}70%{transform:rotate(18deg)}84%{transform:rotate(-6deg)}}
@@ -1424,10 +1486,10 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
     live.forEach(c => { if(!c.svg.isConnected){ live.delete(c); return; } if(!document.hidden) c.step(now); });
     if(!live.size){ clearInterval(ticker); ticker = null; }
   }
-  const SOLO_POSES = ["star", "rock", "cheer", "flex", "punch"];      // the moments a guitar player celebrates with a solo
-  const SOLO_MOVE = { star: "lean", rock: "bang", cheer: "groove", flex: "bang", punch: "lean" };      // ...and what they do up there
+  const SOLO_POSES = ["star", "rock", "cheer", "flex", "punch", "disco"];      // the moments a guitar player celebrates with a solo
+  const SOLO_MOVE = { star: "lean", rock: "bang", cheer: "groove", flex: "bang", punch: "lean", disco: "groove" };      // ...and what they do up there
   // how a character gets into a pose (a hop unless it says otherwise), and what the arms do once they're there
-  const ENTER = { wave: "leanin", hips: "leanin", peace: "leanin", thumbs: "nod", flex: "dig", punch: "dig" }, AFTER = { wave: "wavebig", cheer: "pump", star: "pump", punch: "pump", flex: "pump", rock: "bang" };
+  const ENTER = { wave: "leanin", hips: "leanin", peace: "leanin", thumbs: "nod", flex: "dig", punch: "dig", disco: "leanin" }, AFTER = { wave: "wavebig", disco: "groove", cheer: "pump", star: "pump", punch: "pump", flex: "pump", rock: "bang" };
   const FIDGET_MS = { hop: 680, cheer: 840, tilt: 1620, bob: 2080, bang: 1900, tap: 2380, shift: 2300, wavebig: 1680, pump: 1410, groove: 2010, lean: 2010, dig: 770, nod: 700, leanin: 860, toes: 1770, twirl: 860, fret: 1500 };
   // which fidgets suit which pose (repeats make one more likely)
   function fidgetsFor(cfg){
@@ -1436,6 +1498,7 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
     if(cfg.pose === "relax") return base.concat(["hips", "toes", "toes", "hop"]);
     if(cfg.pose === "wave") return base.concat(["wavebig", "wavebig", "wavebig"]);
     if(cfg.pose === "rock") return base.concat(["bang", "bang", "pump"]);
+    if(cfg.pose === "disco" || cfg.pose === "discol") return ["look", "bob"];
     if(["cheer", "thumbs", "peace", "star", "flex", "punch"].includes(cfg.pose)) return base.concat(["pump", "pump", "pump", "hop"]);
     return base;
   }
@@ -1490,6 +1553,7 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
     const busy2 = () => ["hurt", "atk", "ko", "lean", "groove"].some(c => svg.classList.contains(c));      // too busy to add a headbang
     const calm = () => FIDGETS.forEach(c => svg.classList.remove(c));
     let pool = fidgetsFor(cfg);
+    const waiting = opts.idle === "calm";       // a band standing on stage waiting to play: small moves only, one person at a time
     /* ---- from one pose to the next ----
        go(p) takes the arms, legs and guitar from wherever they are now to pose p, redrawing just those limbs each frame for under half a
        second: a small wind-up the other way, a quick swing, a little past the mark, then settle. The second arm runs a moment behind the
@@ -1516,7 +1580,7 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
     // a borrowed eyes/mouth preset for a game moment (face()), then back to the player's own. The change happens behind a blink.
     let tempFace = null, faceT = null, turn = 0;
     function putFace(){
-      const c = Object.assign({}, cfg, tempFace || {}), put = () => { q(".pa-eyes").innerHTML = eyesSvg(c.eyes, g, PAINT_BASE[cfg.mark] || cfg.skin, true); q(".pa-mouth").innerHTML = mouthOn(g, c.mouth); };
+      const c = Object.assign({}, cfg, tempFace || {}), put = () => { q(".pa-eyes").innerHTML = eyesSvg(c.eyes, g, PAINT_BASE[cfg.mark] || cfg.skin, true); q(".pa-mouth").innerHTML = mouthOn(g, c.mouth, PAINT_BASE[cfg.mark] || cfg.skin); };
       if(RM){ put(); return; }
       flick("blink", 130); later(() => { put(); flick("facein", 320); }, 75);
     }
@@ -1531,7 +1595,6 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
         later(() => svg.classList.remove("lookl", "lookr"), 1700); return; }
       flick(name, FIDGET_MS[name] || 1000);
     }
-    const waiting = opts.idle === "calm";       // a band standing on stage waiting to play: small moves only, one person at a time
     const pace = 0.85 + Math.random() * 0.5; let lastFidget = "";      // some people fidget more than others
     // a fidget this character didn't just do, and that nobody else has just started
     const pickFidget = now => { const o = (waiting ? WAITING[holding ? "play" : "stand"] : pool).filter(f => f === "look" || (f !== lastFidget && !(f === lastMove && now - lastMoveAt < 2500))), f = o.length ? o[Math.floor(Math.random() * o.length)] : pool[0];
@@ -1568,7 +1631,7 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
         const r = lastDance = (lastDance + 1 + Math.floor(Math.random() * 2)) % 3;
         if(r === 0){ flick("hop", 680); later(spin, 640); later(() => ctl.pose(holding ? "star" : "cheer", 2300), 1480); }
         else if(r === 1){ flick("groove", 2010); later(spin, 1960); later(() => ctl.pose(holding ? "rock" : "punch", 1900), 2800); }
-        else { ctl.pose(holding ? "cheer" : "flex", 2500); later(spin, 2560); later(() => { if(!ko) flick("hop", 680); }, 3420); } },
+        else { ctl.pose(holding ? "cheer" : "disco", 2500); later(spin, 2560); later(() => { if(!ko) flick("hop", 680); }, 3420); } },
       // a little jump, for when something changes (the editor uses it). The face stays as chosen.
       react(){ if(ko) return; calm(); flick("hop", 680); },
       fidget(name){ if(!ko && !busy()) fidget(name); },
@@ -1582,7 +1645,8 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
         if(shown !== name) go(name);
         const way = holding ? (name === "solo" ? (asked === "flex" || asked === "punch" ? "dig" : "hop") : "nod") : ENTER[name] || "hop", short = ms > 0 && ms < 1300, then = name === "solo" ? (short ? "bang" : SOLO_MOVE[asked]) : AFTER[name], n = ++turn;
         calm(); flick(way, FIDGET_MS[way]);
-        if(then && (!short || name === "solo")) later(() => { if(n === turn && shown === name && !ko && !busy()) flick(then, FIDGET_MS[then]); }, FIDGET_MS[way] - 60);
+        if(then && (!short || name === "solo")) later(() => { if(n === turn && shown === name && !ko && !busy()) { flick(then, FIDGET_MS[then]);
+          if(name === "disco" && !RM) [540, 1000].forEach((t, i) => later(() => { if(n === turn && shown.startsWith("disco") && !ko) go(i ? "disco" : "discol"); }, t)); } }, FIDGET_MS[way] - 60);
         if(ms > 0){ poseT = setTimeout(() => { timers.delete(poseT); poseT = null; if(!ko && shown !== cfg.pose) go(cfg.pose, true); }, ms); timers.add(poseT); }
       },
       /* face(eyes, mouth, ms): borrow one of the editor's eye and mouth presets for a moment (Dave, 15 Dec 2026), then go back
@@ -1733,7 +1797,7 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
     const g = AGES[norm(cfg).body], P = p => view === "back" ? Object.assign(norm(cfg), { pose: p }) : posed(cfg, p), ps = mixPose(poseState(P(a), g), poseState(P(b), g), u, g);
     return view === "back" ? PlayerArt.back(cfg, b, ps).svg : `<svg viewBox="0 0 400 400" xmlns="${NS}"><g>${build(Object.assign(P(b), { _ps: ps, _full: true }), false).svg}</g></svg>`; };
   // where a figure bends, in the 400-unit picture (y down the page)
-  PlayerArt.marks = cfg => { const g = AGES[norm(cfg).body]; return { neck: g.tTop, hip: g.tTop + g.tH - 10, ankle: FEET - 12 }; };
+  PlayerArt.marks = cfg => { const g = AGES[norm(cfg).body]; return { neck: g.tTop, hip: g.tTop + g.tH - (g.lift || 0) - 10, ankle: FEET - 12 }; };
   PlayerArt.svg = (cfg, view, pose) => { cfg = norm(cfg); if(INSTRUMENTS.includes(cfg.gear)) cfg.pose = pose && SOLO_POSES.includes(pose) ? "solo" : "hold"; else if(pose && POSES[pose]) cfg.pose = pose; return `<svg viewBox="${viewBox(cfg, view)}" xmlns="${NS}"><g>${build(cfg, false).svg}</g></svg>`; };
   // one item of clothing on its own (part = "top" | "bottom" | "shoes" | "neck"), framed to fit, for the outfit menu
   PlayerArt.item = (cfg, part) => {
@@ -1765,8 +1829,8 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
   PlayerArt.gear = (kind, c) => {
     if(kind === "none") return `<svg viewBox="0 0 100 100" xmlns="${NS}"><g fill="none" stroke="#c9c2b2" stroke-width="7" stroke-linecap="round"><circle cx="50" cy="50" r="24"/><path d="M33 67 L67 33"/></g></svg>`;
     if(kind === "mic") return `<svg viewBox="0 0 100 100" xmlns="${NS}"><g ${ST} stroke-width="4"><path d="M50 58 V84 M36 86 H64" fill="none" stroke-width="5"/><path d="M34 44 Q34 62 50 62 Q66 62 66 44" fill="none"/><rect x="40" y="14" width="20" height="40" rx="10" fill="#3a3a3d"/><path d="M41 26 H59 M41 33 H59 M41 40 H59" stroke="#9a958e" stroke-width="2"/></g></svg>`;
-    const sz = INSTR_SIZE[kind] || 1;
-    return `<svg viewBox="-82 -168 236 236" xmlns="${NS}"><g transform="rotate(-45) scale(${(0.86 / sz).toFixed(3)})">${instrumentSvg(kind, c || "#e8433f")}</g></svg>`;
+    const k = { bass: 0.82, ukulele: 0.92, doubleneck: 0.8, diamondneck: 0.8, flyingv: 0.84, goldv: 0.84 }[kind] || 0.9;      // each fills the frame
+    return `<svg viewBox="-82 -168 236 236" xmlns="${NS}"><g transform="translate(${kind === "bass" ? -4 : 4} -10) rotate(-45) scale(${k})">${instrumentSvg(kind, c || "#e8433f")}</g></svg>`;
   };
   PlayerArt.options = OPTIONS;
   // the student's own character beside a game (waves hello), and one inside a celebration popup holding a moment's pose
@@ -1778,7 +1842,7 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
   // which pose each game moment uses (all poses stay friendly: there is no sad or losing pose)
   PlayerArt.MOMENTS = { hello: "wave", wait: "hips", start: "thumbs", hit: "thumbs", streak: "flex", comeback: "flex", best: "star", win: "rock", cheer: "cheer", done: "peace" };
   // big moments (a streak, a win) take turns through these, so the same pose doesn't fire every time
-  PlayerArt.CELEBRATE = ["flex", "rock", "star", "cheer", "punch"];
+  PlayerArt.CELEBRATE = ["flex", "rock", "star", "cheer", "punch", "disco"];
   /* Faces for game moments, borrowed from the editor's presets for a second or so (Dave, 15 Dec 2026). Good moments only:
      a miss or a loss never changes the face. [eyes, mouth]; null keeps the player's own. */
   PlayerArt.FACES = {
@@ -1787,8 +1851,8 @@ ${beats("pa-pumpl", [0.8, 1, 1, 0.6], k => `rotate(${r2(-5 * k)}deg)`, k => `rot
     streak:   [["wide", "grin"], ["happy", "tongue"], ["wide", "open"], ["wink", "grin"]],
     comeback: [["grumpy", "grin"], ["sly", "grin"], ["grumpy", "smirk"]],
     surprise: [["wide", "wow"], ["wide", "open"]],
-    win:      [["happy", "grin"], ["happy", "tongue"], ["wink", "tongue"], ["wide", "grin"]],
-    dance:    [["wink", "tongue"], ["happy", "tongue"], ["sleepy", "grin"]]
+    win:      [["happy", "grin"], ["happy", "open"], ["wink", "open"], ["wide", "grin"]],
+    dance:    [["wink", "tongue"], ["happy", "tongue"], ["wink", "grin"]]
   };
   PlayerArt.celebrate = (() => { let last = ""; return () => { const o = PlayerArt.CELEBRATE.filter(p => p !== last); last = o[Math.floor(Math.random() * o.length)]; return last; }; })();
   PlayerArt.presets = [];
