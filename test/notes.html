@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFB805">
+<meta name="theme-color" content="#FBF7EF">
 <meta name="color-scheme" content="light">
 <title>Note Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,11 +106,18 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
   #game .stage{padding:0 110px 0 40px;min-height:34px}      /* clear of the bug button (bottom left) and Stop */
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pips i{height:12px;border:2px solid #26211f;background:#fff}#rankNum{background:#fff;border:3px solid #26211f}.pips i.now{background:#fff;border-width:3px}
+.goal{font-size:16px;background:none;padding:0}.rankTop,.top,.lbl{font-size:16px}.key,.link{font-size:16px}#timer{height:12px;border:2px solid #26211f;background:#fff}#status{text-align:center}#prompt .nm{background:#fff;border:4px solid #26211f}
+#start .big{margin-top:12px}.pick button{border-width:3px}.pick button.on{background:#fff}
+@media (orientation:portrait) and (max-width:600px){body.playing #place{display:none}}
+@media (orientation:landscape) and (max-height:520px){body.playing .slim,body.playing #place{display:none}}
 </style>
+<link rel="stylesheet" href="fma-place.css?v=1">
 </head>
-<body class="fma">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Note Finder</h1><a class="fma-back" href="./">Games</a></div></div>
+<body class="fma placed">
+<header class="slim"><div><a class="bk" href="./">Games</a><h1>Note Finder</h1></div></header>
 <div id="app">
+  <div id="place"><div id="buddy"></div></div>
 
   <section class="card" id="start">
     <div class="rankTop"><span id="rankNum"></span><span id="rankOf"></span></div>
@@ -145,7 +152,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
     <svg id="sky" viewBox="0 0 1000 330" hidden></svg>
     <svg id="board" viewBox="0 0 1000 270"></svg>
     <div id="names"></div>
-    <div class="stage"><div class="buddy" id="buddy"></div><div style="flex:1"><div id="status"></div><div id="meter"><i id="lvl"></i></div></div></div>
+    <div class="stage"><div style="flex:1"><div id="status"></div><div id="meter"><i id="lvl"></i></div></div></div>
     <div style="display:flex;gap:10px;margin-top:12px"><button class="ghost" id="quit" style="flex:1;min-height:44px">Stop</button></div>
   </section>
 
@@ -168,6 +175,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
 <script src="fma-picks.js?v=13"></script>
+<script src="fma-place.js?v=1"></script>
 <script>
 /* ============================================================
    Note Finder, for every instrument (fmaInstrument: guitar, bass or piano).
@@ -370,7 +378,8 @@ let iv = 0;
 
 /* ---------- the round ---------- */
 const R = { qs: [], qi: -1, score: 0, right: 0, times: [], q: null, t0: 0, tries: 0, busy: false, run: 0 };
-let buddy = null, timerRaf = 0;
+FMAPlace($("place"), PIANO ? "keys" : "neck");
+let timerRaf = 0; const buddy = PlayerArt.buddy($("buddy"));
 // A round: in a level of 12 notes or fewer, every note once, then the spare questions go to notes not known yet. In a
 // bigger level, notes not known yet first (yellow ones before ones never asked), then known ones for review.
 function pickSpots(){
@@ -406,12 +415,12 @@ async function start(){
   const C = P.mode === "catch";
   $("sky").toggleAttribute("hidden", !C);      // an svg has no .hidden property
   $("hearts").hidden = !C; $("timer").hidden = $("prompt").hidden = C; $("board").classList.toggle("tap", C);
-  if (C) { $("names").hidden = true; $("meter").hidden = true; if (!buddy) buddy = PlayerArt.buddy($("buddy")); else buddy.moment("start", 1200); return catchStart(); }
+  if (C) { $("names").hidden = true; $("meter").hidden = true; buddy.moment("start", 1200); return catchStart(); }
   const lv = LEVELS[P.level - 1], twelve = lv.pcs.length > 7 || lv.pcs === BLACK;
   $("names").hidden = P.mode !== "name"; $("names").className = twelve ? "twelve" : "";
   $("names").innerHTML = (twelve ? [...Array(12).keys()] : NATURAL).map(pc => `<button data-pc="${pc}">${twelve ? NAT[pc].replace("/", "<br>") : NAT[pc]}</button>`).join("");
   $("meter").hidden = P.mode !== "find";
-  if (!buddy) buddy = PlayerArt.buddy($("buddy")); else buddy.moment("start", 1200);
+  buddy.moment("start", 1200);
   next();
   cancelAnimationFrame(timerRaf); tickTimer();
 }

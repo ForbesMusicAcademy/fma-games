@@ -1,0 +1,22 @@
+/* The look Song Packs has (a slim cream header, a scene with your character in it, ink-outlined cards), for the smaller pages:
+   Groove Lab, Band League, Note Finder and Song Practice (31 Dec 2026). Load it after the page's own <style>; the scenes are in fma-place.js. */
+body.placed{--card:#FBF7EF;--fg:#26211f;--line:#E8E1D2;background:#fff;color:var(--fg);padding-top:0}
+html:has(body.placed){background:#fff}
+.placed .slim{display:block;align-self:stretch;margin:0 -16px 10px;background:#FBF7EF;border-bottom:3px solid #26211f;padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
+.placed .slim>div{max-width:var(--fma-width,900px);margin:0 auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.placed .slim h1{flex:1;min-width:0;margin:0;font-family:var(--head);font-weight:900;font-size:20px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.placed #place{position:relative;flex:none;height:clamp(180px,30vh,290px);border:4px solid #26211f;border-radius:22px;overflow:hidden;background:#6B93A8;isolation:isolate}
+.placed #place svg.sc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.placed #place #buddy{position:absolute;left:50%;bottom:1%;height:74%;width:auto;aspect-ratio:1;margin:0;transform:translateX(-50%)}
+.placed.busy #place{height:clamp(104px,15vh,220px)}
+.placed .card{background:#FBF7EF;border:4px solid #26211f;border-radius:22px;box-shadow:none}
+.placed .card h2{font-size:26px}
+/* three slow movements at most, and none when they're off screen or less movement is asked for */
+#place .bub{transform-box:fill-box;transform-origin:50% 100%;animation:fpb 5s var(--d,0s) ease-in infinite}@keyframes fpb{0%{transform:translateY(0) scale(.3);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-46px) scale(1);opacity:0}}
+#place .wave{animation:fpw 7s linear infinite}@keyframes fpw{to{transform:translateX(-120px)}}
+#place .drift{animation:fpd 18s ease-in-out infinite alternate}@keyframes fpd{to{transform:translateX(44px)}}
+#place .sway{transform-box:fill-box;transform-origin:50% 100%;animation:fps 5s ease-in-out infinite alternate}@keyframes fps{from{transform:rotate(-1.4deg)}to{transform:rotate(1.6deg)}}
+#place .flame{transform-box:fill-box;transform-origin:50% 100%;animation:fpf 1.9s ease-in-out infinite alternate}@keyframes fpf{to{transform:scale(.93,1.1) skewX(3deg)}}
+#place.off *{animation-play-state:paused!important}
+@media(max-height:520px){.placed .slim{padding-top:0;padding-bottom:0;margin-bottom:6px}.placed #place{height:120px}.placed.busy #place{display:none}.placed #place #buddy{height:92%}}
+@media(prefers-reduced-motion:reduce){#place *{animation:none!important}}

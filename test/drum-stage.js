@@ -67,8 +67,8 @@ void main(){
   vP = vec3(aWho.x + x, aWho.y + y, aWho.z); gl_Position = projectionMatrix * viewMatrix * vec4(vP + position * aTall, 1.);
 }`;
 const CROWD_F = CrowdArt.F + `
-uniform sampler2D uT; uniform vec3 uL[${NL}]; uniform vec3 uC[${NL}]; uniform float uGlow; varying vec2 vUv; varying vec3 vP;
-void main(){ vec4 c = texture2D(uT, vUv); if(c.a < .05) discard; float far = clamp((-vP.z - 6.) / 16., 0., 1.);
+uniform vec3 uL[${NL}]; uniform vec3 uC[${NL}]; uniform float uGlow; varying vec3 vP;
+void main(){ vec4 c = crowd(); if(c.a < .05) discard; float far = clamp((-vP.z - 6.) / 16., 0., 1.);
   vec3 l = mix(vec3(.62, .56, .72), vec3(.13, .14, .3), sqrt(far)) * uGlow;                 // spill from the stage, fading into the night
   for(int i = 0; i < ${NL}; i++){ vec2 d = vec2(vP.x - uL[i].x, (vP.z - uL[i].y) * .7); l += uC[i] * uL[i].z * exp(-dot(d, d) / 3.2); }
   gl_FragColor = vec4(dress(c.rgb) * l + vec3(.004, .005, .022) * far, c.a);
@@ -76,14 +76,14 @@ void main(){ vec4 c = texture2D(uT, vUv); if(c.a < .05) discard; float far = cla
 }`;
 // dots of light: stars, phones held up, confetti and fireworks
 const DOT_V = `
-attribute vec3 aCol; attribute vec4 aD; uniform float uTime, uB, uScale, uOn; varying vec3 vC; varying float vA;
-void main(){ vec3 p = position; float s = aD.x, k = aD.w; vA = 1.;
+attribute vec3 aCol; attribute vec4 aD; uniform float uTime, uB, uScale, uOn; varying vec3 vC; varying float vA, vR;
+void main(){ vec3 p = position; vR = 0.; float s = aD.x, k = aD.w; vA = 1.;
   if(k < .5) vA = .55 + .45 * sin(uTime * (1. + aD.y * 2.) + aD.y * 40.);                                      // star
   else if(k < 1.5){ p.x += .09 * sin(uB * 1.5708 + aD.y * 6.); vA = .9 * uOn; }                                 // phone
-  else if(k < 2.5){ float t = uTime - aD.y * .5; p += vec3(sin(t * 3. + aD.z * 30.) * .25, 1.4 * min(t, .5) - max(t - .3, 0.) * (.7 + aD.z * .5), 0.); vA = step(0., t) * (1. - smoothstep(4., 5.5, t)); s *= .55 + .45 * abs(sin(t * 7. + aD.z * 20.)); }   // confetti
+  else if(k < 2.5){ float t = uTime - aD.y * .5; p += vec3(sin(t * 3. + aD.z * 30.) * .25, 1.4 * min(t, .5) - max(t - .3, 0.) * (.7 + aD.z * .5), 0.); vA = step(0., t) * (1. - smoothstep(4., 5.5, t)); vR = 1. + aD.z * 40. + t * (3. + aD.y * 5.); s *= 1.5; }   // confetti
   vC = aCol; vec4 q = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; gl_PointSize = max(1.5, s * uScale / -q.z);
 }`;
-const DOT_F = `varying vec3 vC; varying float vA; uniform float uSoft; void main(){ float d = length(gl_PointCoord - .5) * 2., a = mix(1., smoothstep(1., .1, d), uSoft) * vA; if(a < .01) discard; gl_FragColor = vec4(vC, a);
+const DOT_F = CrowdArt.PAPER + `varying vec3 vC; varying float vA, vR; uniform float uSoft; void main(){ float d = length(gl_PointCoord - .5) * 2., a = mix(1., smoothstep(1., .1, d), uSoft) * vA; if(vR > 0.) a *= paper(gl_PointCoord, vR); if(a < .01) discard; gl_FragColor = vec4(vC, a);
   #include <colorspace_fragment>
 }`;
 
@@ -118,12 +118,12 @@ function make(scene, set, without){ set %= 6;
 
   /* ---------- the crowd ---------- */
   const sh = CrowdArt.sheet("front"), next = CrowdArt.dress(sh, 5150 + set * 77), rows = 18 + set * 2, L = Array.from({ length: NL }, () => new T.Vector3(0, -10, 0)), C = Array.from({ length: NL }, (_, i) => new T.Color(FMA[i % 3]));
-  const U = { uT: { value: sh.t }, uRows: { value: sh.rows }, uB: { value: 0 }, uH: { value: 0 }, uWild: { value: 0 }, uOn: { value: 0 }, uCalm: { value: 1 }, uSurf: { value: new T.Vector3() }, uL: { value: L }, uC: { value: C }, uGlow: { value: 1 } };
+  const U = { ...CrowdArt.uniforms(sh), uRows: { value: sh.rows }, uB: { value: 0 }, uH: { value: 0 }, uWild: { value: 0 }, uOn: { value: 0 }, uCalm: { value: 1 }, uSurf: { value: new T.Vector3() }, uL: { value: L }, uC: { value: C }, uGlow: { value: 1 } };
   const quad = new T.PlaneGeometry(1, 1); quad.translate(0, .5 - 30 / FIG, 0);                // feet at the origin
   const crowdM = new T.ShaderMaterial({ uniforms: U, vertexShader: CROWD_V, fragmentShader: CROWD_F, transparent: true, depthWrite: false }), rowZ = r => -6.15 - r * .74 - r * r * .012, rowY = r => PIT + r * .078;
   const heads = [];
   for(let r = 0; r < rows; r++){
-    const z = rowZ(r), half = (-z + .62) * 1.2, n = Math.round(half * 2 / .68), W = new Float32Array(n * 4), H = new Float32Array(n * 4), folk = next(n);
+    const z = rowZ(r), half = (-z + .62) * 1.2, n = Math.round(half * 2 / .68), W = new Float32Array(n * 4), H = new Float32Array(n * 4), folk = next(n, r < 14);
     for(let i = 0; i < n; i++){ const x = (i - (n - 1) / 2) * .68 + (r % 2 ? .34 : 0) + (rnd.r() - .5) * .4, y = rowY(r) + (rnd.r() - .5) * .09, tall = folk.high[i];
       W.set([x, y, z + (rnd.r() - .5) * .3, folk.look[i]], i * 4); H.set([rnd.r() * .24, .06 + rnd.r() * .1, Math.floor(rnd.r() * 4), rnd.r()], i * 4); heads.push([x, y + tall, z]); }
     const g = new T.InstancedBufferGeometry(); g.index = quad.index; g.setAttribute("position", quad.attributes.position); g.setAttribute("uv", quad.attributes.uv); g.instanceCount = n;
@@ -150,14 +150,14 @@ function make(scene, set, without){ set %= 6;
     [-.45, .45].forEach(x => { const l = new T.Mesh(new T.BoxGeometry(.04, .74, .04), ink); l.position.set(x, -.4, 0); kb.add(l); }); }
   // security in the pit, watching the crowd, the word across their backs
   const badge = `<g transform="translate(200 236)"><rect x="-40" y="-13" width="80" height="24" rx="3" fill="#feaa00"/><text y="6" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="15.5" textLength="72" lengthAdjust="spacingAndGlyphs" fill="#2b2626">SECURITY</text></g>`;
-  const guards = [["#9b6a45", "buzz", "none", -5.15], ["#f6c9a2", "none", "none", -1.55], ["#6d4730", "crop", "cap", 1.5], ["#e5ab7f", "bun", "none", 4.1]].map(([s, h, a, x]) => person({ rest: PlayerArt.back(guard(s, h, a), "hips").svg.replace(/<\/g><\/svg>$/, badge + "</g></svg>") }, 1.8, x, PIT + .05, -4.75, 0xd6d0ea, 384));
+  const guards = [["#9b6a45", "buzz", "none", -5.15], ["#f6c9a2", "none", "none", -1.55], ["#6d4730", "crop", "cap", 1.5], ["#e5ab7f", "bun", "none", 4.1]].map(([s, h, a, x]) => person({ rest: PlayerArt.back(guard(s, h, a), "hips").svg.replace(/<\/g><\/svg>$/, badge + "</g></svg>") }, 1.8, x, PIT + .05, -4.75, 0xd6d0ea, 512));
   // somebody up on a friend's shoulders: the rider behind the friend's head, their legs over the front
   const pr = pickr(31 + set), pair = i => { const low = Object.assign(fan(200 + i * 7, pr), { body: "adult", acc: "none" }), top = Object.assign(fan(300 + i * 5, pr), { body: i % 2 ? "teen" : "kid" }), k = i % 2 ? .82 : .74, leg = sg => { const d = `M${200 + sg * 34} 338 C${200 + sg * 86} 330 ${200 + sg * 88} 400 ${200 + sg * 34} 462`; return `<path d="${d}" fill="none" stroke="#26211f" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${top.pants}" stroke-width="18" stroke-linecap="round"/><ellipse cx="${200 + sg * 32}" cy="470" rx="17" ry="14" fill="#fff" stroke="#26211f" stroke-width="6"/>`; };
     const both = (pose, u) => `<svg viewBox="0 0 400 640" xmlns="http://www.w3.org/2000/svg"><g transform="translate(${200 - 200 * k} ${346 - 276 * k}) scale(${k})">${inner(u ? PlayerArt.between(top, "wave", pose, u) : art(top, pose))}</g><g transform="translate(0 240)">${inner(art(low, "hips"))}</g>${leg(-1)}${leg(1)}</svg>`;
     const to = i % 2 ? "rock" : "cheer"; return { rest: both("wave"), up: both(to), a1: both(to, .36), a2: both(to, .74), a3: both(to, 1.07) }; };
-  const rides = [[-2.2, 1], [1.75, 1], [-6.0, 2], [6.2, 2], [4.2, 4]].slice(0, 4 + (set > 2)).map(([x, r], i) => Object.assign(person(pair(i), TALL.adult * 1.14, x, rowY(r) + .22, rowZ(r) + .08, 0xf0eafc, 256, 410), { off: i * .21, r }));
+  const rides = [[-2.2, 1], [1.75, 1], [-6.0, 2], [6.2, 2], [4.2, 4]].slice(0, 4 + (set > 2)).map(([x, r], i) => Object.assign(person(pair(0xf0eafc, 448, 717), x, rowY(r) + .22, rowZ(r) + .08, 0xf0eafc, 256, 410), { off: i * .21, r }));
   // crowd surfers: passed along on everybody's hands, one at a time
-  const surfers = [0, 1].map(i => { const c = Object.assign(fan(400 + i * 9, pr), { body: i ? "adult" : "teen", acc: "none", mouth: "grin", eyes: "happy" }), o = person({ rest: art(c, "star") }, TALL[c.body], 0, 0, rowZ(2) + .1, 0xffffff, 384); return o; });
+  const surfers = [0, 1].map(i => { const c = Object.assign(fan(400 + i * 9, pr), { body: i ? "adult" : "teen", acc: "none", mouth: "grin", eyes: "happy" }), o = person({ rest: art(c, "star") }, TALL[c.body], 0, 0, rowZ(2) + .1, 0xffffff, 640); return o; });
 
   /* ---------- beach balls ---------- */
   const ballT = own(tex(canvas(256, 128, (x, w, h) => { ["#e8433f", "#ffffff", "#feaa00", "#ffffff", "#8ecae6", "#ffffff", "#cd499d", "#ffffff"].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * 32, 0, 33, h); }); x.fillStyle = "#fff"; x.fillRect(0, 0, w, 10); x.fillRect(0, h - 10, w, 10); })));

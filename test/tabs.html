@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFB805">
+<meta name="theme-color" content="#FBF7EF">
 <meta name="color-scheme" content="light">
 <title>Song Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,31 +88,33 @@ body.wait .at-cursor-bar,body.wait .at-cursor-beat{display:none}   /* learning m
 #result .ghost{width:100%;min-height:50px;margin-top:10px;font-size:17px}
 @keyframes pop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
 a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;white-space:nowrap}
+#list .song{border:3px solid #26211f;box-shadow:none;border-radius:18px;min-height:66px}.song .lv{font-size:15px;background:none;color:var(--muted);padding:0}
+#wrap{border:3px solid #26211f}#lvl{height:12px;border:2px solid #26211f;background:#fff}#bars,#latBox{font-size:16px}#result .need{background:none;padding:0}
+#menu .tip{margin:0 2px 12px;font-weight:600;color:var(--muted)}
+body.open .slim a.bk,body:not(.open) #back{display:none}
 </style>
+<link rel="stylesheet" href="fma-place.css?v=1">
 </head>
-<body class="fma wait">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Song Practice</h1><a class="fma-back" href="./">Games</a></div></div>
+<body class="fma wait placed">
+<header class="slim"><div><a class="bk" href="./">Games</a><button class="bk" id="back">Songs</button><h1>Song Practice</h1></div></header>
 <div id="app">
+  <div id="place"><div id="buddy"></div></div>
 
   <!-- 1. the song list -->
   <section id="menu">
-    <div class="card" style="margin-bottom:14px">
-      <h2>Play the tab, note by note</h2>
-      <p>The tab waits for each right note. Tune up first!</p>
-    </div>
+    <p class="tip">The tab waits for each right note. Tune up first!</p>
     <div id="list" style="display:flex;flex-direction:column;gap:12px"></div>
     <p id="listErr" style="color:var(--bad);font-weight:700" hidden></p>
   </section>
 
   <!-- 2. one song -->
   <section id="player" class="card" hidden>
-    <div id="top"><button class="bk" id="back">Songs</button><h2 id="title"></h2><span id="score"></span></div>
+    <div id="top"><h2 id="title"></h2><span id="score"></span></div>
     <div id="wrap"><div id="at"></div><div id="msg">Loading tab…</div><div id="count"></div></div>
     <div class="row" id="hearRow"><span id="heard">Hearing: –</span><span id="lvl"><i></i></span><span id="bars"></span></div>
     <div id="last"></div>
     <div id="setup">
     <div class="row">
-      <div id="buddy" style="width:72px;height:72px;flex:none;margin:-10px -4px -6px -8px"></div>
       <button class="big play" id="go" style="flex:2">Start</button>
       <button class="ghost" id="dia" style="flex:1;min-height:56px;border-radius:16px;font-size:17px;white-space:nowrap;padding:0 8px"></button>
       <button class="ghost" id="listen" style="flex:1;min-height:56px;border-radius:16px;font-size:17px;white-space:nowrap;padding:0 8px">► Listen</button>
@@ -127,6 +129,7 @@ a.menu{color:var(--muted);font-weight:700;text-decoration:none;border:2px solid 
 </div>
 
 
+<script src="fma-place.js?v=1"></script>
 <script src="fma-student.js?v=25"></script>
 <script src="fma-icons.js?v=1"></script>
 <script src="fma-midi.js?v=2"></script>
@@ -368,7 +371,8 @@ function waitJudge(){
   if (!finished && !finishing && idx >= expected.length) { finishing = true; setTimeout(finish, 500); }
 }
 /* DIAMOND: judged against the beat as well. */
-let buddy = null, buddyRun = 0;          // your character beside the Start button, and notes right in a row
+FMAPlace($("place"), "camp");
+let buddyRun = 0; const buddy = PlayerArt.buddy($("buddy"));          // your character beside the Start button, and notes right in a row
 function mark(e, cls, text){
   e.res = { cls, text }; paint(e, cls); stats[cls]++; stats.done++;
   buddyRun = cls === "hit" ? buddyRun + 1 : 0;
@@ -605,12 +609,12 @@ $("lm").onclick = () => setLat(lat - 0.01); $("lp").onclick = () => setLat(lat +
 function setLat(v){ lat = Math.max(0, Math.min(0.4, v)); $("lat").textContent = Math.round(lat * 1000) + " ms"; try { localStorage.setItem("tabListenLatency", lat); } catch (e) {} }
 setLat(lat);
 
-function goMenu(){ stopListen(); stopRun(); $("player").hidden = true; $("menu").hidden = false; drawList(); window.scrollTo(0, 0); }
+function goMenu(){ stopListen(); stopRun(); $("player").hidden = true; $("menu").hidden = false; document.body.classList.remove("busy", "open"); drawList(); window.scrollTo(0, 0); }
 $("back").onclick = goMenu;
 function openSong(s){
   stopListen(); cur = s; trackNo = s.track || 0; expected = []; ready = ready && !!api; $("listen").disabled = true;
   $("menu").hidden = true; $("player").hidden = false; $("title").textContent = s.title;
-  if (!buddy) buddy = PlayerArt.buddy($("buddy"));
+  document.body.classList.add("busy", "open");
   $("msg").style.display = "flex"; $("msg").textContent = "Loading tab…"; $("go").disabled = true;
   waitMode = true; document.body.classList.add("wait"); $("latBox").hidden = true; stopRun(); refreshButtons();
   const url = "songs/" + encodeURIComponent(s.file);

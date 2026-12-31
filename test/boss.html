@@ -180,6 +180,7 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
 <script src="fma-world.js?v=1"></script>
+<script src="boss-places.js?v=1"></script>
 <script src="fma-tour.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
@@ -197,7 +198,7 @@ function standAll(){
   actors.forEach(a => { const w = Math.min(a.w * k, H * .92, W * .5), at = Math.max(w * .42, Math.min(W - w * .42, a.x * k - left));
     a.el.style.width = w + "px"; a.el.style.left = (at - w / 2) + "px"; a.el.style.bottom = (a.y * k + (a.lift || 0)) + "px"; });
 }
-function look(at){ pan = at; const s = $("yard").querySelector("svg.sc"); if(s) s.setAttribute("preserveAspectRatio", (at ? "xMid" : "xMin") + "YMax slice"); standAll(); }
+function look(at){ pan = at; $("yard").querySelectorAll("svg.sc:not(.place)").forEach(s => s.setAttribute("preserveAspectRatio", (at ? "xMid" : "xMin") + "YMax slice")); standAll(); }
 new ResizeObserver(standAll).observe($("yard"));
 // "Easy-G" never breaks across two lines
 const nb = t => String(t).replace(/Easy-(?=[A-G])/g, "Easy\u2060-\u2060");
@@ -259,7 +260,7 @@ const LINES = {
   smoke: { intro:["I'm the headliner, kid!", "Lights! Smoke! Boss fight!"], taunt:["Puff! Can't see you!", "Smoke in your eyes!"], rage:["FULL STAGE SHOW!", "More smoke! More lights!"], lose:["The show... is over...", "Lights out!"], win:["The crowd loves ME!"] }
 };
 const pickLine = (boss, k) => { const l = (LINES[boss] || LINES.amp)[k]; return l[Math.floor(Math.random() * l.length)]; };
-let yard = null, screen = "tour";
+let yard = null, screen = "tour", places = null;
 const wide = () => matchMedia("(min-width:700px) and (orientation:landscape)").matches;
 const say = (text, ms) => { $("yard").querySelectorAll(".bubble").forEach(b => b.remove()); const b = document.createElement("div"); b.className = "bubble"; b.textContent = text; $("yard").append(b); setTimeout(() => b.remove(), ms || 1800); };
 
@@ -358,10 +359,10 @@ function setHp(){
 const later = (fn, ms) => { const id = G.id; setTimeout(() => { if(G.id === id) fn(); }, ms); };      // forgotten if another fight has started
 function startFight(){
   buildFight(); G.id = {};
-  Object.assign(G, { on:true, idx:-9, from:0, hit:false, hits:0, outcomes:[], sounded:[], over:0, done:false, paused:false, misses:0, bossHp:G.maxHp, raged:false, down:false });
+  Object.assign(G, { on:true, idx:-9, from:0, hit:false, hits:0, outcomes:[], sounded:[], over:0, done:false, paused:false, misses:0, bossHp:G.maxHp, raged:false, last:false, down:false });
   // a rare golden boss once you've beaten this song, or the golden rematch the tour offered
   G.gold = !!G.offer || (!SIM && !!wonOf(song.id).any && Math.random() < GOLD_CHANCE);
-  won3 = false; look(.5); yard.sky("night").lift(0); art = BossArt($("bimg"), { kind:boss, gold:G.gold }); $("bimg").hidden = false;
+  won3 = false; look(.5); yard.sky("night").lift(0); places.go(boss).fight(true); art = BossArt($("bimg"), { kind:boss, gold:G.gold }); $("bimg").hidden = false;
   me = Player.get(); pArt = PlayerArt($("pimg"), me);
   $("pname").textContent = me.name || "You"; $("bname").textContent = FMABoss.name(boss);
   $("streak").innerHTML = ""; streak = FMAStreak($("streak"), { steps: [4, 8, 12], under: true, onMult: (m, base) => yard.lift(base - 1) });
@@ -369,7 +370,7 @@ function startFight(){
   sndStart(SPEEDS.find(x => x.k === S.speed).bpm, S.back, 0);
   show("card"); setChord(0); $("status").textContent = "Get ready";
   if(watch && !det.keysOnly && !SIM) watch.on();
-  later(() => { pArt.pose(PlayerArt.MOMENTS.start, 1800); pArt.mood("ready", 1800); say(G.gold ? "I'm golden today!" : pickLine(boss, "intro"), 2200); }, 350);
+  later(() => { pArt.pose(PlayerArt.MOMENTS.start, 1800); pArt.mood("ready", 1800); say(G.gold ? "I'm golden today!" : pickLine(boss, "intro"), 2200); places.lunge($("bimg")); }, 350);
 }
 /* Something stopped the fight that wasn't the player's fault (silence: FMAHear.watch; or the page was hidden). The music stops,
    and it starts again with a count-in from the first bar we heard nothing in: those bars and hearts come back. */
@@ -429,12 +430,16 @@ function miss(){
   G.misses++; streak.miss(); setHp(); pArt.oops(); $("status").textContent = "Next one";      // misses get the smallest reaction (Dave, 15 Dec 2026)
   if(G.misses > G.spare && !G.down){ G.done = true; sndStop(); later(() => finish(), 900); }
 }
+/* The boss's big attack: at half its hearts, and once more near the end. The player always jumps it. It costs nothing, so nobody is
+   punished for playing well, and it never follows a miss. */
+const bigAttack = wait => later(() => { if(G.on && !G.done && !G.down && !G.paused) places.attack({ kind:boss, boss:$("bimg"), player:$("pimg"), art, me:pArt }); }, wait);
 function landHit(){
   G.hit = true; G.hits++; G.bossHp = Math.max(0, G.bossHp - 1); streak.hit();
   const big = [4, 8, 12].includes(streak.streak);
   setHp(); art.setDamage(1 - G.bossHp / G.maxHp); art.hit(big ? 2 : 1); $("card").classList.add("hit"); $("status").textContent = "Hit!";
   pArt.pose(big ? PlayerArt.celebrate() : PlayerArt.MOMENTS.hit, 1100); pArt.mood(big ? "streak" : "hit", big ? 1300 : 700); pArt.attack(1);
-  if(!G.raged && G.bossHp > 0 && G.bossHp <= G.maxHp / 2){ G.raged = true; art.rage(); later(() => { if(!G.down) say(pickLine(boss, "rage"), 1700); }, 450); }
+  if(!G.raged && G.bossHp > 0 && G.bossHp <= G.maxHp / 2){ G.raged = true; art.rage(); later(() => { if(!G.down) say(pickLine(boss, "rage"), 1700); }, 450); bigAttack(1300); }
+  else if(G.raged && !G.last && G.bossHp > 0 && G.bossHp <= G.maxHp / 4){ G.last = true; bigAttack(900); }
   if(G.bossHp <= 0 && !G.down){       // boss down: the fight (and the practice clock) stops here
     G.down = true; G.done = true; G.outcomes[G.idx] = true; sndStop(); if(watch) watch.off(); art.die(); say(pickLine(boss, "lose"), 1600);
     later(() => { pArt.pose(PlayerArt.celebrate(), 1500); pArt.cheer(); pArt.mood("win", 1800); }, 500); later(() => finish(), 2300);
@@ -488,7 +493,7 @@ function finish(quit){
   const newBadge = win && lvl !== "any" && !wasBadge, newDia = stars === 4 && bestBefore < 4;
   art = BossArt($("bimg"), { kind:boss, gold:G.gold }); art.setDamage(1 - G.bossHp / G.maxHp); if(win) art.die();
   $("bimg").hidden = won3 = beaten; look(beaten && [1, 2, 7].includes(now.piece) ? 0 : .5);            // the boss has gone, and what it left behind is on the stage
-  yard.pieces(pieces0).lift(win ? 2 : 0);
+  yard.pieces(pieces0).lift(win ? 2 : 0); places.go(beaten ? null : boss).fight(false);       // a prize lands on the player's own stage
   const card = win && !beaten && lvl !== "any";           // the score card carries the stars, except after root notes
   $("endStars").hidden = !win || beaten || card;
   $("endStars").innerHTML = stars === 4 ? `<img class="got" src="diamond.svg" alt="Diamond: no misses">` : [1, 2, 3].map(i => STAR(i <= stars, i)).join("");
@@ -588,6 +593,7 @@ const winPips = b => Array.from({ length: b.need }, (_, i) => `<i class="${i < b
 const TICK = `<svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.500" fill="#4FA04A" stroke="#26211f" stroke-width="2.500"/><path d="M6 10.500l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function drawTour(){
   if(!yard) yard = FMAWorld.stage($("yard"), { name: Player.get().name || "", pieces: FMATour.pieces(), sky: "dusk" });
+  if(!places) places = BossPlaces.on($("yard"));
   yard.pieces(FMATour.pieces()).sky("dusk").lift(0); won3 = false; look(.5);
   const all = FMATour.bosses(), g = pick || first ? null : golden(), up = toLearn(), at = k => all.find(b => b.kind === k);
   // the song: from a link or More songs, else the golden one, else the next one to win, else (nothing to learn) one to play faster
@@ -603,6 +609,7 @@ function drawTour(){
   $("learn").hidden = !!song; if(!song) $("learn").textContent = nb("Learn " + L(up.name));
   drawSteps($("tourSteps"), !song);
   $("toChoose").hidden = false; $("toChoose").onclick = () => { drawChoose(cur.kind); show("choose"); };
+  places.go(cur.kind).fight(false);
   art = BossArt($("bimg"), { kind: cur.kind, gold: !!g }); $("bimg").hidden = false; if(!g && !cur.beaten) art.setDamage(cur.won / cur.need * .76);      // the marks stay between visits
   pArt = PlayerArt($("pimg"), Player.get()); place();
 }

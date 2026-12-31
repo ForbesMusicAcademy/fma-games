@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFB805">
+<meta name="theme-color" content="#FBF7EF">
 <meta name="color-scheme" content="light">
 <title>Groove Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,18 +87,27 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 #result .ghost{width:100%;min-height:50px;margin-top:10px;font-size:17px}
 .tip{background:#FFF6DC;border-radius:14px;padding:10px 14px;color:var(--fg);font-size:15px;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* the next groove: one tap to play */
+#nextCard .t{color:var(--muted);font-weight:700;font-size:16px}#nextCard h2{margin:0}#nextCard .big{margin-top:12px}
+.lv{border:3px solid #26211f;box-shadow:none}.lv .cover{border-bottom:3px solid #26211f;min-height:76px}.lv .body{font-size:16px}.lv .cover small{font-size:14px}
+.lv.locked{opacity:1;border-color:#B9B1A2}.lv.locked .cover{border-color:#B9B1A2;filter:none;background:#E8E1D2!important;color:var(--muted)}.lv.locked .cover .emo{color:var(--muted)}
+.groove{border:3px solid #26211f;border-radius:18px;min-height:66px;background:#FBF7EF}.groove span{font-size:16px}
+.bar{height:12px;border:2px solid #26211f;border-radius:999px;background:#fff}
+.modes button{border-width:3px}.modes button.on{background:#fff;border-width:4px}.tip{background:none;padding:0;font-size:16px}.modes button small{font-size:14px}#playView .card+.card{margin-top:12px}.seg button.on{border-style:solid;border-radius:999px;box-shadow:none}
+@media(max-width:600px){#playView .card{padding:12px 16px}#gTitle{font-size:22px;margin:0 0 4px}#phase{font-size:22px;padding:4px 12px!important}#tabWrap{margin-top:8px}.stage{margin-top:6px}#status.hint{font-size:16px}.modes,#setup .row{margin-top:8px}.modes button{padding:4px 6px}#setup .big{margin-top:10px!important}}
+#phase{border:3px solid #26211f;padding:8px 16px}#tabWrap{background:#fff;border-radius:14px}
+.stage{min-height:30px;margin-top:10px}#status{text-align:center;flex:1}
 </style>
+<link rel="stylesheet" href="fma-place.css?v=1">
 </head>
-<body class="fma">
-<div class="fma-band"><div class="fma-band-in"><a class="fma-logo" href="./"><img src="https://images.squarespace-cdn.com/content/v1/6a33cfe198212b58a6deaf75/a9409f0f-e510-4d9d-82cf-6c42a8f7e9f0/New+Logo+-+TRANSPARENT.png?format=300w" alt="Forbes Music Academy"></a><h1>Groove Lab</h1><a class="fma-back" id="back" href="./">Games</a></div></div>
+<body class="fma placed">
+<header class="slim"><div><a class="bk" id="back" href="./">Games</a><h1>Groove Lab</h1></div></header>
 <div id="app">
+  <div id="place"><div id="buddy"></div></div>
 
   <!-- all levels -->
   <section id="levelsView">
-    <div class="card">
-      <h2>Lock in with the band</h2>
-      <p>The band plays a groove. You play it back. Three stars each.</p>
-    </div>
+    <div class="card" id="nextCard"><span class="t" id="nextLv"></span><h2 id="nextT"></h2><button class="big play" id="nextGo">Play</button></div>
     <div id="levels" style="margin-top:14px"></div>
   </section>
 
@@ -114,7 +123,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
       <h2 id="gTitle"></h2>
       <div id="phase">Ready<small id="phaseSub"></small><div class="beats" id="beats"></div></div>
       <div id="tabWrap"><svg id="tab" viewBox="0 0 640 200" aria-label="Bass tab"></svg><div id="tabHide" hidden>By ear: no tab!</div></div>
-      <div class="stage"><div class="buddy" id="buddy"></div><div style="flex:1"><div id="status"></div><div id="meter" hidden><i id="lvl"></i></div></div></div>
+      <div class="stage"><div style="flex:1"><div id="status"></div><div id="meter" hidden><i id="lvl"></i></div></div></div>
       <div id="setup">
         <div class="modes" id="modes"></div>
         <div class="row" style="flex-wrap:nowrap;gap:8px">
@@ -140,6 +149,7 @@ button{font:inherit;cursor:pointer;color:var(--fg)}
 <script src="fma-icons.js?v=1"></script>
 <script src="player-art.js?v=42"></script>
 <script src="fma-picks.js?v=13"></script>
+<script src="fma-place.js?v=1"></script>
 <script>
 /* ============================================================
    Groove Lab. All the grooves are FMA originals, written for this page (none copies a real song's bass line).
@@ -260,18 +270,22 @@ const starImg = on => `<img src="${on ? "star-on.png" : "star-off.png"}" alt="${
 /* ---------- views ---------- */
 let level = null, groove = null, mode = "copy";
 function show(v){ ["levelsView", "levelView", "playView"].forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); }
+// what to play next: the first level they haven't got enough stars in, then any level with stars left to win
+function nextGroove(){ const open = LEVELS.filter(levelOpen), l = open.find(l => levelStars(l) < NEED) || open.find(l => levelStars(l) < 9) || open[open.length - 1]; return [l, l.grooves.find(g => !starsOf(g)) || l.grooves.find(g => starsOf(g) < 3) || l.grooves[0]]; }
 function drawLevels(){
+  const [nl, ng] = nextGroove(); lab.tone(nl.col); document.body.classList.remove("busy");
+  $("nextLv").textContent = `Next: Level ${nl.n}, ${nl.style}`; $("nextT").textContent = ng.title; $("nextGo").onclick = () => { openLevel(nl); openGroove(ng); };
   $("levels").innerHTML = LEVELS.map(l => {
     const open = levelOpen(l), got = levelStars(l), prev = LEVELS[l.n - 2];
     return `<button class="lv ${open ? "" : "locked"}" data-n="${l.n}">
-      <div class="cover" style="background:linear-gradient(135deg,${l.col} 0%,${l.col} 55%,${l.col2} 140%)"><b><small>Level ${l.n} · ${esc(l.style)}</small>${esc(l.name)}</b><span class="emo">${open ? FMAIcon(l.emo) : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'}</span></div>
+      <div class="cover" style="background:${l.col}"><b><small>Level ${l.n} · ${esc(l.style)}</small>${esc(l.name)}</b><span class="emo">${open ? FMAIcon(l.emo) : '<svg class="lock-ic" viewBox="0 0 24 24" width="1em" height="1em" aria-label="locked" style="vertical-align:-.12em"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'}</span></div>
       <div class="body">${open ? esc(l.skill) : `Get ${NEED} stars in ${esc(prev.name)} to open (${levelStars(prev)} so far)`}
       <div class="bar"><i style="width:${Math.round(100 * got / 9)}%"></i></div><div style="margin-top:4px;font-weight:700">${got} of 9 stars</div></div></button>`;
   }).join("");
 }
 $("levels").onclick = e => { const b = e.target.closest(".lv"); if (!b) return; const l = LEVELS[Number(b.dataset.n) - 1]; if (levelOpen(l)) openLevel(l); };
 function openLevel(l){
-  stopRound(); level = l; show("levelView"); history.replaceState(null, "", "#" + l.n);
+  stopRound(); level = l; show("levelView"); lab.tone(l.col); document.body.classList.remove("busy"); history.replaceState(null, "", "#" + l.n);
   $("back").textContent = "Back"; $("back").href = "#";
   $("levelHead").innerHTML = `<h2>Level ${l.n}: ${esc(l.name)}</h2><p style="margin-top:0"><b>${esc(l.style)}.</b> ${esc(l.skill)}</p><div class="tip">${esc(l.tip)}</div>
     <div class="bar"><i style="width:${Math.round(100 * levelStars(l) / 9)}%"></i></div><p style="margin-bottom:0">${levelStars(l)} of 9 stars${l.n < 10 ? ` · ${NEED} open Level ${l.n + 1}` : ""}</p>`;
@@ -284,15 +298,17 @@ $("back").onclick = e => {
   else if (!$("levelView").hidden){ e.preventDefault(); level = null; show("levelsView"); drawLevels(); $("back").textContent = "Games"; $("back").href = "./"; history.replaceState(null, "", location.pathname + location.search); }
 };
 
-let buddy = null;
+const lab = FMAPlace($("place"), "lab");
+// everyone here plays bass: their own if that's what they carry, else a plain one
+const buddy = PlayerArt($("buddy"), (p => Object.assign({}, p, { gear: /bass|violin/.test(p.gear) ? p.gear : "bass" }))(Player.get())); setTimeout(() => buddy.moment("hello", 2000), 400);
 function showSetup(){ $("result").hidden = true; $("setup").hidden = false; }
 function openGroove(g){
-  groove = g; show("playView"); showSetup();
+  groove = g; show("playView"); showSetup(); document.body.classList.add("busy");
   $("back").textContent = "Back";
   $("gTitle").textContent = g.title;
   const s = gs(g.id); mode = !s.copy ? "copy" : !s.lock ? "lock" : !s.ear ? "ear" : "copy";
   drawModes(); drawSpeed(); drawTab(); setPhase(null);
-  if (!buddy) buddy = PlayerArt.buddy($("buddy")); else buddy.moment("hello", 1500);
+  buddy.moment("hello", 1500);
   setStatus("");
 }
 // the buddy's line: the groove's hint when idle, then each turn's score, then the result
