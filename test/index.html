@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fma-style.css?v=7">
-<link rel="stylesheet" href="gig-cards.css?v=2">
+<link rel="stylesheet" href="gig-cards.css?v=3">
 <style>
 /* Your place (24 Dec 2026): the player's own stage across the top with one mustard "Next" button on it, the games under it
    (a picture and a name each), and everything else in a quiet area below. */
@@ -148,8 +148,21 @@ body.picking main{display:none}
 /* the left column (character, name, buttons) never scrolls: swipes and the mouse wheel there do nothing */
 .eleft{width:40%;flex:none;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;align-self:flex-start;touch-action:none;overscroll-behavior:none}
 .eside{display:flex;flex-direction:column;gap:8px}
-.eprev{width:100%;aspect-ratio:1/1;max-height:calc(100dvh - 250px);display:flex;align-items:flex-end}
-.eprev > div,.eprev svg{width:100%;height:100%}
+/* a small lit stage: curtain, one spotlight, a round platform. The character stands on the platform and can be turned round */
+.estage{position:relative;overflow:hidden;width:100%;aspect-ratio:1/1;max-height:calc(100dvh - 292px);border:4px solid var(--fg);border-radius:20px;background:#7E4C8C;flex:none}
+.eset{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.estage.lit .ebeam{animation:ebeam .7s ease-out}@keyframes ebeam{0%{opacity:1}18%{opacity:.75}100%{opacity:1}}
+.eturner{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;transition:transform .13s ease-in}
+.eturner.edge{transform:scaleX(.04)}
+.eprev{width:100%;aspect-ratio:1/1;max-height:100%}      /* sits on the bottom edge at the same scale as the set behind, so the feet meet the platform at any shape */
+.eprev > div,.eprev svg{width:100%;height:100%;display:block}
+.eturn{position:absolute;right:6px;bottom:6px;width:46px;height:46px;border-radius:50%;border:3px solid var(--fg);background:#fff;color:var(--fg);display:grid;place-items:center;padding:0}
+.eturn svg{width:27px;height:27px}.eturn[aria-pressed=true]{background:#FFF3D6}
+.eturn:active,.opt:active{transform:scale(.96)}
+/* something new: a few flat stars hop out from behind the platform, once */
+.ebit{position:absolute;left:50%;top:62%;width:22px;height:22px;pointer-events:none;opacity:0;animation:ebit .85s cubic-bezier(.2,.8,.4,1) both}
+.ebit svg{display:block;width:100%;height:100%}
+@keyframes ebit{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}15%{opacity:1}65%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(var(--r));opacity:0}}
 .eleft input{width:100%;font:inherit;font-size:19px;font-weight:700;padding:10px 12px;border:2px solid var(--fg);border-radius:12px;background:#fff;text-align:center}
 .eright{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
 .icons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;flex:none}
@@ -158,20 +171,31 @@ body.picking main{display:none}
 .icons button.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--fg);color:var(--fg)}
 .epanel{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 2px 48px}
 .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
-.opt{position:relative;border:2px solid var(--line);background:#fff;border-radius:16px;padding:4px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.opt{position:relative;border:3px solid var(--line);background:#fff;border-radius:16px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+/* every picture stands on a pale disc, so white clothes still show */
+.opt > svg{background:radial-gradient(circle at 50% 50%,#DDEEF5 0 46%,transparent 47%)}
+.opt.on > svg{background:radial-gradient(circle at 50% 50%,#FFE9B8 0 46%,transparent 47%)}
+.opt.pop > svg{animation:optpop .32s cubic-bezier(.3,1.7,.5,1)}@keyframes optpop{0%{transform:scale(.86)}100%{transform:none}}
+/* what you're wearing has a tick */
+.opt .tk{position:absolute;right:-5px;top:-5px;width:25px;height:25px;padding:0;border-radius:50%;background:#3E7D4C;border:3px solid var(--fg);display:grid;place-items:center;z-index:1}
+.opt .tk svg{width:13px;height:13px;aspect-ratio:auto;background:none}
 /* Legendary items (2000 picks and up): a gold frame and tag, locked or owned, so everyone can see they're special */
-.opt.legend{border-color:#ffc42b;background:linear-gradient(160deg,#fff8dc,#fff 60%);box-shadow:0 0 0 2px #fff3c4,0 6px 16px -8px rgba(176,125,0,.7)}
-.opt.legend.locked{background:linear-gradient(160deg,#f6ecd0,#f1ede4 60%)}
-.opt .lgd{position:absolute;left:5px;bottom:5px;background:linear-gradient(90deg,#ffc42b,#ffe37a);color:#26211f;border-radius:999px;padding:1px 8px;font:900 11px var(--head);letter-spacing:.04em;text-transform:uppercase}
-/* locked items (unlock with picks): greyed out, with their price on a tag */
-.opt.locked{background:#f1ede4}
-.opt.locked svg{filter:grayscale(1);opacity:.42}
-.lock{position:absolute;top:5px;right:5px;display:flex;align-items:center;gap:3px;background:#26211f;color:#ffc42b;border-radius:999px;padding:2px 9px 2px 5px;font:900 14px var(--head);box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.opt .lock{color:#ffc42b;font-size:15px;padding:2px 9px 2px 5px}
-.opt .lock.cant{color:#d6d0c4}      /* locked and not affordable yet: still readable, but grey */
+.opt.legend{border-color:#D79A1C;background:#FFF6DA}
+.opt.legend > svg{background:radial-gradient(circle at 50% 50%,#FFE28A 0 46%,transparent 47%)}
+.opt.legend.locked{background:#F8EED2}
+.opt .lgd{position:absolute;left:-3px;top:-3px;background:#F2C14E;color:#26211f;border:2px solid #26211f;border-radius:12px 8px 8px 0;padding:0 7px;font:900 11px/1.5 var(--head);letter-spacing:.02em}
+/* the shop part of a list: things to unlock, each with a price tag under it. White and in full colour when you have the picks for it */
+.shop{grid-column:1/-1;display:flex;align-items:center;gap:7px;font-family:var(--head);font-weight:900;font-size:15px;color:var(--fg);margin:6px 0 0 2px}
+.shop::after{content:"";flex:1;border-top:3px dashed var(--line)}
+.shop svg{flex:none}
+.opt.locked{background:#f1ede4;gap:3px}
+.opt.locked.can{background:#fff}
+.opt.locked:not(.can) > svg{opacity:.5;background:none}
+.lock{display:flex;align-items:center;gap:3px;background:#26211f;color:#ffc42b;border-radius:999px;padding:2px 9px 2px 5px;font:900 14px var(--head)}
+.opt .lock{position:relative;width:100%;justify-content:center;border-radius:5px 5px 10px 10px;background:#26211f;color:#FFD766;font-size:15px;padding:2px 4px}
+.opt .lock.cant{background:#DED7C8;color:#5F594E}      /* not affordable yet: still readable, but grey */
+.opt .lock.quest{background:#6B6558}
 .opt.locked .lock svg{filter:none;opacity:1;width:16px!important;height:16px!important;aspect-ratio:auto!important}
-.opt .lock.quest{padding:4px 6px}
-.lock.quest{padding:4px 6px}
 .sw button{position:relative}
 .sw button.locked{opacity:.45}
 .sw button.locked::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='10' width='14' height='11' rx='2.5' fill='%2326211f'/%3E%3Cpath d='M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10' fill='none' stroke='%2326211f' stroke-width='2.6'/%3E%3C/svg%3E") center/14px no-repeat}
@@ -182,6 +206,8 @@ body.picking main{display:none}
 .ask .in{background:#fff;border:2px solid var(--fg);border-radius:20px;padding:16px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .ask .in .pic{width:120px;height:120px}
 .ask .in .pic svg{width:100%;height:100%}
+#eask .in{border-width:4px;border-radius:24px}
+#eask .pic{width:168px;height:168px;background:radial-gradient(circle at 50% 50%,#DDEEF5 0 69%,transparent 70%)}
 .ask .in b{font-family:var(--head);font-weight:900;font-size:20px}
 .ask .in p{margin:0;color:var(--muted)}
 .ask .row{display:flex;gap:8px;width:100%}
@@ -196,7 +222,7 @@ body.picking main{display:none}
 .opt span{font-size:14px;font-weight:800;color:var(--muted);padding:0 0 4px}
 .opt.on span{color:var(--fg)}
 .opt svg{width:100%;height:auto;aspect-ratio:1;display:block}
-.opt.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--fg)}
+.opt.on{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg);background:#FFFAEE}
 .sub{font-family:var(--head);font-weight:900;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:4px 0 4px 2px}
 .sw{display:flex;flex-wrap:wrap;gap:9px}
 .sw button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
@@ -218,8 +244,17 @@ html.editing,html.editing body{overflow:hidden}
 @media (max-width:600px){
   .ecols{flex-direction:column;gap:10px}
   .eleft{width:auto;align-self:stretch;flex-direction:row;align-items:center;justify-content:center;gap:12px}
-  .eprev{width:auto;height:min(26vh,190px);aspect-ratio:1/1.08}
+  .estage{width:auto;flex:1;aspect-ratio:auto;height:min(28vh,222px)}
   .eside{width:140px;flex:none}
+}
+/* a phone on its side: the stage and its buttons side by side, so Done is always in reach */
+@media (min-width:601px) and (max-height:520px){
+  .eleft{width:48%;align-self:stretch;flex-direction:row;align-items:stretch}
+  .estage{flex:1;width:auto;aspect-ratio:auto;max-height:none}
+  .eside{width:136px;flex:none;justify-content:center}
+  .efoot{gap:6px}.efoot button{min-height:44px;font-size:16px}.eleft input{font-size:17px;padding:7px 10px}
+  .icons{gap:5px}.icons button{font-size:12px;padding:5px 0 3px}.icons button svg{width:24px;height:24px}
+  .ogrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 }
 
 
@@ -270,7 +305,10 @@ html.editing,html.editing body{overflow:hidden}
 <div class="yeditor" id="yeditor" hidden>
         <div class="ecols">
           <div class="eleft">
-            <div class="eprev" id="ebig"></div>
+            <div class="estage" id="estage">
+              <svg class="eset" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-400-400H800V330H-400z" fill="#7E4C8C"/><path d="M-330-400h34V330h-34zM-250-400h34V330h-34zM-170-400h34V330h-34zM-90-400h34V330h-34zM-10-400h34V330h-34zM70-400h34V330H70zM150-400h34V330h-34zM230-400h34V330h-34zM310-400h34V330h-34zM390-400h34V330h-34zM470-400h34V330h-34zM550-400h34V330h-34zM630-400h34V330h-34zM710-400h34V330h-34z" fill="#6A3D78"/><path class="ebeam" d="M150-400H250L396 352H4z" fill="#FFF3D6"/><path d="M-400 330H800V800H-400z" fill="#C98B4E"/><path d="M-400 366H800M-400 412H800" stroke="#A86F38" stroke-width="4"/><path d="M-400 330H800" stroke="#26211f" stroke-width="5"/><path d="M52 356v14a148 30 0 0 0 296 0v-14z" fill="#A93A80" stroke="#26211f" stroke-width="5" stroke-linejoin="round"/><ellipse cx="200" cy="356" rx="148" ry="30" fill="#F3B6D7" stroke="#26211f" stroke-width="5"/></svg>
+              <div class="eturner" id="eturner"><div class="eprev" id="ebig"></div><div class="eprev" id="eback" hidden></div></div>
+              <button type="button" class="eturn" id="eturn" aria-label="Turn around" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 5 0 1 1-4-4.3"/><path d="M12.5 5.5l4 2-2 4"/></svg></button></div>
             <div class="eside">
             <div class="wallet" id="ewallet" style="align-self:center"></div>
             <input id="ename" maxlength="10" placeholder="Name" autocomplete="off" autocapitalize="words" aria-label="Character name">
@@ -291,17 +329,17 @@ html.editing,html.editing body{overflow:hidden}
 
 <script src="fma-student.js?v=25"></script>
 <script src="fma-midi.js?v=2"></script>
-<script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=14"></script>
-<script src="boss-anim.js?v=3"></script>
+<script src="fma-icons.js?v=3"></script>
+<script src="player-art.js?v=44"></script>
+<script src="fma-picks.js?v=15"></script>
+<script src="boss-anim.js?v=5"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
-<script src="fma-world.js?v=1"></script>
+<script src="fma-world.js?v=2"></script>
 <script src="fma-tour.js?v=1"></script>
 <script>if(["drums", "guitar", "piano"].includes(fmaInstrument.get())) window.ALONG = fmaInstrument.get();</script><!-- a drummer's band has no second drummer, a guitarist's no second guitarist, a pianist's no second keys player -->
-<script src="gig-cards.js?v=6"></script>
-<script src="fma-band.js?v=1"></script>
+<script src="gig-cards.js?v=7"></script>
+<script src="fma-band.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 const read = k => { try{ return JSON.parse(localStorage.getItem(fmaKey(k))) || null; }catch(e){ return null; } };
@@ -319,20 +357,26 @@ const keysPic = (x, y, w, h, marks) => { const k = w / 7; return `<rect x="${x}"
   + [1, 2, 4, 5, 6].map(i => `<rect x="${x + i * k - k * .3}" y="${y}" width="${k * .6}" height="${h * .55}" rx="2" fill="${INK}"/>`).join("") + marks.map(([i, t]) => `<circle cx="${x + (i + .5) * k}" cy="${y + h * .78}" r="${k * .36}" fill="${t ? "#FFF3C4" : "#CD499D"}" ${o(3)}/>${t ? `<text x="${x + (i + .5) * k}" y="${y + h * .78 + 5}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="14" fill="${INK}">${t}</text>` : ""}`).join(""); };
 const neckPic = notes => `<rect x="-10" y="40" width="230" height="66" fill="#6E4426" ${o(4)}/>${[50, 100, 150].map(x => `<path d="M${x} 40v66" stroke="#D8CFC0" stroke-width="4"/>`).join("")}${[52, 66, 80, 94].map(y => `<path d="M-10 ${y}H220" stroke="#EADFCB" stroke-width="2"/>`).join("")}${notes.map(([x, y, t]) => `<circle cx="${x}" cy="${y}" r="20" fill="#FFE9A8" opacity=".4"/><circle cx="${x}" cy="${y}" r="14" fill="#FFF3C4" ${o(3)}/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="16" fill="${INK}">${t}</text>`).join("")}`;
 const bossPic = () => { const d = document.createElement("div"); BossArt(d, { kind: "amp" }); return nest(d.innerHTML, 42, 18, 116, 116); };
+/* The Along games: the student's own character on a stage, playing the instrument the game is for. Heads are lined up by the neck, because the bodies
+   are different heights. floor = the boards, hall = the wall, beam = the light coming down */
+const mine = (gear, k = .44, y = 83, x = 96) => { const c = Object.assign({}, Player.get(), { gear, gearColor: "#CD499D" }); return nest(PlayerArt.svg(c, "full").replace(/viewBox="[^"]*"/, 'viewBox="0 0 400 400"'), x - 200 * k, y - PlayerArt.marks(c).neck * k, 400 * k, 400 * k); };
+const show = (hall, beam, floor, s) => pic(hall, `<path d="M62-10H138L186 122H14z" fill="${beam}"/><path d="M-10 112H210V150H-10z" fill="${floor}" ${o(4)}/>${s}`);
+const cup = (x, y, k, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M-14-14H-26Q-26 6-10 8M14-14H26Q26 6 10 8" fill="none" ${o(5)}/><path d="M-17-22H17V-6Q17 14 0 14T-17-6z" fill="#FFC42B" ${o(5)}/><path d="M7-19.500H14.500V-6Q14.500 9 3 11.500Q9 2 7-19.500z" fill="#F39A12"/><path d="M-5 14H5V24H-5z" fill="#F39A12" ${o(4)}/><path d="M-15 24H15V33H-15z" fill="#7A4B28" ${o(5)}/><path d="M-10-16V-6" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round"/></g>`;
+const quaver = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M9 0V-40Q24-34 24-20" fill="none" ${o(6)}/><ellipse rx="11" ry="8.500" transform="rotate(-20)" fill="${c}" ${o(4)}/></g>`;
 const PIANO = INST === "piano";
 const GAMES = {
-  chords: ["Chord Quest", "chords.html", () => pic("#8ECAE6", `<circle cx="100" cy="150" r="96" fill="#BFE3EF"/><g transform="rotate(-7 100 70)">${PIANO ? `<rect x="26" y="24" width="148" height="92" rx="10" fill="#FBF7EF" ${o(4)}/>${keysPic(36, 34, 128, 72, [[0], [2]])}` : `<rect x="52" y="8" width="96" height="124" rx="10" fill="#FBF7EF" ${o(4)}/>${emBox}`}</g>`)],
+  chords: ["Chord Quest", "chords.html", () => pic("#8ECAE6", `<circle cx="100" cy="74" r="66" fill="#BFE3EF"/>${PIANO ? `<g transform="rotate(-6 92 66)"><rect x="18" y="24" width="142" height="86" rx="10" fill="#FBF7EF" ${o(4)}/>${keysPic(28, 34, 122, 66, [[0], [2], [4]])}</g>` : `<g transform="rotate(-7 84 70)"><rect x="38" y="16" width="92" height="106" rx="10" fill="#FBF7EF" ${o(4)}/><g transform="translate(-16 0)">${emBox}</g></g>`}${cup(150, 82, 1.05, 8)}`)],
   boss: ["Boss Battle", "boss.html", () => pic("#5C2C4A", `<path d="M100 76L20-20H70zM100 76L130-20h50zM100 76L240 40v50zM100 76L-40 50v50z" fill="#8A4272"/><circle cx="100" cy="80" r="58" fill="#E8775C"/>${bossPic()}`)],
-  songs: ["Song Packs", "songs.html", () => pic("#CD499D", `<path d="M0 140Q60 60 200 90V140z" fill="#B53A88"/><g transform="rotate(-5 100 70)"><rect x="24" y="26" width="152" height="88" rx="10" fill="#FBF7EF" ${o(4)}/>${[0, 1, 2, 3].map(i => `<path d="M34 ${46 + i * 17}H166" stroke="#B9AF9E" stroke-width="3"/>`).join("")}<rect x="42" y="37" width="38" height="19" rx="9" fill="#8ECAE6" ${o(3)}/><rect x="88" y="54" width="28" height="19" rx="9" fill="#fff" ${o(3)}/><rect x="124" y="71" width="36" height="19" rx="9" fill="#fff" ${o(3)}/></g>`)],
-  hop: ["Rhythm Hop", "rhythm-hop.html", () => pic("#7DBF7F", `<path d="M0 74H200V140H0z" fill="#3E93A2"/><circle cx="160" cy="30" r="18" fill="#FBF7EF"/>${lily(48, 112, 38)}${lily(140, 100, 46)}${FMAWorld.frog(140, 98, .95)}`)],
-  quiz: ["Note Quiz", "quiz.html", () => pic("#2C6E8F", `<g transform="rotate(-6 100 70)">${PIANO ? keysPic(-8, 32, 216, 84, [[1, "D"], [3, "F"], [5, "A"]]) : neckPic([[76, 66, "A"], [125, 80, "D"], [28, 52, "E"]])}</g>`)],
-  grooves: ["Groove Lab", "grooves.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="62" fill="#FFC27C"/>${nest(PlayerArt.gear("bass", "#CD499D"), 14, -16, 172, 172)}`)],
-  guitarline: ["Guitar Along", "guitar-along.html", () => pic("#4FA59F", `<circle cx="100" cy="74" r="62" fill="#BFE3EF"/>${nest(PlayerArt.gear("guitar", "#CD499D"), 14, -16, 172, 172)}`)],
-  pianoline: ["Piano Along", "piano-along.html", () => pic("#6B8FCB", `<circle cx="100" cy="74" r="62" fill="#D5E3F7"/>${nest(PlayerArt.gear("keytar", "#CD499D"), 14, -16, 172, 172)}`)],
-  bassline: ["Bass Along", "bass-along.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="62" fill="#FFC27C"/>${nest(PlayerArt.gear("bass", "#CD499D"), 14, -16, 172, 172)}`)],
+  songs: ["Song Packs", "songs.html", () => pic("#CD499D", `<path d="M0 140V96L200 40V140z" fill="#B53A88"/><circle cx="128" cy="70" r="46" fill="${INK}"/><path d="M128 36a34 34 0 0 1 34 34M128 104a34 34 0 0 1-34-34" fill="none" stroke="#6B625C" stroke-width="4" stroke-linecap="round"/><circle cx="128" cy="70" r="16" fill="#8ECAE6"/><circle cx="128" cy="70" r="4" fill="${INK}"/><g transform="rotate(-6 74 70)"><rect x="28" y="22" width="94" height="94" rx="7" fill="#FFF3C4" ${o(4)}/><path d="M30 86L120 58V110Q120 114 116 114H34Q30 114 30 110z" fill="#4FA59F"/><rect x="28" y="22" width="94" height="94" rx="7" fill="none" ${o(4)}/>${quaver(66, 92, 1.35, "#CD499D")}</g>`)],
+  hop: ["Rhythm Hop", "rhythm-hop.html", () => pic("#7DBF7F", `<path d="M0 74H200V140H0z" fill="#3E93A2"/><circle cx="30" cy="40" r="15" fill="#FBF7EF"/>${lily(46, 106, 38)}${lily(144, 98, 46)}<path d="M50 88Q68 30 104 46" fill="none" stroke="#FBF7EF" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 14"/>${FMAWorld.frog(144, 96, .95)}`)],
+  quiz: ["Note Quiz", "quiz.html", () => pic("#2C6E8F", `<g transform="translate(0 ${PIANO ? 16 : 26})">${PIANO ? keysPic(-8, 32, 216, 84, [[1, "D"], [5, "A"]]) : neckPic([[28, 72, "E"], [170, 66, "D"]])}</g><g transform="translate(9 11) scale(.91)"><path d="M66 18H134Q146 18 146 30V66Q146 78 134 78H110L98 96L88 78H66Q54 78 54 66V30Q54 18 66 18z" fill="#FBF7EF" ${o(4)}/><path d="M87 40Q88 29 100 29T113 40Q113 47 105 50Q100 52 100 57" fill="none" stroke="#CD499D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="69" r="5" fill="#CD499D"/></g>`)],
+  grooves: ["Groove Lab", "grooves.html", () => pic("#E8775C", `<circle cx="100" cy="74" r="66" fill="#FFC27C"/>${FMAWorld.amp(18, 34, 84, 86)}${nest(PlayerArt.gear("bass", "#CD499D"), 72, 6, 118, 118)}`)],
+  guitarline: ["Guitar Along", "guitar-along.html", () => show("#4FA59F", "#A9DBD6", "#8A5A34", mine("guitar"))],
+  pianoline: ["Piano Along", "piano-along.html", () => show("#6B8FCB", "#B9CDEE", "#8A5A34", mine("none", .46, 86, 100) + `<path d="M34 116H166V152H34z" fill="#8A2F6B" ${o(4)}/><path d="M30 92H170Q176 92 176 98V118H24V98Q24 92 30 92z" fill="#CD499D" ${o(4)}/>${Array.from({ length: 10 }, (_, i) => `<path d="M${33 + i * 13.4} 98h13.400v18h-13.400z" fill="#fff" ${o(2.5)}/>`).join("")}${[0, 1, 3, 4, 5, 7, 8].map(i => `<path d="M${42.4 + i * 13.4} 98h8v10h-8z" fill="${INK}"/>`).join("")}`)],
+  bassline: ["Bass Along", "bass-along.html", () => show("#E8775C", "#FFC9A0", "#7A4630", mine("bass", .44, 83, 88))],
   notes: ["Note Finder", "notes.html", () => pic("#4FA59F", `${neckPic([[125, 66, "C"]])}<circle cx="125" cy="66" r="30" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="125" cy="66" r="30" fill="none" stroke="#FBF7EF" stroke-width="6"/><path d="M147 88l25 26" ${o(15)}/><path d="M149 90l22 23" stroke="#CD499D" stroke-width="7" stroke-linecap="round"/>`)],
-  rudiments: ["Rudiment Rush", "rudiments.html", () => pic("#A4523F", `<path d="M58 0H142L236 140H-36z" fill="#3B3240" ${o(4)}/><path d="M100 0V34" stroke="#7B6C80" stroke-width="3"/>${[["R", 124, 20, "#CD499D", "#fff"], ["L", 72, 34, "#8ECAE6", INK]].map(([t, x, y, c, f]) => `<ellipse cx="${x}" cy="${y}" rx="19" ry="11" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="${f}">${t}</text>`).join("")}${nest(FMAWorld.snare(2), 38, 34, 124, 104)}`)],
-  along: ["Drum Along", "drum-along.html", () => pic("#6B4E8E", `<circle cx="100" cy="66" r="70" fill="#8A6BB0"/><path d="M0 116H200V140H0z" fill="#9C6638" ${o(4)}/>${FMAWorld.kit(100, 126, .78)}`)]
+  rudiments: ["Rudiment Rush", "rudiments.html", () => pic("#A4523F", `<path d="M58 0H142L236 140H-36z" fill="#3B3240" ${o(4)}/>${nest(FMAWorld.snare(2), 42, 40, 116, 97)}${[["R", 132, 38, "#CD499D", "#fff"], ["L", 68, 38, "#8ECAE6", INK]].map(([t, x, y, c, f]) => `<ellipse cx="${x}" cy="${y}" rx="25" ry="15" fill="${c}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="21" fill="${f}">${t}</text>`).join("")}`)],
+  along: ["Drum Along", "drum-along.html", () => show("#6B4E8E", "#A98ACB", "#8A5A34", mine("none", .4, 73, 99) + FMAWorld.kit(100, 134, .5))]
 };
 const LISTS = { guitar: ["guitarline", "chords", "boss", "songs", "hop", "quiz"], piano: ["pianoline", "chords", "boss", "songs", "hop", "quiz"], bass: ["bassline", "hop", "quiz"], drums: ["along", "rudiments", "hop"] };
 /* The line under each game's name. WHAT = for someone who hasn't played it. SO_FAR reads what the game itself saves and says how far
@@ -385,6 +429,7 @@ function drawYou(hello){
   const p = card = PlayerArt($("me"), INST === "drums" ? Object.assign({}, cfg, { gear: "none" }) : cfg);      // nobody holds a guitar behind the drum kit
   if(hello) setTimeout(() => p.pose(PlayerArt.MOMENTS.hello, 2600), 400);
   $("faceBtn").innerHTML = PlayerArt.svg(cfg, "head");
+  const t = document.querySelector('#games .tile.top[data-k$="line"], #games .tile.top[data-k="along"]'); if(t) t.querySelector(".art").innerHTML = GAMES[t.dataset.k][2]();      // they're in the Along picture too
   $("makeMe").hidden = touched() || !played();
   drawWallet();
 }
@@ -433,13 +478,14 @@ function drawPanel(){
       // everything you can use first, in one unbroken run; then the locked ones from cheapest to dearest; Adventure gear (padlock) last
       const cost = v => { const lk = FMAPicks.lock(key, v); return lk.quest || lk.pack ? 1e6 : lk.price; }, have = FMAPicks.balance();
       const sorted = list.filter(([v]) => FMAPicks.isOpen(key, v)).concat(list.filter(([v]) => !FMAPicks.isOpen(key, v)).sort((a, b) => cost(a[0]) - cost(b[0])));
-      return (title ? `<div class="sub">${title}</div>` : "") + `<div class="ogrid">` + sorted.map(([v, label]) => {
+      const shopAt = sorted.findIndex(([v]) => !FMAPicks.isOpen(key, v) && FMAPicks.lock(key, v).price);      // where the things to unlock start
+      return (title ? `<div class="sub">${title}</div>` : "") + `<div class="ogrid">` + sorted.map(([v, label], n) => {
         const lk = FMAPicks.lock(key, v);
         // gold when you can afford it, light grey when you can't yet; Adventure gear always shows a grey padlock
         const tag = !lk ? "" : lk.quest || lk.pack ? `<span class="lock quest">${PADLOCK}</span>`
-          : lk.price <= have ? `<span class="lock">${FMAPicks.icon(16)}${lk.price}</span>` : `<span class="lock cant">${FMAPicks.icon(16, "#d6d0c4")}${lk.price}</span>`;
+          : lk.price <= have ? `<span class="lock">${FMAPicks.icon(16)}${lk.price}</span>` : `<span class="lock cant">${FMAPicks.icon(16, "#A79F90")}${lk.price}</span>`;
         const legend = FMAPicks.LEGEND && FMAPicks.price(key, v) >= FMAPicks.LEGEND;
-        return `<button class="opt ${cfg[key] === v ? "on" : ""} ${lk ? "locked" : ""} ${legend ? "legend" : ""}" data-k="${key}" data-v="${v}" data-l="${label}" aria-label="${label}${!lk ? "" : lk.quest ? ", locked, found in Adventure" : lk.pack ? ", locked, won by finishing the " + lk.pack + " song pack" : ", locked, " + lk.price + " picks"}">${thumb(key, v, view)}${named ? `<span>${label}</span>` : ""}${tag}${legend ? `<span class="lgd">Legendary</span>` : ""}</button>`; }).join("") + `</div>`;
+        return (n === shopAt ? `<div class="shop">${FMAPicks.icon(18)}Unlock with picks</div>` : "") + `<button class="opt ${cfg[key] === v ? "on" : ""} ${lk ? "locked" : ""} ${lk && lk.price && lk.price <= have ? "can" : ""} ${legend ? "legend" : ""}" data-k="${key}" data-v="${v}" data-l="${label}" aria-label="${label}${!lk ? "" : lk.quest ? ", locked, found in Adventure" : lk.pack ? ", locked, won by finishing the " + lk.pack + " song pack" : ", locked, " + lk.price + " picks"}">${thumb(key, v, view)}${named ? `<span>${label}</span>` : ""}${tag}${legend ? `<span class="lgd">Legendary</span>` : ""}${cfg[key] === v ? `<span class="tk">${WORN}</span>` : ""}</button>`; }).join("") + `</div>`;
     }
     const [, label, key, colours] = sec;
     const sortedC = colours.filter(c => FMAPicks.isOpen(key, c)).concat(colours.filter(c => !FMAPicks.isOpen(key, c)));
@@ -449,11 +495,12 @@ function drawPanel(){
   $("epanel").querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
     if(!FMAPicks.isOpen(b.dataset.k, b.dataset.v)) return askUnlock(b.dataset.k, b.dataset.v, b.dataset.l);
     cfg[b.dataset.k] = b.dataset.v;
-    save(); drawPanel(); previews();
+    save(); drawPanel(); previews(); worn(b.dataset.k, b.dataset.v);
     if(b.dataset.k === "gear" && b.dataset.v === "flyingv") setTimeout(() => big && big.fire(), 500);      // show off the flames straight away
   });
   $("epanel").scrollTop = keep;
 }
+const WORN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const PADLOCK = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="#d6d0c4" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#d6d0c4"/><circle cx="12" cy="15.5" r="1.8" fill="#26211f"/></svg>`;
 // a locked item: unlock it with picks, or see how many more you need; Adventure gear says where to find it
 function askUnlock(k, v, label){
@@ -475,20 +522,43 @@ function askUnlock(k, v, label){
   if($("ePack")) $("ePack").onclick = () => { closeEditor(); location.href = "songs.html"; };
   if($("eGo")) $("eGo").onclick = () => { closeEditor(); location.href = "adventure.html"; };
   const yes = $("eYes");
-  if(yes) yes.onclick = () => { if(!FMAPicks.unlock(k, v).ok) return; $("eask").hidden = true; cfg[k] = v; save(); drawPanel(); previews(); drawWallet(); setTimeout(() => big && big.cheer(), 200); };
+  if(yes) yes.onclick = () => { if(!FMAPicks.unlock(k, v).ok) return; $("eask").hidden = true; cfg[k] = v; save(); drawPanel(); previews(); worn(k, v, true); drawWallet(); setTimeout(() => big && big.cheer(), 200); };
 }
 // the big preview bounces with a happy face whenever something changes
-function previews(){ big = PlayerArt($("ebig"), cfg); big.react(); lastEdit = performance.now(); drawYou(); }
+function previews(){ big = PlayerArt($("ebig"), cfg); big.react(); if(turned) $("eback").innerHTML = PlayerArt.back(cfg).svg; lastEdit = performance.now(); drawYou(); }
 function save(){ Player.set(cfg); markTouched(); }
 
+/* Turning round: the front stays alive underneath (it's the one that reacts and poses), the back is a still picture beside it.
+   The swap happens while the figure is edge-on. A cape, wings or a backpack turns them round by itself for a look, then back. */
+let turned = false, turnT = 0, peekT = 0;
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+function turn(to){
+  clearTimeout(turnT); clearTimeout(peekT); if(to === turned){ $("eturner").classList.remove("edge"); return; } turned = to;
+  const swap = () => { if(to) $("eback").innerHTML = PlayerArt.back(cfg).svg; $("ebig").hidden = to; $("eback").hidden = !to; $("eturner").classList.remove("edge"); };
+  $("eturn").setAttribute("aria-pressed", to); if(calm) return swap(); $("eturner").classList.add("edge"); turnT = setTimeout(swap, 130);
+}
+$("eturn").onclick = () => turn(!turned);
+// something was put on: its tile pops, the light blinks and a few stars hop out (more of them for something just unlocked)
+const BIT = ["#CD499D", "#8ECAE6", "#7CC36B", "#F2C14E"];
+function worn(k, v, bought){
+  const t = [...$("epanel").querySelectorAll(".opt.on")].find(b => b.dataset.k === k); if(t) t.classList.add("pop");
+  if(k === "extra" && v !== "none"){ if(!turned){ turn(true); peekT = setTimeout(() => turn(false), 2200); } }
+  else if(turned && ["eyes", "mouth", "mark", "eyewear", "beard", "neck"].includes(k)) turn(false);      // only shows from the front
+  if(calm || v === "none") return;
+  const s = $("estage"), n = bought ? 12 : 6, r = Math.min(s.clientWidth, s.clientHeight) * (bought ? .56 : .47);
+  s.classList.remove("lit"); s.querySelectorAll(".ebit").forEach(e => e.remove()); void s.offsetWidth; s.classList.add("lit");
+  $("eturner").insertAdjacentHTML("beforebegin", Array.from({ length: n }, (_, i) => { const a = Math.PI * (1.04 + .92 * i / (n - 1)), d = r * (i % 2 ? 1 : .82);
+    return `<i class="ebit" style="--x:${(Math.cos(a) * d * -1).toFixed(0)}px;--y:${(Math.sin(a) * d).toFixed(0)}px;--r:${i % 2 ? 50 : -40}deg;animation-delay:${i % 3 * 40}ms"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.500 7.100L12 17.700l-6.300 3.600 1.500-7.100L2 9.400l7-.8z" fill="${BIT[i % 4]}" stroke="#26211f" stroke-width="2.400" stroke-linejoin="round"/></svg></i>`; }).join(""));
+}
 function openEditor(){
+  turn(false);
   $("yeditor").hidden = false;
   $("ename").value = cfg.name || ""; drawIcons(); drawPanel(); big = PlayerArt($("ebig"), cfg);
   setTimeout(() => big.pose(PlayerArt.MOMENTS.hello, 2400), 300);
   document.documentElement.classList.add("editing");
 }
 function closeEditor(){
-  $("yeditor").hidden = true; markTouched(); drawYou(true); drawStage();
+  $("yeditor").hidden = true; clearTimeout(peekT); markTouched(); drawYou(true); drawStage();
   document.documentElement.classList.remove("editing");
   window.scrollTo({ top: 0 });
 }

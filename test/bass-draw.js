@@ -36,6 +36,7 @@ class Tab extends Pic {
       const R = r + pop * 5; if(n.ns && n.ns.length > 1){ x.fillStyle = col; const q = r * .3; pill(x, a - q, Y(n.ns[0].s), q * 2, Y(n.ns[n.ns.length - 1].s) - Y(n.ns[0].s), q); x.fill(); }      // strings played together are joined up
       for(const k of n.ns || [n]){ const y = Y(k.s);
       if(n.len >= .5 && tail > r){ x.fillStyle = got ? ["#CFE3D3", "#C9E1EE", "#F6DCC2"][how] : "#F3D9E8"; const q = r * .5; pill(x, a, y - q, tail, q * 2, q); x.fill(); }
+      if(r > 11){ x.fillStyle = got ? ["#2B5836", "#154F6C", "#8E4400"][how] : "#983475"; pill(x, a - R, y - R + 3, R * 2, R * 2, R * .62); x.fill(); }      // a thin lower edge, so a note stands up off its string
       x.fillStyle = col; pill(x, a - R, y - R, R * 2, R * 2, R * .62); x.fill(); if(!still){ F(x, Math.max(13, r * 1.25)); x.textAlign = "center"; x.fillStyle = "#fff"; x.fillText(k.f, a, y + 1); }
       if(!still && n.fret && !got){ x.strokeStyle = RED; x.lineWidth = 5; pill(x, a - R - 3, y - R - 3, R * 2 + 6, R * 2 + 6, R * .7); x.stroke(); } } x.globalAlpha = 1; }
     marks(); if(still) return;

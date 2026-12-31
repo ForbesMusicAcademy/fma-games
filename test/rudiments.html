@@ -52,7 +52,7 @@ body.fma .ghost{min-height:46px;padding:0 18px;font-size:16px}
 .amb[data-k="3"] .b{opacity:.3}.amb[data-k="4"] .b{opacity:.55}.amb[data-k="5"] .b{opacity:.7}
 .amb[data-k="4"] .b,.amb[data-k="5"] .b{animation:sway 9s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 .amb.lite .b{display:none}
-.room .mydrum{position:absolute;display:block}
+.room .mydrum{position:absolute;display:block}.room .mydrum svg{display:block;width:100%;height:auto}.room .mydrum .sticks{position:absolute;left:0;top:0}
 /* the first screen */
 #hero{height:clamp(200px,42dvh,400px)}
 .lead{max-width:560px;margin:14px auto 0;text-align:center}
@@ -61,7 +61,9 @@ body.fma .ghost{min-height:46px;padding:0 18px;font-size:16px}
 #stops{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px;align-items:start}
 #stops:has(> :only-child){grid-template-columns:minmax(0,560px);justify-content:center}
 .stop{border-radius:22px;overflow:hidden;border:4px solid var(--fg);background:#fff}
-.stop .scene{height:120px;background-size:cover;background-position:center 82%;border-bottom:4px solid var(--fg)}
+.stop .scene{position:relative;height:138px;background-size:cover;background-position:center 82%;border-bottom:4px solid var(--fg)}
+/* the drum they had when they got to this stop, set up in front of the view */
+.stop .scene svg{position:absolute;left:50%;bottom:4px;height:100px;width:auto;transform:translateX(-50%)}
 .stop .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 4px}
 .stop .sh b{font-family:var(--head);font-weight:900;font-size:22px;line-height:1.1;display:block}
 .stop .sh small{font-weight:700;color:var(--muted);font-size:16px}
@@ -118,14 +120,16 @@ body.playing #playView{height:calc(100dvh - 20px);padding-top:10px}
 body.playing .top{flex-wrap:nowrap;justify-content:flex-start;min-height:48px}body.playing .top h2{font-size:21px}
 /* the result: the room shrinks to a picture on top, and the score sits under it */
 #playView.res{height:auto;min-height:0}
-#playView.res #stage{flex:none;height:clamp(130px,25dvh,270px);min-height:0}
+#playView.res #stage{flex:none;height:clamp(150px,34dvh,400px);min-height:0}
+/* the student in the middle of the room on the little stage, where the road was */
+#playView.res:has(.fs-on) #hw{visibility:hidden}#playView.res #buddy:has(.fs-on){width:auto!important;height:86%;left:50%!important;right:auto!important;top:auto!important;bottom:10%;transform:translateX(-50%)}#playView:not(.res) svg.fs-on.fs-on{display:none}
 #playView.res .top,#playView.res #pattern{display:none}
 .stars{display:flex;justify-content:center;gap:8px;min-height:60px}
-.stars img{width:60px;height:60px}
+.stars img{width:66px;height:66px}
 .stars img.off{opacity:.5}
-.stars img.new{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.stars img.new{animation:fs-land .6s cubic-bezier(.3,.1,.4,1) both}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:none}}
-.stars .dia{width:84px;height:84px}
+.stars .dia{width:131px;height:104px}.stars .dia.new{animation:fs-gem .9s cubic-bezier(.3,.1,.4,1) .35s both}
 .score{font-family:var(--head);font-weight:900;font-size:62px;line-height:1;font-variant-numeric:tabular-nums}
 .score small{font-size:28px}
 .what{font-family:var(--head);font-weight:900;font-size:21px;margin:2px 0;color:var(--fg);line-height:1.25}
@@ -143,21 +147,27 @@ body.playing .top{flex-wrap:nowrap;justify-content:flex-start;min-height:48px}bo
   #pattern.many{gap:7px 2px;padding-top:8px}#pattern.many i{height:22px;font-size:15px}#playView #under{align-self:start}
   .top h2{font-size:21px}
   body.playing #playView{height:calc(100dvh - 12px);padding-top:6px;grid-template-columns:200px 1fr}
-  #playView.res .stars{min-height:0}#playView.res .stars img{width:40px;height:40px}#playView.res .trio{margin:2px 0 6px}#playView.res #under .what.soft{display:none}#playView.res .spd{margin:6px auto}.spd button{min-height:56px;padding:4px}
+  #playView.res .stars{min-height:0}#playView.res .stars img{width:40px;height:40px}#playView.res .stars .dia{width:76px;height:60px}#playView.res .trio{margin:2px 0 6px}#playView.res #under .what.soft{display:none}#playView.res .spd{margin:6px auto}.spd button{min-height:56px;padding:4px}
   body.playing #pattern{align-content:center;grid-row:2/4}
   #hero{height:42dvh}
 }
 /* setting up the drum */
 .setup{max-width:560px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:4px solid var(--fg);border-radius:24px;padding:22px 18px}
-.setup .drum{width:min(54vw,230px)}
-.setup .drum.hit{animation:thump .22s ease-out}
+/* the drum in its garage: brick wall, skirting, floor */
+.setup .drum,#drumShow{width:100%;border:4px solid var(--fg);border-radius:18px;padding:16px 0 10px;overflow:hidden;background:linear-gradient(#A4523F 0 56%,#7A3A30 56% 61%,var(--fg) 61% 62.5%,#5A4B48 62.5%)}
+.setup .drum svg,#drumShow svg{display:block;width:min(50vw,220px);margin:0 auto}
+#drumShow{position:relative;margin-top:10px}#drumShow .sticks{position:absolute;left:0;right:0;top:16px}
+#drumShow.hit svg{animation:thump .22s ease-out}
+.setup .drum.hit svg{animation:thump .22s ease-out}
 @keyframes thump{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:none}}
 .setup .big{margin-top:8px}
 /* my drum */
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin:12px 0 22px}
 .shelf button,.shelf .nextup{border:3px solid var(--line);background:#fff;border-radius:18px;padding:10px 8px 12px;text-align:center;font-family:var(--head);font-weight:900;font-size:17px;line-height:1.15}
 .shelf button[aria-pressed=true]{border:4px solid var(--fg);padding:9px 7px 11px}
-.shelf svg{display:block;width:100%;max-width:130px;height:104px;margin:0 auto 4px}
+.shelf svg{display:block;width:100%;height:104px;margin:0 auto 9px;padding-bottom:3px;border-bottom:9px solid #C98B4E;border-radius:0 0 5px 5px}
+.shelf .nextup svg{border-color:var(--line)}
+.shelf button:active{transform:scale(.97)}
 .shelf .nextup{background:none;border-style:dashed;color:var(--muted)}
 #drumGo{position:sticky;bottom:max(14px,env(safe-area-inset-bottom));z-index:2}
 h3{margin:0;font-family:var(--head);font-weight:900;font-size:20px}
@@ -172,8 +182,13 @@ h3{margin:0;font-family:var(--head);font-weight:900;font-size:20px}
 #won .q{border:0;background:none;font-weight:700;text-decoration:underline;min-height:46px;margin-top:10px;padding:0 14px}
 /* the solo */
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.slots button{min-height:80px;border:2px solid var(--line);background:#fff;border-radius:16px;font-weight:700;padding:8px;line-height:1.2}
-.slots button[aria-pressed=true]{border:3px solid var(--fg)}
+/* the four slots are numbered in the order they're played; the names under them are what can go in */
+.slots{counter-reset:slot}
+.slots button::before{counter-increment:slot;content:counter(slot);display:grid;place-items:center;width:30px;height:30px;margin:0 auto 5px;border-radius:50%;border:3px solid var(--fg);background:#fff;font:900 16px/1 var(--head)}
+.slots button[aria-pressed=true]::before{background:#F3B6D7}
+.slots button{min-height:96px;border:3px solid var(--line);background:#fff;border-radius:16px;font-weight:700;padding:8px;line-height:1.2}
+.slots button[aria-pressed=true]{border-color:var(--fg)}
+.slots button:active,.bank button:active{transform:scale(.97)}
 .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .bank button{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:46px;padding:0 14px;font-weight:700;font-size:16px}
 @media (max-width:520px){.slots{grid-template-columns:1fr 1fr}}
@@ -199,6 +214,7 @@ h3{margin:0;font-family:var(--head);font-weight:900;font-size:20px}
 
   <section id="drumView" hidden>
     <h2>My drum</h2>
+    <div id="drumShow"></div>
     <div class="shelf" id="shelf"></div>
     <div id="headsBox"><h3>Drum head</h3><div class="shelf" id="heads"></div></div>
     <button class="big play" id="drumGo">Play</button>
@@ -219,11 +235,11 @@ h3{margin:0;font-family:var(--head);font-weight:900;font-size:20px}
 </div>
 
 <script src="fma-student.js?v=25"></script>
-<script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=14"></script>
+<script src="fma-icons.js?v=3"></script>
+<script src="player-art.js?v=44"></script>
+<script src="fma-picks.js?v=15"></script>
 <script src="fma-drums.js?v=2"></script>
-<script src="fma-world.js?v=1"></script>
+<script src="fma-world.js?v=2"></script>
 <script src="fma-streak.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
 <script src="rudiments-data.js?v=2"></script>
@@ -339,9 +355,22 @@ const LOOK = [
   { ground: "#261F2E", art: g => `${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 97) % 600}" cy="${(i * 41) % 90 + 6}" r="${i % 4 ? 1.8 : 3}" fill="#fff"/>`).join("")}<path d="M90 260V110Q300 -10 510 110v150h-36V130Q300 34 126 130v130z" fill="#26211f"/><path d="M126 130Q300 34 474 130v130H126z" fill="#CD499D" opacity=".45"/><path d="M200 60 150 260h100zM400 60l-50 200h100z" fill="#FFF3C4" opacity=".28"/>` }
 ];
 const DUSK = [[0, "#5A3A78"], [.55, "#E8775C"], [1, "#FFC27C"]], NIGHT = [[0, "#1B1B3C"], [.6, "#4A2C66"], [1, "#B4517F"]];
-const scenery = i => { const id = "sky" + i + Math.random().toString(36).slice(2, 7), L = LOOK[i], late = i > 5; return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${(late ? NIGHT : DUSK).map(([p, c]) => `<stop offset="${p}" stop-color="${c}"/>`).join("")}</linearGradient></defs><rect width="600" height="300" fill="url(#${id})"/>${L.art()}<rect y="236" width="600" height="64" fill="${L.ground}"/><path d="M0 236H600" stroke="${INK}" stroke-width="4"/>${late ? "" : `<rect width="600" height="300" fill="#4A2C66" opacity=".22"/>`}`; };
+const scenery = i => { const id = "sky" + i + Math.random().toString(36).slice(2, 7), L = LOOK[i], late = i > 5; return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${(late ? NIGHT : DUSK).map(([p, c]) => `<stop offset="${p}" stop-color="${c}"/>`).join("")}</linearGradient></defs><rect width="600" height="300" fill="url(#${id})"/>${L.art()}<rect y="236" width="600" height="64" fill="${L.ground}"/><path d="M0 236H600" stroke="${INK}" stroke-width="4"/>${late ? "" : `<rect width="600" height="300" fill="#4A2C66" opacity=".1"/>`}`; };
 const sceneURI = STOPS.map((_, i) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="1200" height="600">${scenery(i)}</svg>`).replace(/'/g, "%27"));
 const MATES = [{ skin: "#6d4730", hair: "afro", top: "tee", color: "#ffc42b" }, { skin: "#e5ab7f", hair: "bob", hairColor: "#ff6fa3", top: "jacket", color: "#4aa8ff" }, { skin: "#f3c9a5", hair: "short", hairColor: "#b5561f", top: "hoodie", color: "#7cc36b" }, { skin: "#8d5a3a", hair: "long", top: "tee", color: "#cd499d" }];
+const drummer = () => Object.assign({}, Player.get(), { gear: "none" });      // nobody holds a guitar behind the drum (index.html does the same)
+/* What was always in the garage, whatever they've won: a wall lamp each side of the door, sticks on hooks, a skirting board, a worn
+   patch of light on the floor, and out on the side walls (wide screens only) a shelf of cases and a cymbal. Flat colour, nothing moves.
+   Clear of the prizes in fma-world.js, which come and go with the badges. */
+const wood = (x1, y1, x2, y2, w = 9) => { const d = Math.hypot(x2 - x1, y2 - y1), px = x1 + (x2 - x1) * (1 - w / d), py = y1 + (y2 - y1) * (1 - w / d); return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${INK}" stroke-width="${w + 7}" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#E9BE84" stroke-width="${w}" stroke-linecap="round"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(w * .85).toFixed(1)}" fill="#F6DDB4" stroke="${INK}" stroke-width="3.5"/>`; };
+const K5 = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const wallLamp = x => `<path d="M${x} 126L${x - 74} 430H${x + 74}Z" fill="#FFD9A0" opacity=".17"/><path d="M${x} 92V112" ${K5}/><path d="M${x - 27} 130q0-24 27-24t27 24z" fill="#4FA59F" ${K5}/><path d="M${x - 11} 132a11 9 0 0 0 22 0z" fill="#FFF3C4" ${K5}/>`;
+const drumCase = (x, y, w, h, c, d) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${c}" ${K5}/><path d="M${x + 3} ${y + h * .62}h${w - 6}v${h * .38 - 9}q0 6-6 6h${18 - w}q-6 0-6-6z" fill="${d}"/><path d="M${x} ${y + h * .34}h${w}" ${K5}/><rect x="${x + w / 2 - 9}" y="${y + h * .34 - 8}" width="18" height="17" rx="3" fill="#F2C14E" ${K5}/>`;
+const FIXED = `<ellipse cx="600" cy="560" rx="520" ry="104" fill="#FFD9A0" opacity=".07"/><path d="M-1400 430H2600V443H-1400z" fill="${INK}" opacity=".28"/>`
+  + [[-1400, 324], [876, 2600]].map(([a, b]) => `<rect x="${a}" y="408" width="${b - a}" height="22" fill="#7A3A30" ${K5}/>`).join("");
+const LAMPS = wallLamp(290) + wallLamp(910)
+  + `<g transform="translate(-190 0)"><path d="M0 300H230" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="M0 299H230" stroke="#C98B4E" stroke-width="9" stroke-linecap="round"/><path d="M24 306v24M206 306v24" ${K5}/>${drumCase(8, 214, 96, 78, "#8ECAE6", "#6BAFD0")}${drumCase(118, 238, 86, 54, "#CD499D", "#AC3681")}</g>`
+  + `<g transform="translate(1330 0)"><path d="M0 214V470M0 424L-46 474M0 424L46 474" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><g transform="rotate(-9 0 208)"><ellipse cx="0" cy="208" rx="92" ry="17" fill="#F2C14E" ${K5}/><path d="M-60 204q60-12 120 0" fill="none" stroke="#FFE79A" stroke-width="5" stroke-linecap="round"/><path d="M-13 203a13 11 0 0 1 26 0z" fill="#D79A1C" ${K5}/></g></g>`;
 function room(el, stop, n, gig){
   const mates = (gig ? [[0, 338], [2, 452], [3, 602], [1, 716]] : [[0, 372], [1, 700]]).map(([m, x]) => PlayerArt.svg(Object.assign({ gear: "none", body: "kid", acc: "none", eyewear: "none", beard: "none", mark: "none", extra: "none", eyes: "round", mouth: "grin", hairColor: "#2b211d", bottom: "jeans", pants: "#4d6fe0", accent: "#e8433f" }, MATES[m]), "full", "cheer").replace("<svg", `<svg x="${x}" y="268" width="150" height="150"`)).join("");
   const outside = stop ? `<svg x="330" y="96" width="540" height="334" viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice">${scenery(stop)}</svg>` : "";
@@ -350,8 +379,9 @@ function room(el, stop, n, gig){
   const x = document.createElementNS("http://www.w3.org/2000/svg", "g"), ground = svg.querySelector(':scope > rect[y="430"]'); let b = "";
   for(let r = -8; r < 21; r++) for(let c = 0; c < 16; c++) if((r * 7 + c * 13 + 80) % 9 < 2) for(const o of [-770, 1200]) b += `<rect x="${o + c * 48 + (r % 2 ? 24 : 0)}" y="${r * 20}" width="44" height="16" rx="2" fill="${(r + c) % 2 ? "#B8644F" : "#93452F"}" opacity=".6"/>`;
   x.innerHTML = `<rect x="-1400" y="-900" width="4000" height="1400" fill="#A4523F"/>${b}<rect x="-1400" y="739" width="4000" height="2600" fill="#4A3E3D"/>`; ground.setAttribute("x", -1400); ground.setAttribute("width", 4000);
-  ground.insertAdjacentHTML("afterend", `<path d="M-1400 430H2600" stroke="${INK}" stroke-width="5"/>`);
+  ground.insertAdjacentHTML("afterend", `<path d="M-1400 430H2600" stroke="${INK}" stroke-width="5"/>${FIXED}`);
   svg.querySelector(":scope > rect").before(x); svg.setAttribute("preserveAspectRatio", "none");
+  svg.querySelector(".matesbox").parentNode.insertAdjacentHTML("afterend", `<g>${LAMPS}</g>`);
   svg.querySelectorAll(":scope > path").forEach(p => { if(/^M(548|600) 430/.test(p.getAttribute("d"))) p.remove(); });
   return g;
 }
@@ -633,7 +663,7 @@ function finish(){
   save();
   const heardAny = hitN.length > 0, won = climb ? top > 0 : sel.kind === "step" ? pct >= 50 : pct >= PASS, snares = owned().filter(s => !had.snares.includes(s)), newSnare = snares.length ? snares[snares.length - 1] : 0;
   if(starNow && !res.dia && !newSnare) fanfare(3);      // one sound, for a milestone only
-  if(buddy){ if(won){ setTimeout(() => { if(!buddy) return; if(starNow && buddy.dance && Math.random() < .2) buddy.dance(); else { buddy.pose(PlayerArt.celebrate ? PlayerArt.celebrate() : "rock", 2600); buddy.cheer(); if(buddy.mood) buddy.mood("win", 2600); } }, 250); } }
+  if(buddy && starNow && buddy.dance && Math.random() < .2) setTimeout(() => { if(buddy) buddy.dance(); }, 250); else if(buddy) FMAStage.bow(buddy, won ? Math.max(1, climb ? 3 : res.stars) : 0, 3000);
   if(!TRY){
     if(goldWon && window.FMAPicks && FMAPicks.bonus) FMAPicks.bonus(10, "the golden bar");
     if(starNow && window.FMAPicks){
@@ -669,7 +699,7 @@ const wireCard = id => $("under").querySelectorAll(".spd button").forEach(b => {
 const tip = res => res.hitN.length > 7 && Math.abs(res.med) > .03 ? `<p class="what soft">${res.med < 0 ? "A little early. Wait for the click" : "A little late. Stay with the click"}</p>` : "";
 function drawResult(res, o){
   const u = $("under"), kind = sel.kind, now = { ...sel }, num = n => n.toLocaleString("en-AU"); let h = "";
-  $("playView").classList.add("res"); resize();
+  $("playView").classList.add("res"); resize(); if($("buddy").firstChild) FMAStage.on($("buddy"), !o.heardAny ? 0 : kind === "climb" ? (res.dia ? 4 : res.sp[2] && res.sp[2].ok ? 3 : o.won ? 2 : 0) : res.stars);
   if(!o.heardAny) h = `<h2 style="margin:14px 0">We didn't hear your drum</h2>`;
   else {
     if(kind === "climb"){
@@ -677,7 +707,7 @@ function drawResult(res, o){
       h += `<p class="what">${o.starNow ? SPEEDS[o.r.s - 1] + " badge" : res.quick ? "Your fastest yet: " + o.top + " bpm" : done === 2 ? "All three speeds" : done == null ? "Nearly!" : SPEEDS[done + 1] + " is next"}</p>` + scoreCard(sel.id, res.sp);
     }
     else {
-      h += `<div class="stars">${res.stars > 3 ? `<img class="new dia" src="diamond.svg" alt="Diamond">` : [1, 2, 3].map(i => `<img src="${i <= res.stars ? "star-on.png" : "star-off.png"}" class="${i <= res.stars ? "new" : "off"}" style="animation-delay:${(i - 1) * .2}s" alt="${i <= res.stars ? "star" : "no star yet"}">`).join("")}</div>`;
+      h += `<div class="stars">${res.stars > 3 ? `<img class="new dia" src="diamond.svg" alt="Diamond">` : [1, 2, 3].map(i => `<img src="${i <= res.stars ? "star-on.png" : "star-off.png"}" class="${i <= res.stars ? "new" : "off"}" style="animation-delay:${.35 + (i - 1) * .3}s" alt="${i <= res.stars ? "star" : "no star yet"}">`).join("")}</div>`;
       const want = kind === "step" ? "1 star moves you on" : kind === "gig" ? "2 stars wins the gig" : kind === "play" && !sel.easy && o.before <= sel.sp ? "2 stars wins the " + SPEEDS[sel.sp] + " badge" : "";
       h += o.starNow ? `<p class="what">${kind === "gig" ? "Gig won" : SPEEDS[sel.sp] + " badge"}</p>` : o.won ? "" : (want ? `<p class="what soft">${want}</p>` : "") + tip(res);
     }
@@ -727,7 +757,7 @@ function openSel(){
   $("title").innerHTML = s.kind === "warm" ? "Warm-up<small>One hit on every click. Right, left, right, left.</small>" : s.kind === "gig" ? `${esc(STOPS[s.stop].name)} gig<small>All five, back to back</small>`
     : s.kind === "solo" ? `My solo<small>${P.solo.length} rudiments, back to back</small>` : `${esc(r.name)}<small>${s.kind === "climb" ? "How fast can you go?" : s.kind === "step" ? `${STEPS[s.k].name}, ${bpmOf(s)} bpm` : `${isHome(s) ? "Your teacher's speed" : s.easy ? "Easy" : SPEEDS[s.sp]}, ${bpmOf(s)} bpm${r.half ? ". Right hand leads, then left" : ""}`}</small>`;
   drawPattern(s.kind === "gig" ? STOPS[s.stop].ids[0] : s.kind === "solo" ? P.solo[0] : s.kind === "warm" ? 0 : s.id, "R");
-  if(!buddy) buddy = PlayerArt($("buddy"), Player.get(), { tap: false });
+  if(!buddy) buddy = PlayerArt($("buddy"), drummer(), { tap: false });
   const k = stopNow() + "." + (s.kind === "gig" || s.kind === "solo"); if(!stage || k !== stageKey){ stageKey = k; stage = room($("stage"), stopNow(), roomN(), s.kind === "gig" || s.kind === "solo"); } else stage.set(roomN());
   plan = null; idle(); resize();
 }
@@ -764,7 +794,7 @@ function geom(){
   HW = small ? Math.min(W * .2, H * .3) : Math.min(W > 640 ? W * .26 : W * .37, H * .31, 215); YS = small ? H * .8 : H - HW * .86;
   // the player stands on the floor beside the highway
   const b = $("buddy"), size = small ? H * .62 : W > 640 ? cl(H * .4, 110, 230) : cl(H * .17, 76, 120), right = small || W > 640 ? Math.max(4, W / 2 - HW * 1.35 - size - (W > 900 ? 60 : 0)) : 0;
-  b.style.cssText = `width:${size}px;right:${right}px;top:${small ? H - size * 1.02 : W > 640 ? Math.min(H - size * 1.04, YH + (H - YH) * .62 - size * .5) : YH + 26 - size * .5}px`;
+  b.style.cssText = `width:${size}px;right:${right}px;top:${small ? H - size * 1.02 : W > 640 ? Math.min(H - size * 1.04, YH + (H - YH) * .62 - size * .5, W > 900 ? H : YS - HW * .55 - size) : YH + 26 - size * .5}px`;
 }
 // u: 0 at the drum, 1 at the far end, below 0 past it. Returns [y, scale]
 function at(u){ const z = 1 + K * Math.max(u, -.35), s = 1 / z, far = 1 / (1 + K); return [YH + (YS - YH) * (s - far) / (1 - far), s]; }
@@ -824,6 +854,22 @@ function build(dt){
   }
   if(aura.a > .01 || aura.fill > .02) if(drumPic().ok){ redrum(); }
 }
+/* A pair of sticks over the player's own drum. They wait outside the lanes, so they never cover a note, and come down only when a hit
+   is heard (glow, the same thing that lights the pad), so they show what the player did, not what they should do. */
+function stick(h, now){
+  const d = h === "L" ? -1 : 1, q = (now - glow[h]) / .2, k = q < 0 || q >= 1 ? 0 : q < .22 ? 1 : 1 - Math.pow((q - .22) / .78, .6);      // down at once, then the rebound
+  const tx = CX + d * HW * (.99 - .3 * k), ty = YS - HW * (.42 - .4 * k), bx = CX + d * HW * (1.62 - .06 * k), by = YS + HW * (.62 + .06 * k), w = HW * .062, a = Math.atan2(ty - by, tx - bx);
+  g.lineCap = "round"; g.beginPath(); g.moveTo(bx, by); g.lineTo(tx, ty); g.lineWidth = w + 7; g.strokeStyle = INK; g.stroke(); g.lineWidth = w; g.strokeStyle = "#E9BE84"; g.stroke(); g.lineCap = "butt";
+  g.beginPath(); g.ellipse(tx, ty, w * 1.35, w * .95, a, 0, 7); g.fillStyle = "#F6DDB4"; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+}
+// the player nods along: a small dip on each beat, straight back up. Only transform, only while the band's clock runs
+let nodI = 0, nodP = null;
+function nod(now){
+  const b = $("buddy"); if(RM || lite || small) return; if(nodP !== plan){ nodP = plan; nodI = 0; } const bs = plan.beats;
+  while(nodI + 1 < bs.length && bs[nodI + 1].t <= now) nodI++;
+  const q = bs[nodI] ? (now - bs[nodI].t) / .3 : 1, k = q > 0 && q < 1 ? Math.sin(Math.PI * Math.sqrt(q)) * (bs[nodI].bar ? 1 : .65) : 0;
+  b.style.transformOrigin = "50% 96%"; b.style.transform = k ? `scale(${(1 + .018 * k).toFixed(4)},${(1 - .04 * k).toFixed(4)})` : "none";
+}
 let lastF = 0, slowF = 0, countF = 0;
 function frame(ts){
   requestAnimationFrame(frame); if($("playView").hidden) return;
@@ -848,13 +894,14 @@ function frame(ts){
       disc(x, y, r, col, n.h, { a, acc: n.acc, gold, star, enc });
     }
     drawSparks(now);
+    if(!small){ stick("L", now); stick("R", now); nod(now); }
     // where the last hits landed, along the front of the hoop: left of the middle is early, right is late
     if(!plan.demo && now > plan.start){ const rx = HW * 1.08, ry = HW * .37, dot = x => YS + HW * .05 + ry * Math.sqrt(1 - (x / rx) ** 2); g.fillStyle = INK; g.fillRect(CX - 2, dot(0) - 9, 4, 18);
       ticks = ticks.filter(q => now - q.t < 1.8).slice(-12); ticks.forEach(q => { const x = cl(q.d / .13, -1, 1) * HW * .8; g.globalAlpha = cl(1 - (now - q.t) / 1.8, 0, 1); g.beginPath(); g.arc(CX + x, dot(x), 5.5, 0, 7); g.fillStyle = "#FBF7EF"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); }); g.globalAlpha = 1; }
     hud(now);
   } else if(!small){ pad("L", 0); pad("R", 0); const c = sel.kind === "warm" ? null : RUDS[sel.kind === "gig" ? STOPS[sel.stop].ids[0] : sel.kind === "solo" ? P.solo[0] : sel.id].cycle.R;
     // waiting: the first few notes sit on the road
-    (c || [{ b: 0, h: "R", gr: 0 }, { b: 1, h: "L", gr: 0 }, { b: 2, h: "R", gr: 0 }]).slice(0, 12).reverse().forEach(n => { const u = .16 + n.b * .36; if(u > 1) return; const [y, s] = at(u); disc(laneX(n.h, s), y, HW * (n.acc ? .27 : .23) * s, COL[n.h], n.h, { acc: n.acc, a: cl((1 - u) * 5, 0, 1) }); }); }
+    (c || [{ b: 0, h: "R", gr: 0 }, { b: 1, h: "L", gr: 0 }, { b: 2, h: "R", gr: 0 }]).slice(0, 12).reverse().forEach(n => { const u = .16 + n.b * .36; if(u > 1) return; const [y, s] = at(u); disc(laneX(n.h, s), y, HW * (n.acc ? .27 : .23) * s, COL[n.h], n.h, { acc: n.acc, a: cl((1 - u) * 5, 0, 1) }); }); stick("L", -1); stick("R", -1); }
 }
 // the glow is drawn over the road, so the drum goes back on top of it
 function redrum(){ const p = drumPic(), k = HW * .97 / p.rx; g.drawImage(p.im, CX - 120 * k, YS - p.cy * k, 240 * k, p.h * k); }
@@ -888,6 +935,8 @@ $("stage").addEventListener("pointerdown", e => { if(!TRY || !plan || e.target.i
 
 /* ---------- the first screen: play, then the tour ---------- */
 let hero = null;
+// the sticks, crossed on the drum, waiting to be picked up (over the 240-wide snare drawing)
+const RESTING = `<svg class="sticks" viewBox="0 0 240 110" aria-hidden="true">${wood(206, 78, 74, 46, 8)}${wood(28, 74, 162, 42, 8)}</svg>`;
 function heroFit(){
   const el = $("hero"), W = el.clientWidth, H = el.clientHeight; if(!W || !hero) return;
   fit(hero.svg, W, H, H * .66); const d = Math.min(H * .74, W * .46), m = Math.min(H * .66, W * .38), gap = Math.min(W * .04, 30), x = W / 2 - (d + m + gap) / 2;
@@ -901,10 +950,10 @@ function drawMap(){
   $("playNext").onclick = () => { sel = s; ready(() => { openSel(); begin(); }); };
   $("soloBtn").hidden = !(OPEN || got >= 2); $("setBtn").hidden = $("warmBtn").hidden = TRY && !LOCAL;
   el.querySelectorAll(".mydrum,.me").forEach(x => x.remove()); hero = room(el, si, gotAt(si));
-  el.insertAdjacentHTML("beforeend", `<div class="mydrum">${mySVG()}</div><div class="me"></div>`); PlayerArt(el.querySelector(".me"), Player.get()); heroFit();
+  el.insertAdjacentHTML("beforeend", `<div class="mydrum">${mySVG()}${RESTING}</div><div class="me"></div>`); PlayerArt(el.querySelector(".me"), drummer()); heroFit();
   // only what's open, the newest stop first
   $("stops").innerHTML = STOPS.map((st, i) => { const ids = st.ids.filter(isOpen); if(!ids.length && !gigOpen(i)) return "";
-    return `<div class="stop"><div class="scene" style="background-image:url('${sceneURI[i]}')"></div><div class="sh"><div><b>${st.name}</b><small>${st.idea}</small></div><span class="got">${gotAt(i)} of 5</span></div><div class="list">`
+    return `<div class="stop"><div class="scene" style="background-image:url('${sceneURI[i]}')">${snareSVG(i ? i + 1 : learned().length ? 1 : 0, 0)}</div><div class="sh"><div><b>${st.name}</b><small>${st.idea}</small></div><span class="got">${gotAt(i)} of 5</span></div><div class="list">`
       + ids.map(id => { const r = rec(id), n = bestStars(id); return `<button data-id="${id}" class="${s.id === id ? "here" : ""}" aria-label="${esc(RUDS[id].name)}, ${n > 3 ? "diamond" : n + (n === 1 ? " star" : " stars")}${r.s ? ", " + SPEEDS[r.s - 1] + " badge" : ""}"><span>${esc(RUDS[id].name)}${r.s ? `<small>${SPEEDS[r.s - 1]} badge${r.two ? ", both hands" : ""}</small>` : ""}</span><span class="ss">${starRow(n)}</span></button>`; }).join("")
       + (gigOpen(i) ? `<button data-gig="${i}" class="${s.kind === "gig" && s.stop === i ? "here" : ""}"><span>${st.name.replace(/^The /, "")} gig<small>${P.g[i] ? "Won" : i < 7 && !stopOpen(i + 1) ? "Opens " + STOPS[i + 1].name : "All five, back to back"}</small></span><span class="prize">${P.g[i] ? snareSVG(2 + i, 0) : outline()}</span></button>` : "") + `</div></div>`; }).reverse().join("");
   $("stops").querySelectorAll("[data-id]").forEach(b => { b.onclick = () => { sel = at1(Number(b.dataset.id)); openSel(); }; });
@@ -916,7 +965,8 @@ $("warmBtn").onclick = () => { sel = { kind: "warm" }; ready(() => openSel()); }
 
 /* ---------- my drum: what they've won, and an outline of the next one only ---------- */
 function drawDrum(){
-  const m = mine(), nx = nextSnare(), n = headsWon(), pick = (k, v) => { P.my = Object.assign({}, P.my, { [k]: v }); save(); drawDrum(); };
+  const m = mine(), nx = nextSnare(), n = headsWon(), pick = (k, v) => { P.my = Object.assign({}, P.my, { [k]: v }); save(); drawDrum(); const d = $("drumShow"); d.classList.remove("hit"); void d.offsetWidth; d.classList.add("hit"); };
+  $("drumShow").innerHTML = mySVG() + RESTING;
   $("shelf").innerHTML = owned().map(s => `<button data-s="${s}" aria-pressed="${s === m.s}">${snareSVG(s, s === m.s ? m.h : 0)}${FMAWorld.SNARES[s].n}</button>`).join("") + (nx ? `<div class="nextup">${outline()}${howTo(nx)}</div>` : "");
   $("headsBox").hidden = n < 2; $("heads").innerHTML = FMAWorld.HEADS.slice(0, n).map((h, i) => `<button data-h="${i}" aria-pressed="${i === m.h}">${snareSVG(m.s || 1, i)}${h[0]}</button>`).join("");
   $("shelf").querySelectorAll("button").forEach(b => { b.onclick = () => pick("s", Number(b.dataset.s)); }); $("heads").querySelectorAll("button").forEach(b => { b.onclick = () => pick("h", Number(b.dataset.h)); });

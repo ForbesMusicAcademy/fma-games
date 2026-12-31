@@ -27,6 +27,7 @@ const starRow = n => n > 3 ? '<img src="diamond.svg" alt="diamond">' : [1, 2, 3]
 const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 /* Two songs were swapped on 28 Dec 2026 (sets 0 and 1, at every level). A gig score for an old song mustn't count for the new one, so it moves to p.old, once */
 function newSongs(p){ if(p.songs === 2) return p; for(const k of ["gb", "gw", "film"]) for(const i of [0, 1, 6, 7, 12, 13]) if(p[k] && p[k][i] != null){ p.old = p.old || {}; (p.old[k] = p.old[k] || {})[i] = p[k][i]; delete p[k][i]; } p.songs = 2; return p; }
+const stand = n => window.FMAStage ? FMAStage.html(n) : "";                // the student's character on the result's stage (fma-icons.js)
 const word = med => Math.abs(med) < .015 ? "Right on the beat" : Math.abs(med) < .035 ? "A touch " + (med < 0 ? "early" : "late") : med < 0 ? "Early" : "Late";
 const bar = (n, p) => `<div><b><span>${n}</span><span>${p}%</span></b><div class="bar"><i style="width:${p}%"></i></div></div>`;
 function timeStrip(l){                                             // every note on one line: the middle is right on the beat
@@ -105,7 +106,7 @@ function make(h){
   const speeds = () => `<div class="spd" role="group" aria-label="Speed">${SPEEDS.map((n, i) => { const p = rec(h.sel.id).b[i]; return `<button data-sp="${i}" aria-pressed="${i === h.sel.sp}" aria-label="${n}. ${p ? "Best " + p + "%" : "Not played yet"}">${n}<span>${h.src === "watch" ? "" : starRow(starsOf(p))}</span></button>`; }).join("")}</div>`;
   function under(top, label, next, alt, more, st){
     const u = $("under"), mark = h.sel.kind === "line" && !h.sel.bpm ? speeds() : ""; face(st || "done"); title();
-    u.innerHTML = `<div class="res">${top}</div><div class="act">${mark}<button class="big play" id="nx">${esc(label)}</button><div class="row" id="alts"></div></div><div class="more">${more || ""}</div>`; u.hidden = false; $("nx").onclick = next;
+    u.innerHTML = `<div class="res">${top}</div><div class="act">${mark}<button class="big play" id="nx">${esc(label)}</button><div class="row" id="alts"></div></div><div class="more">${more || ""}</div>`; u.hidden = false; $("nx").onclick = next; if(window.FMAStage) FMAStage.go(u);
     if(alt){ const b = document.createElement("button"); b.className = "ghost"; b.textContent = alt[0]; b.onclick = alt[1]; $("alts").append(b); } else $("alts").remove();
     u.querySelectorAll(".spd button").forEach(b => { b.onclick = () => { if(h.plan) return; const sp = +b.dataset.sp; P.sp = sp; save(); h.sel = pick(h.sel.id, sp); if($("playView").dataset.st === "ready"){ h.load(); idle(); $("under").querySelector(`[data-sp="${sp}"]`).focus({ preventScroll: true }); } else h.open(); }; }); window.scrollTo(0, 0);
   }
@@ -117,12 +118,12 @@ function make(h){
   const songBar = i => `<div class="song" role="img" aria-label="${ids(i).filter(did).length} of 5 parts learned">${ids(i).map(id => `<i class="${did(id) ? "on" : ""}"></i>`).join("")}</div>`;
   // a short go on the stage, offered once, after the first one is learned. Nothing counts
   function taste(s){ if(P.gt || TRY || h.home || s.kind !== "line" || count() > 1) return null; P.gt = 1; save(); return ["Taste the gig", () => start({ kind: "gig", set: L[s.id].set, taste: s.id })]; }
-  function tasted(){ const set = h.sel.set, now = Object.assign({}, h.sel), f = forward(suggest()); under(`<h2 style="margin-bottom:4px">That's the first part!</h2><p style="margin:0 0 12px">Learn the others, then play the whole song</p>${songBar(set)}<div style="height:14px"></div>`, f[0], f[1], ["Play it again", () => { h.sel = now; h.begin(); }]); }
+  function tasted(){ const set = h.sel.set, now = Object.assign({}, h.sel), f = forward(suggest()); under(`${stand(1)}<h2 style="margin:10px 0 4px">That's the first part!</h2><p style="margin:0 0 12px">Learn the others, then play the whole song</p>${songBar(set)}<div style="height:14px"></div>`, f[0], f[1], ["Play it again", () => { h.sel = now; h.begin(); }]); }
   // played right through with nothing listening: no marks, but it's done
   function watched(){
     const s = h.sel; if(s.taste) return tasted(); const now = Object.assign({}, s); if(s.kind === "line" && !h.isPart(s)){ const r = P.r[s.id] = rec(s.id); r.n++; if(!s.easy || s.bpm) r.w = 1; } else if(s.kind === "gig") P.gw[s.set] = 1; else return idle();
     P.last = setOf(s); just = { key: keyOf(s), id: s.id, set: setOf(s), pass: true }; save(); const f = forward(suggest()), t = taste(now);
-    under(`<h2 style="margin-bottom:12px">${s.kind === "gig" ? "You played the whole gig" : "You played it right through"}</h2>`, f[0], f[1], t || ["Play it again", () => { h.sel = now; h.begin(); }]);
+    under(`${stand(1)}<h2 style="margin:10px 0 12px">${s.kind === "gig" ? "You played the whole gig" : "You played it right through"}</h2>`, f[0], f[1], t || ["Play it again", () => { h.sel = now; h.begin(); }]);
   }
   /* A round is over. res = { ns, hits, pct, med, bpm, heard, better?: facts, tip }: facts and tip are the game's own lines for the result */
   function finished(res){
@@ -139,15 +140,15 @@ function make(h){
     result(res, { pass, was, wasLearned, first, better, up });
     // the diamond first, then the card they've won, over the result and never over the playing
     const now = $("under").firstChild, still = () => $("under").firstChild === now && !$("playView").hidden, won_ = () => { if(k === "gig" && res.heard && still()) cards.after(sel.set, was, pct); };
-    if(dia) setTimeout(() => BassDiamond.play(k === "gig" ? sel.set : L[sel.id].set, () => h.fanfare()).then(() => { const e = $("under").querySelector(".stars"); if(e) e.innerHTML = e.innerHTML; won_(); }), 250);
+    if(dia) setTimeout(() => BassDiamond.play(k === "gig" ? sel.set : L[sel.id].set, () => h.fanfare()).then(() => { const e = $("under").querySelector(".stars"); const f = $("under").querySelector(".fs"); if(e) e.innerHTML = e.innerHTML; if(f && e){ f.outerHTML = stand(4); FMAStage.go($("under")); } won_(); }), 250);
     else if(first) setTimeout(won_, 1400);
   }
   function result(res, o){
     const now = Object.assign({}, h.sel), k = now.kind, part = h.isPart(now), practice = !!(now.easy || part || k === "own"); let top = "", facts = "";
     if(!res.heard) top = `<h2 style='margin-bottom:12px'>${h.unheard}</h2>`;
     else {
-      const st = starsOf(res.pct);
-      if(!practice) top += `<div class="stars">${st > 3 ? '<img class="new dia" src="diamond.svg" alt="Diamond">' : [1, 2, 3].map(i => `<img src="${i <= st ? "star-on.png" : "star-off.png"}" class="${i <= st ? "new" : "off"}" style="animation-delay:${(i - 1) * .2}s" alt="${i <= st ? "star" : "no star yet"}">`).join("")}</div>`;
+      const st = starsOf(res.pct); top += stand(practice ? (o.pass ? 1 : 0) : st);
+      if(!practice) top += `<div class="stars">${st > 3 ? '<img class="new dia" src="diamond.svg" alt="Diamond">' : [1, 2, 3].map(i => `<img src="${i <= st ? "star-on.png" : "star-off.png"}" class="${i <= st ? "new" : "off"}" style="animation-delay:${.35 + (i - 1) * .3}s" alt="${i <= st ? "star" : "no star yet"}">`).join("")}</div>`;
       top += `<div class="score ${o.pass ? "won" : ""}">${res.pct}%</div>${o.first ? `<p class="what badge">${k === "gig" ? "Gig won" : o.wasLearned ? SPEEDS[now.sp] + " beaten" : "You've learned it!"}</p>` : o.pass ? (o.better && (o.was || o.wasLearned) ? '<p class="what">New best</p>' : "") : practice ? "" : `<p class="what">${PASS}% ${k === "gig" ? "wins the gig" : "and you've learned it"}</p>`}${o.up ? `<p class="what">${o.up > 1 ? `${LEVELS[lvl(now.set) + 1]} is open` : `3 stars opens ${LEVELS[lvl(now.set) + 1]}`}</p>` : ""}`;
       facts = (res.tip || "") + `<div class="facts"><div class="wide"><b><span>Timing</span><span>${word(res.med)}</span></b>${timeStrip(res.hits)}</div>${res.facts}<div><b><span>Best streak</span><span>${res.best}</span></b></div></div>` + (res.after || "");
     }

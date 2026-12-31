@@ -73,17 +73,19 @@ body.fma .ghost{min-height:44px;padding:0 18px}
 .spd button[aria-pressed=true]{border-color:var(--fg);background:var(--fg);color:#fff}.spd span{display:flex;gap:2px;justify-content:center;height:17px;margin-top:3px}.spd img{width:17px;height:17px}
 /* the result */
 .stars{display:flex;justify-content:center;gap:8px}
-.stars img{width:72px;height:72px}.stars img.off{opacity:.55}.stars img.new{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.stars img{width:76px;height:76px}.stars img.off{opacity:.55}.stars img.new{animation:fs-land .6s cubic-bezier(.3,.1,.4,1) both}
+/* three stars, and the diamond, land on the front edge of the stage */
+.fs+.stars{position:relative;z-index:1;margin-top:6px}.fs[data-n="3"]+.stars{margin-top:-30px}.fs+.score{margin-top:8px}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:none}}
 .score{font-family:var(--head);font-weight:900;font-size:84px;line-height:1}.score.won{color:var(--good)}
-.stars .dia{width:104px;height:104px}
+.stars .dia{width:150px;height:119px;margin-top:-32px}.stars .dia.new{animation:fs-gem .9s cubic-bezier(.3,.1,.4,1) .35s both!important}
 .what{font-weight:700;color:var(--muted);margin:0 0 6px}
 .what.badge{font-family:var(--head);font-weight:900;font-size:22px;color:var(--fg)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;max-width:660px;margin:14px auto 18px;text-align:left}
 .facts>div{min-width:0}.facts b{font-family:var(--head);font-weight:900;display:flex;justify-content:space-between;gap:8px}.facts .wide{grid-column:1/-1}
 .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:7px;background:#8ECAE6}
 .time{width:100%;height:auto;display:block}
-@media (max-width:520px){.facts{grid-template-columns:1fr}.score{font-size:68px}.stars img{width:58px;height:58px}}
+@media (max-width:520px){.facts{grid-template-columns:1fr}.score{font-size:68px}.stars img{width:64px;height:64px}}
 /* a phone on its side: the button sits beside, never below the fold */
 @media (max-height:480px) and (min-width:600px){
 #stage.room #room{height:calc((100% - var(--tab))*.8)}
@@ -92,7 +94,8 @@ body.fma .ghost{min-height:44px;padding:0 18px}
   #playView[data-st=ready] .card{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto 1fr;gap:0 14px}#playView[data-st=ready] .top{grid-area:1/2}#playView[data-st=ready] #stage{grid-area:1/1/3/2;height:calc(100dvh - 72px)}#playView[data-st=ready] #under{grid-area:2/2}
   #playView[data-st=play] .top{display:none}#playView[data-st=play] #stage{height:calc(100dvh - 72px)}
   #playView[data-st=done] #under{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0 18px;align-items:start}#under .more{grid-column:1/-1}
-  .spd button{min-height:50px;font-size:16px}.next{padding:12px 18px}.stars img{width:48px;height:48px}.stars .dia{width:64px;height:64px}.score{font-size:52px}
+  .spd button{min-height:50px;font-size:16px}.next{padding:12px 18px}.stars img{width:48px;height:48px}.stars .dia{width:88px;height:70px;margin-top:0}
+  .res:has(.fs){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center;gap:0 12px}.res .fs{grid-row:1/9;width:100%;height:calc(100dvh - 150px);max-height:250px}.res .fs~*{grid-column:2}.fs[data-n]+.stars{margin-top:0}.score{font-size:52px}
 }
 .set .sh i{font-style:normal;font-weight:700;color:var(--muted);font-family:var(--ui);font-size:15px;margin-left:8px}
 .g .n small{display:block;font-family:var(--ui);font-weight:700;font-size:13px;color:var(--muted)}.g:disabled .n,.g:disabled canvas{opacity:.45}

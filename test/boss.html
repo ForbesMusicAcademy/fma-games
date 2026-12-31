@@ -66,17 +66,31 @@ body.fma .big small{display:block;font:800 17px/1.2 var(--head)}body.fma .big b{
 
 .song span{flex:1;min-width:0}.song b{display:block;font:900 20px/1.15 var(--head)}.song small{display:block;font-size:16px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .song em{flex:none;font:800 16px var(--head)}.song img{height:26px}
-#minis{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px}
-#minis button{position:relative;width:52px;height:52px;padding:2px;border:3px solid transparent;border-radius:14px;background:none}#minis button[aria-pressed=true]{border-color:var(--ink);background:#fff}
-#minis svg.tick{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px}#minis .b{pointer-events:none}#minis .b *{animation:none!important}
+/* each boss on a tile in its own place's colour */
+#minis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}@media (min-width:600px){#minis{grid-template-columns:repeat(8,1fr)}}
+#minis button{position:relative;height:78px;padding:5px;border:3px solid transparent;border-radius:16px;background:var(--bg,#EFE8DA);overflow:hidden;display:grid;place-items:center}#minis button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}#minis .b{width:62px}#minis .b svg{display:block}
+#minis [data-k=amp]{--bg:#F2B28C}#minis [data-k=cables]{--bg:#9CCFC0}#minis [data-k=metronome]{--bg:#CFC3E6}#minis [data-k=kit]{--bg:#B5B4EA}#minis [data-k=stompbox]{--bg:#A9D8E4}#minis [data-k=sournote]{--bg:#E3B9DB}#minis [data-k=mic]{--bg:#F0A9A4}#minis [data-k=smoke]{--bg:#C9B6EE}
+#minis svg.tick{position:absolute;right:4px;bottom:4px;width:20px;height:20px}#minis .b{pointer-events:none}#minis .b *{animation:none!important}
 /* the fight */
 .hud{position:absolute;z-index:1;top:12px;width:calc(50% - 18px);max-width:300px;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:4px 10px 8px}
 .hud.y{left:12px}.hud.b{right:12px}
 .hud div{display:flex;justify-content:space-between;gap:8px;font:900 16px/1.4 var(--head);white-space:nowrap}.hud div b{overflow:hidden;text-overflow:ellipsis}
 .hud u{display:block;height:14px;border:3px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}.hud u i{display:block;height:100%;transition:width .35s}
-.hud.y i{background:#4FA04A}.hud.b i{background:#E8433F;margin-left:auto}
-#streak{position:absolute;z-index:1;top:82px;left:0;right:0;text-align:center}#streak .fst .e{display:none}
-.bubble{position:absolute;z-index:3;right:12px;top:150px;max-width:min(230px,56%);background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font:900 17px/1.2 var(--head);text-align:center;pointer-events:none}
+.hud u{position:relative}.hud u i{position:relative;box-shadow:inset 0 3px 0 rgba(255,255,255,.38),inset 0 -2px 0 rgba(0,0,0,.14)}
+.hud.y i{background:#4FA04A}.hud.b u i{background:#E8433F;margin-left:auto}
+/* what a hit just took off stays a moment in yellow, then follows; the notch at half is where the boss gets cross */
+.hud u s{position:absolute;top:0;bottom:0;right:0;background:#FFB805;transition:width .45s .4s}.hud.b u::after{content:"";position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:3px;background:var(--ink);opacity:.45}
+.hud.cross{animation:hudcross .5s ease-out}@keyframes hudcross{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+/* a narrow screen: the name gets the whole line, and the count sits beside its bar */
+@media (max-width:699px){.hud{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center;padding:3px 9px 6px}.hud div{display:contents}.hud div b{grid-column:1/-1;font-size:clamp(12.5px,3.72vw,16px)}.hud div span{grid-row:2;grid-column:2;font-size:15px;line-height:1.2}.hud u{grid-row:2;grid-column:1}}
+/* the player's side is the left and the boss's the right: the streak and its call-outs, and what the boss says, never share a spot */
+#streak{position:absolute;z-index:1;top:76px;left:12px;transition:opacity .3s}#streak .fst .e{display:none}#streak .fst .say{left:0;transform:translateY(100%);font-size:18px;padding:3px 11px}#yard.won #streak{opacity:0}
+.bubble::after{content:"";position:absolute;right:32%;bottom:-11px;width:16px;height:16px;background:var(--cream);border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
+.bubble{animation:bub .28s cubic-bezier(.3,1.5,.5,1) both;transform-origin:68% 100%}@keyframes bub{from{transform:scale(.3);opacity:0}}
+#yard.fight{overflow:hidden}
+/* what flies about: the notes the player throws, dust, the last blow's star, the picks that rain down on a win */
+.fly{position:absolute;pointer-events:none}.fly svg{display:block;width:100%;height:100%;overflow:visible}#yard.fight #pimg .pa-fx{display:none}
+.bubble{position:absolute;z-index:1;right:12px;top:78px;max-width:calc(50% - 18px);background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font:900 17px/1.2 var(--head);text-align:center;pointer-events:none}
 #card{padding-top:14px;transition:background .15s}#card.hit{background:#DDF1E1}
 .chordrow{display:flex;align-items:center;justify-content:center;gap:16px}
 #chord{font:900 clamp(60px,21vw,110px)/1 var(--head);letter-spacing:-.02em;white-space:nowrap}#chord.long{font-size:clamp(40px,13vw,76px)}
@@ -105,10 +119,11 @@ body.piano .chordrow{flex-direction:column;gap:2px}body.piano #diag{width:100%;m
  #chord{font-size:clamp(44px,6.4vw,88px)}#chord.long{font-size:clamp(28px,3.7vw,50px)}#diag{width:clamp(84px,11.5vw,170px)}.chordrow{gap:10px}
  body.piano #card{width:min(420px,38%)}
  .hud{width:calc(32% - 20px);top:18px}.hud.y{left:14px}.hud.b{right:14px}
- #streak{top:92px;left:14px;right:auto}.bubble{top:92px;right:14px;max-width:26%}
+ #streak{top:92px;left:14px}.bubble{top:92px;right:14px;max-width:26%}
 }
 @media (max-height:480px){.sheet{padding:10px 16px!important}.speeds{grid-template-columns:repeat(3,1fr);margin-top:6px!important}.speeds button{flex-direction:column;justify-content:center;gap:0;padding:2px 4px;font-size:16px}.speeds svg,.speeds img{width:20px;height:20px}.steps{margin-top:6px!important;font-size:16px!important}body.fma .big small{font-size:16px}.stars{height:38px}.stars svg{width:38px;height:38px}.stars img{height:38px}
  .hud{top:8px}#card{top:6px;padding:4px 12px!important}#streak{top:70px}#streak .fst{transform:scale(.84);transform-origin:0 0}.bubble{top:70px}#next{margin-top:2px!important}.beats i{width:14px;height:14px}}
+@media (max-height:600px) and (max-width:699px){.bubble{display:none}}      /* no room to talk: the chord card always wins */
 @media (max-height:700px) and (max-width:699px){#yard{flex-basis:130px;min-height:130px}.sheet{padding-top:12px}}
 /* the picks news (fma-picks.js) sits over the scene, never over the Back button or the card */
 body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!important;width:max-content}
@@ -122,7 +137,7 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
   <div id="yard"><div class="actor" id="pimg"></div><div class="actor" id="bimg"></div>
     <div id="hud" hidden>
       <div class="hud y"><div><b id="pname">You</b><span id="phptxt"></span></div><u><i id="phpbar"></i></u></div>
-      <div class="hud b"><div><b id="bname"></b><span id="hptxt"></span></div><u><i id="hpbar"></i></u></div>
+      <div class="hud b"><div><b id="bname"></b><span id="hptxt"></span></div><u><s id="hpold"></s><i id="hpbar"></i></u></div>
       <div id="streak"></div>
     </div>
   </div>
@@ -171,16 +186,16 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 <script src="fma-student.js?v=25"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=2"></script>
-<script src="boss-anim.js?v=3"></script>
-<script src="boss-art-metronome.js?v=1"></script><script src="boss-art-kit.js?v=1"></script><script src="boss-art-stompbox.js?v=1"></script>
-<script src="boss-art-sournote.js?v=1"></script><script src="boss-art-mic.js?v=1"></script><script src="boss-art-smoke.js?v=1"></script>
-<script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=14"></script>
+<script src="boss-anim.js?v=5"></script>
+<script src="boss-art-metronome.js?v=3"></script><script src="boss-art-kit.js?v=3"></script><script src="boss-art-stompbox.js?v=3"></script>
+<script src="boss-art-sournote.js?v=2"></script><script src="boss-art-mic.js?v=2"></script><script src="boss-art-smoke.js?v=2"></script>
+<script src="fma-icons.js?v=3"></script>
+<script src="player-art.js?v=44"></script>
+<script src="fma-picks.js?v=15"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
-<script src="fma-world.js?v=1"></script>
-<script src="boss-places.js?v=1"></script>
+<script src="fma-world.js?v=2"></script>
+<script src="boss-places.js?v=2"></script>
 <script src="fma-tour.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
@@ -354,10 +369,75 @@ function buildFight(){
 function setHp(){
   const left = Math.max(0, G.spare - G.misses);
   $("phpbar").style.width = 100 * left / G.spare + "%"; $("phptxt").textContent = left + " spare";
-  $("hpbar").style.width = 100 * G.bossHp / G.maxHp + "%"; $("hptxt").textContent = G.bossHp > 0 ? G.bossHp + " to go" : "Down";
+  $("hpold").style.width = $("hpbar").style.width = 100 * G.bossHp / G.maxHp + "%"; $("hptxt").textContent = G.bossHp > 0 ? G.bossHp + " to go" : "Down";
 }
 const later = (fn, ms) => { const id = G.id; setTimeout(() => { if(G.id === id) fn(); }, ms); };      // forgotten if another fight has started
+/* ---------- The show: drawing only. Nothing here touches the count, the marking or the score, and with less movement asked for none
+   of it happens. It all moves the boss's and player's boxes (#bimg, #pimg); boss-places.js and the characters move what's inside. ---------- */
+const STILL = matchMedia("(prefers-reduced-motion:reduce)"), IMPACT = 400;          // how long after a right chord its notes reach the boss, in ms
+const FMA_COLS = ["#FFB805", "#CD499D", "#4BA3D9", "#57B25A"], SHOTS = [
+  c => `<path d="M17 46V12l22-6v30" fill="none" stroke="#26211f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="11" cy="46" rx="11" ry="9" fill="#26211f" stroke="#26211f" stroke-width="7"/><ellipse cx="33" cy="37" rx="11" ry="9" fill="#26211f" stroke="#26211f" stroke-width="7"/><path d="M17 46V12l22-6v30M17 19l22-6" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="11" cy="46" rx="11" ry="9" fill="${c}"/><ellipse cx="33" cy="37" rx="11" ry="9" fill="${c}"/>`,
+  c => `<path d="M24 5C36 5 46 9 45 17 44 28 33 45 24 45 15 45 4 28 3 17 2 9 12 5 24 5Z" fill="${c}" stroke="#26211f" stroke-width="4.5" stroke-linejoin="round"/><path d="M11 16Q13 11 22 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>`,
+  c => `<path d="M24 41V7Q28 17 40 19" fill="none" stroke="#26211f" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="15" cy="41" rx="12" ry="9.5" fill="#26211f" stroke="#26211f" stroke-width="7"/><path d="M24 41V7Q28 17 40 19" fill="none" stroke="${c}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="15" cy="41" rx="12" ry="9.5" fill="${c}"/>`];
+// one flat picture in the yard, x and y its middle, moved by the browser and gone when it's finished
+function fly(inner, x, y, size, frames, opt, under){
+  const d = document.createElement("div"); d.className = "fly"; d.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`; d.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
+  under ? $("pimg").before(d) : $("yard").insertBefore(d, $("hud")); d.animate(frames, Object.assign({ fill: "both" }, opt)).onfinish = () => d.remove(); }
+const at = el => { const y = $("yard").getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - y.left + r.width / 2, y: r.top - y.top, w: r.width, h: r.height, foot: r.bottom - y.top }; };
+// three clean shapes for a right chord, five at a streak step
+function shoot(big){
+  if(STILL.matches) return; const p = at($("pimg")), b = at($("bimg")), n = big ? 5 : 3, size = Math.max(30, Math.min(54, p.w * .24)), x = p.x + p.w * .3, y = p.foot - p.w * .42;
+  for(let i = 0; i < n; i++){ const dx = b.x - b.w * .16 - x + (i % 2 ? 1 : -1) * b.w * .06, dy = b.foot - b.w * (.42 + .16 * (i % 3)) - y, up = -p.w * (.16 + .13 * (i % 3)), r = (i % 2 ? 1 : -1) * 26, T = (a, h, k, q) => `translate(${dx * a}px,${dy * a + up * h}px) scale(${k}) rotate(${q}deg)`;
+    fly(SHOTS[(i + G.hits) % 3](FMA_COLS[(i + G.hits) % 4]), x, y, size * (big ? 1.12 : 1), [{ transform: T(0, 0, .3, -r), opacity: 0 }, { transform: T(.16, .7, 1, -r * .6), opacity: 1, offset: .2 }, { transform: T(.55, 1, 1.06, 0), offset: .6 }, { transform: T(.97, 0, .95, r), opacity: 1, offset: .9 }, { transform: T(1, 0, 1.35, r), opacity: 0 }], { duration: 310, delay: 110 + i * 45, easing: "linear" }); }
+}
+const DUST = `<circle cx="14" cy="32" r="11"/><circle cx="29" cy="26" r="14"/><circle cx="40" cy="35" r="8"/>`;
+function dust(el, k){ if(STILL.matches) return; const b = at(el); [-1, 1].forEach(d => fly(`<g fill="#FBF7EF" stroke="#26211f" stroke-width="3">${DUST}</g><path d="M4 42V30a11 11 0 0 1 9-9 14 14 0 0 1 27 4 8 8 0 0 1 8 10v7z" fill="#FBF7EF"/>`, b.x + d * b.w * .36, b.foot - b.w * .09, b.w * .24 * (k || 1), [{ transform: `scale(${d * .3},.3)`, opacity: 1 }, { transform: `translateX(${d * b.w * .16}px) scale(${d},1)`, opacity: 1, offset: .55 }, { transform: `translate(${d * b.w * .22}px,-8px) scale(${d * .8},.8)`, opacity: 0 }], { duration: 560, easing: "ease-out" })); }
+// the ground jumps: the place and both of them together, a few pixels, once
+function thud(px){ if(STILL.matches) return; $("yard").querySelectorAll(":scope>svg.sc").forEach(e => e.animate([{ transform: "none" }, { transform: `translateY(${px}px)`, offset: .2 }, { transform: `translateY(${-px * .6}px)`, offset: .5 }, { transform: `translateY(${px * .25}px)`, offset: .78 }, { transform: "none" }], 320)); }
+/* How each boss arrives, all inside the count-in (under 1.6 s): the picture is [when, across in its own widths, up in its own widths, turn, wide, tall].
+   thuds: when it lands. An amp is dropped, a tangle rolls, a metronome ticks along in steps, a kit rattles down, a captain marches, a lemon
+   bounces, a mic stand skids and nearly goes over, a smoke machine rolls on and brakes too late. */
+const ENTER = {
+  amp: { ms: 900, thuds: [.42], f: [[0, 0, -2.6, -7, 1, 1, "cubic-bezier(.6,0,.9,.6)"], [.42, 0, 0, 0, 1.16, .78], [.6, 0, -.09, 4, .97, 1.04], [.76, 0, 0, 0, 1.05, .94], [1, 0, 0, 0, 1, 1]] },
+  cables: { ms: 1300, thuds: [], f: [[0, 1.7, 0, 620, 1, 1, "cubic-bezier(.2,.6,.4,1)"], [.72, -.1, 0, -14, 1, 1], [.87, .04, 0, 7, 1, 1], [1, 0, 0, 0, 1, 1]] },
+  metronome: { ms: 1500, thuds: [.22, .48, .74], f: [[0, 1.6, 0, 9, 1, 1], [.18, 1.1, -.08, -9, 1, 1], [.22, 1.05, 0, -9, 1.03, .96], [.27, 1.05, 0, -9, 1, 1], [.44, .58, -.08, 9, 1, 1], [.48, .53, 0, 9, 1.03, .96], [.53, .53, 0, 9, 1, 1], [.7, .05, -.08, -9, 1, 1], [.74, 0, 0, -9, 1.03, .96], [.82, 0, 0, -7, 1, 1], [1, 0, 0, 0, 1, 1]] },
+  kit: { ms: 1300, thuds: [.3, .62, .84], f: [[0, .9, -1.9, 24, 1, 1, "cubic-bezier(.5,0,.9,.6)"], [.3, .5, 0, -6, 1.12, .85, "cubic-bezier(.2,.6,.5,1)"], [.46, .26, -.36, -14, .98, 1.03, "cubic-bezier(.5,0,.8,.5)"], [.62, .06, 0, 7, 1.08, .9, "cubic-bezier(.2,.6,.5,1)"], [.73, 0, -.12, 4, .99, 1.02, "cubic-bezier(.5,0,.8,.5)"], [.84, 0, 0, -3, 1.04, .95], [.92, 0, 0, 2, 1, 1], [1, 0, 0, 0, 1, 1]] },
+  stompbox: { ms: 1500, thuds: [.25, .5, .75], f: [[0, 1.6, 0, 0, 1, 1], [.125, 1.32, -.1, 7, .98, 1.03], [.25, 1.05, 0, 0, 1.04, .95], [.375, .78, -.1, -7, .98, 1.03], [.5, .52, 0, 0, 1.04, .95], [.625, .26, -.1, 7, .98, 1.03], [.75, 0, 0, 0, 1.06, .92], [.86, 0, 0, -3, .96, 1.07], [1, 0, 0, 0, 1, 1]] },
+  sournote: { ms: 1300, thuds: [.3, .64], f: [[0, 1.5, -.7, 200, 1, 1, "cubic-bezier(.4,.2,.8,.7)"], [.3, .8, 0, 60, 1.18, .74, "cubic-bezier(.2,.6,.5,1)"], [.47, .4, -.42, 20, .93, 1.1, "cubic-bezier(.5,0,.8,.5)"], [.64, 0, 0, 0, 1.24, .66], [.76, 0, -.08, 0, .9, 1.13], [.87, 0, 0, 0, 1.06, .94], [1, 0, 0, 0, 1, 1]] },
+  mic: { ms: 1350, thuds: [], f: [[0, 1.6, 0, 14, 1, 1, "cubic-bezier(.2,.5,.5,1)"], [.42, 0, 0, 16, 1, 1], [.58, -.05, 0, -27, 1, 1], [.72, 0, 0, 14, 1, 1], [.85, 0, 0, -7, 1, 1], [1, 0, 0, 0, 1, 1]] },
+  smoke: { ms: 1450, thuds: [.72], f: [[0, 1.7, 0, 0, 1, 1, "cubic-bezier(.3,.3,.6,1)"], [.5, -.12, 0, 0, 1, 1], [.6, -.14, 0, -12, .98, 1.02], [.72, -.08, 0, 0, 1.05, .94], [.84, .03, 0, 3, 1, 1], [1, 0, 0, 0, 1, 1]] }
+};
+function enter(kind){
+  const e = ENTER[kind], el = $("bimg"); if(STILL.matches || !e) return 0; const w = el.clientWidth; el.style.transformOrigin = kind === "cables" || kind === "sournote" ? "50% 58%" : "50% 93%";
+  el.animate(e.f.map(([offset, x, y, r, sx, sy, easing]) => ({ offset, easing: easing || "ease-in-out", transform: `translate(${(x * w).toFixed(1)}px,${(y * w).toFixed(1)}px) rotate(${r}deg) scale(${sx},${sy})` })), { duration: e.ms, fill: "backwards" });
+  e.thuds.forEach((t, i) => later(() => { const big = kind === "amp" || i === e.thuds.length - 1; dust(el, big ? 1.1 : .7); thud(kind === "amp" ? 7 : big ? 4 : 2); }, t * e.ms));
+  if(kind === "smoke") later(() => dust(el, 1.5), 520);
+  return e.ms; }
+// half its health gone: it draws itself up, bigger than before, and stamps
+function crossNow(){
+  $("hpbar").closest(".hud").classList.add("cross"); later(() => $("hpbar").closest(".hud").classList.remove("cross"), 520);
+  if(STILL.matches) return; const el = $("bimg"); el.style.transformOrigin = "50% 93%";
+  el.animate([{ transform: "none", easing: "ease-out" }, { transform: "scale(1.1,.8)", offset: .26 }, { transform: "scale(1.1,.8)", offset: .36, easing: "cubic-bezier(.3,0,.3,1)" }, { transform: "translateY(-7%) scale(1.1,1.2)", offset: .56 }, { transform: "translateY(-7%) scale(1.12,1.2)", offset: .66, easing: "ease-in" }, { transform: "scale(1.16,.9)", offset: .78 }, { transform: "scale(.98,1.03)", offset: .9 }, { transform: "none" }], 820);
+  later(() => { dust(el, 1.3); thud(6); }, 640); }
+// the last blow: one star behind the boss, everything holds still for a moment, then it goes
+function lastBlow(then){
+  if(STILL.matches){ then(); return; }
+  const b = at($("bimg")), pts = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, r = i % 2 ? 15 : 24; return `${(24 + r * Math.cos(a)).toFixed(1)} ${(24 + r * Math.sin(a)).toFixed(1)}`; }).join("L");
+  fly(`<path d="M${pts}Z" fill="#FFB805" stroke="#26211f" stroke-width="1.2" stroke-linejoin="round"/><path d="M${pts}Z" fill="#FFF3C9" transform="translate(24 24) scale(.66) rotate(7) translate(-24 -24)"/>`, b.x, b.foot - b.w * .48, b.w * 1.5, [{ transform: "scale(.5) rotate(-12deg)", opacity: 1 }, { transform: "scale(1)", offset: .2 }, { transform: "scale(1.03)", opacity: 1, offset: .82 }, { transform: "scale(1.1)", opacity: 0 }], { duration: 620 }, true);
+  later(() => { const held = [$("bimg"), $("pimg")].flatMap(e => e.getAnimations({ subtree: true })).filter(a => a.playState === "running"); held.forEach(a => a.pause());
+    setTimeout(() => { held.forEach(a => { try{ a.play(); }catch(e){} }); }, 340); later(then, 345); }, 90); }
+// from one place on the stage to another without a jump
+function glide(change, ms){
+  const els = [$("pimg"), $("bimg")], was = els.map(e => e.offsetWidth ? { x: e.offsetLeft + e.offsetWidth / 2, y: e.offsetTop + e.offsetHeight, w: e.offsetWidth } : null); change(); if(STILL.matches) return;
+  els.forEach((e, i) => { const a = was[i]; if(!a || !e.offsetWidth) return; e.style.transformOrigin = "50% 100%"; e.animate([{ transform: `translate(${a.x - e.offsetLeft - e.offsetWidth / 2}px,${a.y - e.offsetTop - e.offsetHeight}px) scale(${a.w / e.offsetWidth})` }, { transform: "none" }], { duration: ms || 520, easing: "cubic-bezier(.3,1.25,.5,1)" }); }); }
+// won: the player steps up to the front, the boss is small behind them, and picks come down
+let hero = false;
+function heroTime(){
+  hero = true; $("yard").classList.add("won"); yard.lift(3); glide(place, 560); if(STILL.matches) return;
+  const W = $("yard").clientWidth, H = $("yard").clientHeight; for(let i = 0; i < 14; i++){ const s = 20 + (i * 7) % 13, x = W * ((i * .381 + .06) % 1), sway = (i % 2 ? 1 : -1) * 22;
+    fly(SHOTS[1](FMA_COLS[i % 4]), x, -s, s, [{ transform: `rotate(${i * 40}deg)` }, { transform: `translate(${sway}px,${H * .45}px) rotate(${i * 40 + 100}deg)` }, { transform: `translate(${-sway * .4}px,${H + s * 2}px) rotate(${i * 40 + 220}deg)` }], { duration: 1500 + (i * 137) % 700, delay: (i * 83) % 700, easing: "linear" }, true); } }
 function startFight(){
+  hero = false; $("yard").classList.remove("won"); $("yard").querySelectorAll(".fly").forEach(f => f.remove());
   buildFight(); G.id = {};
   Object.assign(G, { on:true, idx:-9, from:0, hit:false, hits:0, outcomes:[], sounded:[], over:0, done:false, paused:false, misses:0, bossHp:G.maxHp, raged:false, last:false, down:false });
   // a rare golden boss once you've beaten this song, or the golden rematch the tour offered
@@ -370,7 +450,8 @@ function startFight(){
   sndStart(SPEEDS.find(x => x.k === S.speed).bpm, S.back, 0);
   show("card"); setChord(0); $("status").textContent = "Get ready";
   if(watch && !det.keysOnly && !SIM) watch.on();
-  later(() => { pArt.pose(PlayerArt.MOMENTS.start, 1800); pArt.mood("ready", 1800); say(G.gold ? "I'm golden today!" : pickLine(boss, "intro"), 2200); places.lunge($("bimg")); }, 350);
+  later(() => { pArt.pose(PlayerArt.MOMENTS.start, 1800); pArt.mood("ready", 1800); }, 350);
+  const came = enter(boss); later(() => { say(G.gold ? "I'm golden today!" : pickLine(boss, "intro"), 1900); if(!came) places.lunge($("bimg")); else art.taunt(); }, came || 350);
 }
 /* Something stopped the fight that wasn't the player's fault (silence: FMAHear.watch; or the page was hidden). The music stops,
    and it starts again with a count-in from the first bar we heard nothing in: those bars and hearts come back. */
@@ -436,13 +517,15 @@ const bigAttack = wait => later(() => { if(G.on && !G.done && !G.down && !G.paus
 function landHit(){
   G.hit = true; G.hits++; G.bossHp = Math.max(0, G.bossHp - 1); streak.hit();
   const big = [4, 8, 12].includes(streak.streak);
-  setHp(); art.setDamage(1 - G.bossHp / G.maxHp); art.hit(big ? 2 : 1); $("card").classList.add("hit"); $("status").textContent = "Hit!";
+  const hurt = 1 - G.bossHp / G.maxHp, last = G.bossHp <= 0, lands = STILL.matches ? 0 : IMPACT;          // the card answers at once; the boss when the notes reach it
+  setHp(); shoot(big || last); later(() => { art.setDamage(hurt); art.hit(last ? 3 : big ? 2 : 1); }, lands); $("card").classList.add("hit"); $("status").textContent = "Hit!";
   pArt.pose(big ? PlayerArt.celebrate() : PlayerArt.MOMENTS.hit, 1100); pArt.mood(big ? "streak" : "hit", big ? 1300 : 700); pArt.attack(1);
-  if(!G.raged && G.bossHp > 0 && G.bossHp <= G.maxHp / 2){ G.raged = true; art.rage(); later(() => { if(!G.down) say(pickLine(boss, "rage"), 1700); }, 450); bigAttack(1300); }
-  else if(G.raged && !G.last && G.bossHp > 0 && G.bossHp <= G.maxHp / 4){ G.last = true; bigAttack(900); }
+  if(!G.raged && G.bossHp > 0 && G.bossHp <= G.maxHp / 2){ G.raged = true; later(() => { if(G.down) return; art.rage(); crossNow(); }, lands + 60); later(() => { if(!G.down) say(pickLine(boss, "rage"), 1500); }, lands + 480); bigAttack(lands + 1150); }
+  else if(G.raged && !G.last && G.bossHp > 0 && G.bossHp <= G.maxHp / 4){ G.last = true; bigAttack(lands + 700); }
   if(G.bossHp <= 0 && !G.down){       // boss down: the fight (and the practice clock) stops here
-    G.down = true; G.done = true; G.outcomes[G.idx] = true; sndStop(); if(watch) watch.off(); art.die(); say(pickLine(boss, "lose"), 1600);
-    later(() => { pArt.pose(PlayerArt.celebrate(), 1500); pArt.cheer(); pArt.mood("win", 1800); }, 500); later(() => finish(), 2300);
+    G.down = true; G.done = true; G.outcomes[G.idx] = true; sndStop(); if(watch) watch.off(); 
+    later(() => lastBlow(() => { art.die(); say(pickLine(boss, "lose"), 1500);
+      later(() => { heroTime(); pArt.pose(PlayerArt.celebrate(), 1700); pArt.cheer(); pArt.mood("win", 2000); }, 750); }), lands + 40); later(() => finish(), 3200);
   }
 }
 function tick(){
@@ -491,7 +574,8 @@ function finish(quit){
   /* The result: one reward, one next step */
   const now = FMATour.bosses().find(b => b.kind === boss), beaten = now.beaten && !boss0.beaten, piece = FMAWorld.PIECES[now.piece].t, ready = chordReady();
   const newBadge = win && lvl !== "any" && !wasBadge, newDia = stars === 4 && bestBefore < 4;
-  art = BossArt($("bimg"), { kind:boss, gold:G.gold }); art.setDamage(1 - G.bossHp / G.maxHp); if(win) art.die();
+  if(win) art.die(); else { art = BossArt($("bimg"), { kind:boss, gold:G.gold }); art.setDamage(1 - G.bossHp / G.maxHp); }          // beaten: it stays as it fell
+  hero = win;
   $("bimg").hidden = won3 = beaten; look(beaten && [1, 2, 7].includes(now.piece) ? 0 : .5);            // the boss has gone, and what it left behind is on the stage
   yard.pieces(pieces0).lift(win ? 2 : 0); places.go(beaten ? null : boss).fight(false);       // a prize lands on the player's own stage
   const card = win && !beaten && lvl !== "any";           // the score card carries the stars, except after root notes
@@ -513,7 +597,7 @@ function finish(quit){
   $("again").textContent = nb(main.label); $("again").onclick = main.go;
   $("other").hidden = !alt; if(alt){ $("other").textContent = nb(alt.label); $("other").onclick = alt.go; }
   drawSteps($("endSteps"), !!main.learn);
-  show("end");
+  glide(() => show("end"), 420);
   if(win){
     pArt.pose(PlayerArt.celebrate(), 0); pArt.cheer(); pArt.mood("win", 2600);
     if(beaten) later(() => { yard.pieces(FMATour.pieces()); victory(); pArt.cheer(); }, 700);          // the new piece drops onto the stage
@@ -585,7 +669,8 @@ const show = id => { screen = id; ["tour", "card", "end"].forEach(s => { $(s).hi
 function place(){
   const w = wide(), f = screen === "card";
   if(screen === "end" && won3){ stand($("pimg"), w ? 520 : pan ? 780 : 640, 270); return; }      // out of the way of the new piece
-  if(w && !f){ stand($("pimg"), 165, 280); stand($("bimg"), 430, 240); } else if(w){ stand($("pimg"), 270, 290); stand($("bimg"), 930, 300); } else { stand($("pimg"), 455, 300); stand($("bimg"), 745, 300); }
+  if(hero){ const [px, pw, bx, bw] = w ? f ? [235, 340, 930, 270] : [185, 330, 465, 215] : [500, 340, 748, 215]; stand($("pimg"), px, pw); stand($("bimg"), bx, bw); return; }        // won: the player at the front
+  if(w && !f){ stand($("pimg"), 160, 285); stand($("bimg"), 440, 290); } else if(w){ stand($("pimg"), 270, 290); stand($("bimg"), 925, 310); } else { stand($("pimg"), 440, 292); stand($("bimg"), 718, 288); }
 }
 addEventListener("resize", place);
 const toTour = kind => { pick = kind; first = null; drawTour(); show("tour"); };
@@ -594,7 +679,7 @@ const TICK = `<svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><circle c
 function drawTour(){
   if(!yard) yard = FMAWorld.stage($("yard"), { name: Player.get().name || "", pieces: FMATour.pieces(), sky: "dusk" });
   if(!places) places = BossPlaces.on($("yard"));
-  yard.pieces(FMATour.pieces()).sky("dusk").lift(0); won3 = false; look(.5);
+  yard.pieces(FMATour.pieces()).sky("dusk").lift(0); won3 = hero = false; $("yard").classList.remove("won"); look(.5);
   const all = FMATour.bosses(), g = pick || first ? null : golden(), up = toLearn(), at = k => all.find(b => b.kind === k);
   // the song: from a link or More songs, else the golden one, else the next one to win, else (nothing to learn) one to play faster
   let song = first || (g && g.song) || null, cur = song ? at(FMABoss.bossOf(song)) : pick ? at(pick) : currentBoss();

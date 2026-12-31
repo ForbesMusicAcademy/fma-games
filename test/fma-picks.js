@@ -202,7 +202,7 @@
 
   /* ---------------- showing it ---------------- */
   // a guitar pick: the currency's icon
-  const ICON = (s, col) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" style="vertical-align:-0.18em" aria-hidden="true"><path d="M12 22.5C8 19 3.2 12.6 3.2 7.6 3.2 3.9 7.4 1.8 12 1.8s8.8 2.1 8.8 5.8c0 5-4.8 11.4-8.8 14.9Z" fill="${col || "#ffc42b"}" stroke="#26211f" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 6.2C8.6 4.8 10.3 4.3 12 4.3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></svg>`;
+  const ICON = (s, col) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" style="vertical-align:-0.18em" aria-hidden="true"><path d="M12 22.5C8 19 3 12.8 3 7.6 3 3.7 7.3 1.6 12 1.6s9 2.1 9 6c0 5.2-5 11.4-9 14.9Z" fill="${col || "#ffc42b"}" stroke="#26211f" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.3 3.5c2.2.8 3.6 2.2 3.6 4.1 0 4.3-4 9.7-7.6 13.2 3.7-6.3 5.4-12.6 4-17.3Z" fill="#26211f" opacity=".17"/><path d="M6.6 7.2C6.9 5.3 8.9 4.5 11 4.3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>`;
   let quiet = 0;
   function show(list, balance, small){
     if(!list.length || !document.body) return;
@@ -210,13 +210,15 @@
     if(small && ++quiet % 5) return;
     const n = list.reduce((a, x) => a + x[0], 0), t = document.createElement("div");
     t.style.cssText = "position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-20px);z-index:70;background:#fff8e1;color:#23231F;" +
-      "border:2px solid #23231F;border-radius:16px;padding:8px 16px;font:800 17px/1.3 'Nunito','Work Sans',system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);" +
+      "border:3px solid #26211f;border-radius:18px;padding:8px 18px;font:800 17px/1.3 'Nunito','Work Sans',system-ui,sans-serif;text-align:center;box-shadow:0 4px 0 #26211f;" +
       "max-width:calc(100% - 32px);transition:opacity .4s,transform .4s;opacity:0;pointer-events:none";
-    t.innerHTML = `${ICON(20)} +${small ? "" : n} picks <span style="font-weight:600;font-size:14px;color:#6B6558">· you have ${balance}</span>`
+    t.innerHTML = `${ICON(26)} +${small ? "" : n} picks <span style="font-weight:600;font-size:14px;color:#6B6558">· you have ${balance}</span>`
       + (small ? "" : `<div style="font:600 13px 'Work Sans',system-ui,sans-serif;color:#6B6558">For ${list.map(x => x[1]).join(", ").replace(/, ([^,]*)$/, " and $1")}</div>`);
     // on a phone the full message covered the title and the Back button: just the picks, in the gap at the right of the header (31 Dec 2026)
-    if(innerWidth < 600){ t.innerHTML = `${ICON(18)} +${small ? "" : n} picks`; Object.assign(t.style, { left: "auto", right: "60px", top: "max(9px,env(safe-area-inset-top))", padding: "5px 12px", fontSize: "16px", transform: "translateY(-20px)" }); }
+    if(innerWidth < 600){ t.innerHTML = `${ICON(20)} +${small ? "" : n} picks`; Object.assign(t.style, { left: "auto", right: "60px", top: "max(9px,env(safe-area-inset-top))", padding: "5px 12px", fontSize: "16px", transform: "translateY(-20px)" }); }
     document.body.append(t);
+    // the pick itself drops in and settles
+    if(!matchMedia("(prefers-reduced-motion:reduce)").matches && t.animate) t.querySelector("svg").animate([{ transform: "translateY(-14px) rotate(-50deg) scale(.4)" }, { transform: "translateY(2px) rotate(14deg) scale(1.25)", offset: .55 }, { transform: "rotate(-6deg) scale(.95)", offset: .8 }, { transform: "none" }], { duration: 620, delay: 160, easing: "ease-out", fill: "backwards" });
     requestAnimationFrame(() => { t.style.opacity = "1"; t.style.transform = innerWidth < 600 ? "none" : "translate(-50%,0)"; });
     setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 500); }, 3600);
   }

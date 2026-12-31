@@ -67,9 +67,12 @@ body.playing #place{height:clamp(150px,27vh,260px);border-radius:22px 22px 0 0;b
 #panel p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:16px}
 #panel .steps{margin:12px 0 0}#panel .big{margin-top:10px}
 #panel .ghost{width:100%;min-height:48px;margin-top:12px;font-size:17px}
-#panel .stars{display:flex;justify-content:center;gap:4px;margin-top:6px}#panel .stars img{height:60px;width:auto}#panel img.off{opacity:.3}
+#panel .stars{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px}#panel .stars img{height:66px;width:auto}#panel img.off{opacity:.5}
+#panel .stars img:not(.off){animation:fs-land .6s cubic-bezier(.3,.1,.4,1) .35s both}#panel .stars img:not(.off):nth-child(2){animation-delay:.65s}#panel .stars img:not(.off):nth-child(3){animation-delay:.95s}#panel .stars img[src^=diamond]{height:86px;animation:fs-gem .9s cubic-bezier(.3,.1,.4,1) 1.2s both!important}
+/* their own character on the little stage, over the score */
+body.scores #who:has(.fs-on){height:86%;bottom:8%}body:not(.scores) svg.fs-on.fs-on{display:none}
 #panel .new{animation:spop .6s cubic-bezier(.2,1.5,.4,1) both .2s}
-#panel .pct{font-family:var(--head);font-weight:900;font-size:44px;line-height:1.05;margin-top:2px}
+#panel .pct{font-family:var(--head);font-weight:900;font-size:62px;line-height:1.05;margin-top:2px}
 .rows{display:flex;flex-direction:column;gap:7px;margin-top:10px}
 .sp{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:4px 12px;font-size:16px;font-weight:700;text-align:left}
 .sp .chip{flex:none;width:86px;text-align:center;font-family:var(--head);font-weight:900;font-size:17px;border:2px dashed #B9B1A2;border-radius:999px;padding:4px 0;color:var(--muted)}
@@ -125,8 +128,8 @@ body.playing #place{height:clamp(150px,27vh,260px);border-radius:22px 22px 0 0;b
   body.playing #place{height:96px}body.playing.keys #place{height:78px}#pkeys{height:56px;margin-top:6px}body.playing #top{margin-bottom:2px}#ctl,.row{margin-top:6px}#hint{margin-top:3px}#go,#hear{min-height:48px!important}#who{height:92%}
   #ctl{flex-wrap:nowrap}#ctl .steps{flex:none}.optRow{margin-top:0}
   body.ready #place{height:70px!important}body.ready.keys #place{height:52px!important}
-  body.scores #place,body.scores.keys #place{height:84px}#panel{padding:6px 14px}#panel h3{font-size:21px;display:inline}#panel p{display:inline;margin-left:10px}.rows{flex-direction:row;margin-top:6px}.sp{flex:1;gap:6px;padding:4px 8px;min-height:50px;flex-wrap:nowrap}.sp .chip{width:74px;font-size:15px}.sp .st img{height:19px}.sp .pc{font-size:15px}.sp .go{display:none}
-  #panel .stars{display:inline-flex;margin:0 0 0 10px;vertical-align:middle}#panel .stars img{height:34px}#panel .pct{display:inline;font-size:28px;margin-left:10px;vertical-align:middle}
+  body.scores #place,body.scores.keys #place{height:clamp(84px,35vh,150px)}#panel{padding:6px 14px}#panel h3{font-size:21px;display:inline}#panel p{display:inline;margin-left:10px}.rows{flex-direction:row;margin-top:6px}.sp{flex:1;gap:6px;padding:4px 8px;min-height:50px;flex-wrap:nowrap}.sp .chip{width:74px;font-size:15px}.sp .st img{height:19px}.sp .pc{font-size:15px}.sp .go{display:none}
+  #panel .stars{display:inline-flex;margin:0 0 0 10px;vertical-align:middle}#panel .stars img,#panel .stars img[src^=diamond]{height:34px}#panel .pct{display:inline;font-size:28px;margin-left:10px;vertical-align:middle}
   #panel .act{display:flex;align-items:center;gap:14px;margin-top:8px}#panel .act .steps{display:flex;margin:0;flex:none;gap:7px}#panel .act .big{margin:0;flex:2;min-height:48px;width:auto}#panel .act .ghost{margin:0;flex:1;width:auto;white-space:nowrap;padding:0 10px;font-size:16px}
 }
 @media(min-width:700px) and (min-height:700px) and (max-height:860px){body.playing.keys #place{height:236px}}
@@ -140,9 +143,12 @@ body.playing #place{height:clamp(150px,27vh,260px);border-radius:22px 22px 0 0;b
 @keyframes spop{0%{transform:scale(0)}100%{transform:scale(1)}}
 .pop .big{margin-top:16px}
 .pop .ghost{width:100%;min-height:50px;margin-top:10px;font-size:17px;text-decoration:none;display:flex;align-items:center;justify-content:center}
-.pop .prizepic{width:130px;height:130px;margin:6px auto 0}.pop .prizepic svg{width:100%;height:100%}
-.pop .many{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.pop .many .prizepic{width:72px;height:72px;margin:0}
-@media(max-height:520px){.pop .box{max-width:620px}.pop .box>div[style*="124px"]{display:none}.pop .big{margin-top:8px;min-height:50px}}
+.pop .prizepic{width:130px;height:130px;margin:16px auto 10px}.pop .prizepic svg{width:100%;height:100%}
+.pop .fs{height:clamp(130px,24dvh,220px);margin-bottom:12px}
+/* the prize lands with a bounce in front of a flat sunburst */
+.pop .prizepic{position:relative}.pop .prizepic svg{position:relative;animation:prizein .7s cubic-bezier(.3,1.5,.5,1) .2s both}.pop .prizepic::before{content:"";position:absolute;inset:-9%;border-radius:50%;background:repeating-conic-gradient(#FFE9A8 0 15deg,transparent 15deg 30deg);animation:fade .4s ease-out .15s both}@keyframes prizein{from{transform:translateY(-40px) scale(.2) rotate(-20deg);opacity:0}}
+.pop .many{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px 0 10px}.pop .many .prizepic{width:72px;height:72px;margin:0}
+@media(max-height:520px){.pop .box{max-width:620px}.pop .fs{display:none}.pop .big{margin-top:8px;min-height:50px}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -192,10 +198,10 @@ body.playing #place{height:clamp(150px,27vh,260px);border-radius:22px 22px 0 0;b
 <script src="fma-student.js?v=25"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=2"></script>
-<script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=14"></script>
-<script src="fma-world.js?v=1"></script>
+<script src="fma-icons.js?v=3"></script>
+<script src="player-art.js?v=44"></script>
+<script src="fma-picks.js?v=15"></script>
+<script src="fma-world.js?v=2"></script>
 <script src="fma-streak.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
 <script src="fma-chords.js?v=6"></script>
@@ -512,12 +518,14 @@ function currentPack(){
 }
 const accStars = pct => pct >= 100 ? 4 : pct >= 85 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
 
-// a trophy cup in the pack's colours: silver for every Slow badge, gold for every Fast
+// a trophy cup in the pack's colours: silver for every Slow badge; gold, with a star and big curled handles, for every Fast one (the same family as Chord Quest's)
 function trophy(p, gold, size){
-  const s = size || 40, c = gold ? "#FFC42B" : "#D5DEE6";
-  return `<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="${c}" stroke="#26211f" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M14 9H8a6 6 0 0 0 6 8M34 9h6a6 6 0 0 1-6 8" fill="none" stroke="#26211f" stroke-width="2.6"/><path d="M21 26h6v7h-6z" fill="${c}" stroke="#26211f" stroke-width="2.4"/>
-    <path d="M15 34h18v6H15z" fill="${p.col}" stroke="#26211f" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 10q2-2 4 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></svg>`;
+  const s = size || 40, [c, d, w] = gold ? ["#FFC42B", "#F39A12", "#FFF3C4"] : ["#D3DDE6", "#9FB0C0", "#fff"], k = w => `stroke="#26211f" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`,
+    arms = gold ? "M18 15H12Q3 15 5 23Q7 30 13 27M18 27Q15 31 11 29M46 15H52Q61 15 59 23Q57 30 51 27M46 27Q49 31 53 29" : "M18 15H9Q8 27 21 28M46 15H55Q56 27 43 28";
+  return `<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><path d="${arms}" fill="none" ${k(8)}/><path d="${arms}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M28 36H36V46H28z" fill="${d}" ${k(3)}/><path d="M17 8H47V22Q47 38 32 38T17 22z" fill="${c}" ${k(3.4)}/><path d="M39 9.7H45.3V22Q45.3 35 34 36.2Q40 32 39 9.7z" fill="${d}"/><path d="M22 13V22" stroke="${w}" stroke-width="3.2" stroke-linecap="round"/>
+    ${gold ? `<path d="M31 13.5l2.5 5.3 5.8.7-4.3 4 1.2 5.8-5.2-2.9-5.2 2.9 1.2-5.8-4.3-4 5.8-.7z" fill="#FFF3C4" ${k(2)}/>` : `<path d="M17.5 24Q32 29 46.5 24" fill="none" ${k(2.4)}/>`}
+    <path d="M22 45H42V50H22z" fill="${c}" ${k(3)}/><path d="M16 50H48V60H16z" fill="${p.col}" ${k(3.4)}/><path d="M26 55H38" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 function prizePic(p){
   const pz = p.prize, me = Player.get();
@@ -616,6 +624,7 @@ $("levelList").onclick = e => { const b = e.target.closest("[data-pack]"); if (b
    Every Slow badge in a level wins its prize. Worked out from the badges each time; PK.won only remembers it's been shown. */
 const GAME = LAB ? "riff-lab" : "song-packs";
 const newPrizes = () => PACKS.filter(p => !PK.won[wonKey(p)] && slowDone(p));
+const bowIn = () => { $("popBox").insertAdjacentHTML("afterbegin", FMAStage.html(3)); FMAStage.go($("popBox")); };      // the student on the little stage, over the prize
 function checkTrophies(){
   const got = newPrizes(); if (!got.length) return false;
   keepOpened();
@@ -629,14 +638,14 @@ function checkTrophies(){
     ${items.length ? `<p>${esc(items.map(p => p.prize.label).join(", "))}</p>` : ""}${picks ? `<p>+${picks} picks</p>` : ""}
     <button class="big" id="pOk">${later && got.length === 1 ? "On to " + word + " " + later.lv : "Keep playing"}</button><a class="ghost" href="./#character">Wear it</a>`;
   if (!items.length) $("popBox").querySelector("a.ghost").remove();
-  $("pop").hidden = false; victory(); PlayerArt.popIn($("popBox"), "win");
+  $("pop").hidden = false; victory(); bowIn();
   $("pOk").onclick = () => openPack(currentPack());
   if (!SIM) got.forEach(p => FMAStudent.send(GAME, { detail: p.name + " trophy", mode: "pack", level: p.id, score: 100, right: 1, total: 1, improved: false }));
   return true;
 }
 function goldPop(p){
   $("popBox").innerHTML = `<h3>Gold trophy!</h3><div class="prizepic">${trophy(p, true, 124)}</div><p>Every badge in ${esc(p.name)}</p><button class="big" id="pOk">Keep playing</button>`;
-  $("pop").hidden = false; victory(); PlayerArt.popIn($("popBox"), "win"); $("pOk").onclick = () => openPack(currentPack());
+  $("pop").hidden = false; victory(); bowIn(); $("pOk").onclick = () => openPack(currentPack());
 }
 
 /* ---------- loading ---------- */
@@ -1295,13 +1304,13 @@ function finish(){
   }
   const badge = r.stars > fresh;
   scoreCard({ done: true, won, pct, st, badge, was: fresh, went }); if (badge) victory();
-  if (buddy) buddy.moment(badge ? "win" : improved ? "best" : "done", 2500);
+  if (buddy) { const n = stage === "learn" ? Math.max(st, won ? 1 : 0) : pct === 100 ? 4 : won ? (badge ? 3 : 2) : 0; FMAStage.on($("who"), n); FMAStage.bow(buddy, n, 3000); }
 }
 /* The card under the scenery. Straight after Learn: stars and one next step. Otherwise a row for each speed with their best
    (and this go, if it was different). d = {} when they've only opened the song. */
 const starRow = n => [1, 2, 3].map(i => `<img class="${n >= i ? "" : "off"}" src="${n >= i ? "star-on.png" : "star-off.png"}" alt="">`).join("") + (n >= 4 ? `<img src="diamond.svg" alt="">` : "");
 function scoreCard(d){
-  lastCard = d; const id = cur.id, r = look(pack, id), st = r.stars || 0, prize = newPrizes().includes(pack), w = d.went || {};
+  if (!d.done) FMAStage.on($("who")); lastCard = d; const id = cur.id, r = look(pack, id), st = r.stars || 0, prize = newPrizes().includes(pack), w = d.went || {};
   const nx = nextIn(pack, id), moveOn = pack.lv && slowDone(pack) && currentPack() !== pack && currentPack().lv > (pack.lv || 0);
   const goOn = moveOn ? { t: "On to " + word + " " + currentPack().lv, f: () => openPack(currentPack()) }
     : nx ? { t: "Next: " + nameOf(nx.id), f: () => launch(nx.id, true) } : { t: "Pick a song", f: () => openPack(currentPack()) };

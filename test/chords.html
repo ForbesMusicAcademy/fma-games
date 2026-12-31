@@ -73,6 +73,9 @@ body.piano .chordrow{flex-direction:column;gap:4px}body.piano #diag{width:100%;m
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>div{border:4px solid transparent;border-radius:20px;padding:8px 6px;opacity:.55}.pair>div.now{border-color:var(--ink);background:#fff;opacity:1}.pair>div.done{border-color:var(--good);background:#DDF1E1;opacity:1}
 .pair b{display:block;font:900 clamp(28px,8vw,42px)/1.1 var(--head);white-space:nowrap}.pair .d{width:min(100%,150px);margin:0 auto}
 body.piano .pair .d{width:100%}
+/* a right answer: stars hop out from behind the player, once (not "hop": the player drawing uses that class itself) */
+.starhop{position:absolute;width:24px;height:24px;margin:-12px;pointer-events:none;opacity:0;animation:starhop .85s cubic-bezier(.2,.8,.4,1) both}.starhop svg{display:block;width:100%;height:100%}
+@keyframes starhop{0%{transform:scale(.2);opacity:0}15%,65%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 /* the missing string or key, lit on the picture after ten seconds */
 .lit{fill:var(--hot);opacity:.32}.litring{fill:none;stroke:var(--hot);stroke-width:5}
 /* Trophies and unlocks: a little toast that fades by itself. It sits on the button row at the bottom of the card, never over
@@ -80,19 +83,30 @@ body.piano .pair .d{width:100%}
 .toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;pointer-events:none;display:grid;width:max-content;max-width:92%}
 .toast>div{grid-area:1/1;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 14px 6px 8px;animation:toastgo 2.6s ease-out forwards}
 .toast>div:first-child:not(:only-child){animation-duration:1.7s}.toast>div+div{animation-delay:1.6s;opacity:0}
-.toast svg.cup,.toast img{width:40px;height:40px;flex:none;object-fit:contain}.toast b{font:900 20px/1.1 var(--head)}
+.toast svg.cup,.toast img{width:52px;height:52px;flex:none;object-fit:contain}.toast b{font:900 20px/1.1 var(--head)}
 @keyframes toastgo{0%{opacity:0;transform:translateY(12px) scale(.7)}10%{opacity:1;transform:scale(1.04)}16%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
 @keyframes toastfade{0%,85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.toast>div{animation:toastfade 2.6s forwards!important}.toast>div+div{animation-delay:1.6s!important}}
+/* a trophy just won: it lands with a bounce in front of a flat sunburst */
+#wonCups{position:relative;display:flex;justify-content:center;gap:4px;margin:20px auto -4px!important}#wonCups[hidden]{display:none}#wonCups svg.cup{position:relative;width:96px;height:96px;animation:cupin .7s cubic-bezier(.3,1.5,.5,1) .15s both}#wonCups svg.cup+svg.cup{animation-delay:.35s}#wonCups svg.cup+svg.cup+svg.cup{animation-delay:.55s}
+#wonCups::before{content:"";position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px;border-radius:50%;background:repeating-conic-gradient(#FFE9A8 0 15deg,transparent 15deg 30deg);animation:burstin .5s ease-out .1s both}
+@keyframes cupin{from{transform:translateY(-46px) scale(.2) rotate(-24deg);opacity:0}40%{opacity:1}}@keyframes burstin{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+@media (max-height:760px){#wonCups svg.cup{width:72px;height:72px}#wonCups::before{width:100px;height:100px;margin:-50px}}@media (max-height:480px){#wonCups svg.cup{width:48px;height:48px}#wonCups{margin:8px auto -6px!important}#wonCups::before{width:62px;height:62px;margin:-31px}}
+@media (prefers-reduced-motion:reduce){#wonCups *,#wonCups::before{animation:none!important}}
+.chordpop .in svg.cup{display:block;width:88px;height:88px;margin:0 auto 6px}
 /* trophies */
 #trophies{padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));max-width:660px;width:100%;margin:0 auto}
 #trophies h2{margin:0 0 4px;font:900 28px/1.1 var(--head)}
 .shelf{margin-top:18px}.shelf h3{margin:0 0 8px;font:900 18px var(--head);display:flex;justify-content:space-between;gap:8px}.shelf h3 span{color:var(--mut);font-size:16px}
-.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px 6px;padding:8px 6px 10px;border-bottom:8px solid #C9A46A;border-radius:6px;background:#F7EBD3}
-.tro{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;border:3px solid transparent;background:none;border-radius:12px;color:var(--ink);min-height:94px}
-svg.cup{width:44px;height:44px}.tro b{font:900 16px/1.1 var(--head);text-align:center}
-.tro .st{font-size:14px;font-weight:700;min-height:16px;color:var(--mut)}.tro.next{border-color:var(--ink);background:#fff}
-.tro.locked{color:#8B8272}.more{color:var(--mut);font-weight:700;text-align:center}
+/* a real cabinet: every row of trophies stands on a wooden shelf, with its label on the front edge. The rows are all --row high, so the shelves are one repeating picture */
+.trophies{--row:122px;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:var(--row);border:4px solid var(--ink);border-radius:14px;overflow:hidden;
+  background:linear-gradient(#E2C594 0 8px,#F5E3C1 8px 66px,var(--ink) 66px 69px,#C08A52 69px 74px,#8A5A34 74px 118px,var(--ink) 118px) 0 0/100% var(--row)}
+.tro{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:7px 2px 0;border:0;background:none;color:#FBF7EF}.tro:active svg{transform:translateY(-3px)}
+svg.cup{width:62px;height:62px}.tro b{font:900 17px/1.15 var(--head);text-align:center;margin-top:8px}
+.tro .st{font-size:14px;line-height:18px;font-weight:700;min-height:18px;color:#F0D9B4}
+/* the ones to play next: lit up on the shelf */
+.tro.next::before{content:"";position:absolute;z-index:-1;left:4px;right:4px;top:0;height:66px;background:#FFFBEF;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%)}.tro.next{z-index:0}.tro.next .st{padding:0 9px;border-radius:99px;background:#FFF3C4;color:var(--ink)}
+.tro.locked{color:#D9BC93}.more{color:var(--mut);font-weight:700;text-align:center}
 details{border:3px solid var(--line);border-radius:16px;padding:6px 14px;margin-top:18px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .chordpop{position:fixed;inset:0;z-index:30;background:rgba(38,33,31,.6);display:grid;place-items:center;padding:16px}
 .chordpop .in{background:var(--cream);border:4px solid var(--ink);border-radius:26px;padding:18px 22px;max-width:340px;width:100%;text-align:center}
@@ -100,6 +114,8 @@ details{border:3px solid var(--line);border-radius:16px;padding:6px 14px;margin-
 label.set{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:14px}#dbg{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;text-align:left}
 .set.dbgonly{display:none}body.debug .set.dbgonly{display:flex}.test{display:flex;flex-wrap:wrap;gap:8px}.test button{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#fff}
 @media (min-width:700px) and (orientation:landscape){#chord{font-size:clamp(64px,9vw,120px)}#chord.long{font-size:clamp(48px,6vw,84px)}#chord.longer{font-size:clamp(36px,5vw,64px)}#diag{width:clamp(120px,17vw,210px)}.mini{width:140px}}
+/* iPads: a chord and a picture big enough to read from a music stand */
+@media (min-width:700px) and (min-height:900px){#chord{font-size:136px}#chord.long{font-size:104px}#chord.longer{font-size:78px}#diag{width:270px}.chordrow{gap:34px}#game>*{max-width:640px}#home .mini{width:210px}#status{font-size:36px;margin-top:14px}#hint{font-size:20px}#game .pair .d{width:min(100%,220px)}#game .pair b{font-size:54px}}
 @media (max-height:480px){.sheet{padding:10px 18px!important}#chord{font-size:60px!important}#chord.long{font-size:46px!important}#chord.longer{font-size:36px!important}#diag{width:104px}body.piano #diag{width:220px}.mini{display:none}.pair .d{width:92px}body.piano .pair .d{width:150px}.pair b{font-size:26px}.pair>div{padding:2px}#status{font-size:22px;margin-top:2px}#hint{min-height:24px}.chips{min-height:34px}.chip{font-size:16px;padding:2px 10px}.dots{margin-top:2px!important}.meter{display:none}}
 @media (max-height:480px){.steps{margin-top:6px!important;font-size:16px!important}}
 @media (max-height:700px) and (max-width:699px){#yard{flex-basis:130px;min-height:130px}.sheet{padding-top:12px}}
@@ -148,6 +164,7 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 
   <section class="sheet" id="done" hidden>
     <div class="dots" id="doneDots" role="img"></div>
+    <div id="wonCups"></div>
     <h2 id="reward" style="margin-top:14px"></h2>
     <p id="rewardSub"></p>
     <p class="steps" id="doneSteps"></p>
@@ -165,12 +182,12 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 <script src="fma-student.js?v=25"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=2"></script>
-<script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=14"></script>
+<script src="fma-icons.js?v=3"></script>
+<script src="player-art.js?v=44"></script>
+<script src="fma-picks.js?v=15"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
-<script src="fma-world.js?v=1"></script>
+<script src="fma-world.js?v=2"></script>
 <script src="fma-tour.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
 <script>
@@ -190,7 +207,7 @@ function stand(el, x, w, y){ let a = actors.find(q => q.el === el); if(!a) actor
 function standAll(){
   const W = $("yard").clientWidth, H = $("yard").clientHeight; if(!W || !H) return;
   const k = Math.max(W / 1200, H / 675), left = (1200 * k - W) * pan;
-  actors.forEach(a => { const w = Math.min(a.w * k, H * .92, W * .5), at = Math.max(w * .42, Math.min(W - w * .42, a.x * k - left));
+  actors.forEach(a => { const w = Math.min(a.w * k, H * (screen === "done" ? .84 : .92), W * (screen === "done" ? .74 : .5)), at = Math.max(w * .42, Math.min(W - w * .42, a.x * k - left));
     a.el.style.width = w + "px"; a.el.style.left = (at - w / 2) + "px"; a.el.style.bottom = (a.y * k + (a.lift || 0)) + "px"; });
 }
 function look(at){ pan = at; const s = $("yard").querySelector("svg.sc"); if(s) s.setAttribute("preserveAspectRatio", (at ? "xMid" : "xMin") + "YMax slice"); standAll(); }
@@ -353,7 +370,7 @@ function drawStage(){
   world.pieces(FMATour.pieces()); place();
 }
 const wide = () => matchMedia("(min-width:700px) and (orientation:landscape)").matches;
-function place(){ stand($("me"), wide() ? 285 : 600, wide() ? 340 : screen === "game" ? 380 : 420); }
+function place(){ const end = screen === "done"; if(!end) FMAStage.on($("me")); stand($("me"), wide() ? (end ? 330 : 285) : 600, wide() ? (end ? 440 : 340) : screen === "game" ? 380 : end ? 620 : 420, end ? 84 : null); }
 addEventListener("resize", place);
 function show(id){ screen = id; ["home", "game", "done"].forEach(s => { $(s).hidden = s !== id; }); $("place").hidden = id === "trophies"; $("trophies").hidden = id !== "trophies"; scrollTo(0, 0); $("games").hidden = id !== "home"; $("up").hidden = id === "home"; $("up").textContent = id === "game" ? "Stop" : "Back"; if(id !== "trophies"){ place(); standAll(); } }
 
@@ -362,6 +379,22 @@ function show(id){ screen = id; ["home", "game", "done"].forEach(s => { $(s).hid
    move a medal, up or down. */
 const ROUND = 10, CHANGES = 2, WAIT = 30, SWAP = 12, STUCK = 10;
 const round = { dots: [], news: [], hits: 0, pairs: [] };
+/* A right answer: the player does something different each time, and a few stars hop out from behind them. A run (big) gets a jump,
+   a run face and more stars. A miss stays the tiniest dip (oops). */
+const STARS = ["#CD499D", "#8ECAE6", "#9BD17F", "#F2C14E"], still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+function starHop(host, el, n){
+  if(still) return; const h = host.getBoundingClientRect(), r = el.getBoundingClientRect(), d = Math.min(r.width * .62, 170);
+  const s = Array.from({ length: n }, (_, i) => { const a = Math.PI * (1.06 + .88 * i / (n - 1)), k = d * (i % 2 ? 1 : .78), e = document.createElement("i"); e.className = "starhop";
+    e.style.cssText = `left:${r.left - h.left + r.width / 2}px;top:${r.top - h.top + r.height * .5}px;--x:${(Math.cos(a) * k).toFixed(0)}px;--y:${(Math.sin(a) * k).toFixed(0)}px;--r:${i % 2 ? 50 : -40}deg;animation-delay:${i % 3 * 45}ms`;
+    e.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L2 9.4l7-.8z" fill="${STARS[i % 4]}" stroke="#26211f" stroke-width="2.4" stroke-linejoin="round"/></svg>`; host.insertBefore(e, el); return e; });
+  setTimeout(() => s.forEach(e => e.remove()), 1000);
+}
+let lastYay = -1;
+function yay(who, host, el, big){
+  if(big){ who.pose(PlayerArt.celebrate(), 1500); who.cheer(); who.mood("streak", 1500); return starHop(host, el, 11); }
+  const moves = [() => { who.pose("thumbs", 1200); who.mood("hit"); }, () => { who.pose("rock", 1200); who.mood("hit"); }, () => { who.cheer(); who.mood("hit"); }, () => { who.pose("star", 1200); who.mood("ready"); }];
+  let k; do{ k = Math.floor(Math.random() * moves.length); }while(k === lastYay); lastYay = k; moves[k](); starHop(host, el, 5);
+}
 let paused = false, running = false, streak = 0;
 function drawDots(el, now){ el.innerHTML = Array.from({ length: ROUND }, (_, i) => `<i class="${round.dots[i] === undefined ? (i === now ? "now" : "") : round.dots[i] ? "hit" : "try"}"></i>`).join("");
   el.setAttribute("aria-label", `${round.hits} right, ${round.dots.length} of ${ROUND} played`); }
@@ -456,7 +489,7 @@ const game = {
     $("status").textContent = hit ? (change ? "Smooth change!" : "Got it!") : "Good try"; $("status").className = hit ? "ok" : ""; $("game").classList.toggle("got", hit);
     $("hint").textContent = cl && r.stars === r.starsBefore ? cl : ""; drawDots($("dots"));
     if(!SELFTEST) FMAStudent.send("chords", {detail:c.name, right:hit ? 1 : 0, total:1, score:r.stars, improved:r.stars > r.starsBefore || !!r.unlocked, graduated:r.starsBefore === 0 && r.stars >= 1});
-    if(hit) me.moment([3, 6, 9].includes(streak) ? "streak" : "hit", 1200);
+    if(hit) yay(me, $("yard"), $("me"), [3, 6, 9].includes(streak) || r.stars > r.starsBefore); else me.oops();      // a run, or a chord just learned, is the big one
     // Trophy and unlock news: a small toast that fades by itself; nothing waits for it (Dave, 26 Nov 2026)
     const toast = [], nm = L(c.name), st = Math.min(MAX_STARS, r.stars);
     if(r.stars > r.starsBefore){ round.news.push({ k: st === 1 ? "learned" : "medal", nm, st });
@@ -487,13 +520,16 @@ function roundDone(){
   drawDots($("doneDots"));
   $("reward").textContent = nb(learned.length ? `You learned ${list(learned)}!` : medal ? (medal.st >= 4 ? `${medal.nm} is mastered!` : `${medal.nm} is ${MEDALS[medal.st].n.toLowerCase()}!`)
     : open ? `New chord: ${open.nm}` : round.hits ? `${round.hits} chord${round.hits === 1 ? "" : "s"} right` : "Good practice");
+  // the trophies this round won, held up over the words
+  $("wonCups").innerHTML = medal ? medalCup(medal.st) : n("learned").slice(-3).map(() => medalCup(1)).join(""); $("wonCups").hidden = !medal && !learned.length;
   const nx = CHORDS[P.unlocked];
   $("rewardSub").textContent = nb(w && nx ? `Use ${L(CHORDS[P.unlocked - 1].name)} in a boss fight to open ${L(nx.name)}.` : open && learned.length ? `New chord: ${open.nm}` : "");
   const same = st.i != null && st.i === round.from && !learned.length;      // still on the chord this round was about: say so, don't start it from the top
   $("nextStep").textContent = same ? st.label.replace(/^Learn /, "Keep learning ") : st.label; $("nextStep").onclick = () => { if(st.href) location.href = st.href; else play(st.i); };
   $("sAgain").hidden = !st.href; drawSteps($("doneSteps"), !!st.href);
   show("done");
-  if(learned.length || medal){ me.pose(PlayerArt.celebrate(), 2400); me.cheer(); setTimeout(victory, 250); } else me.moment("done", 2000);
+  // the student on the little stage: gold for a gold or a mastered chord
+  const how = medal ? Math.min(4, medal.st) : learned.length ? 2 : round.hits ? 1 : 0; FMAStage.on($("me"), how); FMAStage.bow(me, how, 3000); if(learned.length || medal) setTimeout(victory, 250);
 }
 // the one reward sound, for a new trophy only (the same few notes as Boss Battle)
 function victory(){
@@ -532,14 +568,20 @@ $("up").onclick = () => { game.over = true; game.turn = null; if(watch) watch.of
 $("toTrophies").onclick = () => { drawCabinet(); show("trophies"); };
 
 /* ---------- Home ---------- */
-const CUP = (fill, stroke) => `<svg class="cup" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10c0 7-4.5 12-10 12s-10-5-10-12z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 10H8c0 6 3 9 7 9M34 10h6c0 6-3 9-7 9" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/><path d="M21 28h6v7h-6z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><path d="M15 41h18v-4c0-1-1-2-2-2H17c-1 0-2 1-2 2z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+/* One trophy per chord, and it gets better each time: bronze is a plain cup, silver has a band round it, gold has a star and big curled handles, and the
+   diamond one is full of diamond. fill, shade and shine are its metal; line is its outline (soft grey for the ones still to win); foot is the block it stands on */
+const CUP = (o, st = 0) => { const L = (w = 3) => `stroke="${o.line}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`, y = st > 3 ? 9 : 0, arms = st === 3 ? `M18 15H12Q3 15 5 23Q7 30 13 27M18 27Q15 31 11 29M46 15H52Q61 15 59 23Q57 30 51 27M46 27Q49 31 53 29` : `M18 ${15 + y}H9Q8 ${27 + y} 21 ${28 + y}M46 ${15 + y}H55Q56 ${27 + y} 43 ${28 + y}`;
+  return `<svg class="cup" viewBox="0 0 64 64" aria-hidden="true">${st > 3 ? `<path d="M18 2H46L57 14L32 40L7 14Z" fill="#8ECAE6" ${L()}/><path d="M18 2L24 14L32 36L7 14Z" fill="#5DA9D4"/><path d="M18 2H32V14H24Z" fill="#F2FAFE"/><path d="M32 2H46L40 14H32Z" fill="#FFDF7A"/><path d="M46 2L57 14H40Z" fill="#CD499D"/><path d="M18 2H46L57 14L32 40L7 14ZM7 14H57M18 2L24 14L32 36L40 14L46 2M32 2V20" fill="none" ${L(2.4)}/>` : ""}
+    <path d="${arms}" fill="none" ${L(st > 2 ? 8 : 7)}/><path d="${arms}" fill="none" stroke="${o.fill}" stroke-width="${st > 2 ? 3.2 : 2.6}" stroke-linecap="round"/>
+    <path d="M28 ${36}H36V46H28z" fill="${o.shade}" ${L()}/><path d="M17 ${10 + y}H47V22Q47 38 32 38T17 22z" fill="${o.fill}" ${L(3.4)}/><path d="M39 ${11.7 + y}H45.300V22Q45.300 35 34 36.200Q40 32 39 ${11.7 + y}z" fill="${o.shade}"/>${st === 2 ? `<path d="M17.500 24Q32 29 46.500 24" fill="none" ${L(2.4)}/>` : ""}${st === 3 ? `<path d="M31 14.500l2.500 5.300 5.800.700-4.300 4 1.200 5.800-5.200-2.900-5.200 2.900 1.200-5.800-4.300-4 5.800-.700z" fill="#FFF3C4" ${L(2)}/>` : ""}<path d="M22 ${15 + y}V22" stroke="${o.shine}" stroke-width="3.200" stroke-linecap="round"/>
+    <path d="M22 45H42V50H22z" fill="${o.fill}" ${L()}/><path d="M16 50H48V60H16z" fill="${o.foot}" ${L(3.4)}/>${st ? `<path d="M26 55H38" stroke="${o.fill}" stroke-width="3" stroke-linecap="round"/>` : ""}</svg>`; };
 /* Medals, not stars (Dave, 2 Nov 2026): kids who'd just learned a chord saw 1 star of 3, two grey, and read it as "I didn't
    play it properly". The first win is a whole trophy: bronze for learning it, silver and gold for playing it again on later
    days. Underneath it's the same count (starsOf: 1 = learned, 2 and 3 = reviews passed). */
-const MEDALS = [null, { n: "Bronze", fill: "#D9925A", line: "#8A5A2B" }, { n: "Silver", fill: "#B9C5D3", line: "#4F5B68" }, { n: "Gold", fill: "#FFC93C", line: "#9A6B00" }, { n: "Diamond", fill: "#A8E8FF", line: "#1F7FA8" }];
-const medalCup = st => st >= 4 ? DIAMOND_CUP : CUP(MEDALS[st].fill, MEDALS[st].line);
-// the diamond: an ice-blue cup with a gem on the front
-const DIAMOND_CUP = CUP("#A8E8FF", "#1F7FA8").replace("</svg>", `<path d="M24 9l4.5 4.5L24 20l-4.5-6.5z" fill="#fff" stroke="#1F7FA8" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM39 20l.8 1.6 1.6.8-1.6.8-.8 1.6-.8-1.6-1.6-.8 1.6-.8z" fill="#1F7FA8"/></svg>`);
+const MEDALS = [null, { n: "Bronze", fill: "#E09A5C", shade: "#B96F38", shine: "#FBD9B8", foot: "#6B4530", line: "#26211f" }, { n: "Silver", fill: "#D3DDE6", shade: "#9FB0C0", shine: "#fff", foot: "#3E5C78", line: "#26211f" },
+  { n: "Gold", fill: "#FFC42B", shade: "#F39A12", shine: "#FFF3C4", foot: "#A8322E", line: "#26211f" }, { n: "Diamond", fill: "#A8E2F7", shade: "#5DA9D4", shine: "#fff", foot: "#8A2566", line: "#26211f" }];
+const EMPTY = { fill: "#EFE3CC", shade: "#E3D2B4", shine: "#F8F0E0", foot: "#E3D2B4", line: "#B49F80" };      // still to win: the shape of it, waiting on the shelf
+const medalCup = st => CUP(MEDALS[Math.min(4, st)], Math.min(4, st));
 const medalName = st => st >= 4 ? "MASTERED" : MEDALS[st].n;
 function medalLine(st){
   return st >= 4 ? "Diamond: MASTERED!" : st === 3 ? "Gold. On another day, play it 3 times in a row to master it." : st === 2 ? "Silver. On another day, play it 3 times in a row to make it gold."
@@ -571,9 +613,9 @@ function drawCabinet(){
     const t = TIERS[ti], here = CHORDS.slice(t.first, t.last + 1), got = here.filter(c => P.cards[c.name] && P.cards[c.name].grad).length;
     html += `<div class="shelf"><h3>${esc(t.name)}<span>${got} of ${here.length}</span></h3><div class="trophies">` + here.map((c, k) => {
       const i = t.first + k, card = P.cards[c.name], won = card && card.grad, st = Math.min(MAX_STARS, starsOf(card)), nm = esc(L(c.name));
-      if(i >= P.unlocked) return `<div class="tro locked" aria-label="${nm}, not open yet">${CUP("#EFEAE0", "#CFC7B6")}<b>${nm}</b><span class="st"></span></div>`;
+      if(i >= P.unlocked) return `<div class="tro locked" aria-label="${nm}, not open yet">${CUP(EMPTY)}<b>${nm}</b><span class="st"></span></div>`;
       const ready = won && isDue(card, sessionNow()) && card.k + 1 < MAX_STARS;
-      return `<button class="tro ${ready || !won ? "next" : ""}" data-i="${i}" aria-label="${nm}, ${won ? medalName(st).toLowerCase() : "learning"}${ready ? ", ready for the next medal" : ""}">${won ? medalCup(st) : CUP("#E9E4D8", "#A39B8A")}<b>${nm}</b><span class="st">${ready ? "Ready" : won ? (st >= 4 ? "Mastered" : medalName(st)) : "Learning"}</span></button>`;
+      return `<button class="tro ${ready || !won ? "next" : ""}" data-i="${i}" aria-label="${nm}, ${won ? medalName(st).toLowerCase() : "learning"}${ready ? ", ready for the next medal" : ""}">${won ? medalCup(st) : CUP(EMPTY)}<b>${nm}</b><span class="st">${ready ? "Ready" : won ? (st >= 4 ? "Mastered" : medalName(st)) : "Learning"}</span></button>`;
     }).join("") + `</div></div>`;
   }
   const more = TIERS.length - 1 - showTo; if(more > 0) html += `<p class="more">${more} more shel${more === 1 ? "f" : "ves"} to find</p>`;
@@ -583,7 +625,7 @@ $("cabinet").onclick = ev => {
   const b = ev.target.closest("button.tro[data-i]"); if(!b) return;
   const i = Number(b.dataset.i), c = CHORDS[i], card = P.cards[c.name], st = starsOf(card);
   const w = document.createElement("div"); w.className = "chordpop";
-  w.innerHTML = `<div class="in" role="dialog" aria-modal="true"><b>${esc(L(c.name))}</b><div class="d ${PIANO ? "keys" : ""}">${FMAChords.diagram(c.name)}</div><p>${card && card.grad ? medalLine(Math.min(MAX_STARS, st)) : `${LEARN_STREAK} in a row wins the trophy.`}</p><button class="big">Play ${esc(L(c.name))}</button><button class="lk">Close</button></div>`;
+  w.innerHTML = `<div class="in" role="dialog" aria-modal="true">${card && card.grad ? medalCup(st) : ""}<b>${esc(L(c.name))}</b><div class="d ${PIANO ? "keys" : ""}">${FMAChords.diagram(c.name)}</div><p>${card && card.grad ? medalLine(Math.min(MAX_STARS, st)) : `${LEARN_STREAK} in a row wins the trophy.`}</p><button class="big">Play ${esc(L(c.name))}</button><button class="lk">Close</button></div>`;
   const [go, close] = w.querySelectorAll("button");
   close.onclick = () => w.remove(); w.onclick = e => { if(e.target === w) w.remove(); };
   go.onclick = () => { w.remove(); play(i); };

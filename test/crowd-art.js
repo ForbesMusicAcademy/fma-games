@@ -27,9 +27,9 @@ function sheet(kind){
   if(sheets[kind]) return sheets[kind]; const back = kind === "back", n = back ? 64 : Math.min(innerWidth, innerHeight) < 600 ? 128 : 224, near = back ? 64 : 80, nr = Math.ceil(near * 2 / NC), all = (n + near) * 2, cn = document.createElement("canvas"), rows = Math.ceil(n * 2 / COLS), c = document.createElement("canvas"); c.width = COLS * CELL; c.height = rows * CELL;
   const x = c.getContext("2d"), t = new T.CanvasTexture(c), r = random(kind === "back" ? 90210 : 4242), looks = Array.from({ length: n }, (_, i) => look(i, r)); t.colorSpace = T.SRGBColorSpace; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4;
   cn.width = NC * BIG; cn.height = nr * BIG; const xn = cn.getContext("2d"), tn = new T.CanvasTexture(cn); tn.colorSpace = T.SRGBColorSpace; tn.minFilter = T.LinearMipmapLinearFilter; tn.anisotropy = 4;
-  const s = sheets[kind] = { t, tn, near, nr, n, rows, looks, done: 0, ready: () => s.done >= all }; let next = 0, live = 0;
+  const s = sheets[kind] = { on: { value: 0 }, t, tn, near, nr, n, rows, looks, done: 0, ready: () => s.done >= all }; let next = 0, live = 0;
   const go = () => { while(live < 6 && next < all){ const j = next++, big = j >= n * 2, k = big ? j - n * 2 : j, f = looks[k >> 1], pose = k % 2 ? UP[(k >> 1) % UP.length] : kind === "back" ? "hips" : "relax"; live++;
-    load(kind === "back" ? PlayerArt.back(f, pose).svg : PlayerArt.svg(f, "full", pose), i => { if(i) big ? xn.drawImage(i, k % NC * BIG, (k / NC | 0) * BIG, BIG, BIG) : x.drawImage(i, k % COLS * CELL, (k / COLS | 0) * CELL, CELL, CELL); live--; s.done++; if(s.done === n * 2 || s.done === all) t.needsUpdate = true; if(s.done === all) tn.needsUpdate = true; setTimeout(go, 0); }, big ? BIG : CELL, big ? BIG : CELL, big && CUT[0] + " " + CUT[1] + " " + CUT[2] + " " + CUT[2]); } };
+    load(kind === "back" ? PlayerArt.back(f, pose).svg : PlayerArt.svg(f, "full", pose), i => { if(i) big ? xn.drawImage(i, k % NC * BIG, (k / NC | 0) * BIG, BIG, BIG) : x.drawImage(i, k % COLS * CELL, (k / COLS | 0) * CELL, CELL, CELL); live--; s.done++; if(s.done === n * 2 || s.done === all) t.needsUpdate = true; if(s.done === all){ tn.needsUpdate = true; s.on.value = 1; } setTimeout(go, 0); }, big ? BIG : CELL, big ? BIG : CELL, big && CUT[0] + " " + CUT[1] + " " + CUT[2] + " " + CUT[2]); } };
   go(); return s;
 }
 // people to order. A look comes round again only after most of the others have been used, and never in the same colours
@@ -46,10 +46,10 @@ const five = f => [0, 1, 2, 3, 4].map(f).join("");
 const V = five(i => `attribute vec3 aC${i}; varying vec3 vC${i};`) + " attribute float aFlip, aNear; varying vec3 vN; varying vec2 vL;\n",
   PASS = five(i => `vC${i} = aC${i};`) + ` vL = vec2(aFlip > 0. ? uv.x : 1. - uv.x, 1. - uv.y); vN = vec3(mod(k, ${NC}.), floor(k / ${NC}.), aNear);`;
 const F = five(i => `varying vec3 vC${i};`) + `
-uniform sampler2D uT, uN; uniform float uNR; varying vec2 vUv, vL; varying vec3 vN;
+uniform sampler2D uT, uN; uniform float uNR, uNO; varying vec2 vUv, vL; varying vec3 vN;
 vec4 crowd(){                                                        // the big drawing where there is one, the small one everywhere else
   vec2 q = (vL - vec2(${(CUT[0] / 400).toFixed(4)}, 0.)) / ${(CUT[2] / 400).toFixed(4)}, n = (floor(vN.xy + .5) + clamp(q, 0., 1.)) / vec2(${NC}., uNR); vec4 far = texture2D(uT, vUv), big = texture2D(uN, vec2(n.x, 1. - n.y));
-  return vN.z > .5 && q.x > .004 && q.x < .996 && q.y > .004 && q.y < .99 ? big : far;
+  return vN.z * uNO > .5 && q.x > .004 && q.x < .996 && q.y > .004 && q.y < .99 ? big : far;
 }
 vec3 dress(vec3 c){                                                  // white and grey stay; a pure stand-in colour becomes this person's own; a real mixed colour (a gold crown) is left alone
   float w = min(c.r, min(c.g, c.b)); vec3 r = c - w; float a = max(r.r, max(r.g, r.b)), b = r.r + r.g + r.b - a, q = b / max(a, .0001);
@@ -59,7 +59,7 @@ vec3 dress(vec3 c){                                                  // white an
   return mix(mix(mix(seam, c, smoothstep(.015, .035, w)), w + a * two, k2), w + a * one, k1);
 }
 `;
-const uniforms = s => ({ uT: { value: s.t }, uN: { value: s.tn }, uNR: { value: s.nr } });
+const uniforms = s => ({ uT: { value: s.t }, uN: { value: s.tn }, uNR: { value: s.nr }, uNO: s.on });      // uNO: the big drawings are ready
 // paper that flutters: turns a square point into a small sheet, turning over as it falls. r = something that changes along the way
 const PAPER = "float paper(vec2 p, float r){ float s = sin(r), c = cos(r); p = mat2(c, s, -s, c) * (p - .5); vec2 h = vec2(.44, .27 * (.25 + .75 * abs(sin(r * 1.7)))), d = abs(p) - h; float e = fwidth(p.x) + fwidth(p.y); return 1. - smoothstep(-e * .5, e * .5, max(d.x, d.y)); }\n";
 window.CrowdArt = { sheet, dress, wear, uniforms, PAPER, V, PASS, F, CELL, COLS };

@@ -83,6 +83,9 @@ header a{color:var(--ink);text-decoration:none;display:flex;align-items:center;m
 .say{display:flex;align-items:center;justify-content:center;gap:12px;min-height:30px;margin-top:14px;font-weight:900;font-size:19px;line-height:1.2}
 .say.good{color:var(--good)}
 .meter{flex:none;width:56px;height:12px;border-radius:7px;border:2px solid var(--ink);background:#fff;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#4FA04A;transition:width .08s}
+/* a right answer: stars hop out from behind the player, once (not "hop": the player drawing uses that class itself) */
+.starhop{position:absolute;width:24px;height:24px;margin:-12px;pointer-events:none;opacity:0;animation:starhop .85s cubic-bezier(.2,.8,.4,1) both}.starhop svg{display:block;width:100%;height:100%}
+@keyframes starhop{0%{transform:scale(.2);opacity:0}15%,65%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 /* the neck under the tiles */
 #help{margin-top:8px}
 #helpbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
@@ -93,7 +96,10 @@ header a{color:var(--ink);text-decoration:none;display:flex;align-items:center;m
 .neck{margin-top:6px;animation:up .28s ease-out}.neck svg{display:block;margin:0 auto;max-width:100%}@keyframes up{from{opacity:0;transform:translateY(18px)}}
 /* the result */
 #endScore{font-weight:900;font-size:76px;line-height:1}#endScore small{font-size:26px;font-weight:900}
-#stars{display:flex;justify-content:center;gap:6px;height:36px;margin:6px 0}#stars img{height:36px;width:36px;object-fit:contain}
+#stars{display:flex;justify-content:center;gap:8px;height:62px;margin:6px 0}#stars img{height:62px;width:62px;object-fit:contain;animation:fs-land .6s cubic-bezier(.3,.1,.4,1) both}#stars .off{animation:none}
+#stars.dia{height:104px}#stars.dia img{height:104px;width:131px;animation:fs-gem .9s cubic-bezier(.3,.1,.4,1) .35s both}
+/* their own character, big, on the little stage */
+[data-screen=end] .me{height:min(calc(100% - 58px),430px);bottom:34px}#app:not([data-screen=end]) svg.fs-on.fs-on{display:none}
 #prize{font-weight:900;font-size:24px;line-height:1.2;margin:8px 0;text-wrap:balance}
 /* pop-ups */
 .pop{position:fixed;inset:0;z-index:60;background:rgba(38,33,31,.62);display:grid;place-items:center;padding:12px;overflow:auto}
@@ -112,7 +118,28 @@ header a{color:var(--ink);text-decoration:none;display:flex;align-items:center;m
 @media(max-width:699px){.helping #rivals{display:none}.helping{--set:106px!important}}
 @media(max-width:699px) and (max-height:760px){#app{--set:128px}#app.helping{--set:0px!important}.helping .front,.helping .set{visibility:hidden}.tile{min-height:92px}}
 @media(min-width:700px){.set{grid-area:1/1/3/2;margin:0}.card{border-width:4px;border-radius:26px;margin-bottom:28px;padding:24px 28px}.tile{min-height:128px}.nt b{font-size:42px}.nt span{max-width:none;font-size:18px}.tile .a{font-size:24px}.bulbs{top:20px}.bulbs i{width:24px;height:24px}#streak{top:60px}.rv{width:66px;height:60px}.rv svg{width:60px;height:60px}#rivals{bottom:6px}}
-@media(min-width:700px) and (max-height:900px) and (min-height:501px){#app{--set:96px}.card{margin-bottom:12px;padding:12px 24px 14px}.tile{min-height:98px;padding:6px 8px}.nt{min-height:44px}.nt b{font-size:34px}#qtext{font-size:26px;margin:4px 0 8px}.say{margin-top:10px}.helping #rivals{display:none}.helping .bulbs{top:10px}.helping #streak{top:38px}#end .go{margin-top:8px}#endScore{font-size:60px}}
+@media(min-width:700px) and (max-height:900px) and (min-height:501px){#app{--set:96px}.card{margin-bottom:12px;padding:12px 24px 14px}.tile{min-height:98px;padding:6px 8px}.nt{min-height:44px}.nt b{font-size:34px}#qtext{font-size:26px;margin:4px 0 8px}.say{margin-top:10px}.helping #rivals{display:none}.helping .bulbs{top:10px}.helping #streak{top:38px}#end .go{margin-top:8px}#endScore{font-size:60px}#stars{height:52px;margin:2px 0}#stars img{height:52px;width:52px}#stars.dia{height:78px}#stars.dia img{height:78px;width:98px}}
+/* a wide screen: the character stands beside the result, not squeezed over it */
+@media(min-width:1000px) and (max-height:900px) and (min-height:501px){#app[data-screen=end] .front{grid-area:1/1/3/2;max-width:none}#app[data-screen=end] .me{left:24%;bottom:15%;height:min(58%,460px)}#app[data-screen=end] #end{margin-right:5%;max-width:min(600px,50%)}}
+@media(max-width:699px) and (min-height:800px){#app[data-screen=end]{--set:192px}}
+/* iPads, while asking (the result screen keeps its own card). Upright: as on a phone, the player stands on the boards and the card
+   is a sheet under them. On its side: the player on the boards on the left, the card on the right. */
+@media(min-width:700px) and (min-height:501px) and (orientation:portrait){
+  #app:not([data-screen=end]){--set:230px}
+  #app:not([data-screen=end]) .set{grid-area:1/1;margin-bottom:-26px}
+  #app:not([data-screen=end]) .card{max-width:none;margin:0;border-width:4px 0 0;border-radius:26px 26px 0 0;padding:26px max(28px,calc(50% - 350px)) 34px}
+  #app:not([data-screen=end]) .me{height:min(calc(100% - 60px),400px)}#app[data-screen=ask] .me{left:20px}
+}
+@media(min-width:900px) and (min-height:501px) and (orientation:landscape){
+  #app:not([data-screen=end]){--side:min(640px,56%)}
+  #app:not([data-screen=end]) .front{grid-area:1/1/3/2;max-width:none}
+  #app:not([data-screen=end]) .card{grid-area:1/1/3/2;align-self:center;justify-self:end;width:var(--side);margin:12px 3% 12px 0}
+  #app:not([data-screen=end]) .me{left:calc((97% - var(--side))/2);transform:translateX(-50%);height:min(56%,430px);bottom:11%}
+  #app:not([data-screen=end]) .bulbs{left:22px;right:calc(3% + var(--side) + 22px);top:22px}
+  #app:not([data-screen=end]) #streak{left:20px;right:auto;top:62px}
+  #app:not([data-screen=end]) #rivals{right:auto;left:calc((97% - var(--side))/2);transform:translateX(-50%);bottom:10px;gap:22px}
+  #app[data-screen=ask].helping #rivals{display:flex}
+}
 /* a phone on its side: the set on the left, everything to read and play on the right */
 @media(orientation:landscape) and (max-height:500px){
   header{min-height:44px}header h1{font-size:18px}
@@ -120,11 +147,11 @@ header a{color:var(--ink);text-decoration:none;display:flex;align-items:center;m
   .set,.front{grid-area:1/1;margin:0;visibility:visible}.helping .set,.helping .front{visibility:hidden}
   .card{grid-area:1/2;max-width:none;margin:0;border-width:4px 0 0 4px;border-radius:26px 0 0 0;padding:10px 14px;display:flow-root;overflow:auto;max-height:calc(100dvh - 44px)}
   .bulbs{top:10px;left:8px;right:8px}.bulbs i{width:16px;height:16px;border-width:2px}#streak{left:8px;right:auto;top:34px}#streak .fst{padding-right:10px}
-  .me,[data-screen=start] .me,[data-screen=end] .me{left:4px;transform:none;height:min(48%,150px)}#rivals{flex-direction:column;gap:4px;right:10px}.rv,.rv svg{width:40px;height:40px}
+  .me,[data-screen=start] .me,[data-screen=end] .me{left:4px;transform:none;height:min(48%,150px)}[data-screen=end] .me{left:13px;bottom:46px;height:auto;width:186px}#rivals{flex-direction:column;gap:4px;right:10px}.rv,.rv svg{width:40px;height:40px}
   .tiles{grid-template-columns:repeat(4,1fr);gap:8px}.tile{min-height:112px;padding:5px}.nt{min-height:42px;gap:6px;padding:0 3px}.nt b{font-size:28px}.nt span{font-size:15px;max-width:82px}.tile .a{font-size:18px;padding:0 3px 0 20px}.tile .sh{width:18px;height:18px;left:6px;top:6px}
   .qtop{position:absolute;left:14px;right:14px;top:12px}#timer{margin-top:24px}#qtext{font-size:21px;margin:2px 0 8px;padding:0 76px}.say{margin-top:9px;min-height:24px;font-size:17px}.helping #qtext{font-size:19px}.helping .tile{min-height:92px}.helping .nt span{max-width:none}
   #help.open{display:grid;grid-template-columns:172px minmax(0,1fr);align-content:center;gap:4px 8px;margin-top:10px}#help.open #helpbar{flex-direction:column}#help.open .say{grid-row:2;flex-direction:column;gap:5px;margin:0;padding-left:46px;text-wrap:balance}#help.open #helpbar{grid-row:1}#help.open .neck{grid-area:1/2/3/3;margin:0}
-  .card h2{font-size:24px}#endScore{font-size:44px}#endScore,#stars{display:inline-flex;align-items:baseline;gap:8px;vertical-align:middle}#stars{height:28px;margin:0 0 0 14px;gap:4px}#prize{font-size:20px;margin:2px 0}#points{line-height:1.1}#endNeck{margin-top:0}#stars img{height:28px;width:28px}.go{min-height:52px;margin-top:8px}.row{margin-top:8px}
+  .card h2{font-size:24px}#endScore{font-size:44px}#endScore,#stars{display:inline-flex;align-items:baseline;gap:8px;vertical-align:middle}#stars,#stars.dia{height:44px;margin:0 0 0 14px;gap:4px}#stars.dia img{height:56px;width:71px;margin-top:-8px}#prize{font-size:20px;margin:2px 0}#points{line-height:1.1}#endNeck{margin-top:0}#stars img{height:44px;width:44px}.go{min-height:52px;margin-top:8px}.row{margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* the picks news (fma-picks.js) sits over the scene, never over the Back button or the card */
@@ -193,12 +220,12 @@ body>div[style*="z-index: 70"]{top:calc(68px + env(safe-area-inset-top))!importa
 <script src="fma-student.js?v=25"></script>
 <script src="fma-listen.js?v=12"></script>
 <script src="fma-midi.js?v=2"></script>
-<script src="fma-icons.js?v=1"></script>
-<script src="player-art.js?v=42"></script>
-<script src="fma-picks.js?v=14"></script>
+<script src="fma-icons.js?v=3"></script>
+<script src="player-art.js?v=44"></script>
+<script src="fma-picks.js?v=15"></script>
 <script src="fma-chords.js?v=6"></script>
 <script src="fma-boss-songs.js?v=2"></script>
-<script src="fma-world.js?v=1"></script>
+<script src="fma-world.js?v=2"></script>
 <script src="fma-tour.js?v=1"></script>
 <script src="fma-streak.js?v=1"></script>
 <script src="fma-hear.js?v=1"></script>
@@ -404,6 +431,22 @@ const RIVALS = {
 
 /* ---------- The game ---------- */
 const G = { phase:"start", rank:RANKS[0], top:1, qs:[], qi:0, el:0, tick:0, wall:0, hold:null, revealAt:0, bots:[], plain:0, hover:null, holdFrom:0, lastSeen:0, lock:null, block:-1, quietAt:0, heard:-1, heardAt:0, right:0, help:false, helped:false, paused:false };
+/* A right answer: the player does something different each time, and a few stars hop out from behind them. A run (big) gets a jump,
+   a run face and more stars. A miss stays the tiniest dip (oops). */
+const STARS = ["#CD499D", "#8ECAE6", "#9BD17F", "#F2C14E"], still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+function starHop(host, el, n){
+  if(still) return; const h = host.getBoundingClientRect(), r = el.getBoundingClientRect(), d = Math.min(r.width * .62, 170);
+  const s = Array.from({ length: n }, (_, i) => { const a = Math.PI * (1.06 + .88 * i / (n - 1)), k = d * (i % 2 ? 1 : .78), e = document.createElement("i"); e.className = "starhop";
+    e.style.cssText = `left:${r.left - h.left + r.width / 2}px;top:${r.top - h.top + r.height * .5}px;--x:${(Math.cos(a) * k).toFixed(0)}px;--y:${(Math.sin(a) * k).toFixed(0)}px;--r:${i % 2 ? 50 : -40}deg;animation-delay:${i % 3 * 45}ms`;
+    e.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L2 9.4l7-.8z" fill="${STARS[i % 4]}" stroke="#26211f" stroke-width="2.4" stroke-linejoin="round"/></svg>`; host.insertBefore(e, el); return e; });
+  setTimeout(() => s.forEach(e => e.remove()), 1000);
+}
+let lastYay = -1;
+function yay(who, host, el, big){
+  if(big){ who.pose(PlayerArt.celebrate(), 1500); who.cheer(); who.mood("streak", 1500); return starHop(host, el, 11); }
+  const moves = [() => { who.pose("thumbs", 1200); who.mood("hit"); }, () => { who.pose("rock", 1200); who.mood("hit"); }, () => { who.cheer(); who.mood("hit"); }, () => { who.pose("star", 1200); who.mood("ready"); }];
+  let k; do{ k = Math.floor(Math.random() * moves.length); }while(k === lastYay); lastYay = k; moves[k](); starHop(host, el, 5);
+}
 let stage = null, buddy = null, streak = null, watch = null;
 const show = id => { ["start","ask","end"].forEach(s => { $(s).hidden = s !== id; }); $("app").dataset.screen = id; $("app").classList.remove("helping");
   $("games").hidden = id !== "start"; $("up").hidden = id === "start"; $("up").textContent = id === "ask" ? "Stop" : "Back";
@@ -467,7 +510,7 @@ function reveal(now){
     let pts = timed() ? Math.round(MAX_PTS * (1 - 0.5 * Math.min(G.lock.t, Q_SECS) / Q_SECS)) : MAX_PTS; if(timed() && G.helped) pts = Math.min(pts, HELP_PTS);
     const mult = 1 + [2, 4, 6].filter(n => streak.streak + 1 >= n).length;
     G.plain += pts; streak.score += pts * mult; G.right++; streak.hit();
-    say("Yes! +" + (pts * mult).toLocaleString("en-AU"), true); buddy.moment(streak.streak === 6 ? "streak" : "hit", 1500); if([2, 4, 6].includes(streak.streak)) buddy.mood("streak", 1500);
+    say("Yes! +" + (pts * mult).toLocaleString("en-AU"), true); yay(buddy, document.querySelector(".front"), document.querySelector(".me"), [2, 4, 6].includes(streak.streak));
   }else{ streak.miss(); buddy.oops(); say("The answer: " + o.text + ", on " + NOTE_NAMES[o.pc]); }
   $("bulbs").children[G.qi].className = ok ? "yes" : "no";
   G.bots.forEach(b => { if(b.ans === right) b.right++; }); drawRivals();
@@ -486,7 +529,8 @@ function endGame(){
   if(up){ G.top = played.n + 1; G.rank = RANKS[G.top - 1]; } saveRank();
   show("end"); lift(1);
   $("endScore").innerHTML = G.right + " <small>out of " + G.qs.length + "</small>";
-  const s = stars(G.right / G.qs.length); $("stars").innerHTML = s === 4 ? `<img src="diamond.svg" alt="">` : [1, 2, 3].map(i => `<img src="star-${i <= s ? "on" : "off"}.png" alt="">`).join("");
+  const s = stars(G.right / G.qs.length); $("stars").innerHTML = s === 4 ? `<img src="diamond.svg" alt="">` : [1, 2, 3].map(i => `<img src="star-${i <= s ? "on" : "off"}.png"${i <= s ? ` style="animation-delay:${.35 + (i - 1) * .3}s"` : ' class="off"'} alt="">`).join("");
+  $("stars").className = s === 4 ? "dia" : "";
   $("stars").setAttribute("aria-label", s === 4 ? "Diamond: every one right" : s + " of 3 stars");
   const now = G.rank, left = PASS - G.right;
   $("prize").textContent = up ? "Rank " + now.n + "! " + (now.fresh.length ? (now.fresh.length > 1 ? "New notes: " : "New note: ") + list(now.fresh) : "Same notes, letters only")
@@ -495,7 +539,7 @@ function endGame(){
     : played.n >= G.top && played.n < 7 ? left + " more right and you move up" : "Good round!";
   $("endNeck").hidden = true; if(up && now.fresh.length) drawNeck($("endNeck"), now.fresh.map((pc, i) => ({ pc, col:COL[i % 4] })), now);
   $("points").textContent = score.toLocaleString("en-AU") + " points" + (best ? ". Your best: " + Math.max(best, score).toLocaleString("en-AU") : "");
-  setTimeout(() => buddy.moment(up || won ? "win" : isBest && best ? "best" : "done", 0), 300);
+  const how = Math.max(s, up || won ? 2 : isBest && best ? 1 : 0); FMAStage.on($("buddy"), how); FMAStage.bow(buddy, how);
   if(up) chime();
   // the button says what it does: up a rank, have another go at this one, or just another round
   $("again").textContent = up ? "Play rank " + now.n : played.n >= G.top && G.right < PASS && played.n < RANKS.length ? "Try again" : "Next round";
